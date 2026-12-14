@@ -24,7 +24,7 @@ Selection, free-text re-search, exact-reference validation, recap extraction/dis
 
 The user requested a restart framework and recovery of useful decisions/ideas. The user subsequently authorized committing/pushing both documentation branches and opening PRs. Merge is not authorized; future publication retains its explicit boundaries.
 
-Prepared on `codex/restart-framework` in isolated implementation and planning checkouts. These documents are being published for review with explicit authorization; verify the PR links below and live state before treating them as merged. The original IntelliJ checkout was clean on `codex/iteration-1` at `c1461d1` when inspected; it was not switched or modified. Its local main/upstream display is not a fresh remote check.
+Prepared on `codex/restart-framework` in isolated implementation and planning checkouts. These documents are committed and pushed for review with explicit authorization; see the publication receipt below and verify live state before treating them as merged. The original IntelliJ checkout was clean on `codex/iteration-1` at `c1461d1` when inspected; it was not switched or modified. Its local main/upstream display is not a fresh remote check.
 
 Remote planning baseline: `6505e63b02b3bf82ab377e48f8e5f392800918ae`.
 Remote learning-assistant baseline: `73bfb9caeefaba3c06cb1ac4362f0fd9ff8e6804`.
@@ -43,3 +43,11 @@ The latter is reference evidence, not an inherited implementation plan.
 > Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Verify local changes and live remote/PR state. PR #3 is merged; the sample search works, selection/recap are unfinished. Restore relevant planning context, demonstrate the current flow, and propose the next small step. Preserve current authorization boundaries. Keep the continuity records updated, including decisions from discussion-only work.
 
 No background saving is configured. Saved records preserve useful outcomes and evidence, not an exhaustive chat transcript. If private planning is inaccessible, report the gap.
+
+## Publication receipt
+
+The framework is committed and pushed on `codex/restart-framework` in both repositories:
+- [Implementation PR #4](https://github.com/saharshpoddarorg/personal-digital-platform/pull/4): open for review, not merged.
+- [Planning PR #9](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/9): open for review, not merged.
+
+Use these review branches until merged; main does not yet contain this framework. The initial framework commits are implementation `fb2bb56` and planning `004cfba`; a follow-up documentation commit records this receipt. Verify live PR/commit state on resume. The original IntelliJ checkout remains untouched. No merge authorization has been given.
