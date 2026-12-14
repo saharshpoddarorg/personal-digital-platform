@@ -5,5 +5,8 @@ vault knowledge or reviewed learning material. The CLI reads only `samples/notes
 
 For this experiment, the first `# ` heading supplies the search title. Search is a
 case-insensitive substring match on that title, with a filename fallback if absent.
-Files are listed in path order; subdirectories are not searched. Recap headings
-are fixture content for a later step, not an approved product metadata format.
+Files are listed in path order; subdirectories are not searched. Only regular files are considered and symlinks are skipped.
+The first exact `## Recap` section ends at the next level-one or level-two
+heading or EOF. Blank outer lines are trimmed. Missing or empty sections yield
+a source pointer. This convention assumes simple fixtures without fenced heading
+examples. It does not define a vault format.

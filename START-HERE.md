@@ -6,7 +6,7 @@ This is the five-minute orientation. Read [RESUME.md](RESUME.md) next for dated 
 
 A Personal Digital Platform, starting with personal knowledge management and learning.
 We are learning software architecture by building small, understandable increments together.
-The current program is a deliberately small Java search experiment; it is not the whole product.
+The current program is a deliberately small Java recap experiment; it is not the whole product.
 
 ## Which repository is for what?
 
@@ -20,14 +20,14 @@ A separate canonical knowledge vault is accepted direction, but has not been cre
 
 ## What can I run today?
 
-The implemented path is `Application → RecapCli → NoteSearch → MarkdownNoteSearch`.
-Entering `strategy` lists two matching sample notes and their source paths. The program then ends.
-It does not yet select a note, offer another topic, or display a recap.
+Run `strategy` → `2` to see an authored recap and source. Try a different topic
+or a displayed reference instead of a number. The review branch flow is
+`Application → RecapCli → RecapWorkflow → MarkdownNoteSearch`. Only NON_AI runs.
 See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.
 
 ## Where are the ideas and decisions?
 
-The private planning [overview](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/codex/restart-framework/START-HERE.md)
+The private planning [overview](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md)
 routes to the existing 62-group capability inventory, requirements U01–U30, decisions 001–004,
 explorations, historical alternatives and questions O01–O17. These are preserved ideas with
 mixed evidence/status, not 62 approved implementation tasks. Access the planning repository;
