@@ -1,6 +1,157 @@
 # personal-digital-platform
 Personal Digital Platform — incremental development, starting with PKM and learning.
 
+## Build and run the search experiment
+
+One Gradle application project. [gradle.properties](gradle.properties) is the
+central version registry for its tools and dependencies. The wrapper pins Gradle;
+the Java toolchain selects the configured Java major version. A matching installed
+JDK is required; no JDK download resolver is configured.
+The wrapper downloads its checksum-verified distribution on first use. No external
+application dependencies or JUnit setup are included.
+
+From the repository root, with JAVA_HOME pointing to an installed JDK compatible
+with the configured Gradle version:
+
+```sh
+./gradlew --version
+./gradlew --no-daemon --console=plain classes
+./gradlew --no-daemon --console=plain run
+```
+
+Enter `strategy` when prompted. For a repeatable smoke run:
+
+```sh
+printf 'strategy\n' | ./gradlew --no-daemon --console=plain run
+```
+
+The 2026-11-14 verification used the existing SDKMAN Temurin 25.0.5 installation.
+If your shell selects another Java, this command-scoped prefix selects that
+installation without editing shell configuration (adjust for your own machine):
+
+```sh
+JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem" ./gradlew --version
+JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem" ./gradlew --no-daemon --console=plain classes
+JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem" ./gradlew --no-daemon --console=plain run
+```
+
+Verified on 2026-11-14: wrapper 9.8.2 on Temurin 25.0.5, successful compilation, and `strategy`
+returning both Strategy sample notes with source paths. These are build/smoke
+checks, not a JUnit test suite. Build outputs are under ignored `build/` and local
+Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git.
+
+This first step only searches titles; selection, Other/free-text clarification
+and recap display remain unfinished. Execution is non-AI and read-only over
+labelled [fixtures](samples/README.md). Feature work and iteration-1 design/code
+review are paused; JUnit and additional test development are deferred.
+
+## Change Java or Gradle versions
+
+Edit the root [gradle.properties](gradle.properties), then run on macOS/Linux:
+
+```sh
+./scripts/update-toolchain.sh
+```
+
+- `projectJavaVersion` selects the installed Java **major** version for the
+  application toolchain; it does not pin a vendor/patch or change shell Java.
+- `projectGradleVersion` selects an exact stable `major.minor.patch` release.
+- `projectGradleSha256` must be the SHA-256 for that release's **binary ZIP**,
+  obtained from [Gradle release checksums](https://gradle.org/release-checksums/).
+  Update the version and checksum together for an upgrade or downgrade.
+
+The build reads these three settings directly from this file. The script uses
+the existing `JAVA_HOME` (or Java on `PATH`) to bootstrap Gradle, validates the
+settings and locates the installed application JDK, regenerates the wrapper
+twice, verifies the running Gradle version and recompiles with `classes
+--rerun-tasks`. It does not run tests or the interactive CLI. It works from
+outside the repository too, when invoked by its path.
+
+No JDK is installed automatically. If needed, select an already-installed JDK
+with a command-scoped `JAVA_HOME` as shown above. Your bootstrap JDK must run
+both the old and target Gradle; the target Gradle must also support the requested
+Java toolchain and this build script. Arbitrary version combinations are not
+guaranteed. Check [Gradle compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
+before changing versions. The script can download the requested Gradle
+distribution; its configured checksum verifies a new download.
+
+The wrapper reads `gradle/wrapper/gradle-wrapper.properties` before the build
+starts, so editing `gradle.properties` alone does not switch Gradle. The update
+script generates that bootstrap configuration from your desired settings.
+Normal Java compilation also checks that the running Gradle and generated wrapper
+URL/checksum agree with the central settings. If they disagree, run the updater.
+Review generated changes to `gradlew`, `gradlew.bat` and `gradle/wrapper/`
+alongside `gradle.properties`. On failure, the script reports the failed phase
+and current tooling Git status; partial changes remain for inspection, with no
+automatic rollback, staging or commit. Correct the error and rerun. IntelliJ
+and global shell settings are not modified. Windows users can perform the same
+Gradle tasks with `gradlew.bat`; this helper script requires Bash.
+
+## Central version management convention
+
+Keep the chosen versions of active tools, libraries and test frameworks in
+`gradle.properties`. Build declarations consume those values; avoid repeating
+version literals in build scripts, helper scripts or current setup instructions.
+Historical verification records retain the versions that were actually checked.
+
+Java and Gradle are the current entries. When JUnit is authorized, add its version
+here and wire the test dependencies to that value. JUnit is still deferred.
+Maven is not used by this project; if it is introduced for a concrete need, add
+its version and a corresponding update/verification step then. A registry entry
+alone does not install or configure a tool. Do not add unused placeholder versions
+or a second version catalog with competing values.
+
+Generated bootstrap files such as the Gradle wrapper properties must contain
+resolved values because they are read before the build starts. They are generated
+outputs to review alongside changes to the central registry. The update script
+currently manages Java/Gradle only; future library version changes will be consumed
+by their build declarations and verified with the relevant build/test commands.
+
+## Import into IntelliJ
+
+1. Open this repository, then right-click `build.gradle` and choose **Link Gradle
+   Project**, or accept the **Load Gradle Project** notification.
+2. Under **Settings → Build, Execution, Deployment → Build Tools → Gradle**, use
+   the **Wrapper** distribution and an installed Gradle JVM compatible with the
+   configured Gradle version. Gradle user home may stay at `~/.gradle`.
+3. Let Gradle synchronization finish. Verify `src/main/java` is recognized as a
+   Java source root and `Application` has a runnable `main` method. The project SDK
+   should match `projectJavaVersion` in `gradle.properties`. Gradle may expose main/test source-set modules in the
+   IDE; these are not separate application/build projects.
+4. Use the terminal commands above for the interactive CLI. Its Gradle `run`
+   task forwards standard input and uses the repository as working directory.
+
+Project-local IntelliJ configuration remains ignored. Do not mark source roots
+manually after a successful Gradle import; the build defines them. See RESUME.md
+for the import verification status of the current checkout.
+After changing versions and running the updater, reload the Gradle project and
+recheck the project SDK and Gradle JVM. These IDE settings are local, not managed
+by the central version file or script.
+
+## Code organization
+
+One application and one Gradle project; no separate feature build modules or Java
+module descriptor. `src/main/java` is the Java source root, not a package name.
+Gradle defines source recognition for the IDE and command-line build.
+
+Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
+
+| Package | Responsibility |
+|---|---|
+| `knowledge.search` | Search contract, source-scoped note references and search failures; no filesystem types |
+| `storage.markdown` | Read sample Markdown files and implement the search contract |
+| `cli` | Handle terminal interaction through the search contract |
+
+Read `NoteSearch`, then `NoteReference`, `MarkdownNoteSearch` and `RecapCli`.
+`Application` in the root package supplies `public static void main(String[] args)`:
+it chooses the sample directory, constructs `MarkdownNoteSearch`, and calls
+`RecapCli.run` with that implementation. Gradle launches `Application`.
+A result separates its opaque selection reference from human-readable source
+information. The current adapter uses filenames for source-local references;
+these are not stable note IDs and must not be interpreted as paths by consumers.
+Reference resolution/read operations will be designed with the selection step.
+No empty learning/curation packages or universal shared module are introduced.
+
 ## Continue development
 
 Read [RESUME.md](RESUME.md) for the current checkpoint, next small increment and working agreements. A link to this repository is an invitation to read that checkpoint before continuing.
