@@ -5,7 +5,7 @@ Personal Digital Platform — incremental development, starting with PKM and lea
 
 Read [START-HERE.md](START-HERE.md), then [RESUME.md](RESUME.md) and the [iteration checklist](docs/iterations/iteration-001.md). The [continuity protocol](docs/continuity.md) records how to preserve useful discussions and decisions.
 
-## Build and run the search experiment
+## Build and run the recap experiment
 
 One Gradle application project. [gradle.properties](gradle.properties) is the
 central version registry for its tools and dependencies. The wrapper pins Gradle;
@@ -23,10 +23,10 @@ with the configured Gradle version:
 ./gradlew --no-daemon --console=plain run
 ```
 
-Enter `strategy` when prompted. For a repeatable smoke run:
+Enter `strategy`, then `2` for the general note. For a repeatable smoke run:
 
 ```sh
-printf 'strategy\n' | ./gradlew --no-daemon --console=plain run
+printf 'strategy\n2\n' | ./gradlew --no-daemon --console=plain run
 ```
 
 The 2026-11-14 verification used the existing SDKMAN Temurin 25.0.5 installation.
@@ -44,10 +44,15 @@ returning both Strategy sample notes with source paths. These are build/smoke
 checks, not a JUnit test suite. Build outputs are under ignored `build/` and local
 Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git.
 
-This first step only searches titles; selection, Other/free-text clarification
-and recap display remain unfinished. Execution is non-AI and read-only over
-labelled [fixtures](samples/README.md). Feature work and iteration-1 design/code
-review are paused; JUnit and additional test development are deferred.
+Enter another topic directly or choose `Other` and type a topic. A displayed
+`ref:strategy-pattern.md` also works directly. Numbers refer to the latest list.
+The CLI prints one existing recap and source or explains missing material.
+EOF ends input. Only the [sample fixtures](samples/README.md) are used.
+
+Execution defaults to `NON_AI`. To request it explicitly use
+`./gradlew run --args="--mode=NON_AI"`. The other recognized values,
+`BOUNDED_AI` and `AGENT_LED`, exit with an unsupported-mode error before reading
+notes. No automatic fallback. JUnit remains deferred.
 
 ## Change Java or Gradle versions
 
@@ -144,17 +149,15 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 |---|---|
 | `knowledge.search` | Search contract, source-scoped note references and search failures; no filesystem types |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
-| `cli` | Handle terminal interaction through the search contract |
+| `cli` | Interpret terminal input, retain the displayed choices and present results |
+| `recap` | Check execution mode and dispatch typed requests to search or read |
 
-Read `NoteSearch`, then `NoteReference`, `MarkdownNoteSearch` and `RecapCli`.
-`Application` in the root package supplies `public static void main(String[] args)`:
-it chooses the sample directory, constructs `MarkdownNoteSearch`, and calls
-`RecapCli.run` with that implementation. Gradle launches `Application`.
-A result separates its opaque selection reference from human-readable source
-information. The current adapter uses filenames for source-local references;
-these are not stable note IDs and must not be interpreted as paths by consumers.
-Reference resolution/read operations will be designed with the selection step.
-No empty learning/curation packages or universal shared module are introduced.
+Gradle launches `Application`. It supplies one Markdown adapter as both
+`NoteSearch` and `RecapWorkflow.Reader`. Follow `RecapCli` into `RecapWorkflow.prepare`.
+A query produces choices. A selection carries an opaque reference back to the
+adapter. Only the adapter knows that references currently match filenames.
+Display paths are never used to open notes. References are local to these fixtures
+and have no version or rename guarantees.
 
 ## Continue development
 
