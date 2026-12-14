@@ -5,5 +5,36 @@
 - Pair program through small changes: explain the behavior and relevant code before each meaningful change, run it where applicable, and discuss what was learned.
 - Respect the approval boundaries recorded in RESUME.md and planning: obtain authorization for implementation increments, tool installation and IntelliJ configuration. Within an agreed increment, proceed with routine reversible steps without repeatedly asking. Commits/pushes and merges require explicit authorization; use branches and PRs.
 - This repository is public. Keep private knowledge, credentials and private planning evidence out; link to authoritative records instead of copying their contents.
-- Update RESUME.md after meaningful outcomes and before handoffs, following its checkpoint-maintenance guidance.
 - Inspect applicable instructions, local changes and live Git state before acting. Never discard, reset or overwrite unrelated work.
+
+## Durable continuity agreement
+
+- Keep [RESUME.md](RESUME.md) current after meaningful discussions, decisions,
+  implementation steps and validation, and before pauses or handoffs. Capture
+  useful outcomes even when no code changes. Checkpoint edits are authorized as
+  part of ongoing work; existing commit/push/merge approval rules still apply.
+- Record the user's requirements, preferences, constraints and corrections;
+  decisions marked **accepted**, **provisional**, **proposed**, **deferred** or
+  **superseded**; important alternatives and why they were chosen or deferred;
+  unresolved questions, useful ideas and backlog candidates; what actually works,
+  what remains incomplete and validation results; current authorization boundaries;
+  branch, commit/PR status and staged, unstaged or untracked work; and the next
+  concrete step with any input needed from the user. Never promote suggestions
+  to agreements.
+- Keep RESUME.md concise, with current state and next actions first. Move detailed
+  rationale/history into appropriate durable records and link to them. Keep
+  private planning authoritative for requirements, ideas and design history;
+  keep this public repository public-safe. Do not duplicate the entire conversation
+  or discard useful rationale. Maintain one current RESUME.md, not one per session.
+- Reconcile outdated statements so current instructions are distinguishable from
+  history. Preserve superseded decisions and the reasons for superseding them.
+- On resume, read AGENTS.md, RESUME.md, README.md and relevant linked records, then
+  verify actual local/Git state, live remote state and relevant PRs. Record newer
+  instructions that exist only in the conversation. Surface conflicts and access
+  gaps rather than guessing; never overwrite unrelated work.
+- Before a handoff, report what was saved and where, what remains only local,
+  and any context that could not be persisted. Include a short ready-to-paste
+  resume message. Local records do not reach another checkout until explicitly
+  authorized publication or transfer; distinguish local state from GitHub state.
+- Do not claim automatic background saving or guaranteed preservation of every
+  chat sentence. Checkpoints preserve useful outcomes and pointers, not a transcript.
