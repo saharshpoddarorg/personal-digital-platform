@@ -1,0 +1,74 @@
+plugins {
+    id 'application'
+}
+
+// Read the checked-in file directly so user-home properties cannot override
+// the version choices used to generate the wrapper.
+def toolVersions = new Properties()
+file('gradle.properties').withInputStream { toolVersions.load(it) }
+def requiredVersion = { String key, String pattern ->
+    def value = toolVersions.getProperty(key)?.trim()
+    if (value == null || !(value ==~ pattern)) {
+        throw new GradleException("Invalid ${key} in gradle.properties: expected ${pattern}")
+    }
+    value
+}
+def javaVersion = requiredVersion('projectJavaVersion', '[1-9][0-9]?').toInteger()
+def wrapperVersion = requiredVersion('projectGradleVersion', '[1-9][0-9]*\\.[0-9]+\\.[0-9]+')
+def wrapperChecksum = requiredVersion('projectGradleSha256', '[a-f0-9]{64}')
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }
+}
+
+tasks.named('wrapper', Wrapper) {
+    gradleVersion = wrapperVersion
+    distributionType = Wrapper.DistributionType.BIN
+    distributionSha256Sum = wrapperChecksum
+}
+
+def projectCompiler = javaToolchains.compilerFor(java.toolchain)
+tasks.register('checkToolchain') {
+    group = 'build setup'
+    description = 'Validate version settings and locate the installed Java toolchain.'
+    doLast {
+        def metadata = projectCompiler.get().metadata
+        logger.lifecycle("Requested Gradle: ${wrapperVersion}; Java: ${javaVersion}")
+        logger.lifecycle("Build JVM: ${System.getProperty('java.version')}")
+        logger.lifecycle("Compiler: ${metadata.languageVersion} at ${metadata.installationPath}")
+    }
+}
+
+tasks.register('verifyToolchain') {
+    group = 'build setup'
+    description = 'Check that the running Gradle matches the requested version.'
+    dependsOn 'checkToolchain'
+    doLast {
+        if (GradleVersion.current().version != wrapperVersion) {
+            throw new GradleException("Running Gradle ${GradleVersion.current()}; expected ${wrapperVersion}. Run scripts/update-toolchain.sh.")
+        }
+        def wrapperProperties = new Properties()
+        file('gradle/wrapper/gradle-wrapper.properties').withInputStream { wrapperProperties.load(it) }
+        if (wrapperProperties.getProperty('distributionUrl') != "https://services.gradle.org/distributions/gradle-${wrapperVersion}-bin.zip"
+                || wrapperProperties.getProperty('distributionSha256Sum') != wrapperChecksum) {
+            throw new GradleException('Wrapper configuration differs from gradle.properties. Run scripts/update-toolchain.sh.')
+        }
+    }
+}
+
+// Keep normal compilation aligned with the central version registry, while
+// allowing the wrapper task itself to run with the previous Gradle version.
+tasks.named('compileJava') {
+    dependsOn 'verifyToolchain'
+}
+
+application {
+    mainClass = 'io.github.saharshpoddarorg.personaldigitalplatform.Application'
+}
+
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+    workingDir = projectDir
+}

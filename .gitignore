@@ -4,3 +4,8 @@
 
 # macOS metadata
 .DS_Store
+
+# Local Gradle cache and build outputs
+.gradle/
+build/
+out/
