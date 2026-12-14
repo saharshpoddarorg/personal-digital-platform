@@ -4,12 +4,13 @@ Updated: 2026-12-14 (Asia/Kolkata). Current handoff; older checkpoints are histo
 
 ## Current state and next step
 
-The local application searches sample Markdown titles, read-only and non-AI.
+The application searches sample Markdown titles, read-only and non-AI.
 `Application.main` wires `MarkdownNoteSearch` into `RecapCli.run(NoteSearch)`;
 Gradle launches `Application`. Selection and recap display are not implemented.
 Build/run instructions and package responsibilities are in [README.md](README.md).
 
-Next: review the completed startup separation together, then finish the pending
+Next: review [PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3)
+and the completed startup separation together, then finish the pending
 IntelliJ source-root, Application run-recognition and effective Gradle JVM/Wrapper
 checks. User input is needed before resuming paused feature work or JUnit setup.
 The publication request authorizes cohesive commits, a branch push and a PR,
@@ -24,7 +25,7 @@ discussion. Surface conflicts or access gaps; do not restart the historical audi
 
 - [Private planning handoff](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/RESUME.md): authoritative entry to requirements, ideas, decisions, explorations and open questions. Follow its relevant links; documentation merges do not approve proposals. Accessible earlier in this chat; the full linked corpus was not re-audited for this documentation-only update.
 - [Historical implementation checkpoints](docs/history/implementation-checkpoints.md): preserved build/setup evidence and superseded local state, with a supersession guide. Historical permissions and next actions are not current instructions.
-- Publication is in progress on `codex/iteration-1`; use its [working checkpoint](https://github.com/saharshpoddarorg/personal-digital-platform/blob/codex/iteration-1/RESUME.md) after push. Main remains older until the PR is approved and merged.
+- Published review branch: use its [working checkpoint](https://github.com/saharshpoddarorg/personal-digital-platform/blob/codex/iteration-1/RESUME.md). [PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3) targets main and is open, not merged. Main remains older until a separately authorized merge.
 
 ## Decisions, preferences and alternatives
 
@@ -79,17 +80,25 @@ Future publication outside this request still needs explicit authorization.
 Implementation increments, installations and IntelliJ configuration retain their
 recorded approval boundaries; features/JUnit remain paused.
 
-Publication is in progress on `codex/iteration-1`. Before these commits, local and
-remote HEAD were `45abc5f0e10688ed1ed1d298428fc7b14db65bcb`; remote refs were fetched
-on 2026-12-14 and the branch was not diverged. The PR will also include that earlier
-working-instructions commit, which is not yet on main. Planning was not changed.
+Published on `codex/iteration-1` on 2026-12-14:
 
-The prior staged/unstaged inventory is being published in cohesive groups:
-search application/fixtures, Gradle tooling/run documentation, and continuity
-agreement/current checkpoint/history. Existing staged versions of build settings
-and RecapCli were older than the reviewed working files; commits use the current
-working contents. No unrelated files are included. A final publication checkpoint
-will record the PR link and verified push/worktree state.
+- `07e2e96`: sample Markdown search application and fixtures.
+- `45792bc`: Gradle wrapper, central toolchain management and run documentation.
+- `a287c7a`: continuity agreement, concise checkpoint and historical record.
+- This final publication-checkpoint commit records the PR and handoff; use live
+  `git log`/remote state for its own commit ID.
+
+[PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3) is open
+against main; not merged. The first three commits were successfully pushed before
+PR creation. The PR also contains the earlier `45abc5f` working-instructions commit,
+which was already on the branch but not main. GitHub connector PR creation lacked
+integration permission; the installed GitHub CLI successfully created the PR.
+
+The working tree was clean after the first three commits. Previously staged,
+unstaged and untracked project work is now committed; this final checkpoint is the
+only follow-up edit and is being committed/pushed as part of the same authorized
+publication. No ignored IDE/cache/build files are included. Recheck live status on
+resume. Planning was not modified, and private planning PRs were not rechecked.
 
 ## Continuity gaps and ready-to-paste resume message
 
@@ -101,7 +110,7 @@ new outcomes are public-safe workflow and implementation records. Historical
 rationale remains linked, not discarded. Until merge, another chat should use
 the working branch checkpoint rather than the older main checkpoint.
 
-> Resume Personal Digital Platform from codex/iteration-1 and its working RESUME.md. Read AGENTS.md,
+> Resume Personal Digital Platform from PR #3, codex/iteration-1 and its working RESUME.md. Read AGENTS.md,
 > RESUME.md, README.md and relevant linked planning records; verify local/Git and
 > remote state without disturbing staged or unstaged work. Application now owns
 > public main; compilation and the strategy smoke run passed. Review that change
