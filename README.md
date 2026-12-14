@@ -1,6 +1,10 @@
 # personal-digital-platform
 Personal Digital Platform — incremental development, starting with PKM and learning.
 
+## Returning after a break
+
+Read [START-HERE.md](START-HERE.md), then [RESUME.md](RESUME.md) and the [iteration checklist](docs/iterations/iteration-001.md). The [continuity protocol](docs/continuity.md) records how to preserve useful discussions and decisions.
+
 ## Build and run the search experiment
 
 One Gradle application project. [gradle.properties](gradle.properties) is the
@@ -157,4 +161,3 @@ No empty learning/curation packages or universal shared module are introduced.
 Read [RESUME.md](RESUME.md) for the current checkpoint, next small increment and working agreements. A link to this repository is an invitation to read that checkpoint before continuing.
 
 The [planning repository](https://github.com/saharshpoddarorg/personal-digital-platform-planning) contains the authoritative requirements and design records (access required).
-
