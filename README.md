@@ -11,8 +11,11 @@ One Gradle application project. [gradle.properties](gradle.properties) is the
 central version registry for its tools and dependencies. The wrapper pins Gradle;
 the Java toolchain selects the configured Java major version. A matching installed
 JDK is required; no JDK download resolver is configured.
-The wrapper downloads its checksum-verified distribution on first use. No external
-application dependencies or JUnit setup are included.
+The wrapper downloads its checksum-verified distribution on first use. Gradle also
+downloads JetBrains Annotations from Maven Central on the first compilation.
+Once cached, the same build works offline. This compile-only dependency supplies
+`@NotNull` for Java contracts. The application has no runtime dependencies
+beyond the JDK. No nullness checker or JUnit setup is configured.
 
 From the repository root, with JAVA_HOME pointing to an installed JDK compatible
 with the configured Gradle version:
@@ -96,25 +99,43 @@ automatic rollback, staging or commit. Correct the error and rerun. IntelliJ
 and global shell settings are not modified. Windows users can perform the same
 Gradle tasks with `gradlew.bat`; this helper script requires Bash.
 
-## Central version management convention
+## Repository-wide dependency management
 
-Keep the chosen versions of active tools, libraries and test frameworks in
-`gradle.properties`. Build declarations consume those values; avoid repeating
-version literals in build scripts, helper scripts or current setup instructions.
-Historical verification records retain the versions that were actually checked.
+| File | Responsibility |
+|---|---|
+| [gradle.properties](gradle.properties) | Single source of version values for Java, Gradle and libraries |
+| [gradle/versions.gradle](gradle/versions.gradle) | Shared reader and validator for checked-in version values |
+| [settings.gradle](settings.gradle) | Dependency repositories and the shared Gradle `libs` catalog of library coordinates |
+| [build.gradle](build.gradle) | Toolchain, application wiring and the dependencies this project uses |
 
-Java and Gradle are the current entries. When JUnit is authorized, add its version
-here and wire the test dependencies to that value. JUnit is still deferred.
-Maven is not used by this project; if it is introduced for a concrete need, add
-its version and a corresponding update/verification step then. A registry entry
-alone does not install or configure a tool. Do not add unused placeholder versions
-or a second version catalog with competing values.
+The catalog reads library versions from the checked-in registry. Gradle exposes the
+same aliases to all projects in this build. Declare dependency repositories only
+in settings. Gradle rejects repositories declared by individual projects.
+Maven Central needs no local Maven installation.
 
-Generated bootstrap files such as the Gradle wrapper properties must contain
-resolved values because they are read before the build starts. They are generated
-outputs to review alongside changes to the central registry. The update script
-currently manages Java/Gradle only; future library version changes will be consumed
-by their build declarations and verified with the relevant build/test commands.
+### Add or update a library
+
+1. Put the version in the root registry. For JetBrains Annotations, edit
+   `jetbrainsAnnotationsVersion`. The current validator expects `major.minor.patch`.
+2. For a new library, register its alias, group and artifact once in the
+   `libs` block in settings and reference its registry key. Keep version literals
+   out of build scripts. Add entries only when a consumer needs them.
+3. Use the alias in the consuming project's `dependencies` block. Choose
+   `compileOnly` for compile-time tooling such as `libs.jetbrains.annotations`,
+   `implementation` for application libraries or `testImplementation` for
+   test libraries. A catalog entry alone adds nothing to a classpath.
+4. Compile and inspect the resolved dependencies. Run the affected examples
+   or tests. JUnit is still deferred.
+
+```sh
+./gradlew classes
+./gradlew dependencyInsight --dependency org.jetbrains:annotations --configuration compileClasspath
+./gradlew dependencies --configuration runtimeClasspath
+```
+
+Only Java or Gradle changes need the [toolchain updater](scripts/update-toolchain.sh).
+The generated wrapper configuration contains resolved bootstrap values.
+Historical verification records retain the versions actually checked.
 
 ## Import into IntelliJ
 

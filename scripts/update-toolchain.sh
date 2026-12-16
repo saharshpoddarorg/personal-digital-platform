@@ -19,7 +19,7 @@ report_result() {
         echo 'Files already generated are retained for review; no automatic rollback or commit.' >&2
     fi
     echo 'Current tooling file status (includes any pre-existing changes):'
-    git status --short -- gradle.properties build.gradle gradle/wrapper gradlew gradlew.bat scripts/update-toolchain.sh || true
+    git status --short -- gradle.properties settings.gradle build.gradle gradle/versions.gradle gradle/wrapper gradlew gradlew.bat scripts/update-toolchain.sh || true
 }
 trap report_result EXIT
 
