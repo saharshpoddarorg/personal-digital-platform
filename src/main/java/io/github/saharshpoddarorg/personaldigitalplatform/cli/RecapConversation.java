@@ -6,7 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
@@ -31,7 +31,7 @@ final class RecapConversation
     private final RecapInput input;
     private final RecapOutput output;
     private final RecapOptions options;
-    private final RecapSessions sessions = new RecapSessions();
+    private final RecapExploration exploration;
 
     RecapConversation(
         @NotNull RecapWorkflow workflow,
@@ -43,6 +43,7 @@ final class RecapConversation
         this.input = input;
         this.output = output;
         this.options = options;
+        this.exploration = new RecapExploration(workflow, output, options.mode());
     }
 
     @NotNull
@@ -53,121 +54,63 @@ final class RecapConversation
             output.showExplorationHelp();
         }
         while (true) {
-            var choices = options.explore() ? sessions.active().choices() : quickChoices;
-            var command = input.readCommand(output, options.explore(), choices);
-            if (command.isEmpty()) {
+            var next = nextRequest(quickChoices);
+            if (next.isEmpty()) {
                 return Outcome.COMPLETE;
             }
-            switch (command.get()) {
-                case Navigation.DONE -> {
-                    return Outcome.COMPLETE;
+            var request = next.get();
+            switch (workflow.prepare(request, options.mode())) {
+                case UnsupportedMode _ -> {
+                    return Outcome.UNSUPPORTED_MODE;
                 }
-                case Navigation.REFRESH -> refresh();
-                case Navigation.HISTORY -> output.showHistory(sessions.active().history());
-                case Navigation.SESSIONS -> output.showSessions(sessions);
-                case Navigation.NEW -> {
-                    sessions.start();
-                    output.showActiveSession(sessions);
+                case NoteNotFound _ -> output.showUnknownReference();
+                case SearchResults search -> {
+                    present(RecapView.of(request, search));
+                    if (!options.explore()) {
+                        quickChoices = search.matches();
+                    }
                 }
-                case SwitchSession(int number) -> switchSession(number);
-                case Navigation.BACK -> restore(sessions.active().back());
-                case Submit(var request) -> {
-                    var result = workflow.prepare(request, options.mode());
-                    switch (result) {
-                        case UnsupportedMode ignored -> {
-                            return Outcome.UNSUPPORTED_MODE;
-                        }
-                        case NoteNotFound ignored -> output.showUnknownReference();
-                        case SearchResults search -> {
-                            present(RecapView.of(request, search));
-                            if (!options.explore()) {
-                                quickChoices = search.matches();
-                            }
-                        }
-                        case NoteFound found -> {
-                            present(RecapView.of(request, found));
-                            if (!options.explore()) {
-                                return Outcome.COMPLETE;
-                            }
-                        }
+                case NoteFound found -> {
+                    present(RecapView.of(request, found));
+                    if (!options.explore()) {
+                        return Outcome.COMPLETE;
                     }
                 }
             }
         }
     }
 
-    private void switchSession(int number)
+    /** Handle navigation until the user submits a lookup or ends the conversation. */
+    @NotNull
+    private Optional<RecapRequest> nextRequest(@NotNull List<@NotNull NoteMatch> quickChoices) throws IOException
     {
-        if (!sessions.activate(number)) {
-            output.showInputError(RecapCommandSyntax.InputProblem.INVALID_SESSION);
-            return;
-        }
-        output.showActiveSession(sessions);
-        restore(sessions.active().current());
-    }
-
-    private void restore(@NotNull Optional<RecapView> snapshot)
-    {
-        snapshot.ifPresent(view -> {
-            output.showSnapshotNotice();
-            display(view);
-        });
-    }
-
-    private void refresh()
-    {
-        var current = sessions.active().current();
-        if (current.isEmpty()) {
-            output.showNothingToRefresh();
-            return;
-        }
-        // Only repeat deterministic, read-only operations in this experiment.
-        if (options.mode() != ExecutionMode.NON_AI) {
-            output.showRefreshUnavailable();
-            return;
-        }
-        var view = current.get();
-        try {
-            var result = workflow.prepare(view.request(), options.mode());
-            if (view.result().equals(result)) {
-                output.showUnchanged();
-                return;
-            }
-            switch (result) {
-                case NoteNotFound ignored -> {
-                    output.showUnknownReference();
-                    output.showRefreshUnavailable();
+        while (true) {
+            var choices = options.explore() ? exploration.choices() : quickChoices;
+            var command = input.readCommand(output, options.explore(), choices);
+            switch (command.orElse(Navigation.DONE)) {
+                case Navigation.DONE -> {
+                    return Optional.empty();
                 }
-                case UnsupportedMode ignored -> output.showRefreshUnavailable();
-                case SearchResults search -> showChange(RecapView.of(view.request(), search));
-                case NoteFound found -> showChange(RecapView.of(view.request(), found));
+                case Submit(var request) -> {
+                    return Optional.of(request);
+                }
+                case Navigation.NEW -> exploration.startSession();
+                case SwitchSession(int number) -> exploration.switchSession(number);
+                case Navigation.BACK -> exploration.back();
+                case Navigation.REFRESH -> exploration.refresh();
+                case Navigation.HISTORY -> exploration.showHistory();
+                case Navigation.SESSIONS -> exploration.showSessions();
             }
         }
-        catch (NoteAccessFailure failure) {
-            output.showAccessFailure(failure);
-            output.showRefreshUnavailable();
-        }
-    }
-
-    private void showChange(@NotNull RecapView view)
-    {
-        output.showChanged();
-        present(view);
     }
 
     private void present(@NotNull RecapView view)
     {
         if (options.explore()) {
-            sessions.active().visit(view);
+            exploration.visit(view);
         }
-        display(view);
-    }
-
-    private void display(@NotNull RecapView view)
-    {
-        switch (view) {
-            case RecapView.Search search -> output.showNumberedChoices(search.result());
-            case RecapView.Note note -> output.showRecapWithSource(note.result().note());
+        else {
+            output.showView(view);
         }
     }
 }

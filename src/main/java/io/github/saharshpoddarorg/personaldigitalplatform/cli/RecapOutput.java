@@ -2,9 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;
@@ -118,14 +116,9 @@ final class RecapOutput
         out.println(messages.unknownReference());
     }
 
-    void showNumberedChoices(@NotNull SearchResults results)
+    void showView(@NotNull RecapView view)
     {
-        out.println(resultFormatter.formatNumberedChoices(results));
-    }
-
-    void showRecapWithSource(@NotNull RecapNote note)
-    {
-        out.println(resultFormatter.formatRecapWithSource(note));
+        out.println(resultFormatter.format(view));
     }
 
     void showInputReadFailure()

@@ -1,0 +1,124 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Coordinates exploration commands. Only a new or changed view adds a visit. */
+final class RecapExploration
+{
+
+    private final RecapSessions sessions = new RecapSessions();
+    private final RecapWorkflow workflow;
+    private final RecapOutput output;
+    private final ExecutionMode mode;
+
+    RecapExploration(@NotNull RecapWorkflow workflow, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    {
+        this.workflow = workflow;
+        this.output = output;
+        this.mode = mode;
+    }
+
+    @NotNull
+    List<@NotNull NoteMatch> choices()
+    {
+        return sessions.active().choices();
+    }
+
+    void visit(@NotNull RecapView view)
+    {
+        sessions.active().visit(view);
+        output.showView(view);
+    }
+
+    void startSession()
+    {
+        sessions.start();
+        output.showActiveSession(sessions);
+    }
+
+    void switchSession(int number)
+    {
+        if (!sessions.activate(number)) {
+            output.showInputError(RecapCommandSyntax.InputProblem.INVALID_SESSION);
+            return;
+        }
+        output.showActiveSession(sessions);
+        restore(sessions.active().current());
+    }
+
+    void back()
+    {
+        restore(sessions.active().back());
+    }
+
+    void showHistory()
+    {
+        output.showHistory(sessions.active().history());
+    }
+
+    void showSessions()
+    {
+        output.showSessions(sessions);
+    }
+
+    private void restore(@NotNull Optional<RecapView> snapshot)
+    {
+        snapshot.ifPresent(view -> {
+            output.showSnapshotNotice();
+            output.showView(view);
+        });
+    }
+
+    void refresh()
+    {
+        var current = sessions.active().current();
+        if (current.isEmpty()) {
+            output.showNothingToRefresh();
+            return;
+        }
+        // Only repeat deterministic, read-only operations in this experiment.
+        if (mode != ExecutionMode.NON_AI) {
+            output.showRefreshUnavailable();
+            return;
+        }
+        var view = current.get();
+        try {
+            applyRefresh(view, workflow.prepare(view.request(), mode));
+        }
+        catch (NoteAccessFailure failure) {
+            output.showAccessFailure(failure);
+            output.showRefreshUnavailable();
+        }
+    }
+
+    private void applyRefresh(@NotNull RecapView view, @NotNull RecapResult result)
+    {
+        if (view.result().equals(result)) {
+            output.showUnchanged();
+            return;
+        }
+        switch (result) {
+            case NoteNotFound _ -> {
+                output.showUnknownReference();
+                output.showRefreshUnavailable();
+            }
+            case UnsupportedMode _ -> output.showRefreshUnavailable();
+            case SearchResults _, NoteFound _ -> {
+                output.showChanged();
+                visit(RecapView.of(view.request(), result));
+            }
+        }
+    }
+}
