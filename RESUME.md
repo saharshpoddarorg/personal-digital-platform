@@ -4,6 +4,11 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-16 · Iteration 002 · Independent explorations
 
+#19 and planning #13 merged. Follow [current work](docs/work/current.md) on
+`codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
+
+### Prior switching checkpoint
+
 Implementation #18 and planning #12 merged. Follow [current work](docs/work/current.md)
 and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
 The [switching demonstration](README.md#switch-between-explorations) passed on

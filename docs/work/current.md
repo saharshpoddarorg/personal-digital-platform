@@ -1,5 +1,14 @@
 # Development checkpoint
 
+2026-12-16 · Active branch `codex/recap-refresh` from #19 (079d26b).
+Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.md).
+
+- [x] Record the changed-source scenario before coding.
+- [ ] Add explicit refresh and distinguish restored snapshots from fresh reads.
+- [ ] Check changed, missing, unreadable and unchanged sources and restored numbering.
+
+## Earlier switching trial
+
 2026-12-16 · `codex/exploration-restart` from 4f6937e. Planning #12 merged at c4e8a0c.
 [Session record](../sessions/2026-12-16-switching.md) · Personal review deferred.
 
