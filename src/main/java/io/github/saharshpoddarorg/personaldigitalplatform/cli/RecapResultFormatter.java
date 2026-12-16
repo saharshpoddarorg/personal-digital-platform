@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.Reca
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
 import java.util.StringJoiner;
 
 /** Renders workflow results as terminal text without writing to a stream. */
@@ -32,7 +33,8 @@ final class RecapResultFormatter
     private String formatChoice(int number, @NotNull NoteMatch match)
     {
         String reference = RecapCommandSyntax.formatReference(match.reference());
-        return "%d. %s [%s] %s".formatted(number, match.title(), match.sourceDescription(), reference);
+        // Match the ASCII digits accepted by the command parser in every locale.
+        return String.format(Locale.ROOT, "%d. %s [%s] %s", number, match.title(), match.sourceDescription(), reference);
     }
 
     /**

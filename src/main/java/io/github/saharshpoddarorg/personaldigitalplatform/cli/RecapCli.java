@@ -9,6 +9,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.Scanner;
 
 public final class RecapCli
@@ -24,7 +25,7 @@ public final class RecapCli
         this.output = output;
     }
 
-    /** Returns 0 on completion, 1 on storage failure, or 2 for invalid arguments or an unavailable mode. */
+    /** Returns 0 on completion, 1 on input or storage failure, or 2 for invalid arguments or an unavailable mode. */
     public static int run(@NotNull RecapWorkflow workflow, @NotNull String @NotNull [] args)
     {
         var cli = new RecapCli(workflow, new Scanner(System.in), new RecapOutput(System.out, System.err));
@@ -45,6 +46,9 @@ public final class RecapCli
         }
         try {
             return runConversation(mode);
+        } catch (IOException failure) {
+            output.showInputReadFailure();
+            return 1;
         } catch (NoteAccessFailure failure) {
             output.showAccessFailure(failure);
             return 1;
@@ -57,7 +61,7 @@ public final class RecapCli
         return 2;
     }
 
-    private int runConversation(@NotNull ExecutionMode mode) throws NoteAccessFailure
+    private int runConversation(@NotNull ExecutionMode mode) throws IOException, NoteAccessFailure
     {
         var conversation = new RecapInput(input);
         while (true) {

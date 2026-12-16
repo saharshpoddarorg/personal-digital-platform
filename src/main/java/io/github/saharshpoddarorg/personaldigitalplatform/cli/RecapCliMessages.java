@@ -82,6 +82,12 @@ final class RecapCliMessages
     }
 
     @NotNull
+    String inputReadError()
+    {
+        return "Technical failure: Could not read terminal input.";
+    }
+
+    @NotNull
     String accessError(@NotNull NoteAccessFailure failure)
     {
         String message = switch (failure.operation()) {

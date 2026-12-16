@@ -79,6 +79,11 @@ final class RecapOutput
         out.println(resultFormatter.formatRecapWithSource(note));
     }
 
+    void showInputReadFailure()
+    {
+        err.println(messages.inputReadError());
+    }
+
     void showAccessFailure(@NotNull NoteAccessFailure failure)
     {
         err.println(messages.accessError(failure));

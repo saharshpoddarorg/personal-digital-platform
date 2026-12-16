@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -27,7 +28,7 @@ final class RecapInput
 
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<RecapRequest> readRequest(@NotNull RecapOutput output)
+    Optional<RecapRequest> readRequest(@NotNull RecapOutput output) throws IOException
     {
         while (true) {
             if (displayedMatches.isEmpty()) {
@@ -55,8 +56,14 @@ final class RecapInput
     }
 
     @NotNull
-    private Optional<String> readLine()
+    private Optional<String> readLine() throws IOException
     {
-        return input.hasNextLine() ? Optional.of(input.nextLine().strip()) : Optional.empty();
+        // Scanner can return a partial last line when its underlying reader fails.
+        boolean hasLine = input.hasNextLine();
+        IOException failure = input.ioException();
+        if (failure != null) {
+            throw failure;
+        }
+        return hasLine ? Optional.of(input.nextLine()) : Optional.empty();
     }
 }
