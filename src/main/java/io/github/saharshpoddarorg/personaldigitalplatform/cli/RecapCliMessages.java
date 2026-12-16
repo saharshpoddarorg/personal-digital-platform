@@ -52,7 +52,10 @@ final class RecapCliMessages
     {
         return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token()
                 + " returns, " + RecapCommandSyntax.Navigation.HISTORY.token()
-                + " lists visits, " + RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+                + " lists visits, " + RecapCommandSyntax.Navigation.NEW.token()
+                + " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token()
+                + " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, "
+                + RecapCommandSyntax.Navigation.DONE.token() + " exits.";
     }
 
     @NotNull
@@ -79,6 +82,8 @@ final class RecapCliMessages
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
+            case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
+                    + RecapCommandSyntax.Navigation.SESSIONS.token() + ".";
             case INVALID_NUMBER -> "Choose a listed number or enter another topic.";
         };
     }

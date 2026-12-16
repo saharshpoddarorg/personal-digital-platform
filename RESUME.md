@@ -1,10 +1,14 @@
 # Resume Personal Digital Platform
 
+In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+
 ## 2026-12-16 · Iteration 002 · Independent explorations
 
 Implementation #18 and planning #12 merged. Follow [current work](docs/work/current.md)
 and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
-Personal review deferred until after this step.
+The [switching demonstration](README.md#switch-between-explorations) passed on
+`codex/exploration-restart` alongside 33 automated cases. Review later.
+Next exercise a changed source while a session is suspended, before disk storage.
 
 ## Merged navigation baseline
 
@@ -81,4 +85,4 @@ Check the branch, local edits and remote state first. IDE launch verification
 and personal review of the reference syntax remain open. Follow the [continuity protocol](docs/continuity.md).
 The [earlier checkpoints](docs/history/implementation-checkpoints.md) retain historical rationale.
 
-> Read AGENTS.md, RESUME.md and docs/work/current.md. Verify local and remote state. Resume the first unfinished authorized action, then review the nested Strategy example with me.
+> Resume

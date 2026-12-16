@@ -36,6 +36,23 @@ final class RecapOutput
         visits.forEach(visit -> out.println("  " + visit));
     }
 
+    void showActiveSession(@NotNull RecapSessions sessions)
+    {
+        out.println("Active session " + sessions.activeNumber() + " of " + sessions.count()
+                + ".");
+    }
+
+    void showSessions(@NotNull RecapSessions sessions)
+    {
+        out.println("Sessions:");
+        int number = 1;
+        for (var focus : sessions.focuses()) {
+            String marker = number == sessions.activeNumber() ? "* " : "  ";
+            out.println(marker + number + ". " + focus.orElse("Topic prompt"));
+            number++;
+        }
+    }
+
     void showUsage()
     {
         err.println(messages.usage());

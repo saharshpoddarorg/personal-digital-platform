@@ -4,8 +4,10 @@
 [Session record](../sessions/2026-12-16-switching.md) · Personal review deferred.
 
 - [x] Record the switching scenario, alternatives and checkpoint routine.
-- [ ] Implement independent sessions in exploration mode.
-- [ ] Verify restoration, isolation, invalid inputs and one-shot lookup.
+- [x] Implement independent sessions in exploration mode.
+- [x] First offline build passed all 33 tests.
+- [x] Verified switching, isolation, invalid inputs and one-shot lookup. All 33 tests passed without skips.
+- [x] Added the one-word Resume route in both repositories. Check live PRs for this branch.
 - [ ] Review both demonstrations together later.
 
 ## Merged #18 baseline

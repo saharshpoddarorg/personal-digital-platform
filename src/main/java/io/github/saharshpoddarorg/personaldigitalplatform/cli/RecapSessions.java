@@ -1,0 +1,57 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** One CLI invocation. Session numbers are stable until the process exits. */
+final class RecapSessions
+{
+
+    private final List<RecapNavigation> sessions = new ArrayList<>();
+    private int activeNumber;
+
+    RecapSessions()
+    {
+        start();
+    }
+
+    void start()
+    {
+        sessions.add(new RecapNavigation());
+        activeNumber = sessions.size();
+    }
+
+    boolean activate(int number)
+    {
+        if (number < 1 || number > sessions.size()) {
+            return false;
+        }
+        activeNumber = number;
+        return true;
+    }
+
+    @NotNull
+    RecapNavigation active()
+    {
+        return sessions.get(activeNumber - 1);
+    }
+
+    int activeNumber()
+    {
+        return activeNumber;
+    }
+
+    @NotNull
+    List<Optional<String>> focuses()
+    {
+        return sessions.stream().map(RecapNavigation::focus).toList();
+    }
+
+    int count()
+    {
+        return sessions.size();
+    }
+}

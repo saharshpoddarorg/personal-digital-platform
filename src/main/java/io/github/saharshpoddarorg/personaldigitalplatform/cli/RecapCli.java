@@ -74,7 +74,7 @@ public final class RecapCli
     private int runConversation(@NotNull ExecutionMode mode, boolean explore) throws IOException, NoteAccessFailure
     {
         var conversation = new RecapInput(input);
-        var navigation = new RecapNavigation();
+        var sessions = new RecapSessions();
         if (explore) {
             output.showExplorationHelp();
         }
@@ -87,10 +87,25 @@ public final class RecapCli
                 case Navigation.DONE -> {
                     return SUCCESS;
                 }
-                case Navigation.HISTORY -> output.showHistory(navigation.history());
+                case Navigation.HISTORY -> output.showHistory(sessions.active().history());
+                case Navigation.SESSIONS -> output.showSessions(sessions);
+                case Navigation.NEW -> {
+                    sessions.start();
+                    conversation.rememberDisplayedChoices(List.of());
+                    output.showActiveSession(sessions);
+                }
+                case RecapCommandSyntax.SwitchSession(int number) -> {
+                    if (!sessions.activate(number)) {
+                        output.showInputError(RecapCommandSyntax.InputProblem.INVALID_SESSION);
+                        continue;
+                    }
+                    output.showActiveSession(sessions);
+                    conversation.rememberDisplayedChoices(List.of());
+                    sessions.active().current().ifPresent(view -> display(view, conversation));
+                }
                 case Navigation.BACK -> {
                     conversation.rememberDisplayedChoices(List.of());
-                    navigation.back().ifPresent(previous -> display(previous, conversation));
+                    sessions.active().back().ifPresent(previous -> display(previous, conversation));
                 }
                 case Submit(var request) -> {
                     var result = workflow.prepare(request, mode);
@@ -103,7 +118,7 @@ public final class RecapCli
                     }
                     display(result, conversation);
                     if (explore) {
-                        navigation.visit(request, result);
+                        sessions.active().visit(request, result);
                     }
                     else if (result instanceof NoteFound) {
                         return SUCCESS;
