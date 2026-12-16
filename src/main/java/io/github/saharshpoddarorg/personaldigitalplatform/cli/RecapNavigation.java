@@ -1,10 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapResult;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
@@ -16,50 +12,61 @@ import java.util.Optional;
 final class RecapNavigation
 {
 
-    private record View(@NotNull RecapResult result, @NotNull String label)
+    /** Retain the subject of each visit without holding the full snapshot after Back. */
+    record Visit(@NotNull Kind kind, @NotNull String subject)
     {
+        enum Kind
+        {
+            SEARCH,
+            NOTE
+        }
+
+        @NotNull
+        private static Visit from(@NotNull RecapView view)
+        {
+            return switch (view) {
+                case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic());
+                case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title());
+            };
+        }
     }
 
-    private final ArrayDeque<View> path = new ArrayDeque<>();
-    private final List<String> visits = new ArrayList<>();
+    private final ArrayDeque<RecapView> path = new ArrayDeque<>();
+    private final List<Visit> visits = new ArrayList<>();
 
-    void visit(@NotNull RecapRequest request, @NotNull RecapResult result)
+    void visit(@NotNull RecapView view)
     {
-        String label;
-        if (result instanceof SearchResults && request instanceof SearchNotes query) {
-            label = "Search: " + query.topic();
-        }
-        else if (result instanceof NoteFound found) {
-            label = "Note: " + found.note().title();
-        }
-        else {
-            throw new IllegalArgumentException("Expected a search result or a found note");
-        }
-        visits.add(label);
-        path.push(new View(result, label));
+        path.push(view);
+        visits.add(Visit.from(view));
     }
 
     @NotNull
-    Optional<RecapResult> back()
+    Optional<RecapView> back()
     {
         path.poll();
         return current();
     }
 
     @NotNull
-    Optional<RecapResult> current()
+    Optional<RecapView> current()
     {
-        return Optional.ofNullable(path.peek()).map(View::result);
+        return Optional.ofNullable(path.peek());
     }
 
     @NotNull
-    Optional<String> focus()
+    List<@NotNull NoteMatch> choices()
     {
-        return Optional.ofNullable(path.peek()).map(View::label);
+        return path.peek() instanceof RecapView.Search search ? search.result().matches() : List.of();
     }
 
     @NotNull
-    List<String> history()
+    Optional<Visit> focus()
+    {
+        return current().map(Visit::from);
+    }
+
+    @NotNull
+    List<@NotNull Visit> history()
     {
         return List.copyOf(visits);
     }

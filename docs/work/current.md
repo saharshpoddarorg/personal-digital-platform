@@ -1,5 +1,30 @@
 # Development checkpoint
 
+2026-12-16 · Active branch `codex/recap-refresh` from #19 (079d26b).
+Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.md).
+
+- [x] Record the changed-source scenario before coding.
+- [x] Add explicit refresh and distinguish restored snapshots from fresh reads.
+- [x] Verified changed, missing, unreadable and unchanged sources and restored numbering. All 36 tests passed.
+- [x] Published [implementation #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20) and [planning #14](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/14).
+- [x] Reconcile all four local CLI edits with the refresh draft. See the
+  [helper review](../sessions/2026-12-16-utility-review.md).
+- [x] All 43 tests passed before extraction, including seven new parser cases.
+- [x] The post-extraction build passed 43 tests with zero skips. CLI selection, switch, refresh and Back passed.
+- [x] Verified a changed temporary file across a switch and Back. See the
+  [helper conventions](../java-conventions.md#where-helpers-belong).
+- [x] [Class review](../sessions/2026-12-16-class-review.md) at `d1a401c`. Planning #14 merged. Implementation #20 remains a draft.
+- [x] Apply the approved one-line Other rule and portable terminal assertions.
+- [x] Extract the conversation, typed views and session formatter. All 67 tests passed locally.
+- [x] Exported the committed code at `a6d70df`. All 67 tests passed with normal and simulated CRLF output. Four CLI checks passed.
+- [x] [Single responsibility review](../sessions/2026-12-16-class-review.md#single-responsibility-review) at `31281ec`. All 74 tests passed twice and 30 command transcripts matched `39a5aef`.
+- [x] [NoteReference review](../sessions/2026-12-16-class-review.md#final-local-change-review) at `404f763`. All 80 tests passed with normal and simulated CRLF output.
+- [x] Removed the redundant null check at `101d244` and reran both suites. All 80 tests passed twice.
+- [ ] Review draft #20 before a separate merge decision.
+- [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
+
+## Earlier switching trial
+
 2026-12-16 · `codex/exploration-restart` from 4f6937e. Planning #12 merged at c4e8a0c.
 [Session record](../sessions/2026-12-16-switching.md) · Personal review deferred.
 
@@ -8,7 +33,7 @@
 - [x] First offline build passed all 33 tests.
 - [x] Verified switching, isolation, invalid inputs and one-shot lookup. All 33 tests passed without skips.
 - [x] Added the one-word Resume route in both repositories. Verify [implementation #19](https://github.com/saharshpoddarorg/personal-digital-platform/pull/19) and [planning #13](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/13) before continuing.
-- [ ] Next test a changed note across a switch. Compare restored output with a fresh selection.
+- [x] Changed-source follow-up above supersedes this trial.
 - [ ] Review both demonstrations together later.
 
 ## Merged #18 baseline

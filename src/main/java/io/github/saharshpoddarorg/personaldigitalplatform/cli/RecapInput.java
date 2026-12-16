@@ -14,30 +14,22 @@ final class RecapInput
 {
 
     private final Scanner input;
-    private List<@NotNull NoteMatch> displayedMatches = List.of();
 
     RecapInput(@NotNull Scanner input)
     {
         this.input = input;
     }
 
-    void rememberDisplayedChoices(@NotNull List<@NotNull NoteMatch> matches)
-    {
-        displayedMatches = matches;
-    }
-
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore) throws IOException
+    Optional<Command> readCommand(
+        @NotNull RecapOutput output,
+        boolean explore,
+        @NotNull List<@NotNull NoteMatch> displayedMatches) throws IOException
     {
         while (true) {
-            var line = promptAndReadCommand(output);
-            if (line.isEmpty()) {
-                return Optional.empty();
-            }
-
             try {
-                return Optional.of(RecapCommandSyntax.parseCommand(line.get(), displayedMatches, explore));
+                return readOnce(output, explore, displayedMatches);
             }
             catch (RecapCommandSyntax.InvalidInput invalid) {
                 output.showInputError(invalid.problem());
@@ -46,23 +38,29 @@ final class RecapInput
     }
 
     @NotNull
-    private Optional<String> promptAndReadCommand(@NotNull RecapOutput output) throws IOException
+    private Optional<Command> readOnce(
+        @NotNull RecapOutput output,
+        boolean explore,
+        @NotNull List<@NotNull NoteMatch> choices) throws IOException, RecapCommandSyntax.InvalidInput
     {
-        if (displayedMatches.isEmpty()) {
+        if (choices.isEmpty()) {
             output.promptForTopic();
         }
         else {
             output.promptForSelection();
         }
-        var line = readLine();
-        if (line.isEmpty() || !RecapCommandSyntax.requestsAnotherTopic(line.get())) {
-            return line;
-        }
 
-        // After Other, even a number starts a new search.
-        displayedMatches = List.of();
-        output.promptForOtherTopic();
-        return readLine();
+        var line = readLine();
+        if (line.isPresent() && RecapCommandSyntax.requestsAnotherTopic(line.get())) {
+            // Only this line treats a number as a topic.
+            output.promptForOtherTopic();
+            line = readLine();
+            choices = List.of();
+        }
+        if (line.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(RecapCommandSyntax.parseCommand(line.get(), choices, explore));
     }
 
     @NotNull

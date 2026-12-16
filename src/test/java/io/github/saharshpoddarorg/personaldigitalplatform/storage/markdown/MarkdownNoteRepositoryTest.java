@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -11,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,6 +20,21 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class MarkdownNoteRepositoryTest
 {
+
+    @Test
+    void searchOrdersTopLevelFilesByPathAndLookupStaysWithinTheListing(@TempDir Path directory)
+            throws IOException, NoteAccessFailure
+    {
+        Files.writeString(directory.resolve("b.md"), "# Topic A");
+        Files.writeString(directory.resolve("a.md"), "# Topic B");
+        var nested = Files.createDirectory(directory.resolve("folder.md"));
+        Files.writeString(nested.resolve("nested.md"), "# Topic C");
+        var repository = new MarkdownNoteRepository(directory);
+
+        var titles = repository.find(" TOPIC ").stream().map(NoteMatch::title).toList();
+        assertEquals(List.of("Topic B", "Topic A"), titles);
+        assertEquals(Optional.empty(), repository.read(new NoteReference("folder.md/nested.md")));
+    }
 
     @Test
     void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory)

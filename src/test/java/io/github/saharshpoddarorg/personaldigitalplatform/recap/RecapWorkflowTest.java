@@ -4,18 +4,53 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 class RecapWorkflowTest
 {
+
+    @Test
+    void displayedMatchesAreAnImmutableSnapshotOfTheSearchResponse() throws NoteAccessFailure
+    {
+        var match = new NoteSearch.NoteMatch(new NoteReference("one.md"), "One", "one.md");
+        var response = new ArrayList<>(List.of(match));
+        var workflow = new RecapWorkflow(topic -> response, reference -> Optional.empty());
+
+        var result = workflow.prepare(new RecapWorkflow.SearchNotes("one"), ExecutionMode.NON_AI);
+        var snapshot = assertInstanceOf(RecapWorkflow.SearchResults.class, result);
+        response.clear();
+        assertEquals(List.of(match), snapshot.matches());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.matches().clear());
+    }
+
+    @Test
+    void aNoteWithoutARecapIsDistinctFromAMissingReference() throws NoteAccessFailure
+    {
+        var known = new NoteReference("one.md");
+        var missing = new NoteReference("missing.md");
+        var note = new RecapReader.RecapNote("One", "one.md", Optional.empty());
+        var workflow = new RecapWorkflow(topic -> List.of(),
+                reference -> known.equals(reference) ? Optional.of(note) : Optional.empty());
+
+        assertEquals(new RecapWorkflow.NoteFound(note),
+                workflow.prepare(new RecapWorkflow.SelectNote(known), ExecutionMode.NON_AI));
+        assertEquals(new RecapWorkflow.NoteNotFound(missing),
+                workflow.prepare(new RecapWorkflow.SelectNote(missing), ExecutionMode.NON_AI));
+    }
 
     @ParameterizedTest
     @EnumSource(value = ExecutionMode.class, names = {"BOUNDED_AI", "AGENT_LED"})

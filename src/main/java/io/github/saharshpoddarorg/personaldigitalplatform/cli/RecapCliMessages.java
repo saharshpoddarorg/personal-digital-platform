@@ -18,7 +18,7 @@ final class RecapCliMessages
     @NotNull
     String usage()
     {
-        return "Usage: [" + RecapCommandSyntax.EXPLORE + "] [" + RecapCommandSyntax.MODE_PREFIX
+        return "Usage: [" + RecapOptions.EXPLORE + "] [" + RecapOptions.MODE_PREFIX
                 + formatModes(EnumSet.allOf(ExecutionMode.class), "|") + "]";
     }
 
@@ -50,12 +50,51 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token()
-                + " returns, " + RecapCommandSyntax.Navigation.HISTORY.token()
-                + " lists visits, " + RecapCommandSyntax.Navigation.NEW.token()
-                + " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token()
-                + " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, "
-                + RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token() +
+                " returns, " + RecapCommandSyntax.Navigation.REFRESH.token() +
+                " checks the current view, " + RecapCommandSyntax.Navigation.HISTORY.token() +
+                " lists visits, " + RecapCommandSyntax.Navigation.NEW.token() +
+                " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token() +
+                " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
+                RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+    }
+
+    @NotNull
+    String snapshotNotice()
+    {
+        return "Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
+                + " to check the source.";
+    }
+
+    @NotNull
+    String nothingToRefresh()
+    {
+        return "Open a note or search first.";
+    }
+
+    @NotNull
+    String unchanged()
+    {
+        return "No change to the displayed result.";
+    }
+
+    @NotNull
+    String changed()
+    {
+        return "Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
+                + " to compare with the previous view.";
+    }
+
+    @NotNull
+    String refreshUnavailable()
+    {
+        return "Could not refresh. Keeping the previous snapshot.";
+    }
+
+    @NotNull
+    String activeSession(int number, int count)
+    {
+        return "Active session " + number + " of " + count + ".";
     }
 
     @NotNull

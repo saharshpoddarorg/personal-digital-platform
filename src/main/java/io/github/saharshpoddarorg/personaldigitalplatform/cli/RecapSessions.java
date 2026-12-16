@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ final class RecapSessions
     }
 
     @NotNull
-    List<Optional<String>> focuses()
+    List<@NotNull Optional<Visit>> focuses()
     {
         return sessions.stream().map(RecapNavigation::focus).toList();
     }

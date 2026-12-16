@@ -28,6 +28,25 @@ class RecapConversationTest
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/history", "/sessions", "/refresh", "/switch 0", "ref:missing.md", ""})
+    void otherOverridesOnlyOneLineOfInput(String line) throws IOException
+    {
+        Path note = Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
+        String transcript = runSuccessfully("strategy\nOther\n" + line + "\n1\n/done\n", "--explore");
+        assertTrue(transcript.contains("Source: " + note), transcript);
+    }
+
+    @Test
+    void otherStillSearchesForANumericTopic() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nWrong selection");
+        Path numeric = Files.writeString(directory.resolve("b.md"), "# Chapter 1");
+        String transcript = runSuccessfully("strategy\nOther\n1\n1\n");
+        assertTrue(transcript.contains("Source: " + numeric), transcript);
+        assertFalse(transcript.contains("Wrong selection"));
+    }
+
     @Test
     void switchesBetweenThreeIndependentPathsWithoutAddingVisits() throws IOException
     {
@@ -38,9 +57,11 @@ class RecapConversationTest
                         + "/switch 2\n/back\n/sessions\n1\n/switch 3\n/back\n/history\n/done\n", "--explore");
 
         assertEquals(2, transcript.lines().filter(line -> line.contains("No visits yet.")).count());
-        assertTrue(transcript.contains("1. Search: strategy\n  2. Note: Memory\n* 3. Topic prompt"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(),
+                "1. Search: strategy", "  2. Note: Memory", "* 3. Topic prompt")));
         assertTrue(transcript.contains("* 2. Search: memory"));
-        assertTrue(transcript.contains("Visit history:\n  Search: strategy\n  Note: Strategy\nTopic"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(),
+                "Visit history:", "  Search: strategy", "  Note: Strategy", "Topic")));
         assertEquals(List.of("Beta", "Alpha", "Beta", "Beta"),
                 transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
     }

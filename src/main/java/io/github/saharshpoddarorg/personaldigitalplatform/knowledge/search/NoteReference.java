@@ -10,9 +10,12 @@ import org.jetbrains.annotations.NotNull;
 public record NoteReference(@NotNull String value)
 {
 
+    /**
+     * @throws IllegalArgumentException if the value is empty or contains only whitespace
+     */
     public NoteReference
     {
-        if (value == null || value.isBlank()) {
+        if (value.isBlank()) {
             throw new IllegalArgumentException("NoteReference requires a non-blank value.");
         }
     }

@@ -1,0 +1,50 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.StringJoiner;
+
+/** Formats the return path's current focus separately from chronological visits. */
+final class RecapSessionFormatter
+{
+
+    @NotNull
+    String formatHistory(@NotNull List<@NotNull Visit> visits)
+    {
+        if (visits.isEmpty()) {
+            return "No visits yet.";
+        }
+        var lines = new StringJoiner(System.lineSeparator());
+        lines.add("Visit history:");
+        for (var visit : visits) {
+            lines.add("  " + label(visit));
+        }
+        return lines.toString();
+    }
+
+    @NotNull
+    String formatSessions(@NotNull RecapSessions sessions)
+    {
+        var lines = new StringJoiner(System.lineSeparator());
+        lines.add("Sessions:");
+        int number = 1;
+        for (var focus : sessions.focuses()) {
+            String marker = number == sessions.activeNumber() ? "* " : "  ";
+            String title = focus.map(RecapSessionFormatter::label).orElse("Topic prompt");
+            lines.add(marker + number + ". " + title);
+            number++;
+        }
+        return lines.toString();
+    }
+
+    @NotNull
+    private static String label(@NotNull Visit visit)
+    {
+        return switch (visit.kind()) {
+            case SEARCH -> "Search: " + visit.subject();
+            case NOTE -> "Note: " + visit.subject();
+        };
+    }
+}

@@ -51,12 +51,15 @@ Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git
 
 Enter another topic directly or choose `Other` and type a topic. A displayed
 `ref:strategy-pattern.md` also works directly. Numbers refer to the latest list.
+`Other` treats a number on the next line as a topic. In exploration, entering
+a navigation command on that line consumes the override. For example,
+`strategy` → `Other` → `/history` → `2` still opens the second Strategy result.
 The CLI prints one existing recap and source or explains missing material.
 Numbers use ASCII digits in every locale. Copy references exactly. Every
 character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
-EOF ends input successfully. A failed read reports a technical error on stderr
+EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
 and exits with status 1. Only the [sample fixtures](samples/README.md) are used.
 
 Execution defaults to `NON_AI`. To request it explicitly use
@@ -110,6 +113,20 @@ Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
 before exiting to return to Memory. Each `/new` starts with no choices or visits.
 Session numbers last until `/done` or end of input, when all sessions end.
 
+### Compare with a changed source
+
+In `--explore`, open a note, enter `/new`, then `/switch 1`. The restored
+snapshot is the screen you left. Use `/refresh` to read the selected reference
+or repeat the displayed search. If the result changed, `/back` restores the
+previous view and its numbering. The numbers on each screen resolve the
+references shown there. To see a revised recap body, refresh the open note.
+Search compares only the ordered matches.
+
+An unchanged result adds no visit. A missing reference or failed refresh
+leaves the snapshot available for retry. Access errors also go to stderr.
+This recoverable check lets the conversation continue. No background checks
+run. A snapshot cannot prove that the file is still available or unchanged.
+
 ### Check CLI selection and input failures
 
 Run the JUnit Jupiter suite from the repository root. The first run downloads
@@ -120,6 +137,8 @@ test dependencies from Maven Central. Gradle also runs the suite during
 ./gradlew test
 ```
 
+[RecapOptionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptionsTest.java)
+checks startup defaults, argument order and invalid flags.
 [RecapSelectionTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSelectionTest.java)
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
@@ -129,6 +148,12 @@ uses temporary Markdown files to check selection, changing topics, missing mater
 unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
+[RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
+and [RecapSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionsTest.java)
+check state restoration and independent sessions.
+[MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
+covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
+checks directory boundaries, ordering, suffixes and blocked file inspection.
 Open `build/reports/tests/test/index.html` for the test report.
 
 ## Check and update dependencies
@@ -298,13 +323,18 @@ For a CLI change, start with the responsibility you need to change.
 
 | Class | Responsibility |
 |---|---|
-| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Coordinate workflow calls and exit statuses |
-| [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and remember displayed choices |
+| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
+| [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
+| [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
+| [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
+| [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
 | [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
-| [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Keep a return stack and visit history for one exploration |
-| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse modes and requests, and render selectable references |
-| [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, usage and diagnostics |
-| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Format numbered choices in selection order and show recaps with their source |
+| [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
+| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse interactive commands and requests, and render selectable references |
+| [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
+| [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format the session list and chronological history |
+| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
 | [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
@@ -313,12 +343,15 @@ handles file access and lookup. Java callers that previously constructed
 and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by this rename.
 
 Gradle launches `Application`. It supplies one Markdown adapter as both
-`NoteSearch` and `RecapReader`. Follow `RecapCli` into `RecapWorkflow.prepare`.
+`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapConversation` to `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or
 more matches. `SelectNote` passes an opaque reference to the adapter and yields
 `NoteFound` or `NoteNotFound`. A found note may have no authored recap.
 Only the adapter knows that references currently match filenames.
+For Java callers, `new NoteReference(null)` now throws `NullPointerException`.
+Blank strings still raise `IllegalArgumentException`. Nonblank values retain
+all whitespace. See [NoteReferenceTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteReferenceTest.java).
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.
 

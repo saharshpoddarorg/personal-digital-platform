@@ -4,11 +4,24 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-16 · Iteration 002 · Independent explorations
 
+#19 and planning #13 merged. Follow [current work](docs/work/current.md) on
+`codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
+[Draft #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
+includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
+The [class review](docs/sessions/2026-12-16-class-review.md) covers typed views,
+the one-line Other rule and separate startup, lookup and exploration responsibilities.
+[NoteReference validation](docs/sessions/2026-12-16-class-review.md#final-local-change-review)
+uses `isBlank()` directly at `101d244`. All 80 tests passed with normal and
+simulated CRLF output. Review draft #20 before merging. Interrupted drafts
+remain the next discussion.
+
+### Prior switching checkpoint
+
 Implementation #18 and planning #12 merged. Follow [current work](docs/work/current.md)
 and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
 The [switching demonstration](README.md#switch-between-explorations) passed on
 `codex/exploration-restart` alongside 33 automated cases. Review later.
-Next exercise a changed source while a session is suspended, before disk storage.
+The refresh experiment above follows this switching trial.
 
 ## Merged navigation baseline
 

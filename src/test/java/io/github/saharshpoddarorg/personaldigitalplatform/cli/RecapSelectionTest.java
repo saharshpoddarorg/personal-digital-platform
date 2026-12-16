@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import org.junit.jupiter.api.Test;
@@ -25,13 +26,53 @@ class RecapSelectionTest
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
 
     @Test
+    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandSyntax.InvalidInput
+    {
+        var expected = new SelectNote(matches.getFirst().reference());
+        assertEquals(new RecapCommandSyntax.Submit(expected),
+                RecapCommandSyntax.parseCommand("+1", matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/switch +1", "/switch ١"})
+    void sessionNumbersRequireUnsignedAsciiDigits(String line)
+    {
+        var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
+                () -> RecapCommandSyntax.parseCommand(line, matches, true));
+        assertEquals(RecapCommandSyntax.InputProblem.INVALID_SESSION, error.problem());
+    }
+
+    @Test
+    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandSyntax.InvalidInput
+    {
+        assertEquals(new RecapCommandSyntax.SwitchSession(1),
+                RecapCommandSyntax.parseCommand("  /switch\t 001  ", matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/switch 1", "/refresh"})
+    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandSyntax.InvalidInput
+    {
+        assertEquals(new RecapCommandSyntax.Submit(new SearchNotes(line)),
+                RecapCommandSyntax.parseCommand(line, matches, false));
+    }
+
+    @Test
+    void explorationPreservesBothEndsOfAReference() throws RecapCommandSyntax.InvalidInput
+    {
+        var expected = new SelectNote(new NoteReference(" note.md "));
+        assertEquals(new RecapCommandSyntax.Submit(expected),
+                RecapCommandSyntax.parseCommand("  ref: note.md ", matches, true));
+    }
+
+    @Test
     void copiedReferencePreservesLeadingSpace() throws RecapCommandSyntax.InvalidInput
     {
         String row = displayedChoices().getFirst();
         assertTrue(row.endsWith("ref: note.md"), row);
         String reference = row.substring(row.indexOf("ref:"));
-        assertEquals(new SelectNote(matches.getFirst().reference()),
-                RecapCommandSyntax.parseRequest(reference, matches));
+        assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getFirst().reference())),
+                RecapCommandSyntax.parseCommand(reference, matches, false));
     }
 
     @Test
@@ -44,8 +85,8 @@ class RecapSelectionTest
             String row = displayedChoices().getLast();
             assertTrue(row.startsWith("2. "), row);
             String number = row.substring(0, row.indexOf('.'));
-            assertEquals(new SelectNote(matches.getLast().reference()),
-                    RecapCommandSyntax.parseRequest(number, matches));
+            assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getLast().reference())),
+                    RecapCommandSyntax.parseCommand(number, matches, false));
         }
         finally {
             Locale.setDefault(Locale.Category.FORMAT, previous);
@@ -57,13 +98,14 @@ class RecapSelectionTest
     void rejectsBlankReferences(String command)
     {
         var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
-                () -> RecapCommandSyntax.parseRequest(command, matches));
+                () -> RecapCommandSyntax.parseCommand(command, matches, false));
         assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()
     {
         var formatter = new RecapResultFormatter();
-        return formatter.formatNumberedChoices(new SearchResults(matches)).lines().toList();
+        var view = new RecapView.Search(new SearchNotes("note"), new SearchResults(matches));
+        return formatter.format(view).lines().toList();
     }
 }

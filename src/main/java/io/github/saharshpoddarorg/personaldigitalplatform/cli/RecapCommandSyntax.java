@@ -2,25 +2,25 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** The command language shared by terminal input, prompts and displayed references. */
 final class RecapCommandSyntax
 {
 
-    static final String EXPLORE = "--explore";
-    static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
+    static final String SWITCH = "/switch";
 
     private static final String OTHER_COMMAND = "Other";
+
+    private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\s+");
+    private static final Pattern SESSION_NUMBER = Pattern.compile("[0-9]+");
     private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
 
     private RecapCommandSyntax()
@@ -32,34 +32,6 @@ final class RecapCommandSyntax
         return line.strip().equalsIgnoreCase(OTHER_COMMAND);
     }
 
-    record Options(@NotNull ExecutionMode mode, boolean explore)
-    {
-    }
-
-    @NotNull
-    static Optional<Options> parseOptions(@NotNull String @NotNull [] args)
-    {
-        boolean explore = false;
-        ExecutionMode selected = null;
-        for (String arg : args) {
-            if (arg.equals(EXPLORE) && !explore) {
-                explore = true;
-            }
-            else if (arg.startsWith(MODE_PREFIX) && selected == null) {
-                try {
-                    selected = ExecutionMode.valueOf(arg.substring(MODE_PREFIX.length()));
-                }
-                catch (IllegalArgumentException invalidMode) {
-                    return Optional.empty();
-                }
-            }
-            else {
-                return Optional.empty();
-            }
-        }
-        return Optional.of(new Options(selected == null ? ExecutionMode.NON_AI : selected, explore));
-    }
-
     sealed interface Command permits Submit, Navigation, SwitchSession
     {
     }
@@ -68,15 +40,19 @@ final class RecapCommandSyntax
     {
     }
 
-    static final String SWITCH = "/switch";
-
     record SwitchSession(int number) implements Command
     {
     }
 
     enum Navigation implements Command
     {
-        BACK("/back"), HISTORY("/history"), NEW("/new"), SESSIONS("/sessions"), DONE("/done");
+
+        REFRESH("/refresh"),
+        BACK("/back"),
+        HISTORY("/history"),
+        NEW("/new"),
+        SESSIONS("/sessions"),
+        DONE("/done");
 
         private final String token;
 
@@ -96,26 +72,37 @@ final class RecapCommandSyntax
     static Command parseCommand(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
             throws InvalidInput
     {
-        if (explore) {
-            String[] parts = line.strip().split("\\s+", 2);
-            if (SWITCH.equals(parts[0])) {
-                if (parts.length == 2 && parts[1].matches("[0-9]+")) {
-                    try {
-                        return new SwitchSession(Integer.parseInt(parts[1]));
-                    }
-                    catch (NumberFormatException overflow) {
-                        throw new InvalidInput(InputProblem.INVALID_SESSION);
-                    }
-                }
-                throw new InvalidInput(InputProblem.INVALID_SESSION);
-            }
-            for (Navigation command : Navigation.values()) {
-                if (command.token().equals(line.strip())) {
-                    return command;
-                }
+        if (!explore) {
+            return new Submit(parseRequest(line, matches));
+        }
+
+        String command = line.strip();
+        String[] parts = COMMAND_SEPARATOR.split(command, 2);
+        if (SWITCH.equals(parts[0])) {
+            return parseSwitchSession(parts);
+        }
+        for (Navigation navigation : Navigation.values()) {
+            if (navigation.token().equals(command)) {
+                return navigation;
             }
         }
+
+        // Pass the original line so a reference keeps its trailing whitespace.
         return new Submit(parseRequest(line, matches));
+    }
+
+    @NotNull
+    private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
+            throw new InvalidInput(InputProblem.INVALID_SESSION);
+        }
+        try {
+            return new SwitchSession(Integer.parseInt(parts[1]));
+        }
+        catch (NumberFormatException overflow) {
+            throw new InvalidInput(InputProblem.INVALID_SESSION);
+        }
     }
 
     enum InputProblem
@@ -153,8 +140,9 @@ final class RecapCommandSyntax
 
     /** Parse a raw input line. Only numbered selections depend on the current choices. */
     @NotNull
-    static RecapRequest parseRequest(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
-            throws InvalidInput
+    private static RecapRequest parseRequest(
+        @NotNull String line,
+        @NotNull List<@NotNull NoteMatch> displayedMatches) throws InvalidInput
     {
         String command = line.stripLeading();
         if (command.startsWith(REFERENCE_PREFIX)) {

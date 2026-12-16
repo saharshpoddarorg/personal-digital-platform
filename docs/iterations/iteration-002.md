@@ -4,6 +4,12 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Changed-source follow-up
+
+[Refresh the active view](../../README.md#compare-with-a-changed-source).
+[Evidence](../sessions/2026-12-16-refresh.md) covers note edits and reordered choices.
+Review this alongside switching before deciding how to store interrupted work.
+
 ## Session switching follow-up
 
 [Switch sessions](../../README.md#switch-between-explorations) and compare the
