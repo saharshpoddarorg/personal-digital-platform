@@ -7,10 +7,13 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] Add explicit refresh and distinguish restored snapshots from fresh reads.
 - [x] Verified changed, missing, unreadable and unchanged sources and restored numbering. All 36 tests passed.
 - [x] Published [implementation #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20) and [planning #14](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/14).
-- [ ] Recheck the separate IntelliJ checkout before switching branches. At handoff
-  it had local edits to RecapCommandSyntax and RecapCliMessages on
-  `codex/exploration-restart` overlapping the command list and help. Preserve
-  the parser refactor. Those edits are outside the tested PR.
+- [x] Reconcile all four local CLI edits with the refresh draft. See the
+  [helper review](../sessions/2026-12-16-utility-review.md).
+- [x] All 43 tests passed before extraction, including seven new parser cases.
+- [x] The post-extraction build passed 43 tests with zero skips. CLI selection, switch, refresh and Back passed.
+- [x] Verified a changed temporary file across a switch and Back. See the
+  [helper conventions](../java-conventions.md#where-helpers-belong).
+- [ ] Review draft #20 and planning #14. Merge requires separate approval.
 - [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 
 ## Earlier switching trial

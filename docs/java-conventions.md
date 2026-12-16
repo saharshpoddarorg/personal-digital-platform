@@ -47,6 +47,26 @@ Ask what supplies the behavior and the data.
   Avoid global mutable dependencies and passing an entire object to a static
   helper just to reach its fields.
 
+## Where helpers belong
+
+Use the JDK directly when it already expresses the operation. For example,
+`String.isBlank()` needs no wrapper or extra dependency. Name a private
+helper when several steps express one rule. Keep its constants with it.
+
+- In `RecapCommandSyntax`, `parseSwitchSession` checks the argument and
+  converts it to an integer. `RecapSessions.activate` knows which sessions
+  exist. Keep those checks separate.
+- Name patterns for their role. A displayed choice accepts `+1`, while
+  `/switch +1` is invalid. A shared `isNumeric` would hide that difference.
+  Strip navigation text once and pass the original line to reference parsing.
+- Extract a focused class when multiple callers need the same rule or a
+  responsibility can evolve independently. For example, a Markdown reader
+  could own decoding if additional consumers need that policy. Today the
+  repository owns file access and `MarkdownNote` interprets the content.
+- Prefer a name that explains the responsibility, such as `RecapCommandSyntax`.
+  Avoid catch-all containers such as `RegexUtils`, `StringUtils` and
+  `MarkdownFileUtils`. Similar syntax alone does not imply shared behavior.
+
 ## Constants and contracts
 
 - Name stable rules with `static final` and uppercase words separated by

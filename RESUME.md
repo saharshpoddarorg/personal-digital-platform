@@ -6,8 +6,11 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 #19 and planning #13 merged. Follow [current work](docs/work/current.md) on
 `codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
-All 36 tests passed. [Refresh](README.md#compare-with-a-changed-source)
-preserves the original screen for comparison. Next model interrupted drafts.
+[Draft #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
+includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
+All 43 tests passed before and after extraction. The [refresh walkthrough](README.md#compare-with-a-changed-source)
+confirmed that Back preserves the original screen for comparison. Review the
+draft before merging. Next model interrupted drafts without selecting storage.
 
 ### Prior switching checkpoint
 
