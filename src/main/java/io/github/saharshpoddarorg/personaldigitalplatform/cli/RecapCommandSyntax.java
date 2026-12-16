@@ -21,7 +21,7 @@ final class RecapCommandSyntax
 
     static boolean requestsAnotherTopic(@NotNull String line)
     {
-        return line.equalsIgnoreCase("other");
+        return line.strip().equalsIgnoreCase("other");
     }
 
     @NotNull
@@ -67,23 +67,27 @@ final class RecapCommandSyntax
             @NotNull List<@NotNull NoteMatch> displayedMatches
     ) throws InvalidInput
     {
-        if (line.isBlank()) {
+        String command = line.stripLeading();
+        if (command.startsWith(REFERENCE_PREFIX)) {
+            return selectionByReference(command);
+        }
+
+        String topic = command.stripTrailing();
+        if (topic.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (line.startsWith(REFERENCE_PREFIX)) {
-            return selectionByReference(line);
+        if (!displayedMatches.isEmpty() && topic.matches("[+-]?[0-9]+")) {
+            return selectionByNumber(topic, displayedMatches);
         }
-        if (!displayedMatches.isEmpty() && line.matches("[+-]?[0-9]+")) {
-            return selectionByNumber(line, displayedMatches);
-        }
-        return new SearchNotes(line);
+        return new SearchNotes(topic);
     }
 
     @NotNull
     private static SelectNote selectionByReference(@NotNull String line) throws InvalidInput
     {
-        String value = line.substring(REFERENCE_PREFIX.length()).strip();
-        if (value.isEmpty()) {
+        // Whitespace after the prefix belongs to the opaque reference.
+        String value = line.substring(REFERENCE_PREFIX.length());
+        if (value.isBlank()) {
             throw new InvalidInput(InputProblem.BLANK_REFERENCE);
         }
         return new SelectNote(new NoteReference(value));

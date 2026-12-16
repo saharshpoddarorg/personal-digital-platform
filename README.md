@@ -50,7 +50,12 @@ Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git
 Enter another topic directly or choose `Other` and type a topic. A displayed
 `ref:strategy-pattern.md` also works directly. Numbers refer to the latest list.
 The CLI prints one existing recap and source or explains missing material.
-EOF ends input. Only the [sample fixtures](samples/README.md) are used.
+Numbers use ASCII digits in every locale. Copy references exactly. Every
+character after `ref:` belongs to the identifier, including spaces. A blank
+identifier is invalid. Topics still ignore surrounding whitespace.
+
+EOF ends input successfully. A failed read reports a technical error on stderr
+and exits with status 1. Only the [sample fixtures](samples/README.md) are used.
 
 Execution defaults to `NON_AI`. To request it explicitly use
 `./gradlew run --args="--mode=NON_AI"`. The other recognized values,
@@ -58,6 +63,20 @@ Execution defaults to `NON_AI`. To request it explicitly use
 notes. No automatic fallback. `RecapWorkflow.availableModes()` reports the modes
 with an execution implementation. The CLI calls `workflow.supports(mode)` before prompting
 and uses the available modes in its error message. JUnit remains deferred.
+
+### Check CLI selection and input failures
+
+Run these standalone checks from the repository root with the project JDK.
+They cover copied references, numbered selection under an Arabic locale,
+clean EOF and failed reads before and during a command.
+
+```sh
+./gradlew classes
+javac -cp build/classes/java/main -d build/cli-checks scripts/RecapCliChecks.java
+java -cp build/classes/java/main:build/cli-checks io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCliChecks
+```
+
+On Windows, use `gradlew.bat` and separate classpath entries with `;`.
 
 ## Change Java or Gradle versions
 
