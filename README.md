@@ -349,6 +349,9 @@ The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 more matches. `SelectNote` passes an opaque reference to the adapter and yields
 `NoteFound` or `NoteNotFound`. A found note may have no authored recap.
 Only the adapter knows that references currently match filenames.
+For Java callers, `new NoteReference(null)` now throws `NullPointerException`.
+Blank strings still raise `IllegalArgumentException`. Nonblank values retain
+all whitespace. See [NoteReferenceTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteReferenceTest.java).
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.
 

@@ -8,14 +8,12 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 `codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
 [Draft #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
 includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
-The earlier parser extraction passed 43 tests. The [refresh walkthrough](README.md#compare-with-a-changed-source)
-confirmed that Back preserves the original screen for comparison.
-[Class review and implementation](docs/sessions/2026-12-16-class-review.md)
-cover the one-line Other rule, typed views, session formatting and portable tests.
-The [single responsibility review](docs/sessions/2026-12-16-class-review.md#single-responsibility-review)
-separated options, input retries, ordinary lookup and exploration. All 74 tests
-passed with normal and simulated CRLF output. Thirty CLI comparisons matched.
-Review draft #20 before merging. Interrupted drafts remain the next discussion. A separate local NoteReference null-check edit is outside #20.
+The [class review](docs/sessions/2026-12-16-class-review.md) covers typed views,
+the one-line Other rule and separate startup, lookup and exploration responsibilities.
+[NoteReference validation](docs/sessions/2026-12-16-class-review.md#final-local-change-review)
+now distinguishes null from blank input. All 80 tests passed with normal and
+simulated CRLF output. Review draft #20 before merging. Interrupted drafts
+remain the next discussion.
 
 ### Prior switching checkpoint
 

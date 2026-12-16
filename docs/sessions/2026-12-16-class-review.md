@@ -131,3 +131,16 @@ invocations with a clean export of `39a5aef`. Exit status, stdout and stderr
 matched byte for byte across startup, quick lookup, invalid input, Other,
 session switching, Back, history and refresh. The separate local NoteReference
 edit was excluded. Review the updated draft before any merge.
+
+## Final local change review
+
+The user requested review, cohesive commits and a PR update for all remaining
+local work. This supersedes the exclusion of the NoteReference edit above.
+The local change removed the null branch from the blank check. Make its
+NullPointerException explicit using Objects.requireNonNull, consistent with
+SelectNote. Preserve IllegalArgumentException for blank text and preserve
+nonblank references exactly. The compile-only annotation does not enforce
+this at runtime. No project-wide validation change or merge is implied.
+
+At `404f763` the offline build passed all 80 tests with no skips. A blank CLI reference produced a retry and the next valid reference opened the Strategy recap. All 80 cases passed again with CRLF simulated on the test JVM.
+This completes the local change review. Review #20 before a separate merge decision.
