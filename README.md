@@ -202,6 +202,27 @@ Only the adapter knows that references currently match filenames.
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.
 
+## Call the sample workflow from Java
+
+From the repository working directory, call `Application.createSampleWorkflow()`
+to use the same fixtures without prompts or terminal output. In a method that
+handles or declares `NoteAccessFailure`, use the nested types from `RecapWorkflow`.
+
+```java
+var workflow = Application.createSampleWorkflow();
+var mode = RecapWorkflow.ExecutionMode.NON_AI;
+var result = workflow.prepare(new RecapWorkflow.SearchNotes("strategy"), mode);
+```
+
+When `result` is a `RecapWorkflow.SearchResults`, present its matches to the
+caller. Pass the chosen match's `reference()` to `new RecapWorkflow.SelectNote(...)`.
+A direct caller supplies a topic or a reference explicitly. CLI tokens such as
+`Other`, `2` and `ref:` have no special meaning inside a search topic.
+
+An AI interpreter could propose a typed request for the same deterministic
+operation. The calling application chooses the allowed execution mode separately.
+Only NON_AI runs today. No AI interpreter or remote endpoint is included.
+
 ## Continue development
 
 Read [RESUME.md](RESUME.md) for the current checkpoint, next small increment and working agreements. A link to this repository is an invitation to read that checkpoint before continuing.
