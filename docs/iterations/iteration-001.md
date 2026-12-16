@@ -15,14 +15,14 @@ Sample fixtures are not a canonical vault. This experiment does not choose the p
 |---|---|---|
 | Search sample titles | Implemented and merged | `strategy` returns two notes; title matching ignores case and trims whitespace |
 | Explain no matches vs invalid input vs technical failure | Implemented | Empty results, blank-input message and NoteAccessFailure paths exist; historic temporary checks passed |
-| Separate startup from terminal interaction | Implemented and merged | Application wires the Markdown adapter into RecapWorkflow. The adapter is named MarkdownNoteRepository |
+| Separate startup from terminal interaction | Implemented and merged | Application.createSampleWorkflow() wires the Markdown adapter into RecapWorkflow. The adapter is named MarkdownNoteRepository |
 | Reproducible local build/run | Implemented and merged | Wrapper, version registry, toolchain checks and update helper; recorded smoke checks passed |
 | Verify IDE source recognition/JVM/Application launch | Pending verification | Check current IntelliJ state; no duplicate modules needed merely to satisfy this checklist |
 | Choose a numbered result | Merged, checked | Resolve the selected source-scoped reference; do not parse a display path |
 | Other/free-text alternative | Merged, checked | Re-search another topic; do not force a numbered suggestion |
 | Exact-reference validation | Merged, provisional ref: syntax | Validate an explicit reference; neither clarification route creates a note |
 | Show authored recap and source | Merged, checked | Preserve authored content; missing material gets an explanation, never silent generation |
-| Automated JUnit suite | Implemented and verified | [CLI regression tests](../../README.md#check-cli-selection-and-input-failures) cover selection and input termination |
+| Automated JUnit suite | Implemented and verified | [CLI regression tests](../../README.md#check-cli-selection-and-input-failures) cover selection, input termination, conversation retries, read errors and unavailable modes. [Validation](../sessions/2026-12-16-sync.md) |
 
 ## Acceptance examples for the completed slice
 
@@ -58,7 +58,9 @@ Source: [RecapWorkflow](../../src/main/java/io/github/saharshpoddarorg/personald
 
 Demonstrate the program first, then explain wiring → interaction → search/storage.
 Review the increment together; do not require disconnected class-by-class approvals.
-2026-12-14 publication checks: offline Gradle classes/run freshly compiled and returned both Strategy matches using Temurin 25.0.5. No JUnit tests ran. See [history](../history/implementation-checkpoints.md).
+2026-12-16 checks: eight merged tests and nine additional cases passed in the [offline build](../sessions/2026-12-16-sync.md).
+
+Historical 2026-12-14 publication checks: offline Gradle classes/run freshly compiled and returned both Strategy matches using Temurin 25.0.5. No JUnit tests ran. See [history](../history/implementation-checkpoints.md).
 
 Planning traceability (private, access required): U03/U05/U24–U28, K10, L04, E06;
 Decision 004; unresolved O12–O15. The requirement register carries detailed meaning.

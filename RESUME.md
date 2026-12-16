@@ -12,10 +12,14 @@ This supersedes the [earlier review instructions](docs/sessions/2026-12-14-resta
 [Implementation #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5)
 and [planning #10](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/10)
 are merged. [#6 Shared Gradle setup](https://github.com/saharshpoddarorg/personal-digital-platform/pull/6) merged at `f1c1444`.
-The user authorized merging #7–#13 before personal review. This supersedes
-the earlier pause on draft #8. Verified #7–#12 merged to main through
-`3e5526c`. This checkpoint ships with the final PR, #13. On main, the next
-step is personal review. Further implementation or merges need approval.
+Verified #7–#13 merged through [#13](https://github.com/saharshpoddarorg/personal-digital-platform/pull/13)
+at `8bc6514`. The IntelliJ checkout had the same HEAD. The old
+`codex/iteration-1-tests` setup plan is superseded. No JUnit installation is needed.
+
+[Follow-up validation](docs/sessions/2026-12-16-sync.md) on `codex/iteration-1-sync`
+adds nine regression cases. All 17 passed locally. Check the
+[review status](https://github.com/saharshpoddarorg/personal-digital-platform/pulls?q=is%3Apr+head%3Acodex%2Fiteration-1-sync)
+before assuming the extra cases are on main. Personal review remains pending.
 
 ## Review guide
 
@@ -47,8 +51,7 @@ covers the wrapper upgrade and Mockito interface mocks.
 
 **Accepted** — JUnit Jupiter replaces the standalone CLI runner. This
 supersedes the JUnit deferral. Run [the tests](README.md#check-cli-selection-and-input-failures)
-with `./gradlew test`. All eight cases passed in both the test task and the
-offline build. The shared catalog uses the JUnit BOM. Production runtime
+with `./gradlew test`. The eight cases in #13 passed the offline build. The shared catalog uses the JUnit BOM. Production runtime
 dependencies remain empty. AI integration and IDE verification remain deferred.
 Only NON_AI runs. BOUNDED_AI and AGENT_LED remain unavailable.
 
@@ -65,7 +68,7 @@ and [Java example](README.md#call-the-sample-workflow-from-java).
 
 ## Next action
 
-Review the combined changes with the user. Verify the latest GitHub state
+Review the combined changes and the new conversation and mode tests with the user. Verify the latest GitHub state
 and local edits first. The provisional reference syntax and linked Strategy
 example remain open questions. Iteration 001 remains active.
 
@@ -73,4 +76,4 @@ Follow the [continuity protocol](docs/continuity.md) and
 [private idea map](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md).
 The older [checkpoints](docs/history/implementation-checkpoints.md) preserve earlier decisions.
 
-> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Check GitHub and local changes, then walk me through the integrated diff for #7–#13 before making further changes.
+> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Check GitHub and local changes, then walk me through the integrated diff for #7–#13 and the follow-up tests. Keep the separate formatting change intact.

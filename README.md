@@ -78,6 +78,11 @@ test dependencies from Maven Central. Gradle also runs the suite during
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
+[RecapConversationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversationTest.java)
+uses temporary Markdown files to check selection, changing topics, missing material,
+unknown references and read failures. RecapCliTest and
+[RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
+also verify that unavailable modes cannot trigger note access from either entry point.
 Open `build/reports/tests/test/index.html` for the test report.
 
 ## Check and update dependencies
