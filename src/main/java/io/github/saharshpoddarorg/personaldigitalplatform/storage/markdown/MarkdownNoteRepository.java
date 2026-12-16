@@ -30,7 +30,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     @Override
-    public @NotNull List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure {
+    @NotNull
+    public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure {
         NoteSearch.validateTopic(topic);
         String query = topic.strip().toLowerCase(Locale.ROOT);
         var matches = new ArrayList<NoteMatch>();
@@ -47,7 +48,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     @Override
-    public @NotNull Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure {
+    @NotNull
+    public Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure {
         var resolved = resolveReference(reference);
         if (resolved.isEmpty()) {
             return Optional.empty();
@@ -57,7 +59,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
         return Optional.of(new RecapNote(note.title(), file.toString(), note.authoredRecap()));
     }
 
-    private @NotNull Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure {
+    @NotNull
+    private Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure {
         // Compare against current entries. Never resolve user text as a path.
         for (Path file : listMarkdownEntries()) {
             if (referenceFor(file).equals(reference) && isRegularNote(file)) {
@@ -79,7 +82,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
         }
     }
 
-    private @NotNull List<@NotNull Path> listMarkdownEntries() throws NoteAccessFailure {
+    @NotNull
+    private List<@NotNull Path> listMarkdownEntries() throws NoteAccessFailure {
         try (var entries = Files.list(directory)) {
             return entries.filter(file -> file.toString().endsWith(".md"))
                     .sorted().toList();
@@ -88,7 +92,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
         }
     }
 
-    private static @NotNull MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure {
+    @NotNull
+    private static MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
             return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
@@ -97,7 +102,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
         }
     }
 
-    private static @NotNull NoteReference referenceFor(@NotNull Path file) {
+    @NotNull
+    private static NoteReference referenceFor(@NotNull Path file) {
         return new NoteReference(file.getFileName().toString());
     }
 }

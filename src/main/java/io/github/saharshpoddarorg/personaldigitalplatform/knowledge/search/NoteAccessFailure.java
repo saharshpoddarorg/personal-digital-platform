@@ -17,11 +17,13 @@ public final class NoteAccessFailure extends Exception {
         this.source = source;
     }
 
-    public @NotNull Operation operation() {
+    @NotNull
+    public Operation operation() {
         return operation;
     }
 
-    public @NotNull String source() {
+    @NotNull
+    public String source() {
         return source;
     }
 }
