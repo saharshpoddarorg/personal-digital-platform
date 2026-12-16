@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 /** Wording for command syntax, prompts and diagnostics. */
 final class RecapCliMessages
 {
+
     private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
 
@@ -21,12 +22,12 @@ final class RecapCliMessages
     }
 
     @NotNull
-    private String formatModes(
-            @NotNull Set<@NotNull ExecutionMode> modes,
-            @NotNull String separator
-    )
+    private String formatModes(@NotNull Set<@NotNull ExecutionMode> modes, @NotNull String separator)
     {
-        return modes.stream().sorted().map(ExecutionMode::name).collect(Collectors.joining(separator));
+        return modes.stream()
+                .sorted()
+                .map(ExecutionMode::name)
+                .collect(Collectors.joining(separator));
     }
 
     @NotNull
@@ -36,10 +37,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String unsupportedMode(
-            @NotNull ExecutionMode mode,
-            @NotNull Set<@NotNull ExecutionMode> available
-    )
+    String unsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
     {
         String names = formatModes(available, ", ");
         String details = available.size() == 1

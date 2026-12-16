@@ -6,17 +6,21 @@ import java.util.List;
 import java.util.Optional;
 
 /** Reads the simple heading conventions used by the sample notes. */
-record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines) {
+record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
+{
+
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
     private static final String RECAP_HEADING = "## Recap";
 
-    MarkdownNote {
+    MarkdownNote
+    {
         lines = List.copyOf(lines);
     }
 
     @NotNull
-    String title() {
+    String title()
+    {
         return lines.stream()
                 .filter(line -> line.startsWith(TITLE_PREFIX))
                 .map(line -> line.substring(TITLE_PREFIX.length()).strip())
@@ -25,7 +29,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    Optional<String> authoredRecap() {
+    Optional<String> authoredRecap()
+    {
         int heading = lines.indexOf(RECAP_HEADING);
         if (heading < 0) {
             return Optional.empty();
@@ -35,7 +40,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         return trimBlankLines(lines.subList(start, end));
     }
 
-    private int nextSectionStart(int start) {
+    private int nextSectionStart(int start)
+    {
         for (int end = start; end < lines.size(); end++) {
             String line = lines.get(end);
             if (line.startsWith(TITLE_PREFIX) || line.startsWith(SECTION_PREFIX)) {
@@ -46,7 +52,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    private Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines) {
+    private Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines)
+    {
         int start = 0;
         int end = lines.size();
         while (start < end && lines.get(start).isBlank()) {

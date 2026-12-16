@@ -14,10 +14,13 @@ import java.util.Optional;
 /** The command language shared by terminal input, prompts and displayed references. */
 final class RecapCommandSyntax
 {
+
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
 
-    private RecapCommandSyntax() {}
+    private RecapCommandSyntax()
+    {
+    }
 
     static boolean requestsAnotherTopic(@NotNull String line)
     {
@@ -41,7 +44,12 @@ final class RecapCommandSyntax
         return Optional.empty();
     }
 
-    enum InputProblem { BLANK_TOPIC, BLANK_REFERENCE, INVALID_NUMBER }
+    enum InputProblem
+    {
+        BLANK_TOPIC,
+        BLANK_REFERENCE,
+        INVALID_NUMBER
+    }
 
     static final class InvalidInput extends Exception
     {
@@ -63,10 +71,8 @@ final class RecapCommandSyntax
 
     /** Parse a raw input line. Only numbered selections depend on the current choices. */
     @NotNull
-    static RecapRequest parseRequest(
-            @NotNull String line,
-            @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput
+    static RecapRequest parseRequest(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws InvalidInput
     {
         String command = line.stripLeading();
         if (command.startsWith(REFERENCE_PREFIX)) {
@@ -95,17 +101,16 @@ final class RecapCommandSyntax
     }
 
     @NotNull
-    private static SelectNote selectionByNumber(
-            @NotNull String line,
-            @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput
+    private static SelectNote selectionByNumber(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws InvalidInput
     {
         try {
             int number = Integer.parseInt(line);
             if (number >= 1 && number <= displayedMatches.size()) {
                 return new SelectNote(displayedMatches.get(number - 1).reference());
             }
-        } catch (NumberFormatException ignored) {
+        }
+        catch (NumberFormatException ignored) {
             // An oversized integer is also outside the displayed choices.
         }
         throw new InvalidInput(InputProblem.INVALID_NUMBER);

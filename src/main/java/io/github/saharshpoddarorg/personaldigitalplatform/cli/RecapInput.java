@@ -38,7 +38,8 @@ final class RecapInput
 
             try {
                 return Optional.of(RecapCommandSyntax.parseRequest(line.get(), displayedMatches));
-            } catch (RecapCommandSyntax.InvalidInput invalid) {
+            }
+            catch (RecapCommandSyntax.InvalidInput invalid) {
                 output.showInputError(invalid.problem);
             }
         }
@@ -49,7 +50,8 @@ final class RecapInput
     {
         if (displayedMatches.isEmpty()) {
             output.promptForTopic();
-        } else {
+        }
+        else {
             output.promptForSelection();
         }
         var line = readLine();

@@ -22,16 +22,20 @@ import java.util.Locale;
 import java.util.Optional;
 
 /** Read-only search and recap lookup within one directory of Markdown notes. */
-public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
+public final class MarkdownNoteRepository implements NoteSearch, RecapReader
+{
+
     private final Path directory;
 
-    public MarkdownNoteRepository(@NotNull Path directory) {
+    public MarkdownNoteRepository(@NotNull Path directory)
+    {
         this.directory = directory;
     }
 
     @Override
     @NotNull
-    public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure {
+    public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure
+    {
         NoteSearch.validateTopic(topic);
         String query = topic.strip().toLowerCase(Locale.ROOT);
         var matches = new ArrayList<NoteMatch>();
@@ -49,7 +53,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
 
     @Override
     @NotNull
-    public Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure {
+    public Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure
+    {
         var resolved = resolveReference(reference);
         if (resolved.isEmpty()) {
             return Optional.empty();
@@ -60,7 +65,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     @NotNull
-    private Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure {
+    private Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure
+    {
         // Compare against current entries. Never resolve user text as a path.
         for (Path file : listMarkdownEntries()) {
             if (referenceFor(file).equals(reference) && isRegularNote(file)) {
@@ -71,39 +77,48 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     // Files.isRegularFile also returns false when attributes cannot be read.
-    private boolean isRegularNote(Path file) throws NoteAccessFailure {
+    private boolean isRegularNote(Path file) throws NoteAccessFailure
+    {
         try {
             return Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)
                     .isRegularFile();
-        } catch (NoSuchFileException removedSinceListing) {
+        }
+        catch (NoSuchFileException removedSinceListing) {
             return false;
-        } catch (IOException | SecurityException e) {
+        }
+        catch (IOException | SecurityException e) {
             throw new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, file.toString(), e);
         }
     }
 
     @NotNull
-    private List<@NotNull Path> listMarkdownEntries() throws NoteAccessFailure {
+    private List<@NotNull Path> listMarkdownEntries() throws NoteAccessFailure
+    {
         try (var entries = Files.list(directory)) {
             return entries.filter(file -> file.toString().endsWith(".md"))
-                    .sorted().toList();
-        } catch (IOException | UncheckedIOException | SecurityException e) {
+                    .sorted()
+                    .toList();
+        }
+        catch (IOException | UncheckedIOException | SecurityException e) {
             throw new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, directory.toString(), e);
         }
     }
 
     @NotNull
-    private MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure {
+    private MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure
+    {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
             return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
-        } catch (IOException | UncheckedIOException | SecurityException e) {
+        }
+        catch (IOException | UncheckedIOException | SecurityException e) {
             throw new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, file.toString(), e);
         }
     }
 
     @NotNull
-    private NoteReference referenceFor(@NotNull Path file) {
+    private NoteReference referenceFor(@NotNull Path file)
+    {
         return new NoteReference(file.getFileName().toString());
     }
 }
