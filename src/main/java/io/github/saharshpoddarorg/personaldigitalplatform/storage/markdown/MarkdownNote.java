@@ -11,7 +11,7 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
 
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
-    private static final String RECAP_HEADING = "## Recap";
+    private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
 
     MarkdownNote
     {

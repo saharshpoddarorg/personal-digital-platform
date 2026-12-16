@@ -10,12 +10,28 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class MarkdownNoteRepositoryTest {
+    @Test
+    void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory) throws Exception {
+        var repository = new MarkdownNoteRepository(directory);
+        var expected = new NoteReference("example.md");
+        for (String name : List.of(expected.value(), "upper.MD", "backup.md.txt", "nomd")) {
+            Files.writeString(directory.resolve(name), "# Strategy");
+            var reference = new NoteReference(name);
+            assertEquals(expected.equals(reference), repository.read(reference).isPresent(), name);
+        }
+
+        var matches = repository.find("strategy");
+        assertEquals(1, matches.size());
+        assertEquals(expected, matches.getFirst().reference());
+    }
+
     @Test
     void blockedFileInspectionDoesNotLookLikeAnEmptySource(@TempDir Path directory) throws IOException {
         assumeTrue(Files.getFileAttributeView(directory, PosixFileAttributeView.class) != null);
@@ -29,7 +45,7 @@ class MarkdownNoteRepositoryTest {
             var search = assertThrows(NoteAccessFailure.class, () -> repository.find("strategy"));
             var lookup = assertThrows(NoteAccessFailure.class,
                     () -> repository.read(new NoteReference("example.md")));
-            for (var failure : java.util.List.of(search, lookup)) {
+            for (var failure : List.of(search, lookup)) {
                 assertEquals(NoteAccessFailure.Operation.READ_NOTE, failure.operation());
                 assertEquals(file.toString(), failure.source());
             }

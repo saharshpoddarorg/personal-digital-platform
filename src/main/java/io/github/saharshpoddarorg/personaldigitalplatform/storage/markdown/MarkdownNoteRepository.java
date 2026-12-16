@@ -25,6 +25,8 @@ import java.util.Optional;
 public final class MarkdownNoteRepository implements NoteSearch, RecapReader
 {
 
+    private static final String MARKDOWN_SUFFIX = ".md";
+
     private final Path directory;
 
     public MarkdownNoteRepository(@NotNull Path directory)
@@ -95,7 +97,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
     private List<@NotNull Path> listMarkdownEntries() throws NoteAccessFailure
     {
         try (var entries = Files.list(directory)) {
-            return entries.filter(file -> file.toString().endsWith(".md"))
+            return entries
+                    .filter(file -> file.getFileName().toString().endsWith(MARKDOWN_SUFFIX))
                     .sorted()
                     .toList();
         }
