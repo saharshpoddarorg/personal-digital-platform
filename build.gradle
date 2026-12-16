@@ -2,20 +2,15 @@ plugins {
     id 'application'
 }
 
-// Read the checked-in file directly so user-home properties cannot override
-// the version choices used to generate the wrapper.
-def toolVersions = new Properties()
-file('gradle.properties').withInputStream { toolVersions.load(it) }
-def requiredVersion = { String key, String pattern ->
-    def value = toolVersions.getProperty(key)?.trim()
-    if (value == null || !(value ==~ pattern)) {
-        throw new GradleException("Invalid ${key} in gradle.properties: expected ${pattern}")
-    }
-    value
-}
+apply from: 'gradle/versions.gradle'
+
 def javaVersion = requiredVersion('projectJavaVersion', '[1-9][0-9]?').toInteger()
 def wrapperVersion = requiredVersion('projectGradleVersion', '[1-9][0-9]*\\.[0-9]+\\.[0-9]+')
 def wrapperChecksum = requiredVersion('projectGradleSha256', '[a-f0-9]{64}')
+
+dependencies {
+    compileOnly libs.jetbrains.annotations
+}
 
 java {
     toolchain {

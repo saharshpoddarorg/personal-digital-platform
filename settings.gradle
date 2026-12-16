@@ -1,1 +1,19 @@
 rootProject.name = 'personal-digital-platform'
+
+apply from: 'gradle/versions.gradle'
+
+def annotationsVersion = requiredVersion('jetbrainsAnnotationsVersion', /[0-9]+\.[0-9]+\.[0-9]+/)
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+
+    versionCatalogs {
+        libs {
+            library('jetbrains-annotations', 'org.jetbrains', 'annotations')
+                .version(annotationsVersion)
+        }
+    }
+}

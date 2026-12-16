@@ -1,0 +1,11 @@
+// Settings and the project must use the checked-in versions, even with -P overrides.
+def versions = new Properties()
+new File(rootDir, 'gradle.properties').withInputStream { versions.load(it) }
+
+ext.requiredVersion = { String key, String pattern ->
+    def value = versions.getProperty(key)?.trim()
+    if (!value || !(value ==~ pattern)) {
+        throw new GradleException("Invalid ${key} in gradle.properties: expected ${pattern}")
+    }
+    value
+}
