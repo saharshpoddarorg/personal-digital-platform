@@ -1,6 +1,8 @@
 # Iteration 001 — sample-note search to authored recap
 
-Status: partially implemented; search/build shipped in [PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3). Recap flow merged in [PR #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5). [Java refactor](../sessions/2026-12-14-java-review.md) awaits personal review after integration.
+The single-note sample flow is implemented through [#15](https://github.com/saharshpoddarorg/personal-digital-platform/pull/15).
+Iteration 001 remains active for user review. The next discussion concerns what happens after a recap.
+
 Current publication/session state belongs in [RESUME](../../RESUME.md).
 
 ## Goal and boundaries
@@ -14,7 +16,7 @@ Sample fixtures are not a canonical vault. This experiment does not choose the p
 | Item | State | Observable evidence / next work |
 |---|---|---|
 | Search sample titles | Implemented and merged | `strategy` returns two notes; title matching ignores case and trims whitespace |
-| Explain no matches vs invalid input vs technical failure | Implemented | Empty results, blank-input message and NoteAccessFailure paths exist; historic temporary checks passed |
+| Explain no matches vs invalid input vs technical failure | Implemented | Empty results, blank-input message and NoteAccessFailure paths exist; blocked file inspection reports a technical failure in #15 |
 | Separate startup from terminal interaction | Implemented and merged | Application.createSampleWorkflow() wires the Markdown adapter into RecapWorkflow. The adapter is named MarkdownNoteRepository |
 | Reproducible local build/run | Implemented and merged | Wrapper, version registry, toolchain checks and update helper; recorded smoke checks passed |
 | Verify IDE source recognition/JVM/Application launch | Pending verification | Check current IntelliJ state; no duplicate modules needed merely to satisfy this checklist |
@@ -36,6 +38,19 @@ Checked locally in the [recap session](../sessions/2026-12-14-recap.md). IDE che
 - Unreadable source → technical failure, distinguish from no matches; do not silently use AI.
 - Before/after fixture contents remain unchanged.
 
+## Compare the two Strategy results
+
+1. Enter `strategy` and choose `2`. The recap explains interchangeable algorithms.
+   The Related material link sits outside the authored recap and is excluded.
+2. Start again with `ref:strategy-pattern-java.md`. This is also choice `1` for
+   the same search. Its source and recap are separate.
+3. Compare stopping after step 1 with showing a reference or offering step 2
+   interactively. Decide how to finish, what to do at EOF and what happens if
+   the target disappears. Keep the current source visible in every option.
+
+These are discussion prompts. No automatic link traversal, question generation,
+AI executor, vault access or saved learning history was added.
+
 ## Decisions and reasons
 
 | Status | Choice | Why / limits |
@@ -51,7 +66,7 @@ Checked locally in the [recap session](../sessions/2026-12-14-recap.md). IDE che
 
 ## Evidence and review order
 
-[Combined review](../sessions/2026-12-16-review.md) records the merged 17-case baseline and a local 18th case for blocked file inspection.
+[Combined review](../sessions/2026-12-16-review.md) records the merged 17-case baseline and the 18th case merged in #15 for blocked file inspection.
 
 Source: [RecapWorkflow](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflow.java), [Application](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/Application.java),
 [RecapCli](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java),
