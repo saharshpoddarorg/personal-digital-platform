@@ -1,8 +1,10 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,87 +19,67 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-public final class MarkdownNoteSearch implements NoteSearch, RecapWorkflow.Reader {
+public final class MarkdownNoteSearch implements NoteSearch, RecapReader {
     private final Path directory;
 
-    public MarkdownNoteSearch(Path directory) {
+    public MarkdownNoteSearch(@NotNull Path directory) {
         this.directory = directory;
     }
 
     @Override
-    public List<Match> find(String topic) throws SearchFailure {
+    @NotNull public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure {
         if (topic == null || topic.isBlank()) {
-            throw new IllegalArgumentException("Enter a non-blank topic.");
+            throw new IllegalArgumentException("Search topic must not be blank.");
         }
         String query = topic.strip().toLowerCase(Locale.ROOT);
-        var matches = new ArrayList<Match>();
-        for (Path file : files()) {
-            String title = title(file, lines(file));
+        var matches = new ArrayList<NoteMatch>();
+        for (Path file : markdownFiles()) {
+            String title = readNote(file).title();
             if (title.toLowerCase(Locale.ROOT).contains(query)) {
-                matches.add(new Match(reference(file), title, file.toString()));
+                matches.add(new NoteMatch(referenceFor(file), title, file.toString()));
             }
         }
         return List.copyOf(matches);
     }
 
     @Override
-    public Optional<RecapWorkflow.Note> read(NoteReference reference) throws SearchFailure {
-        // Compare against current entries. Never resolve user text as a path.
-        for (Path file : files()) {
-            if (reference(file).equals(reference)) {
-                var lines = lines(file);
-                return Optional.of(new RecapWorkflow.Note(title(file, lines), file.toString(), recap(lines)));
-            }
+    public @NotNull Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure {
+        var resolved = resolveReference(reference);
+        if (resolved.isEmpty()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        Path file = resolved.get();
+        MarkdownNote note = readNote(file);
+        return Optional.of(new RecapNote(note.title(), file.toString(), note.authoredRecap()));
     }
 
-    private List<Path> files() throws SearchFailure {
+    private @NotNull Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure {
+        // Compare against current entries. Never resolve user text as a path.
+        return markdownFiles().stream()
+                .filter(file -> referenceFor(file).equals(reference))
+                .findFirst();
+    }
+
+    private @NotNull List<@NotNull Path> markdownFiles() throws NoteAccessFailure {
         try (var entries = Files.list(directory)) {
             return entries.filter(file -> file.toString().endsWith(".md"))
                     .filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
                     .sorted().toList();
         } catch (IOException | UncheckedIOException | SecurityException e) {
-            throw new SearchFailure("Could not list sample notes in " + directory, e);
+            throw new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, directory.toString(), e);
         }
     }
 
-    private static List<String> lines(Path file) throws SearchFailure {
+    private static @NotNull MarkdownNote readNote(@NotNull Path file) throws NoteAccessFailure {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
-            return reader.lines().toList();
+            return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
         } catch (IOException | UncheckedIOException | SecurityException e) {
-            throw new SearchFailure("Could not read " + file, e);
+            throw new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, file.toString(), e);
         }
     }
 
-    private static NoteReference reference(Path file) {
+    private static @NotNull NoteReference referenceFor(@NotNull Path file) {
         return new NoteReference(file.getFileName().toString());
-    }
-
-    private static String title(Path file, List<String> lines) {
-        return lines.stream().filter(line -> line.startsWith("# "))
-                .map(line -> line.substring(2).strip()).findFirst()
-                .orElse(file.getFileName().toString());
-    }
-
-    // Fixture convention only. Preserve nested headings and authored line breaks.
-    private static Optional<String> recap(List<String> lines) {
-        int heading = lines.indexOf("## Recap");
-        if (heading < 0) {
-            return Optional.empty();
-        }
-        int end = heading + 1;
-        while (end < lines.size() && !lines.get(end).startsWith("# ") && !lines.get(end).startsWith("## ")) {
-            end++;
-        }
-        int start = heading + 1;
-        while (start < end && lines.get(start).isBlank()) {
-            start++;
-        }
-        while (end > start && lines.get(end - 1).isBlank()) {
-            end--;
-        }
-        return start == end ? Optional.empty() : Optional.of(String.join("\n", lines.subList(start, end)));
     }
 }

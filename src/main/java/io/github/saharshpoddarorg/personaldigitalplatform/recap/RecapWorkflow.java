@@ -1,53 +1,84 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Set;
 
+/** Executes typed recap requests independently of how the caller interpreted the input. */
 public final class RecapWorkflow {
-    public enum Mode {
-        NON_AI, BOUNDED_AI, AGENT_LED;
+    /** Recognized execution modes. Availability depends on the workflow's implementations. */
+    public enum ExecutionMode { NON_AI, BOUNDED_AI, AGENT_LED }
 
-        public boolean supported() {
-            return this == NON_AI;
+    public sealed interface RecapRequest permits SearchNotes, SelectNote {}
+
+    public record SearchNotes(@NotNull String topic) implements RecapRequest {}
+
+    public record SelectNote(@NotNull NoteReference reference) implements RecapRequest {}
+
+    public sealed interface RecapResult permits SearchResults, NoteFound, NoteNotFound, UnsupportedMode {}
+
+    /** Keep each displayed number tied to its original reference until the next search. */
+    public record SearchResults(@NotNull List<@NotNull NoteMatch> matches) implements RecapResult {
+        public SearchResults {
+            matches = List.copyOf(matches);
         }
     }
 
-    public sealed interface Request permits Query, Selection {}
-    public record Query(String topic) implements Request {}
-    public record Selection(NoteReference reference) implements Request {}
+    public record NoteFound(@NotNull RecapNote note) implements RecapResult {}
+    public record NoteNotFound(@NotNull NoteReference reference) implements RecapResult {}
+    public record UnsupportedMode(@NotNull ExecutionMode mode) implements RecapResult {}
 
-    public sealed interface Result permits Choices, Note, NotFound, UnsupportedMode {}
-    public record Choices(List<NoteSearch.Match> matches) implements Result {}
-    public record Note(String title, String source, Optional<String> authoredRecap) implements Result {}
-    public record NotFound(NoteReference reference) implements Result {}
-    public record UnsupportedMode(Mode mode) implements Result {}
-
-    /** Resolve only within the configured source. Empty means no such note. */
-    public interface Reader {
-        Optional<Note> read(NoteReference reference) throws NoteSearch.SearchFailure;
+    @FunctionalInterface
+    private interface RecapHandler {
+        @NotNull RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
     }
 
+    private final Map<ExecutionMode, RecapHandler> handlersByMode;
     private final NoteSearch search;
-    private final Reader reader;
+    private final RecapReader reader;
 
-    public RecapWorkflow(NoteSearch search, Reader reader) {
+    public RecapWorkflow(@NotNull NoteSearch search, @NotNull RecapReader reader) {
         this.search = search;
         this.reader = reader;
+        this.handlersByMode = Map.of(ExecutionMode.NON_AI, this::prepareWithoutAi);
     }
 
-    public Result prepare(Request request, Mode mode) throws NoteSearch.SearchFailure {
-        if (!mode.supported()) {
+    public boolean supports(@NotNull ExecutionMode mode) {
+        return handlersByMode.containsKey(mode);
+    }
+
+    public @NotNull Set<@NotNull ExecutionMode> availableModes() {
+        return handlersByMode.keySet();
+    }
+
+    /** The caller chooses the execution mode. Unavailable modes never fall back. */
+    public @NotNull RecapResult prepare(
+            @NotNull RecapRequest request,
+            @NotNull ExecutionMode mode
+    ) throws NoteAccessFailure {
+        RecapHandler handler = handlersByMode.get(mode);
+        if (handler == null) {
             return new UnsupportedMode(mode);
         }
+        return handler.handle(request);
+    }
+
+    private @NotNull RecapResult prepareWithoutAi(@NotNull RecapRequest request) throws NoteAccessFailure {
         return switch (request) {
-            case Query query -> new Choices(search.find(query.topic()));
-            case Selection selection -> {
-                var note = reader.read(selection.reference());
-                yield note.isPresent() ? note.get() : new NotFound(selection.reference());
-            }
+            case SearchNotes query -> new SearchResults(search.find(query.topic()));
+            case SelectNote selection -> readSelectedNote(selection.reference());
         };
+    }
+
+    private @NotNull RecapResult readSelectedNote(@NotNull NoteReference reference) throws NoteAccessFailure {
+        var note = reader.read(reference);
+        return note.isPresent() ? new NoteFound(note.get()) : new NoteNotFound(reference);
     }
 }
