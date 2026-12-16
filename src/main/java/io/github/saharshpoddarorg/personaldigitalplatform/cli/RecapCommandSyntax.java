@@ -19,8 +19,12 @@ final class RecapCommandSyntax
     static final String EXPLORE = "--explore";
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
+    static final String SWITCH = "/switch";
 
     private static final String OTHER_COMMAND = "Other";
+
+    private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\s+");
+    private static final Pattern SESSION_NUMBER = Pattern.compile("[0-9]+");
     private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
 
     private RecapCommandSyntax()
@@ -68,8 +72,6 @@ final class RecapCommandSyntax
     {
     }
 
-    static final String SWITCH = "/switch";
-
     record SwitchSession(int number) implements Command
     {
     }
@@ -105,24 +107,34 @@ final class RecapCommandSyntax
         if (!explore) {
             return new Submit(parseRequest(line, matches));
         }
-        String[] parts = line.strip().split("\\s+", 2);
+
+        String command = line.strip();
+        String[] parts = COMMAND_SEPARATOR.split(command, 2);
         if (SWITCH.equals(parts[0])) {
-            if (parts.length == 2 && parts[1].matches("[0-9]+")) {
-                try {
-                    return new SwitchSession(Integer.parseInt(parts[1]));
-                }
-                catch (NumberFormatException overflow) {
-                    throw new InvalidInput(InputProblem.INVALID_SESSION);
-                }
+            return parseSwitchSession(parts);
+        }
+        for (Navigation navigation : Navigation.values()) {
+            if (navigation.token().equals(command)) {
+                return navigation;
             }
+        }
+
+        // Pass the original line so a reference keeps its trailing whitespace.
+        return new Submit(parseRequest(line, matches));
+    }
+
+    @NotNull
+    private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
-        for (Navigation command : Navigation.values()) {
-            if (command.token().equals(line.strip())) {
-                return command;
-            }
+        try {
+            return new SwitchSession(Integer.parseInt(parts[1]));
         }
-        return new Submit(parseRequest(line, matches));
+        catch (NumberFormatException overflow) {
+            throw new InvalidInput(InputProblem.INVALID_SESSION);
+        }
     }
 
     enum InputProblem
