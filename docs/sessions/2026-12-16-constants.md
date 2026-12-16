@@ -59,5 +59,7 @@ On 2026-12-16, `c42dbfd` removed six modifiers on four methods and two member
 records. Top-level interfaces and interfaces declared in RecapWorkflow kept
 their access modifiers. The offline Gradle build reran all tasks and passed
 19 tests without skips. All five affected class files matched their pre-build
-SHA-256 hashes. An unrelated blank line in RecapCommandSyntax.java remained
-unstaged. Review #17 after the authorized push. No merge authorized.
+SHA-256 hashes. The user then requested publication of all remaining edits.
+Commit `48bc8bc` includes the previously unstaged blank line in
+RecapCommandSyntax.InvalidInput. The offline build passed all 19 tests again
+with no skips. Review the combined diff on #17. No merge authorized.

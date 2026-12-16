@@ -4,9 +4,9 @@
 opened from `codex/recap-constants-formatting` after #15 merged at `09ef1ea`.
 Review the [Java conventions](docs/java-conventions.md) and
 [validation record](docs/sessions/2026-12-16-constants.md#java-access-and-static-method-review).
-The follow-up through `c42dbfd` makes six independent helpers static and omits
-redundant `public` on interface members. All 19 tests passed. A separate blank
-line in RecapCommandSyntax.java remains local and unstaged.
+Six independent helpers are static. Interface members omit redundant `public`.
+The final formatting commit `48bc8bc` includes the pending InvalidInput spacing.
+All 19 tests passed with no skips. Review the combined changes in #17.
 Check the current PR head before continuing. This supersedes the older #15
 merge instructions below.
 [#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
