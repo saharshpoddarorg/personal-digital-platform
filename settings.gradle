@@ -2,10 +2,6 @@ rootProject.name = 'personal-digital-platform'
 
 apply from: 'gradle/versions.gradle'
 
-def annotationsVersion = requiredVersion('jetbrainsAnnotationsVersion', /[0-9]+\.[0-9]+\.[0-9]+/)
-def junitVersion = requiredVersion('junitVersion', /[0-9]+\.[0-9]+\.[0-9]+/)
-def mockitoVersion = requiredVersion('mockitoVersion', /[0-9]+\.[0-9]+\.[0-9]+/)
-
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
@@ -14,12 +10,12 @@ dependencyResolutionManagement {
 
     versionCatalogs {
         libs {
-            library('jetbrains-annotations', 'org.jetbrains', 'annotations')
-                .version(annotationsVersion)
-            library('junit-bom', 'org.junit', 'junit-bom').version(junitVersion)
+            managedLibraries.each { alias, dependency ->
+                library(alias, "${dependency.module}:${requiredVersion(dependency.key, releasePattern)}")
+            }
+            // These versions come from the JUnit BOM.
             library('junit-jupiter', 'org.junit.jupiter', 'junit-jupiter').withoutVersion()
             library('junit-platform-launcher', 'org.junit.platform', 'junit-platform-launcher').withoutVersion()
-            library('mockito-junit-jupiter', 'org.mockito', 'mockito-junit-jupiter').version(mockitoVersion)
         }
     }
 }

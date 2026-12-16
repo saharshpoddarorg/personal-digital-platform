@@ -9,3 +9,11 @@ ext.requiredVersion = { String key, String pattern ->
     }
     value
 }
+
+// Both the shared catalog and the update tasks use this list of directly pinned modules.
+ext.releasePattern = /[0-9]+\.[0-9]+\.[0-9]+/
+ext.managedLibraries = [
+    'jetbrains-annotations': [module: 'org.jetbrains:annotations', key: 'jetbrainsAnnotationsVersion'],
+    'junit-bom': [module: 'org.junit:junit-bom', key: 'junitVersion'],
+    'mockito-junit-jupiter': [module: 'org.mockito:mockito-junit-jupiter', key: 'mockitoVersion']
+]

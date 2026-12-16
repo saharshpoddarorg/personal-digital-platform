@@ -1,0 +1,101 @@
+import groovy.json.JsonSlurper
+import groovy.xml.XmlSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+// Only explicit maintenance tasks contact release services.
+def fetchMetadata = { String url ->
+    def connection = URI.create(url).toURL().openConnection()
+    connection.connectTimeout = 10000
+    connection.readTimeout = 20000
+    connection.useCaches = false
+    connection.inputStream.withCloseable { it.getText('UTF-8') }
+}
+
+def compareReleases = { String left, String right ->
+    def a = left.tokenize('.').collect { it.toBigInteger() }
+    def b = right.tokenize('.').collect { it.toBigInteger() }
+    (a[0] <=> b[0]) ?: (a[1] <=> b[1]) ?: (a[2] <=> b[2])
+}
+
+def latestLibraryVersion = { String module ->
+    def (group, artifact) = module.split(':')
+    def path = group.replace('.', '/') + '/' + artifact
+    def xml = fetchMetadata("https://repo.maven.apache.org/maven2/${path}/maven-metadata.xml")
+    def versions = new XmlSlurper().parseText(xml).versioning.versions.version
+            .collect { it.text() }.findAll { it ==~ releasePattern }
+    if (versions.empty) {
+        throw new GradleException("No stable major.minor.patch release found for ${module}")
+    }
+    versions.max(compareReleases)
+}
+
+def availableUpdates = {
+    def updates = [:]
+    def check = { String key, String candidate ->
+        def current = requiredVersion(key, releasePattern)
+        if (compareReleases(candidate, current) > 0) {
+            updates[key] = candidate
+            logger.lifecycle("${key}: ${current} -> ${candidate}")
+        } else {
+            logger.lifecycle("${key}: ${current} (no newer stable release)")
+        }
+    }
+
+    def gradleRelease = new JsonSlurper().parseText(fetchMetadata('https://services.gradle.org/versions/current'))
+    if (!gradleRelease.current || !gradleRelease.final || gradleRelease.broken || !(gradleRelease.version ==~ releasePattern)
+            || !(gradleRelease.checksum ==~ /[a-f0-9]{64}/)) {
+        throw new GradleException('Invalid Gradle release metadata')
+    }
+    check('projectGradleVersion', gradleRelease.version)
+    if (updates.projectGradleVersion) {
+        updates.projectGradleSha256 = gradleRelease.checksum
+    }
+    managedLibraries.values().each { dependency ->
+        check(dependency.key, latestLibraryVersion(dependency.module))
+    }
+    updates
+}
+
+def registry = file('gradle.properties')
+def writeUpdates = { String original, Map updates ->
+    String revised = original
+    updates.each { key, value ->
+        def pattern = ~/(?m)^\Q${key}\E=[^\r\n]+/
+        if ((revised =~ pattern).count != 1) {
+            throw new GradleException("Expected exactly one ${key}= entry in gradle.properties")
+        }
+        revised = revised.replaceFirst(pattern, "${key}=${value}")
+    }
+    def temp = Files.createTempFile(registry.parentFile.toPath(), '.versions-', '.tmp')
+    try {
+        Files.copy(registry.toPath(), temp, StandardCopyOption.COPY_ATTRIBUTES, StandardCopyOption.REPLACE_EXISTING)
+        Files.writeString(temp, revised)
+        if (registry.getText('UTF-8') != original) {
+            throw new GradleException('gradle.properties changed during the check. Please retry.')
+        }
+        Files.move(temp, registry.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temp)
+    }
+}
+
+['dependencyUpdates', 'updateDependencyVersions'].each { taskName ->
+    tasks.register(taskName) {
+        notCompatibleWithConfigurationCache('Reads live release metadata and the checked-in version registry')
+        group = 'build setup'
+        def applyUpdates = taskName == 'updateDependencyVersions'
+        description = applyUpdates ? 'Update pinned versions in gradle.properties.' : 'Report available stable releases.'
+        doLast {
+            if (gradle.startParameter.offline) {
+                throw new GradleException('Release metadata requires an online build.')
+            }
+            def original = registry.getText('UTF-8')
+            def updates = availableUpdates()
+            if (applyUpdates && updates) {
+                writeUpdates(original, updates)
+                logger.lifecycle('Versions updated. Verify with a fresh build and refresh the wrapper if Gradle changed.')
+            }
+        }
+    }
+}
