@@ -57,6 +57,7 @@ final class RecapCommandSyntax
 
     static final class InvalidInput extends Exception
     {
+
         private static final long serialVersionUID = 1L;
         private final InputProblem problem;
 
