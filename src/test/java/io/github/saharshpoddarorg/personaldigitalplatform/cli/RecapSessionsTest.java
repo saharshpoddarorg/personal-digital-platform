@@ -1,0 +1,32 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RecapSessionsTest
+{
+
+    @Test
+    void invalidSwitchKeepsTheNewSessionAndValidSwitchRestoresTheFirst()
+    {
+        var sessions = new RecapSessions();
+        var first = sessions.active();
+        first.visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
+        sessions.start();
+        var second = sessions.active();
+
+        assertFalse(sessions.activate(3));
+        assertSame(second, sessions.active());
+        assertTrue(second.history().isEmpty());
+        assertTrue(sessions.activate(1));
+        assertSame(first, sessions.active());
+        assertTrue(first.current().isPresent());
+    }
+}

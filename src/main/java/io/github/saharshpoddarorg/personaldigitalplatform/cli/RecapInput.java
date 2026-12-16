@@ -14,21 +14,16 @@ final class RecapInput
 {
 
     private final Scanner input;
-    private List<@NotNull NoteMatch> displayedMatches = List.of();
 
     RecapInput(@NotNull Scanner input)
     {
         this.input = input;
     }
 
-    void rememberDisplayedChoices(@NotNull List<@NotNull NoteMatch> matches)
-    {
-        displayedMatches = matches;
-    }
-
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore) throws IOException
+    Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore,
+                                  @NotNull List<@NotNull NoteMatch> displayedMatches) throws IOException
     {
         while (true) {
             if (displayedMatches.isEmpty()) {
