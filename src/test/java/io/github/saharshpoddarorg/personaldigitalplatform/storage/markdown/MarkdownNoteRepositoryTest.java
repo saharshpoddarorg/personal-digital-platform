@@ -20,7 +20,8 @@ class MarkdownNoteRepositoryTest
 {
 
     @Test
-    void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory) throws Exception
+    void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory)
+            throws IOException, NoteAccessFailure
     {
         var repository = new MarkdownNoteRepository(directory);
         var expected = new NoteReference("example.md");
