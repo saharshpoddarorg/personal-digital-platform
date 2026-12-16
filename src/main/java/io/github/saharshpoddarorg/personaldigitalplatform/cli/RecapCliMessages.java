@@ -18,7 +18,7 @@ final class RecapCliMessages
     @NotNull
     String usage()
     {
-        return "Usage: [" + RecapCommandSyntax.EXPLORE + "] [" + RecapCommandSyntax.MODE_PREFIX
+        return "Usage: [" + RecapOptions.EXPLORE + "] [" + RecapOptions.MODE_PREFIX
                 + formatModes(EnumSet.allOf(ExecutionMode.class), "|") + "]";
     }
 

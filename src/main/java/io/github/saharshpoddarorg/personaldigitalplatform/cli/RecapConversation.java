@@ -1,7 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Navigation;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Options;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Submit;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
@@ -31,11 +30,14 @@ final class RecapConversation
     private final RecapWorkflow workflow;
     private final RecapInput input;
     private final RecapOutput output;
-    private final Options options;
+    private final RecapOptions options;
     private final RecapSessions sessions = new RecapSessions();
 
-    RecapConversation(@NotNull RecapWorkflow workflow, @NotNull RecapInput input,
-                      @NotNull RecapOutput output, @NotNull Options options)
+    RecapConversation(
+        @NotNull RecapWorkflow workflow,
+        @NotNull RecapInput input,
+        @NotNull RecapOutput output,
+        @NotNull RecapOptions options)
     {
         this.workflow = workflow;
         this.input = input;

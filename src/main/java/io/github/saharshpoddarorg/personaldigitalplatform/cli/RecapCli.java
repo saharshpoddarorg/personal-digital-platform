@@ -35,7 +35,7 @@ public final class RecapCli
 
     int run(@NotNull String @NotNull [] args)
     {
-        var options = RecapCommandSyntax.parseOptions(args);
+        var options = RecapOptions.parse(args);
         if (options.isEmpty()) {
             output.showUsage();
             return USAGE_ERROR;
