@@ -2,8 +2,12 @@
 
 **2026-12-16 · Current review** — [#17](https://github.com/saharshpoddarorg/personal-digital-platform/pull/17)
 opened from `codex/recap-constants-formatting` after #15 merged at `09ef1ea`.
-Review the [constants and formatting changes](docs/sessions/2026-12-16-constants.md)
-and 19 passing tests. This supersedes earlier #15 review and merge instructions.
+Review the [Java conventions](docs/java-conventions.md) and
+[validation record](docs/sessions/2026-12-16-constants.md#java-access-and-static-method-review).
+The approved follow-up through `154552e` makes six independent helpers static,
+spells out interface access and includes the local test formatting. All 19 tests
+passed. Check the current PR head before continuing. This supersedes the older
+#15 merge instructions below.
 [#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
 tracks the separate walkthrough. Verify both PRs before continuing. No merge authorized.
 

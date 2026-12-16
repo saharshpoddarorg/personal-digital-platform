@@ -1,0 +1,68 @@
+# Java coding conventions
+
+These conventions apply to production and test code in this repository.
+See the [package guide](../README.md#code-organization) for responsibilities.
+
+## Access and encapsulation
+
+Write the access modifier explicitly unless package-private access is intentional.
+Choose the narrowest access that lets the intended callers do their work.
+
+| Access | Use | Project example |
+|---|---|---|
+| `private` | Fields, implementation details and construction controlled by the enclosing type | Only the parser creates `InvalidInput` |
+| Package-private (omit the modifier) | Collaboration inside one package | `RecapInput` reads `InvalidInput.problem()` |
+| `protected` | A deliberate extension point for subclasses | No current extension hook requires it |
+| `public` | Supported external contracts and cross-package entry points | `RecapCli.run(workflow, args)` |
+
+Write `public` even on implicitly public interface methods and member types.
+For example, `NoteSearch.find` and `NoteSearch.NoteMatch` retain their existing
+visibility. An enclosing private interface still limits who can use its methods.
+Java has no package-private keyword. Subpackages are separate packages.
+
+Keep fields private by default. Share immutable constants at package scope when
+several collaborators need the same spelling. Prefer final fields for references
+that never change and final classes when subclassing has no intended role.
+
+## Static and instance methods
+
+Ask what supplies the behavior and the data.
+
+- Use an instance method when the operation reads or changes object state,
+  uses injected collaborators or implements an instance contract. For example,
+  `listMarkdownEntries()` needs the configured directory. `RecapWorkflow.prepare`
+  uses the workflow's handlers. Keep presentation operations on their respective
+  message and formatter objects.
+- Prefer `private static` for a helper that needs no receiver. For example,
+  `referenceFor(Path)` derives a reference from its argument. If it later needs
+  a repository-specific naming policy, make it an instance method at that point.
+- Static methods also suit entry points, named factories and self-contained
+  parsing or validation. Keep them close to the type that owns the rules.
+- Static methods can still perform I/O. `readMarkdownNote(Path)` reads the
+  filesystem. Keep that operation behind the replaceable Markdown adapter.
+  Avoid global mutable dependencies and passing an entire object to a static
+  helper just to reach its fields.
+
+## Constants and contracts
+
+- Name stable rules with `static final` and uppercase words separated by
+  underscores. Keep `MARKDOWN_SUFFIX` private to the repository. The CLI and
+  search contracts treat references as opaque. Avoid a constants-only interface.
+- Share a grammar token such as `REFERENCE_PREFIX` between parsing and display.
+  Keep one-off wording in the class that presents it.
+- Put method-level `@NotNull` on a line above the declaration. Annotate
+  parameters and type arguments where the contract requires them.
+  `List<@NotNull NoteMatch>` describes elements, while the return annotation
+  describes the list. Annotations alone perform no runtime validation.
+
+## Layout and tests
+
+Use four spaces per indentation level. Open type and method bodies on the next
+line. Leave a blank line after the top-level opening brace. Keep control-flow
+opening braces on the statement line and start `else`, `catch` and `finally`
+on separate lines. Keep formatting-only changes in their own commit.
+
+Use package-private JUnit Jupiter test classes and test methods. Keep fixture
+fields and helpers private. Declare specific checked exceptions when practical.
+Exercise internal helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
+and check the affected CLI flow before publishing.

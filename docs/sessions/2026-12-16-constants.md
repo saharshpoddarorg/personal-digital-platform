@@ -25,3 +25,31 @@ passed 19 tests with zero skips. The new test checks search and lookup for
 numbered Strategy selection, mixed-case Other followed by memory and direct
 reference lookup. Review #17 alongside the separate open [#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16).
 Merge requires explicit approval.
+
+## Java access and static method review
+
+The user requested a review of all 14 production and five test files, then
+approved the changes, conventions, commits and push to the existing PR.
+At review time #16 and #17 were open and #17 matched local HEAD at `294824b`.
+An isolated trial passed all 19 tests before implementation.
+
+**Accepted for this project** — [Java conventions](../java-conventions.md).
+Use explicit modifiers except for intentional package access. Write public
+on interface members even where implied. This supersedes the earlier suggestion
+to omit redundant modifiers. Package collaborators and JUnit tests retain
+package access.
+
+- `a841c88` includes the existing repository test edits. Verified whitespace only.
+- `8bbff05` supersedes the instance change in `e3abb0b` and the earlier
+  [choice formatting style](2026-12-14-java-review.md#static-and-instance-methods).
+  formatModes, formatChoice, trimBlankLines, isRegularNote, readMarkdownNote
+  and referenceFor need no instance state. File I/O remains in the adapter.
+- `c0f495b` restricts InvalidInput construction and field access, adds problem()
+  for package callers and makes interface visibility explicit.
+- `154552e` limits fixture access and narrows the repository test exceptions.
+
+The offline test run after the helper changes and full Gradle build with tasks
+rerun on Java 25 succeeded. All 19 final cases passed without skips.
+The Strategy choice 2 smoke run returned the general recap and source.
+Review the branch on #17. No merge authorized. Broader runtime null validation
+remains a separate question.

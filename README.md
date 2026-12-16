@@ -233,6 +233,8 @@ by the central version file or script.
 
 ## Code organization
 
+See [Java coding conventions](docs/java-conventions.md) for visibility, static methods, constants, formatting and tests.
+
 One application and one Gradle project; no separate feature build modules or Java
 module descriptor. `src/main/java` is the Java source root, not a package name.
 Gradle defines source recognition for the IDE and command-line build.
