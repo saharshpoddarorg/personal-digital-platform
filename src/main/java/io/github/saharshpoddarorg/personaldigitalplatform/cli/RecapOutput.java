@@ -12,25 +12,14 @@ import java.util.Set;
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
 final class RecapOutput {
     private final RecapCliMessages messages = new RecapCliMessages();
-    private final TextFormatter<SearchResults> searchFormatter;
-    private final TextFormatter<RecapNote> recapFormatter;
+    private final SearchResultsFormatter searchResultsFormatter = new SearchResultsFormatter();
+    private final RecapFormatter recapFormatter = new RecapFormatter();
     private final PrintStream out;
     private final PrintStream err;
 
     RecapOutput(@NotNull PrintStream out, @NotNull PrintStream err) {
-        this(out, err, new SearchResultsTextFormatter(), new RecapTextFormatter());
-    }
-
-    RecapOutput(
-            @NotNull PrintStream out,
-            @NotNull PrintStream err,
-            @NotNull TextFormatter<SearchResults> searchFormatter,
-            @NotNull TextFormatter<RecapNote> recapFormatter
-    ) {
         this.out = out;
         this.err = err;
-        this.searchFormatter = searchFormatter;
-        this.recapFormatter = recapFormatter;
     }
 
     void showUsage() {
@@ -69,12 +58,12 @@ final class RecapOutput {
         out.println(messages.unknownReference());
     }
 
-    void showSearchResults(@NotNull SearchResults results) {
-        out.println(searchFormatter.format(results));
+    void showNumberedChoices(@NotNull SearchResults results) {
+        out.println(searchResultsFormatter.formatNumberedChoices(results));
     }
 
-    void showNote(@NotNull RecapNote note) {
-        out.println(recapFormatter.format(note));
+    void showRecapWithSource(@NotNull RecapNote note) {
+        out.println(recapFormatter.formatRecapWithSource(note));
     }
 
     void showAccessFailure(@NotNull NoteAccessFailure failure) {

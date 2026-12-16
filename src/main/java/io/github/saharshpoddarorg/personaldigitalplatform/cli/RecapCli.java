@@ -62,11 +62,11 @@ public final class RecapCli {
 
             switch (workflow.prepare(request.get(), mode)) {
                 case SearchResults results -> {
-                    output.showSearchResults(results);
+                    output.showNumberedChoices(results);
                     conversation.useChoices(results);
                 }
                 case NoteFound found -> {
-                    output.showNote(found.note());
+                    output.showRecapWithSource(found.note());
                     return 0;
                 }
                 case NoteNotFound _ -> output.showUnknownReference();
