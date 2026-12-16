@@ -31,7 +31,7 @@ final class RecapResultFormatter
     }
 
     @NotNull
-    private String formatChoice(int number, @NotNull NoteMatch match)
+    private static String formatChoice(int number, @NotNull NoteMatch match)
     {
         String reference = RecapCommandSyntax.formatReference(match.reference());
         // Match the ASCII digits accepted by the command parser in every locale.

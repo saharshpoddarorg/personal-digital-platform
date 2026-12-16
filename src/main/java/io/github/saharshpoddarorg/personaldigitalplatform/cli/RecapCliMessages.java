@@ -22,7 +22,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    private String formatModes(@NotNull Set<@NotNull ExecutionMode> modes, @NotNull String separator)
+    private static String formatModes(@NotNull Set<@NotNull ExecutionMode> modes, @NotNull String separator)
     {
         return modes.stream()
                 .sorted()
