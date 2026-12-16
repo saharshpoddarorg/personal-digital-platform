@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -16,6 +17,7 @@ final class RecapOutput
 
     private final RecapCliMessages messages = new RecapCliMessages();
     private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
+    private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
     private final PrintStream out;
     private final PrintStream err;
 
@@ -30,53 +32,44 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    void showHistory(@NotNull List<String> visits)
+    void showHistory(@NotNull List<@NotNull Visit> visits)
     {
-        out.println(visits.isEmpty() ? "No visits yet." : "Visit history:");
-        visits.forEach(visit -> out.println("  " + visit));
+        out.println(sessionFormatter.formatHistory(visits));
     }
 
     void showActiveSession(@NotNull RecapSessions sessions)
     {
-        out.println("Active session " + sessions.activeNumber() + " of " + sessions.count() + ".");
+        out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
     void showSessions(@NotNull RecapSessions sessions)
     {
-        out.println("Sessions:");
-        int number = 1;
-        for (var focus : sessions.focuses()) {
-            String marker = number == sessions.activeNumber() ? "* " : "  ";
-            out.println(marker + number + ". " + focus.orElse("Topic prompt"));
-            number++;
-        }
+        out.println(sessionFormatter.formatSessions(sessions));
     }
 
     void showSnapshotNotice()
     {
-        out.println("Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
-                + " to check the source.");
+        out.println(messages.snapshotNotice());
     }
 
     void showNothingToRefresh()
     {
-        out.println("Open a note or search first.");
+        out.println(messages.nothingToRefresh());
     }
 
     void showUnchanged()
     {
-        out.println("No change to the displayed result.");
+        out.println(messages.unchanged());
     }
 
     void showChanged()
     {
-        out.println("Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
-                + " to compare with the previous view.");
+        out.println(messages.changed());
     }
 
     void showRefreshUnavailable()
     {
-        out.println("Could not refresh. Keeping the previous snapshot.");
+        out.println(messages.refreshUnavailable());
     }
 
     void showUsage()

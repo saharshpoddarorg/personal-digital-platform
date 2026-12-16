@@ -12,13 +12,32 @@ import java.util.Optional;
 final class RecapNavigation
 {
 
+    /** Retain the subject of each visit without holding the full snapshot after Back. */
+    record Visit(@NotNull Kind kind, @NotNull String subject)
+    {
+        enum Kind
+        {
+            SEARCH,
+            NOTE
+        }
+
+        @NotNull
+        private static Visit from(@NotNull RecapView view)
+        {
+            return switch (view) {
+                case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic());
+                case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title());
+            };
+        }
+    }
+
     private final ArrayDeque<RecapView> path = new ArrayDeque<>();
-    private final List<String> visits = new ArrayList<>();
+    private final List<Visit> visits = new ArrayList<>();
 
     void visit(@NotNull RecapView view)
     {
         path.push(view);
-        visits.add(label(view));
+        visits.add(Visit.from(view));
     }
 
     @NotNull
@@ -41,22 +60,13 @@ final class RecapNavigation
     }
 
     @NotNull
-    Optional<String> focus()
+    Optional<Visit> focus()
     {
-        return current().map(RecapNavigation::label);
+        return current().map(Visit::from);
     }
 
     @NotNull
-    private static String label(@NotNull RecapView view)
-    {
-        return switch (view) {
-            case RecapView.Search search -> "Search: " + search.request().topic();
-            case RecapView.Note note -> "Note: " + note.result().note().title();
-        };
-    }
-
-    @NotNull
-    List<@NotNull String> history()
+    List<@NotNull Visit> history()
     {
         return List.copyOf(visits);
     }

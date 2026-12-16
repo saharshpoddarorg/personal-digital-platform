@@ -60,6 +60,44 @@ final class RecapCliMessages
     }
 
     @NotNull
+    String snapshotNotice()
+    {
+        return "Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
+                + " to check the source.";
+    }
+
+    @NotNull
+    String nothingToRefresh()
+    {
+        return "Open a note or search first.";
+    }
+
+    @NotNull
+    String unchanged()
+    {
+        return "No change to the displayed result.";
+    }
+
+    @NotNull
+    String changed()
+    {
+        return "Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
+                + " to compare with the previous view.";
+    }
+
+    @NotNull
+    String refreshUnavailable()
+    {
+        return "Could not refresh. Keeping the previous snapshot.";
+    }
+
+    @NotNull
+    String activeSession(int number, int count)
+    {
+        return "Active session " + number + " of " + count + ".";
+    }
+
+    @NotNull
     String topicPrompt()
     {
         return "Topic" + REFERENCE_OPTION;
