@@ -2,7 +2,7 @@
 
 ## 2026-12-16 · Iteration 002 · Return from a detour
 
-[Start here](START-HERE.md) · [Iteration checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
+[Start here](START-HERE.md) · [Baseline checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
 
 [#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
 merged at `a249d70` with the [Strategy walkthrough](docs/iterations/iteration-001.md#compare-the-two-strategy-results).
@@ -15,7 +15,8 @@ members omit redundant `public`. All 19 tests passed without skips.
 **Start with [current work](docs/work/current.md)** and the [iteration 002 walkthrough](docs/iterations/iteration-002.md).
 The user endorsed small reviewed increments. The design record is in private
 [planning PR #12](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/12).
-The first experiment is opt-in nested exploration, with one-shot lookup preserved.
+[PR #18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) adds opt-in nested exploration with one-shot lookup preserved.
+All 25 tests passed. Review the two back steps and visit history together next. Closing the process loses the exploration.
 The memory model, shared engine and storage mechanisms remain proposals.
 
 ## Review guide

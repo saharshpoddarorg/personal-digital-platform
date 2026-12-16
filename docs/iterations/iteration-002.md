@@ -6,7 +6,7 @@ of the full application is still pending.
 
 ## One demonstration
 
-Start an opt-in exploration. Search for Strategy and choose 2. Open
+Run the [CLI walkthrough](../../README.md#explore-related-notes). Search for Strategy and choose 2. Open
 `ref:strategy-pattern-java.md`. Go back to the general recap, then back to
 the same numbered results. Visit history should still include the Java note.
 Choose 1 to check the original numbering. Finish and start a fresh process.

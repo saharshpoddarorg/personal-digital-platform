@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 final class RecapCommandSyntax
 {
 
+    static final String EXPLORE = "--explore";
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
 
@@ -31,21 +32,72 @@ final class RecapCommandSyntax
         return line.strip().equalsIgnoreCase(OTHER_COMMAND);
     }
 
-    @NotNull
-    static Optional<ExecutionMode> parseMode(@NotNull String @NotNull [] args)
+    record Options(@NotNull ExecutionMode mode, boolean explore)
     {
-        if (args.length == 0) {
-            return Optional.of(ExecutionMode.NON_AI);
-        }
-        if (args.length != 1) {
-            return Optional.empty();
-        }
-        for (ExecutionMode mode : ExecutionMode.values()) {
-            if (args[0].equals(MODE_PREFIX + mode.name())) {
-                return Optional.of(mode);
+    }
+
+    @NotNull
+    static Optional<Options> parseOptions(@NotNull String @NotNull [] args)
+    {
+        boolean explore = false;
+        ExecutionMode selected = null;
+        for (String arg : args) {
+            if (arg.equals(EXPLORE) && !explore) {
+                explore = true;
+            }
+            else if (arg.startsWith(MODE_PREFIX) && selected == null) {
+                try {
+                    selected = ExecutionMode.valueOf(arg.substring(MODE_PREFIX.length()));
+                }
+                catch (IllegalArgumentException invalidMode) {
+                    return Optional.empty();
+                }
+            }
+            else {
+                return Optional.empty();
             }
         }
-        return Optional.empty();
+        return Optional.of(new Options(selected == null ? ExecutionMode.NON_AI : selected, explore));
+    }
+
+    sealed interface Command permits Submit, Navigation
+    {
+    }
+
+    record Submit(@NotNull RecapRequest request) implements Command
+    {
+    }
+
+    enum Navigation implements Command
+    {
+        BACK("/back"), HISTORY("/history"), DONE("/done");
+
+        private final String token;
+
+        Navigation(@NotNull String token)
+        {
+            this.token = token;
+        }
+
+        @NotNull
+        String token()
+        {
+            return token;
+        }
+    }
+
+    @NotNull
+    static Command parseCommand(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
+            throws InvalidInput
+    {
+        if (explore) {
+            for (Navigation command : Navigation.values()) {
+                if (command.token().equals(line.strip())) {
+                    return command;
+                }
+            }
+        }
+        return new Submit(parseRequest(line, matches));
     }
 
     enum InputProblem

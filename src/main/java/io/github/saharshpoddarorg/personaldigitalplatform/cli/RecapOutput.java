@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;
+import java.util.List;
 import java.util.Set;
 
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
@@ -22,6 +23,17 @@ final class RecapOutput
     {
         this.out = out;
         this.err = err;
+    }
+
+    void showExplorationHelp()
+    {
+        out.println(messages.explorationHelp());
+    }
+
+    void showHistory(@NotNull List<String> visits)
+    {
+        out.println(visits.isEmpty() ? "No visits yet." : "Visit history:");
+        visits.forEach(visit -> out.println("  " + visit));
     }
 
     void showUsage()

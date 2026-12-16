@@ -18,7 +18,8 @@ final class RecapCliMessages
     @NotNull
     String usage()
     {
-        return "Usage: " + RecapCommandSyntax.MODE_PREFIX + formatModes(EnumSet.allOf(ExecutionMode.class), "|");
+        return "Usage: [" + RecapCommandSyntax.EXPLORE + "] [" + RecapCommandSyntax.MODE_PREFIX
+                + formatModes(EnumSet.allOf(ExecutionMode.class), "|") + "]";
     }
 
     @NotNull
@@ -44,6 +45,14 @@ final class RecapCliMessages
                 ? "Only " + names + " is available."
                 : "Available modes: " + names + ".";
         return "Unsupported mode: " + mode + ". " + details;
+    }
+
+    @NotNull
+    String explorationHelp()
+    {
+        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token()
+                + " returns, " + RecapCommandSyntax.Navigation.HISTORY.token()
+                + " lists visits, " + RecapCommandSyntax.Navigation.DONE.token() + " exits.";
     }
 
     @NotNull

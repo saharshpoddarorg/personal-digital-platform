@@ -22,7 +22,7 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
-Run `strategy` → `2` to see an authored recap and source. Try a different topic
+Try [exploration](README.md#explore-related-notes) on the review branch to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
 or a displayed reference instead of a number. The application flow is
 `Application → RecapCli → RecapWorkflow → MarkdownNoteRepository`. Only NON_AI runs.
 See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.

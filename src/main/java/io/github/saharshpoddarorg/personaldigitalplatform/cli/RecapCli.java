@@ -1,5 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Navigation;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Submit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -10,6 +12,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Un
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Scanner;
 
 public final class RecapCli
@@ -39,18 +42,18 @@ public final class RecapCli
 
     int run(@NotNull String @NotNull [] args)
     {
-        var parsedMode = RecapCommandSyntax.parseMode(args);
-        if (parsedMode.isEmpty()) {
+        var options = RecapCommandSyntax.parseOptions(args);
+        if (options.isEmpty()) {
             output.showUsage();
             return USAGE_ERROR;
         }
-        ExecutionMode mode = parsedMode.get();
+        ExecutionMode mode = options.get().mode();
         output.showExecutionMode(mode);
         if (!workflow.supports(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {
-            return runConversation(mode);
+            return runConversation(mode, options.get().explore());
         }
         catch (IOException failure) {
             output.showInputReadFailure();
@@ -68,29 +71,57 @@ public final class RecapCli
         return USAGE_ERROR;
     }
 
-    private int runConversation(@NotNull ExecutionMode mode) throws IOException, NoteAccessFailure
+    private int runConversation(@NotNull ExecutionMode mode, boolean explore) throws IOException, NoteAccessFailure
     {
         var conversation = new RecapInput(input);
+        var navigation = new RecapNavigation();
+        if (explore) {
+            output.showExplorationHelp();
+        }
         while (true) {
-            var request = conversation.readRequest(output);
-            if (request.isEmpty()) {
+            var command = conversation.readCommand(output, explore);
+            if (command.isEmpty()) {
                 return SUCCESS;
             }
-
-            switch (workflow.prepare(request.get(), mode)) {
-                case SearchResults results -> {
-                    output.showNumberedChoices(results);
-                    conversation.rememberDisplayedChoices(results);
-                }
-                case NoteFound found -> {
-                    output.showRecapWithSource(found.note());
+            switch (command.get()) {
+                case Navigation.DONE -> {
                     return SUCCESS;
                 }
-                case NoteNotFound _ -> output.showUnknownReference();
-                case UnsupportedMode unsupported -> {
-                    return rejectUnsupportedMode(unsupported.mode());
+                case Navigation.HISTORY -> output.showHistory(navigation.history());
+                case Navigation.BACK -> {
+                    conversation.rememberDisplayedChoices(List.of());
+                    navigation.back().ifPresent(previous -> display(previous, conversation));
+                }
+                case Submit(var request) -> {
+                    var result = workflow.prepare(request, mode);
+                    if (result instanceof UnsupportedMode unsupported) {
+                        return rejectUnsupportedMode(unsupported.mode());
+                    }
+                    if (result instanceof NoteNotFound) {
+                        output.showUnknownReference();
+                        continue;
+                    }
+                    display(result, conversation);
+                    if (explore) {
+                        navigation.visit(request, result);
+                    }
+                    else if (result instanceof NoteFound) {
+                        return SUCCESS;
+                    }
                 }
             }
+        }
+    }
+
+    private void display(@NotNull RecapWorkflow.RecapResult result, @NotNull RecapInput conversation)
+    {
+        if (result instanceof SearchResults results) {
+            output.showNumberedChoices(results);
+            conversation.rememberDisplayedChoices(results.matches());
+        }
+        else if (result instanceof NoteFound found) {
+            output.showRecapWithSource(found.note());
+            conversation.rememberDisplayedChoices(List.of());
         }
     }
 }

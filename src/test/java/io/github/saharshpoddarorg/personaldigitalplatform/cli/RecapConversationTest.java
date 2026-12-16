@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,6 +27,17 @@ class RecapConversationTest
 
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
+
+    @Test
+    void freshConversationHasNoPreviousVisitHistory() throws IOException
+    {
+        Files.writeString(directory.resolve("saved.md"), "# Earlier topic");
+        assertTrue(runSuccessfully("ref:saved.md\n", "--explore").contains("Earlier topic"));
+        output.reset();
+        String fresh = runSuccessfully("/history\n/back\n/done\n", "--explore");
+        assertTrue(fresh.contains("No visits yet."));
+        assertFalse(fresh.contains("Earlier topic"));
+    }
 
     @Test
     void selectsOnlyTheNumberedNotesAuthoredSection() throws IOException
@@ -75,20 +87,57 @@ class RecapConversationTest
         assertFalse(output.toString().contains("Unknown sample reference"));
     }
 
-    private String runSuccessfully(String commands)
+    @Test
+    void nestedBackRestoresRecapThenNumberingAndRetainsVisitHistory() throws IOException
     {
-        assertEquals(0, run(commands));
+        Files.writeString(directory.resolve("a.md"), "# Topic A\n## Recap\nAlpha");
+        Files.writeString(directory.resolve("b.md"), "# Topic B\n## Recap\nBeta");
+        String transcript = runSuccessfully(
+                "topic\n2\nref:a.md\n/back\n/back\n/history\n1\n/done\nref:b.md\n", "--explore");
+
+        assertEquals(2, transcript.lines().filter(line -> line.contains("1. Topic A")).count());
+        assertEquals(List.of("Beta", "Alpha", "Beta", "Alpha"),
+                transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
+        assertTrue(transcript.contains(String.join(System.lineSeparator(),
+                "Visit history:", "  Search: topic", "  Note: Topic B", "  Note: Topic A")));
+    }
+
+    @Test
+    void firstScreenAndUnknownReferenceDoNotCorruptTheReturnPath() throws IOException
+    {
+        Files.writeString(directory.resolve("note.md"), "# Topic\n## Recap\nExample");
+        String transcript = runSuccessfully(
+                "/back\n/history\ntopic\nref:missing.md\n1\n/back\n1\n", "--mode=NON_AI", "--explore");
+        assertTrue(transcript.contains("No visits yet."));
+        assertTrue(transcript.contains("Unknown sample reference"));
+        assertEquals(2, transcript.lines().filter("Example"::equals).count());
+    }
+
+    @Test
+    void ordinaryLookupFinishesAfterOneSelection() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Topic A\n## Recap\nFirst");
+        Files.writeString(directory.resolve("b.md"), "# Topic B\n## Recap\nSecond");
+        String transcript = runSuccessfully("ref:a.md\nref:b.md\n");
+        assertTrue(transcript.contains("First"));
+        assertFalse(transcript.contains("Second"));
+        assertFalse(transcript.contains("/back"));
+    }
+
+    private String runSuccessfully(String commands, String... args)
+    {
+        assertEquals(0, run(commands, args));
         assertEquals("", errors.toString());
         return output.toString();
     }
 
-    private int run(String commands)
+    private int run(String commands, String... args)
     {
         var notes = new MarkdownNoteRepository(directory);
         var workflow = new RecapWorkflow(notes, notes);
         var terminal = new RecapOutput(new PrintStream(output), new PrintStream(errors));
         try (var input = new Scanner(commands)) {
-            return new RecapCli(workflow, input, terminal).run(new String[0]);
+            return new RecapCli(workflow, input, terminal).run(args);
         }
     }
 }

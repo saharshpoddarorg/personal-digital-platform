@@ -1,8 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -22,14 +21,14 @@ final class RecapInput
         this.input = input;
     }
 
-    void rememberDisplayedChoices(@NotNull SearchResults results)
+    void rememberDisplayedChoices(@NotNull List<@NotNull NoteMatch> matches)
     {
-        displayedMatches = results.matches();
+        displayedMatches = matches;
     }
 
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<RecapRequest> readRequest(@NotNull RecapOutput output) throws IOException
+    Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore) throws IOException
     {
         while (true) {
             var line = promptAndReadCommand(output);
@@ -38,7 +37,7 @@ final class RecapInput
             }
 
             try {
-                return Optional.of(RecapCommandSyntax.parseRequest(line.get(), displayedMatches));
+                return Optional.of(RecapCommandSyntax.parseCommand(line.get(), displayedMatches, explore));
             }
             catch (RecapCommandSyntax.InvalidInput invalid) {
                 output.showInputError(invalid.problem());
