@@ -1,6 +1,12 @@
 # Resume Personal Digital Platform
 
-## 2026-12-16 · Iteration 002 · Return from a detour
+## 2026-12-16 · Iteration 002 · Independent explorations
+
+Implementation #18 and planning #12 merged. Follow [current work](docs/work/current.md)
+and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
+Personal review deferred until after this step.
+
+## Merged navigation baseline
 
 [Start here](START-HERE.md) · [Baseline checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
 
@@ -16,7 +22,7 @@ members omit redundant `public`. All 19 tests passed without skips.
 The user endorsed small reviewed increments. The design record is in private
 [planning PR #12](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/12).
 [PR #18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) adds opt-in nested exploration with one-shot lookup preserved.
-All 25 tests passed. Review the two back steps and visit history together next. Closing the process loses the exploration.
+All 25 tests passed. Include Back and history in the combined review. Closing the process loses the exploration.
 The memory model, shared engine and storage mechanisms remain proposals.
 
 ## Review guide

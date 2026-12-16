@@ -30,8 +30,8 @@ See [README](README.md) for exact commands and [iteration 001](docs/iterations/i
 ## Where are the ideas and decisions?
 
 The private planning [overview](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md)
-routes to the existing 62-group capability inventory, requirements U01–U30, decisions 001–004,
-explorations, historical alternatives and questions O01–O17. These are preserved ideas with
+routes to the existing 62-group capability inventory, requirements U01–U35, decisions 001–004,
+explorations, historical alternatives and questions O01–O20. These are preserved ideas with
 mixed evidence/status, not 62 approved implementation tasks. Access the planning repository;
 do not copy private evidence into this public project.
 

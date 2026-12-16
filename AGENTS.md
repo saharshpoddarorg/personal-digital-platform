@@ -53,3 +53,15 @@ Check local edits, branches, stashes and live PRs before continuing the first
 unfinished authorized action. Preserve unrelated edits. Save intent and discussion
 before implementation, then refresh the work record at each meaningful boundary.
 Record failed checks and unpushed work immediately. Respect publication scope.
+
+## At every meaningful step, without a reminder
+
+Before changing behavior, write a short dated Markdown entry in `docs/sessions/`
+or extend the relevant one. Describe the concrete problem and example, what
+prompted the choice, alternatives considered and why each was rejected or
+deferred. Label experiments and give a reason to revisit them. Include the
+discussion behind a conclusion, even when the outcome is to change nothing.
+After each implementation or verification step, record evidence, failures and
+the first unfinished action in the linked checkpoint before starting more work.
+Check the final diff against the record. Keep detailed reasoning in one place
+and link to it. Respect the public/private boundary and publication permissions.
