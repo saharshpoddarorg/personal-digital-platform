@@ -22,35 +22,45 @@ final class RecapInput
 
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore,
-                                  @NotNull List<@NotNull NoteMatch> displayedMatches) throws IOException
+    Optional<Command> readCommand(
+        @NotNull RecapOutput output,
+        boolean explore,
+        @NotNull List<@NotNull NoteMatch> displayedMatches) throws IOException
     {
         while (true) {
-            if (displayedMatches.isEmpty()) {
-                output.promptForTopic();
-            }
-            else {
-                output.promptForSelection();
-            }
-
-            var line = readLine();
-            var choices = displayedMatches;
-            if (line.isPresent() && RecapCommandSyntax.requestsAnotherTopic(line.get())) {
-                // A number on this line is a topic. Navigation can still return to the same choices.
-                choices = List.of();
-                output.promptForOtherTopic();
-                line = readLine();
-            }
-            if (line.isEmpty()) {
-                return Optional.empty();
-            }
             try {
-                return Optional.of(RecapCommandSyntax.parseCommand(line.get(), choices, explore));
+                return readOnce(output, explore, displayedMatches);
             }
             catch (RecapCommandSyntax.InvalidInput invalid) {
                 output.showInputError(invalid.problem());
             }
         }
+    }
+
+    @NotNull
+    private Optional<Command> readOnce(
+        @NotNull RecapOutput output,
+        boolean explore,
+        @NotNull List<@NotNull NoteMatch> choices) throws IOException, RecapCommandSyntax.InvalidInput
+    {
+        if (choices.isEmpty()) {
+            output.promptForTopic();
+        }
+        else {
+            output.promptForSelection();
+        }
+
+        var line = readLine();
+        if (line.isPresent() && RecapCommandSyntax.requestsAnotherTopic(line.get())) {
+            // Only this line treats a number as a topic.
+            output.promptForOtherTopic();
+            line = readLine();
+            choices = List.of();
+        }
+        if (line.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(RecapCommandSyntax.parseCommand(line.get(), choices, explore));
     }
 
     @NotNull
