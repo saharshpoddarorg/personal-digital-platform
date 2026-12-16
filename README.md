@@ -180,14 +180,11 @@ for command syntax and per-conversation choice handling, and `RecapOutput` for
 stream delivery. [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java)
 supplies prompts, usage and error wording.
 
-[`TextFormatter<T>`](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/TextFormatter.java)
-converts one typed value to text. [SearchResultsTextFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/SearchResultsTextFormatter.java)
-preserves the order of the numbered choices. [RecapTextFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapTextFormatter.java)
-renders the selected note and its source, including a missing-recap message
-when necessary. RecapOutput accepts these formatters independently and writes
-the final line break. These types are internal to the CLI. Each formatter has one
-operation so a caller can replace either independently. Prompts and diagnostics
-stay together as named methods on `RecapCliMessages`.
+[SearchResultsFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/SearchResultsFormatter.java)
+uses `formatNumberedChoices` to preserve selection order and show each reference.
+[RecapFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapFormatter.java)
+uses `formatRecapWithSource` to show the source even when the recap is missing.
+Both return text. `RecapOutput` writes the final line break and flushes prompts.
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteSearch`
 handles file access and lookup.

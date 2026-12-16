@@ -5,10 +5,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.StringJoiner;
 
-/** Present the selected note and preserve its authored text. */
-final class RecapTextFormatter implements TextFormatter<RecapNote> {
-    @Override
-    public @NotNull String format(@NotNull RecapNote note) {
+final class RecapFormatter {
+    /**
+     * Includes the title and source, followed by the authored text with its spacing intact.
+     * If the recap is absent, directs the reader to the source.
+     */
+    @NotNull String formatRecapWithSource(@NotNull RecapNote note) {
         var lines = new StringJoiner(System.lineSeparator());
         lines.add(note.title());
         lines.add("Source: " + note.source());
