@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecapSelectionTest
 {
+
     private final List<NoteMatch> matches = List.of(
             new NoteMatch(new NoteReference(" note.md"), "First", "one"),
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
@@ -45,7 +46,8 @@ class RecapSelectionTest
             String number = row.substring(0, row.indexOf('.'));
             assertEquals(new SelectNote(matches.getLast().reference()),
                     RecapCommandSyntax.parseRequest(number, matches));
-        } finally {
+        }
+        finally {
             Locale.setDefault(Locale.Category.FORMAT, previous);
         }
     }
@@ -56,7 +58,7 @@ class RecapSelectionTest
     {
         var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
                 () -> RecapCommandSyntax.parseRequest(command, matches));
-        assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem);
+        assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()

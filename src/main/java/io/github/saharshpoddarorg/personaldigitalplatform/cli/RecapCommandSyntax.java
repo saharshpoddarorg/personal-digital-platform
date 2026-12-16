@@ -10,18 +10,25 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /** The command language shared by terminal input, prompts and displayed references. */
 final class RecapCommandSyntax
 {
+
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
 
-    private RecapCommandSyntax() {}
+    private static final String OTHER_COMMAND = "Other";
+    private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
+
+    private RecapCommandSyntax()
+    {
+    }
 
     static boolean requestsAnotherTopic(@NotNull String line)
     {
-        return line.strip().equalsIgnoreCase("other");
+        return line.strip().equalsIgnoreCase(OTHER_COMMAND);
     }
 
     @NotNull
@@ -41,17 +48,29 @@ final class RecapCommandSyntax
         return Optional.empty();
     }
 
-    enum InputProblem { BLANK_TOPIC, BLANK_REFERENCE, INVALID_NUMBER }
+    enum InputProblem
+    {
+        BLANK_TOPIC,
+        BLANK_REFERENCE,
+        INVALID_NUMBER
+    }
 
     static final class InvalidInput extends Exception
     {
-        private static final long serialVersionUID = 1L;
-        final InputProblem problem;
 
-        InvalidInput(@NotNull InputProblem problem)
+        private static final long serialVersionUID = 1L;
+        private final InputProblem problem;
+
+        private InvalidInput(@NotNull InputProblem problem)
         {
             super(problem.name());
             this.problem = problem;
+        }
+
+        @NotNull
+        InputProblem problem()
+        {
+            return problem;
         }
     }
 
@@ -63,10 +82,8 @@ final class RecapCommandSyntax
 
     /** Parse a raw input line. Only numbered selections depend on the current choices. */
     @NotNull
-    static RecapRequest parseRequest(
-            @NotNull String line,
-            @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput
+    static RecapRequest parseRequest(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws InvalidInput
     {
         String command = line.stripLeading();
         if (command.startsWith(REFERENCE_PREFIX)) {
@@ -77,7 +94,7 @@ final class RecapCommandSyntax
         if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && token.matches("[+-]?[0-9]+")) {
+        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
             return selectionByNumber(token, displayedMatches);
         }
         return new SearchNotes(token);
@@ -95,17 +112,16 @@ final class RecapCommandSyntax
     }
 
     @NotNull
-    private static SelectNote selectionByNumber(
-            @NotNull String line,
-            @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput
+    private static SelectNote selectionByNumber(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws InvalidInput
     {
         try {
             int number = Integer.parseInt(line);
             if (number >= 1 && number <= displayedMatches.size()) {
                 return new SelectNote(displayedMatches.get(number - 1).reference());
             }
-        } catch (NumberFormatException ignored) {
+        }
+        catch (NumberFormatException ignored) {
             // An oversized integer is also outside the displayed choices.
         }
         throw new InvalidInput(InputProblem.INVALID_NUMBER);

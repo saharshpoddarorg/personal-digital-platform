@@ -4,12 +4,13 @@
 
 [Start here](START-HERE.md) · [Iteration checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
 
-Verified [#15](https://github.com/saharshpoddarorg/personal-digital-platform/pull/15)
-merged at `09ef1ea` and [planning #11](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/11)
-at `d1b11c3`. The offline Gradle build passed all 18 cases with zero skips.
-The [#14 tests](docs/sessions/2026-12-16-sync.md), blocked-access fix and method
-annotation cleanup are on main. The documentation review branch is
-`codex/iteration-1-reconciliation`. Verify the live PRs on resume.
+[#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
+merged at `a249d70` with the [Strategy walkthrough](docs/iterations/iteration-001.md#compare-the-two-strategy-results).
+[#17](https://github.com/saharshpoddarorg/personal-digital-platform/pull/17)
+documents the [Java conventions](docs/java-conventions.md) and adds the
+[19th test](docs/sessions/2026-12-16-constants.md#java-access-and-static-method-review)
+for Markdown filename filtering. Six independent helpers are static. Interface
+members omit redundant `public`. All 19 tests passed without skips.
 
 **Next discussion** · After `strategy → 2`, should a quick lookup stop, print a
 reference hint or offer to open the Java example? Compare that with a study
@@ -20,6 +21,11 @@ links to the design records. See exploration 005 on the planning review branch
 until merged. The composer, separate engine and adaptive session remain proposals.
 
 ## Review guide
+
+The [#14 tests](docs/sessions/2026-12-16-sync.md), blocked-access fix and
+annotation cleanup shipped through [#15](https://github.com/saharshpoddarorg/personal-digital-platform/pull/15)
+at `09ef1ea`. [Planning #11](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/11)
+merged at `d1b11c3`.
 
 [Combined code and build changes](https://github.com/saharshpoddarorg/personal-digital-platform/compare/f1c14443aad61b8202f330b5846e4bea7be9b16a...63fae1177567e0a2f179badbd350eeed48666082)
 span the main baseline after #6 through the tested #13 snapshot, excluding
@@ -33,8 +39,8 @@ for the reasoning and migration notes. The PR links below retain individual diff
 | [#10](https://github.com/saharshpoddarorg/personal-digital-platform/pull/10) | Exact whitespace after `ref:`, ASCII choice numbers and status 1 on input failure |
 | [#12](https://github.com/saharshpoddarorg/personal-digital-platform/pull/12) and [#13](https://github.com/saharshpoddarorg/personal-digital-platform/pull/13) | JUnit, Mockito, Gradle wrapper and dependency updates |
 
-The separate IntelliJ checkout was at #13 with an unstaged RecapCliMessages.java
-edit to formatModes and method layout. It was left untouched.
+The earlier #13 checkout observation is historical. The local formatModes and
+method layout edits are included in #17.
 
 Try `strategy` then `2` with the [README commands](README.md). The CLI resolves one note
 and shows authored text with its source. Try `strategy` → `Other` → `memory` → `1`
@@ -66,9 +72,8 @@ and [Java example](README.md#call-the-sample-workflow-from-java).
 
 ## Resume in another session
 
-Check the branch, local edits and remote state first. The last IntelliJ snapshot above
-predates #14 and #15. Preserve its separate edit. IDE launch verification and personal
-review of the reference syntax remain open. Follow the [continuity protocol](docs/continuity.md).
+Check the branch, local edits and remote state first. IDE launch verification
+and personal review of the reference syntax remain open. Follow the [continuity protocol](docs/continuity.md).
 The [earlier checkpoints](docs/history/implementation-checkpoints.md) retain historical rationale.
 
 > Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Verify local and GitHub state. Demonstrate both Strategy results and brainstorm what should follow the first recap. Keep proposals separate from approved work.

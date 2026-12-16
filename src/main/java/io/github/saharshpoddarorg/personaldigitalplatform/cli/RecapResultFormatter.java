@@ -11,6 +11,7 @@ import java.util.StringJoiner;
 /** Renders workflow results as terminal text without writing to a stream. */
 final class RecapResultFormatter
 {
+
     /**
      * Numbers matches from one in selection order, including title, source and ref: token.
      * For an empty result, suggests trying another topic.
@@ -30,11 +31,12 @@ final class RecapResultFormatter
     }
 
     @NotNull
-    private String formatChoice(int number, @NotNull NoteMatch match)
+    private static String formatChoice(int number, @NotNull NoteMatch match)
     {
         String reference = RecapCommandSyntax.formatReference(match.reference());
         // Match the ASCII digits accepted by the command parser in every locale.
-        return String.format(Locale.ROOT, "%d. %s [%s] %s",
+        return String.format(Locale.ROOT,
+                "%d. %s [%s] %s",
                 number, match.title(), match.sourceDescription(), reference);
     }
 
@@ -52,7 +54,8 @@ final class RecapResultFormatter
         if (recap.isPresent()) {
             // The authored block uses LF even on terminals with CRLF line endings.
             lines.add("Authored recap:\n" + recap.get());
-        } else {
+        }
+        else {
             lines.add("No authored recap available. See the source note above.");
         }
         return lines.toString();

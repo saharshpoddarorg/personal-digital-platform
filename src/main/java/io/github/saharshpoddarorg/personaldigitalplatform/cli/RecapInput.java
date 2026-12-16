@@ -13,6 +13,7 @@ import java.util.Scanner;
 /** Reads requests for one conversation. Numbers refer only to the latest displayed choices. */
 final class RecapInput
 {
+
     private final Scanner input;
     private List<@NotNull NoteMatch> displayedMatches = List.of();
 
@@ -38,8 +39,9 @@ final class RecapInput
 
             try {
                 return Optional.of(RecapCommandSyntax.parseRequest(line.get(), displayedMatches));
-            } catch (RecapCommandSyntax.InvalidInput invalid) {
-                output.showInputError(invalid.problem);
+            }
+            catch (RecapCommandSyntax.InvalidInput invalid) {
+                output.showInputError(invalid.problem());
             }
         }
     }
@@ -49,7 +51,8 @@ final class RecapInput
     {
         if (displayedMatches.isEmpty()) {
             output.promptForTopic();
-        } else {
+        }
+        else {
             output.promptForSelection();
         }
         var line = readLine();

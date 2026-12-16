@@ -14,6 +14,7 @@ import java.util.Scanner;
 
 public final class RecapCli
 {
+
     private static final int SUCCESS = 0;
     private static final int IO_FAILURE = 1;
     private static final int USAGE_ERROR = 2;
@@ -50,10 +51,12 @@ public final class RecapCli
         }
         try {
             return runConversation(mode);
-        } catch (IOException failure) {
+        }
+        catch (IOException failure) {
             output.showInputReadFailure();
             return IO_FAILURE;
-        } catch (NoteAccessFailure failure) {
+        }
+        catch (NoteAccessFailure failure) {
             output.showAccessFailure(failure);
             return IO_FAILURE;
         }
