@@ -1,0 +1,17 @@
+# Development checkpoint
+
+2026-12-16 · Branch `codex/session-continuity` from #17 at ea69f3a.
+Planning [PR #12](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/12)
+records the discussion and exploration 006 at 26a8504. See [iteration 002](../iterations/iteration-002.md).
+
+## Recovery checklist
+
+- [x] Capture session direction and alternatives in planning before coding.
+- [x] Add the opt-in conversation loop, back stack and independent visit history.
+- [x] Verify with automated tests and a manual Strategy walkthrough.
+- [x] Check snapshot reuse and session isolation, rerun full build.
+- [ ] Review [#18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) alongside planning #12. Try the walkthrough, then decide what Back should restore when a source changes.
+
+The user approved incremental work, checkpoints and draft PRs. Merge is separate.
+The prior 19 tests are the #17 baseline. All 25 tests passed with no skips in the offline Gradle build. The Gradle Strategy walkthrough restored the original choices, retained both visits and accepted selection 1. This trial is local to one process.
+If interrupted, inspect code and branch state before relying on this checklist.

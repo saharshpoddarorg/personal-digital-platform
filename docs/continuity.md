@@ -87,3 +87,20 @@ Use one topic-specific file for a substantive session; append if the same sessio
 > Read AGENTS.md, START-HERE.md, RESUME.md and the active iteration. Check local/Git and live PR state, restore relevant planning context, and give me a five-minute recap: goal, completed work, pending work, ideas/decisions and next action. Preserve unrelated changes. Record meaningful outcomes as we proceed. If the records conflict, explain the evidence before acting.
 
 Files do not transfer unsaved chat history. Coordinate one editing session per checkout; inspect new edits before switching assistants. No automatic background capture, exhaustive historical recovery or cross-chat synchronization is claimed.
+
+## Interruptions during development
+
+Keep [one current work record](work/current.md). Before editing, record the
+goal, branch/base, decisions, approved scope and next check. Update the first
+unfinished action as work advances. Link durable private discussions to planning,
+iteration acceptance examples to docs/iterations and dated evidence to docs/sessions.
+When publication is approved, push small checkpoints before long phases. Never
+assume a final request to save will arrive. Keep credentials and personal data out.
+
+On retry compare the work record with actual state. Run `git status --short --branch`,
+`git diff`, `git diff --cached`, `git stash list` and `git log -5 --oneline`.
+Inspect untracked files too. Check the remote branch and PR, then rerun incomplete
+checks. If the recorded action already succeeded, reconcile the record before
+continuing. If a requested external effect is uncertain, verify it before retrying.
+Files saved only on one machine remain local. A sudden stop can lose unsaved
+discussion. This protocol is independent of the sample application's runtime state.

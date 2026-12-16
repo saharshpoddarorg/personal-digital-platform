@@ -18,9 +18,11 @@ The current program is a deliberately small Java recap experiment; it is not the
 
 A separate canonical knowledge vault is accepted direction, but has not been created by this work. Sample notes are fixtures.
 
+For interrupted work, check [current work](docs/work/current.md) and [iteration 002](docs/iterations/iteration-002.md) first.
+
 ## What can I run today?
 
-Run `strategy` → `2` to see an authored recap and source. Try a different topic
+Try [exploration](README.md#explore-related-notes) on the review branch to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
 or a displayed reference instead of a number. The application flow is
 `Application → RecapCli → RecapWorkflow → MarkdownNoteRepository`. Only NON_AI runs.
 See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.

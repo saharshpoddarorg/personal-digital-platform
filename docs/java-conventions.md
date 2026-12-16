@@ -70,3 +70,9 @@ Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
 Exercise internal helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
 and check the affected CLI flow before publishing.
+
+## Generic type parameters
+
+Use descriptive type parameter names such as `STATE`, `INPUT` and `OUTPUT`
+for new generic contracts. Use Java wildcards (`?`, `? extends …`, `? super …`)
+where the type is intentionally unnamed.

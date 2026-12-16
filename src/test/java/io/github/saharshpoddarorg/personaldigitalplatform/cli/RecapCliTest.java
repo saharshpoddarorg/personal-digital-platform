@@ -1,5 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
@@ -15,11 +17,15 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.CharBuffer;
+import java.util.Optional;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class RecapCliTest
@@ -40,6 +46,28 @@ class RecapCliTest
         var input = new Scanner(buffer -> { throw new AssertionError("Unexpected prompt read"); });
         assertEquals(2, run(input, "--mode=" + mode));
         assertTrue(errors.toString().contains("Unsupported mode: " + mode));
+        verifyNoInteractions(search, reader);
+    }
+
+    @Test
+    void backUsesTheDisplayedSnapshotWithoutRepeatingAccess() throws NoteAccessFailure
+    {
+        var first = new NoteReference("one.md");
+        var second = new NoteReference("two.md");
+        when(reader.read(first)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
+        when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
+
+        assertEquals(0, run(new Scanner("ref:one.md\nref:two.md\n/back\n/done\n"), "--explore"));
+        verify(reader).read(first);
+        verify(reader).read(second);
+        verifyNoMoreInteractions(reader, search);
+    }
+
+    @Test
+    void explorationCannotBypassModeChecksOrAcceptDuplicateFlags()
+    {
+        assertEquals(2, run(new Scanner("topic"), "--explore", "--mode=AGENT_LED"));
+        assertEquals(2, run(new Scanner("topic"), "--explore", "--explore"));
         verifyNoInteractions(search, reader);
     }
 
