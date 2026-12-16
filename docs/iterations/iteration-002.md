@@ -1,0 +1,26 @@
+# Iteration 002 · Return from a detour
+
+Trial for review. The existing single-note behavior remains the default.
+The previous [iteration 001](iteration-001.md) is the baseline. Personal review
+of the full application is still pending.
+
+## One demonstration
+
+Start an opt-in exploration. Search for Strategy and choose 2. Open
+`ref:strategy-pattern-java.md`. Go back to the general recap, then back to
+the same numbered results. Visit history should still include the Java note.
+Choose 1 to check the original numbering. Finish and start a fresh process.
+
+## Decisions to evaluate together
+
+- A stack preserves the return path. Visit history survives backtracking.
+  Back restores the displayed snapshot without running the original request again.
+  A new selection resolves the reference against the current source.
+- Keep quick lookup available. Test an explicit exploration option before deciding
+  defaults. Exploration does not change permissions or enable AI.
+- In-memory navigation is one step toward resumable sessions. Durable recovery,
+  multiple sessions, objectives, recommendations, persistent progress and other
+  execution modes are outside this trial. No new storage or framework dependency.
+- Review the two detours before adding a new experience. Discuss whether back
+  should return to the last screen or jump to a chosen activity, and what should
+  be retained when sources change.

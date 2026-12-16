@@ -44,3 +44,12 @@
 - On a long-break resume, read START-HERE.md and the active docs/iterations record as well as RESUME.md. Follow docs/continuity.md for session start/close, discussion-only capture, templates and publication reconciliation.
 - Keep RESUME.md a current checkpoint, not an accumulating diary. Use dated docs/sessions records for meaningful outcomes and docs/history for superseded snapshots.
 - After a PR state change, verify live status and correct stale publication instructions through the authorized branch/PR workflow. Do not infer that a merged PR completes an iteration or approves every proposal.
+
+## Recovering interrupted work
+
+A short “retry” or “resume” in this project means first read [the current work
+record](docs/work/current.md) and [continuity protocol](docs/continuity.md).
+Check local edits, branches, stashes and live PRs before continuing the first
+unfinished authorized action. Preserve unrelated edits. Save intent and discussion
+before implementation, then refresh the work record at each meaningful boundary.
+Record failed checks and unpushed work immediately. Respect publication scope.

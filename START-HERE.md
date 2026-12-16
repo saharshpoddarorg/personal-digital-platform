@@ -18,6 +18,8 @@ The current program is a deliberately small Java recap experiment; it is not the
 
 A separate canonical knowledge vault is accepted direction, but has not been created by this work. Sample notes are fixtures.
 
+For interrupted work, check [current work](docs/work/current.md) and [iteration 002](docs/iterations/iteration-002.md) first.
+
 ## What can I run today?
 
 Run `strategy` → `2` to see an authored recap and source. Try a different topic
