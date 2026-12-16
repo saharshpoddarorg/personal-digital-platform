@@ -51,6 +51,8 @@ Checked locally in the [recap session](../sessions/2026-12-14-recap.md). IDE che
 
 ## Evidence and review order
 
+[Combined review](../sessions/2026-12-16-review.md) records the merged 17-case baseline and a local 18th case for blocked file inspection.
+
 Source: [RecapWorkflow](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflow.java), [Application](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/Application.java),
 [RecapCli](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java),
 [NoteSearch](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteSearch.java),

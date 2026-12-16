@@ -12,14 +12,17 @@ This supersedes the [earlier review instructions](docs/sessions/2026-12-14-resta
 [Implementation #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5)
 and [planning #10](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/10)
 are merged. [#6 Shared Gradle setup](https://github.com/saharshpoddarorg/personal-digital-platform/pull/6) merged at `f1c1444`.
-Verified #7–#13 merged through [#13](https://github.com/saharshpoddarorg/personal-digital-platform/pull/13)
-at `8bc6514`. The IntelliJ checkout had the same HEAD. The old
-`codex/iteration-1-tests` setup plan is superseded. No JUnit installation is needed.
+Verified #7–[#14](https://github.com/saharshpoddarorg/personal-digital-platform/pull/14)
+merged through `9d9f5d1`. The [17-case suite](docs/sessions/2026-12-16-sync.md)
+is on main. [Planning #11](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/11)
+merged at `d1b11c3`.
 
-[Follow-up validation](docs/sessions/2026-12-16-sync.md) on `codex/iteration-1-sync`
-adds nine regression cases. All 17 passed locally. Check the
-[review status](https://github.com/saharshpoddarorg/personal-digital-platform/pulls?q=is%3Apr+head%3Acodex%2Fiteration-1-sync)
-before assuming the extra cases are on main. Personal review remains pending.
+[Combined review and reproduction](docs/sessions/2026-12-16-review.md) found an
+access failure being reported as a missing note. The follow-up on
+`codex/iteration-1-review` includes the fix, a regression test and a separate
+annotation style commit. All 18 tests passed locally. Check the
+[PR status](https://github.com/saharshpoddarorg/personal-digital-platform/pulls?q=is%3Apr+head%3Acodex%2Fiteration-1-review)
+before assuming the fix is on main. The engine discussion remains a proposal.
 
 ## Review guide
 
@@ -35,8 +38,8 @@ for the reasoning and migration notes. The PR links below retain individual diff
 | [#10](https://github.com/saharshpoddarorg/personal-digital-platform/pull/10) | Exact whitespace after `ref:`, ASCII choice numbers and status 1 on input failure |
 | [#12](https://github.com/saharshpoddarorg/personal-digital-platform/pull/12) and [#13](https://github.com/saharshpoddarorg/personal-digital-platform/pull/13) | JUnit, Mockito, Gradle wrapper and dependency updates |
 
-The pre-existing catch formatting in RecapCli.java was left local and
-unstaged. The stack excludes that change. Verify live status on resume.
+The separate IntelliJ checkout was at #13 with an unstaged RecapCliMessages.java
+edit to formatModes and method layout. It was left untouched.
 
 Try `strategy` then `2` with the [README commands](README.md). The CLI resolves one note
 and shows authored text with its source. Try `strategy` → `Other` → `memory` → `1`
@@ -68,12 +71,12 @@ and [Java example](README.md#call-the-sample-workflow-from-java).
 
 ## Next action
 
-Review the combined changes and the new conversation and mode tests with the user. Verify the latest GitHub state
-and local edits first. The provisional reference syntax and linked Strategy
-example remain open questions. Iteration 001 remains active.
+Review the fix and annotation commit separately before merging. Decide whether to retain the
+single-note scope and provisional reference syntax. Personal review and IntelliJ
+launch verification remain open. Check live state before publishing.
 
 Follow the [continuity protocol](docs/continuity.md) and
 [private idea map](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md).
 The older [checkpoints](docs/history/implementation-checkpoints.md) preserve earlier decisions.
 
-> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Check GitHub and local changes, then walk me through the integrated diff for #7–#13 and the follow-up tests. Keep the separate formatting change intact.
+> Read AGENTS.md and RESUME.md. Check the codex/iteration-1-review PR and current checkout. Resume with the access failure fix and remaining iteration 001 decisions.
