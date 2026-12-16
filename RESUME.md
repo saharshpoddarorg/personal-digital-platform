@@ -1,42 +1,31 @@
 # Resume Personal Digital Platform
 
-**2026-12-16 · Current review** — [#17](https://github.com/saharshpoddarorg/personal-digital-platform/pull/17)
-opened from `codex/recap-constants-formatting` after #15 merged at `09ef1ea`.
-Review the [Java conventions](docs/java-conventions.md) and
-[validation record](docs/sessions/2026-12-16-constants.md#java-access-and-static-method-review).
-Six independent helpers are static. Interface members omit redundant `public`.
-The final formatting commit `48bc8bc` includes the pending InvalidInput spacing.
-All 19 tests passed with no skips. Review the combined changes in #17.
-Check the current PR head before continuing. This supersedes the older #15
-merge instructions below.
+## 2026-12-16 · Iteration 001 scope review
+
+[Start here](START-HERE.md) · [Iteration checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
+
 [#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
-tracks the separate walkthrough. Verify both PRs before continuing. No merge authorized.
+merged at `a249d70` with the [Strategy walkthrough](docs/iterations/iteration-001.md#compare-the-two-strategy-results).
+[#17](https://github.com/saharshpoddarorg/personal-digital-platform/pull/17)
+documents the [Java conventions](docs/java-conventions.md) and adds the
+[19th test](docs/sessions/2026-12-16-constants.md#java-access-and-static-method-review)
+for Markdown filename filtering. Six independent helpers are static. Interface
+members omit redundant `public`. All 19 tests passed without skips.
 
-## 2026-12-16 · Review the integrated Java changes
-
-[Start here](START-HERE.md) · [Iteration 001](docs/iterations/iteration-001.md) · [Session evidence](docs/sessions/2026-12-14-recap.md)
-
-Search and build shipped in [#3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3).
-Verified the restart framework merged in [#4](https://github.com/saharshpoddarorg/personal-digital-platform/pull/4)
-and [planning #9](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/9).
-This supersedes the [earlier review instructions](docs/sessions/2026-12-14-restart.md).
-
-[Implementation #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5)
-and [planning #10](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/10)
-are merged. [#6 Shared Gradle setup](https://github.com/saharshpoddarorg/personal-digital-platform/pull/6) merged at `f1c1444`.
-Verified #7–[#14](https://github.com/saharshpoddarorg/personal-digital-platform/pull/14)
-merged through `9d9f5d1`. The [17-case suite](docs/sessions/2026-12-16-sync.md)
-is on main. [Planning #11](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/11)
-merged at `d1b11c3`.
-
-[Combined review and reproduction](docs/sessions/2026-12-16-review.md) found an
-access failure being reported as a missing note. The follow-up on
-`codex/iteration-1-review` includes the fix, a regression test and a separate
-annotation style commit. All 18 tests passed locally. Check the
-[PR status](https://github.com/saharshpoddarorg/personal-digital-platform/pulls?q=is%3Apr+head%3Acodex%2Fiteration-1-review)
-before assuming the fix is on main. The engine discussion remains a proposal.
+**Next discussion** · After `strategy → 2`, should a quick lookup stop, print a
+reference hint or offer to open the Java example? Compare that with a study
+session. The user requested brainstorming. No behavior change was selected.
+The implementation still prints the selected note's recap and exits.
+The private [planning overview](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md)
+links to the design records. See exploration 005 on the planning review branch
+until merged. The composer, separate engine and adaptive session remain proposals.
 
 ## Review guide
+
+The [#14 tests](docs/sessions/2026-12-16-sync.md), blocked-access fix and
+annotation cleanup shipped through [#15](https://github.com/saharshpoddarorg/personal-digital-platform/pull/15)
+at `09ef1ea`. [Planning #11](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/11)
+merged at `d1b11c3`.
 
 [Combined code and build changes](https://github.com/saharshpoddarorg/personal-digital-platform/compare/f1c14443aad61b8202f330b5846e4bea7be9b16a...63fae1177567e0a2f179badbd350eeed48666082)
 span the main baseline after #6 through the tested #13 snapshot, excluding
@@ -66,7 +55,7 @@ covers the wrapper upgrade and Mockito interface mocks.
 
 **Accepted** — JUnit Jupiter replaces the standalone CLI runner. This
 supersedes the JUnit deferral. Run [the tests](README.md#check-cli-selection-and-input-failures)
-with `./gradlew test`. The eight cases in #13 passed the offline build. The shared catalog uses the JUnit BOM. Production runtime
+with `./gradlew test`. The suite grew from 8 cases in #13 to 18 in #15. The shared catalog uses the JUnit BOM. Production runtime
 dependencies remain empty. AI integration and IDE verification remain deferred.
 Only NON_AI runs. BOUNDED_AI and AGENT_LED remain unavailable.
 
@@ -81,14 +70,10 @@ command grammar between input and presentation. No generic formatter interface.
 See the [dependency guide](README.md#repository-wide-dependency-management)
 and [Java example](README.md#call-the-sample-workflow-from-java).
 
-## Next action
+## Resume in another session
 
-Review the fix and annotation commit separately before merging. Decide whether to retain the
-single-note scope and provisional reference syntax. Personal review and IntelliJ
-launch verification remain open. Check live state before publishing.
+Check the branch, local edits and remote state first. IDE launch verification
+and personal review of the reference syntax remain open. Follow the [continuity protocol](docs/continuity.md).
+The [earlier checkpoints](docs/history/implementation-checkpoints.md) retain historical rationale.
 
-Follow the [continuity protocol](docs/continuity.md) and
-[private idea map](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md).
-The older [checkpoints](docs/history/implementation-checkpoints.md) preserve earlier decisions.
-
-> Read AGENTS.md and RESUME.md. Check the codex/iteration-1-review PR and current checkout. Resume with the access failure fix and remaining iteration 001 decisions.
+> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Verify local and GitHub state. Demonstrate both Strategy results and brainstorm what should follow the first recap. Keep proposals separate from approved work.

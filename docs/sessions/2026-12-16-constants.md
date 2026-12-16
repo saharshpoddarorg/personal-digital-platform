@@ -63,3 +63,13 @@ SHA-256 hashes. The user then requested publication of all remaining edits.
 Commit `48bc8bc` includes the previously unstaged blank line in
 RecapCommandSyntax.InvalidInput. The offline build passed all 19 tests again
 with no skips. Review the combined diff on #17. No merge authorized.
+
+## Integration with the Strategy walkthrough
+
+The user merged #16 at `a249d70` and authorized resolving conflicts, merging
+#17 and syncing local main. This supersedes the earlier publication limits
+for #17. The only conflict was the RESUME.md introduction. The resolution
+retained the scope discussion and Java conventions. The iteration guide
+matched #16 and the Java sources matched #17 at `8e5cf12`. All 19 tests
+passed without skips in the combined offline build. Both Strategy examples
+returned their respective sources and authored text. Iteration 001 stays active.
