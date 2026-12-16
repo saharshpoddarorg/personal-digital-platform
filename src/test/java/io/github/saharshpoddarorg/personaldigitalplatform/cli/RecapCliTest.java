@@ -24,6 +24,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 @ExtendWith(MockitoExtension.class)
 class RecapCliTest
 {
+
     @Mock
     private NoteSearch search;
 

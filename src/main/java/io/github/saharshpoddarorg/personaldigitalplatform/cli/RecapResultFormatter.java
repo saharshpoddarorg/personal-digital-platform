@@ -11,6 +11,7 @@ import java.util.StringJoiner;
 /** Renders workflow results as terminal text without writing to a stream. */
 final class RecapResultFormatter
 {
+
     /**
      * Numbers matches from one in selection order, including title, source and ref: token.
      * For an empty result, suggests trying another topic.

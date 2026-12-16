@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 /** A source operation failed during search or lookup. Missing notes are normal results. */
 public final class NoteAccessFailure extends Exception
 {
+
     private static final long serialVersionUID = 1L;
 
     public enum Operation

@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecapConversationTest
 {
+
     @TempDir
     Path directory;
 

@@ -13,6 +13,7 @@ import java.util.Scanner;
 /** Reads requests for one conversation. Numbers refer only to the latest displayed choices. */
 final class RecapInput
 {
+
     private final Scanner input;
     private List<@NotNull NoteMatch> displayedMatches = List.of();
 

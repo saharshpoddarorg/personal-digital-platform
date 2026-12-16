@@ -9,6 +9,7 @@ import java.nio.file.Path;
 
 public final class Application
 {
+
     private Application()
     {
     }

@@ -15,6 +15,7 @@ import java.util.Set;
 /** Executes typed recap requests independently of how the caller interpreted the input. */
 public final class RecapWorkflow
 {
+
     /** Recognized execution modes. Availability depends on the workflow's implementations. */
     public enum ExecutionMode
     {
@@ -71,7 +72,6 @@ public final class RecapWorkflow
     @FunctionalInterface
     private interface RecapHandler
     {
-
         @NotNull
         RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
     }

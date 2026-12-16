@@ -8,6 +8,7 @@ import java.util.List;
 @FunctionalInterface
 public interface NoteSearch
 {
+
     /**
      * Returns a non-null list of non-null matches in display order.
      * An empty list means the search succeeded with no matches.

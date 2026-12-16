@@ -12,6 +12,7 @@ import java.util.Set;
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
 final class RecapOutput
 {
+
     private final RecapCliMessages messages = new RecapCliMessages();
     private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
     private final PrintStream out;

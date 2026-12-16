@@ -16,6 +16,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 class RecapWorkflowTest
 {
+
     @ParameterizedTest
     @EnumSource(value = ExecutionMode.class, names = {"BOUNDED_AI", "AGENT_LED"})
     void unavailableModeCannotFallBackToSearchOrRead(ExecutionMode mode) throws NoteAccessFailure

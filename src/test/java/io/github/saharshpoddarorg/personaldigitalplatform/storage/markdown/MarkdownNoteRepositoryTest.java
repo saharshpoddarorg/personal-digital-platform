@@ -16,9 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-class MarkdownNoteRepositoryTest {
+class MarkdownNoteRepositoryTest
+{
+
     @Test
-    void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory) throws Exception {
+    void searchAndLookupRequireTheLowercaseMarkdownSuffix(@TempDir Path directory) throws Exception
+    {
         var repository = new MarkdownNoteRepository(directory);
         var expected = new NoteReference("example.md");
         for (String name : List.of(expected.value(), "upper.MD", "backup.md.txt", "nomd")) {
@@ -33,7 +36,8 @@ class MarkdownNoteRepositoryTest {
     }
 
     @Test
-    void blockedFileInspectionDoesNotLookLikeAnEmptySource(@TempDir Path directory) throws IOException {
+    void blockedFileInspectionDoesNotLookLikeAnEmptySource(@TempDir Path directory) throws IOException
+    {
         assumeTrue(Files.getFileAttributeView(directory, PosixFileAttributeView.class) != null);
         Path file = Files.writeString(directory.resolve("example.md"), "# Strategy");
         var repository = new MarkdownNoteRepository(directory);
@@ -49,7 +53,8 @@ class MarkdownNoteRepositoryTest {
                 assertEquals(NoteAccessFailure.Operation.READ_NOTE, failure.operation());
                 assertEquals(file.toString(), failure.source());
             }
-        } finally {
+        }
+        finally {
             Files.setPosixFilePermissions(directory, original);
         }
     }
