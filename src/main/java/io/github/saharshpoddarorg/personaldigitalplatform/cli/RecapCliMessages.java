@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 /** Wording for command syntax, prompts and diagnostics. */
 final class RecapCliMessages
 {
+    private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
 
     @NotNull
@@ -84,7 +85,7 @@ final class RecapCliMessages
     @NotNull
     String inputReadError()
     {
-        return "Technical failure: Could not read terminal input.";
+        return TECHNICAL_FAILURE + "Could not read terminal input.";
     }
 
     @NotNull
@@ -94,6 +95,6 @@ final class RecapCliMessages
             case LIST_NOTES -> "Could not list sample notes in ";
             case READ_NOTE -> "Could not read ";
         };
-        return "Technical failure: " + message + failure.source();
+        return TECHNICAL_FAILURE + message + failure.source();
     }
 }

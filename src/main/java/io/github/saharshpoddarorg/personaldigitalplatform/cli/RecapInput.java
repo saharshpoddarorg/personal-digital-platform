@@ -21,7 +21,7 @@ final class RecapInput
         this.input = input;
     }
 
-    void useChoices(@NotNull SearchResults results)
+    void rememberDisplayedChoices(@NotNull SearchResults results)
     {
         displayedMatches = results.matches();
     }
@@ -31,18 +31,7 @@ final class RecapInput
     Optional<RecapRequest> readRequest(@NotNull RecapOutput output) throws IOException
     {
         while (true) {
-            if (displayedMatches.isEmpty()) {
-                output.promptForTopic();
-            } else {
-                output.promptForSelection();
-            }
-            var line = readLine();
-            if (line.isPresent() && RecapCommandSyntax.requestsAnotherTopic(line.get())) {
-                // Even a number now starts a new search.
-                displayedMatches = List.of();
-                output.promptForOtherTopic();
-                line = readLine();
-            }
+            var line = promptAndReadCommand(output);
             if (line.isEmpty()) {
                 return Optional.empty();
             }
@@ -53,6 +42,25 @@ final class RecapInput
                 output.showInputError(invalid.problem);
             }
         }
+    }
+
+    @NotNull
+    private Optional<String> promptAndReadCommand(@NotNull RecapOutput output) throws IOException
+    {
+        if (displayedMatches.isEmpty()) {
+            output.promptForTopic();
+        } else {
+            output.promptForSelection();
+        }
+        var line = readLine();
+        if (line.isEmpty() || !RecapCommandSyntax.requestsAnotherTopic(line.get())) {
+            return line;
+        }
+
+        // After Other, even a number starts a new search.
+        displayedMatches = List.of();
+        output.promptForOtherTopic();
+        return readLine();
     }
 
     @NotNull

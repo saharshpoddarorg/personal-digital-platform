@@ -14,6 +14,10 @@ import java.util.Scanner;
 
 public final class RecapCli
 {
+    private static final int SUCCESS = 0;
+    private static final int IO_FAILURE = 1;
+    private static final int USAGE_ERROR = 2;
+
     private final RecapWorkflow workflow;
     private final Scanner input;
     private final RecapOutput output;
@@ -37,7 +41,7 @@ public final class RecapCli
         var parsedMode = RecapCommandSyntax.parseMode(args);
         if (parsedMode.isEmpty()) {
             output.showUsage();
-            return 2;
+            return USAGE_ERROR;
         }
         ExecutionMode mode = parsedMode.get();
         output.showExecutionMode(mode);
@@ -48,17 +52,17 @@ public final class RecapCli
             return runConversation(mode);
         } catch (IOException failure) {
             output.showInputReadFailure();
-            return 1;
+            return IO_FAILURE;
         } catch (NoteAccessFailure failure) {
             output.showAccessFailure(failure);
-            return 1;
+            return IO_FAILURE;
         }
     }
 
     private int rejectUnsupportedMode(@NotNull ExecutionMode mode)
     {
         output.showUnsupportedMode(mode, workflow.availableModes());
-        return 2;
+        return USAGE_ERROR;
     }
 
     private int runConversation(@NotNull ExecutionMode mode) throws IOException, NoteAccessFailure
@@ -67,17 +71,17 @@ public final class RecapCli
         while (true) {
             var request = conversation.readRequest(output);
             if (request.isEmpty()) {
-                return 0;
+                return SUCCESS;
             }
 
             switch (workflow.prepare(request.get(), mode)) {
                 case SearchResults results -> {
                     output.showNumberedChoices(results);
-                    conversation.useChoices(results);
+                    conversation.rememberDisplayedChoices(results);
                 }
                 case NoteFound found -> {
                     output.showRecapWithSource(found.note());
-                    return 0;
+                    return SUCCESS;
                 }
                 case NoteNotFound _ -> output.showUnknownReference();
                 case UnsupportedMode unsupported -> {
