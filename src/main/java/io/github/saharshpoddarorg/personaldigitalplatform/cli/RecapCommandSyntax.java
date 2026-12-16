@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /** The command language shared by terminal input, prompts and displayed references. */
 final class RecapCommandSyntax
@@ -18,13 +19,16 @@ final class RecapCommandSyntax
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
 
+    private static final String OTHER_COMMAND = "Other";
+    private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
+
     private RecapCommandSyntax()
     {
     }
 
     static boolean requestsAnotherTopic(@NotNull String line)
     {
-        return line.strip().equalsIgnoreCase("other");
+        return line.strip().equalsIgnoreCase(OTHER_COMMAND);
     }
 
     @NotNull
@@ -83,7 +87,7 @@ final class RecapCommandSyntax
         if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && token.matches("[+-]?[0-9]+")) {
+        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
             return selectionByNumber(token, displayedMatches);
         }
         return new SearchNotes(token);
