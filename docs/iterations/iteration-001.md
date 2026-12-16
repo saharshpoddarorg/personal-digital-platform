@@ -1,6 +1,6 @@
 # Iteration 001 — sample-note search to authored recap
 
-Status: partially implemented; search/build shipped in [PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3). Recap flow merged in [PR #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5). [Java refactor](../sessions/2026-12-14-java-review.md) pending review.
+Status: partially implemented; search/build shipped in [PR #3](https://github.com/saharshpoddarorg/personal-digital-platform/pull/3). Recap flow merged in [PR #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5). [Java refactor](../sessions/2026-12-14-java-review.md) awaits personal review after integration.
 Current publication/session state belongs in [RESUME](../../RESUME.md).
 
 ## Goal and boundaries
@@ -15,14 +15,14 @@ Sample fixtures are not a canonical vault. This experiment does not choose the p
 |---|---|---|
 | Search sample titles | Implemented and merged | `strategy` returns two notes; title matching ignores case and trims whitespace |
 | Explain no matches vs invalid input vs technical failure | Implemented | Empty results, blank-input message and NoteAccessFailure paths exist; historic temporary checks passed |
-| Separate startup from terminal interaction | Implemented and merged | Application wires the Markdown adapter into RecapWorkflow. Its proposed name is MarkdownNoteRepository |
+| Separate startup from terminal interaction | Implemented and merged | Application wires the Markdown adapter into RecapWorkflow. The adapter is named MarkdownNoteRepository |
 | Reproducible local build/run | Implemented and merged | Wrapper, version registry, toolchain checks and update helper; recorded smoke checks passed |
 | Verify IDE source recognition/JVM/Application launch | Pending verification | Check current IntelliJ state; no duplicate modules needed merely to satisfy this checklist |
 | Choose a numbered result | Merged, checked | Resolve the selected source-scoped reference; do not parse a display path |
 | Other/free-text alternative | Merged, checked | Re-search another topic; do not force a numbered suggestion |
 | Exact-reference validation | Merged, provisional ref: syntax | Validate an explicit reference; neither clarification route creates a note |
 | Show authored recap and source | Merged, checked | Preserve authored content; missing material gets an explanation, never silent generation |
-| Automated JUnit suite | Implemented on review branch | [CLI regression tests](../../README.md#check-cli-selection-and-input-failures) cover selection and input termination |
+| Automated JUnit suite | Implemented and verified | [CLI regression tests](../../README.md#check-cli-selection-and-input-failures) cover selection and input termination |
 
 ## Acceptance examples for the completed slice
 

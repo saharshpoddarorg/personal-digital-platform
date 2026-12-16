@@ -13,9 +13,9 @@ the Java toolchain selects the configured Java major version. A matching install
 JDK is required; no JDK download resolver is configured.
 The wrapper downloads its checksum-verified distribution on first use. Gradle also
 downloads JetBrains Annotations from Maven Central on the first compilation.
-Once cached, the same build works offline. This compile-only dependency supplies
+After the first successful build, the same build can run offline. This compile-only dependency supplies
 `@NotNull` for Java contracts. The application has no runtime dependencies
-beyond the JDK. JUnit Jupiter is resolved for tests only. No nullness checker is configured.
+beyond the JDK. JUnit Jupiter and Mockito are test-only. No nullness checker is configured.
 
 From the repository root, with JAVA_HOME pointing to an installed JDK compatible
 with the configured Gradle version:
@@ -80,6 +80,39 @@ an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/person
 checks clean EOF and failed reads before and during a command.
 Open `build/reports/tests/test/index.html` for the test report.
 
+## Check and update dependencies
+
+Preview the latest stable releases without editing files.
+
+```sh
+./gradlew dependencyUpdates
+```
+
+To apply all newer releases on macOS or Linux, refresh the wrapper and run
+the full build including tests, use the existing Bash helper.
+
+```sh
+./scripts/update-toolchain.sh --latest
+```
+
+The [update tasks](gradle/dependency-updates.gradle) query the Gradle release
+service and Maven Central for directly managed modules, including BOMs. They
+compare numeric `major.minor.patch` releases, skip prereleases and never
+downgrade pins. Major upgrades are eligible. Review the preview for compatibility
+before applying. Java stays on the selected major. No JDK or Maven installation
+is performed. Normal builds never invoke the release check.
+
+All metadata must resolve before the registry is replaced. A Gradle upgrade
+updates the binary ZIP checksum with the version. If a later wrapper refresh
+or build fails, inspect the retained diff and correct the pins before retrying.
+Nothing is automatically staged or committed.
+
+For Windows or individual steps, run `gradlew.bat updateDependencyVersions`.
+This updates the registry only. When Gradle changes, run
+`gradlew.bat wrapper --rerun-tasks` twice. Then run `gradlew.bat build`.
+To update a single library manually, edit only its registry value and run
+`./gradlew build`.
+
 ## Change Java or Gradle versions
 
 Edit the root [gradle.properties](gradle.properties), then run on macOS/Linux:
@@ -98,8 +131,8 @@ Edit the root [gradle.properties](gradle.properties), then run on macOS/Linux:
 The build reads these three settings directly from this file. The script uses
 the existing `JAVA_HOME` (or Java on `PATH`) to bootstrap Gradle, validates the
 settings and locates the installed application JDK, regenerates the wrapper
-twice, verifies the running Gradle version and recompiles with `classes
---rerun-tasks`. It does not run tests or the interactive CLI. It works from
+twice, verifies the running Gradle version and runs `build --rerun-tasks`,
+including the tests. It skips the interactive CLI. It works from
 outside the repository too, when invoked by its path.
 
 No JDK is installed automatically. If needed, select an already-installed JDK
@@ -127,8 +160,8 @@ Gradle tasks with `gradlew.bat`; this helper script requires Bash.
 | File | Responsibility |
 |---|---|
 | [gradle.properties](gradle.properties) | Single source of version values for Java, Gradle and libraries |
-| [gradle/versions.gradle](gradle/versions.gradle) | Shared reader and validator for checked-in version values |
-| [settings.gradle](settings.gradle) | Dependency repositories and the shared Gradle `libs` catalog of library coordinates |
+| [gradle/versions.gradle](gradle/versions.gradle) | Version validation and directly pinned module coordinates shared by the catalog and updater |
+| [settings.gradle](settings.gradle) | Maven Central and the shared Gradle `libs` catalog, including BOM-managed modules |
 | [build.gradle](build.gradle) | Toolchain, application wiring and the dependencies this project uses |
 
 The catalog reads library versions from the checked-in registry. Gradle exposes the
@@ -140,13 +173,21 @@ The JUnit BOM uses `junitVersion` to align Jupiter and the JUnit Platform
 launcher. Their catalog entries inherit the version from the BOM. Keep
 the launcher on `testRuntimeOnly`.
 
+Mockito Jupiter supplies the JUnit extension and its matching Mockito core.
+The [proxy mock maker](src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker)
+mocks interfaces without attaching a Java agent. Tests use it to verify that
+failed or empty input never reaches note search or lookup. Class mocks would
+require revisiting that test-wide setting.
+
 ### Add or update a library
 
 1. Put the version in the root registry. For JetBrains Annotations, edit
    `jetbrainsAnnotationsVersion`. The current validator expects `major.minor.patch`.
-2. For a new library, register its alias, group and artifact once in the
-   `libs` block in settings and reference its registry key. Keep version literals
-   out of build scripts. Add entries only when a consumer needs them.
+2. Register a directly pinned library or BOM in `managedLibraries` in
+   `gradle/versions.gradle` with its alias, `group:artifact` and registry key.
+   Both the catalog and the updater consume this declaration. For a module
+   aligned by a BOM, use `withoutVersion()` in settings and import the BOM
+   in the consuming project. Avoid separate pins for transitive dependencies.
 3. Use the alias in the consuming project's `dependencies` block. Choose
    `compileOnly` for compile-time tooling such as `libs.jetbrains.annotations`,
    `implementation` for application libraries or `testImplementation` for

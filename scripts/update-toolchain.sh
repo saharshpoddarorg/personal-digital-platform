@@ -5,8 +5,8 @@ set -euo pipefail
 project_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd -- "$project_root"
 
-if [[ $# -ne 0 ]]; then
-    echo 'Usage: ./scripts/update-toolchain.sh (reads gradle.properties)' >&2
+if [[ $# -gt 1 || ($# -eq 1 && $1 != --latest) ]]; then
+    echo 'Usage: ./scripts/update-toolchain.sh [--latest]' >&2
     exit 2
 fi
 
@@ -18,8 +18,11 @@ report_result() {
         echo 'Check the error above and JAVA_HOME/Gradle compatibility.' >&2
         echo 'Files already generated are retained for review; no automatic rollback or commit.' >&2
     fi
-    echo 'Current tooling file status (includes any pre-existing changes):'
-    git status --short -- gradle.properties settings.gradle build.gradle gradle/versions.gradle gradle/wrapper gradlew gradlew.bat scripts/update-toolchain.sh || true
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        echo 'Current tooling file status (includes any pre-existing changes):'
+        git status --short -- gradle.properties settings.gradle build.gradle gradle/versions.gradle \
+            gradle/dependency-updates.gradle gradle/wrapper gradlew gradlew.bat scripts/update-toolchain.sh || true
+    fi
 }
 trap report_result EXIT
 
@@ -30,6 +33,11 @@ else
 fi
 "$bootstrap_java" -version
 
+if [[ ${1:-} == --latest ]]; then
+    phase='checking stable Gradle and library releases'
+    ./gradlew --no-daemon --console=plain updateDependencyVersions
+fi
+
 phase='validating settings and locating the installed Java toolchain'
 ./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false checkToolchain
 
@@ -39,7 +47,7 @@ phase='generating the requested wrapper configuration with the current Gradle'
 phase='refreshing wrapper launchers with the requested Gradle'
 ./gradlew --no-daemon --console=plain wrapper --rerun-tasks
 
-phase='verifying Gradle and recompiling the application'
+phase='verifying Gradle and running the full build'
 ./gradlew --version
-./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false verifyToolchain classes --rerun-tasks
+./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false verifyToolchain build --rerun-tasks
 echo 'Toolchain update verified. Review the changes before committing.'

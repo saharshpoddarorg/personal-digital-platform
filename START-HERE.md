@@ -21,7 +21,7 @@ A separate canonical knowledge vault is accepted direction, but has not been cre
 ## What can I run today?
 
 Run `strategy` → `2` to see an authored recap and source. Try a different topic
-or a displayed reference instead of a number. The review branch flow is
+or a displayed reference instead of a number. The application flow is
 `Application → RecapCli → RecapWorkflow → MarkdownNoteRepository`. Only NON_AI runs.
 See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.
 
