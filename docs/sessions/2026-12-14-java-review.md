@@ -186,10 +186,10 @@ calls, all 29 CLI comparisons, the offline build and the local token scan.
 
 ## Formatting ownership
 
-**Local proposal for review** — the user requested separate formatting classes
+**Superseded proposal** — the user requested separate formatting classes
 and a distinction between common and specific behavior. The single formatter
 initially included all CLI wording. Search rows and recaps can change independently,
-so they now share a package-private `TextFormatter<T>` contract with one format
+so they initially shared a package-private `TextFormatter<T>` contract with one format
 method. SearchResultsTextFormatter preserves choice order. RecapTextFormatter
 preserves authored text. RecapOutput accepts each independently, picks the
 stream and handles line termination and prompt flushing.
@@ -224,7 +224,7 @@ CLI. The simple Markdown rules and filename replacement limitation in the
 
 ## 2026-12-16 · Formatter review and publication
 
-**Proposed** — retain the functional interface. A lambda can replace search
+**Superseded** — retain the functional interface. A lambda can replace search
 rendering and a method reference can replace recap rendering independently.
 A multi-method interface would require a replacement to supply both operations.
 Revisit that choice when the whole presentation has to change together.
@@ -239,3 +239,22 @@ calls without stdin, offline Gradle and warning-enabled compilation passed.
 The review separates dependency setup, Java restructuring and direct Java
 entry with stricter validation. See the [checkpoint](../../RESUME.md) for
 publication status and [iteration](../iterations/iteration-001.md) for scope.
+
+
+## 2026-12-16 · Named formatter methods
+
+**Accepted** — make output semantics visible in code completion and at both
+CLI call sites. `SearchResultsFormatter.formatNumberedChoices` documents
+ordering and empty results. `RecapFormatter.formatRecapWithSource` documents
+how missing material is shown. RecapOutput handles streams and final newlines.
+
+The earlier substitution check proved a renderer could be replaced, but its
+replacement discarded the selection numbers. No production caller needed
+the generic interface or formatter injection. Removed both. Revisit a
+dedicated interface if multiple renderers need to honor the same named
+operation. A combined interface would suit switching the entire presentation.
+
+PR #7 commit `b16d470` was synced into draft #8 with approval. Both passed
+the 46 comparisons, lint compilation and temporary in-memory checks covering
+an unsorted pair of choices, selecting the second reference, empty results,
+authored spacing and missing content. No PR was merged.
