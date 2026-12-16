@@ -21,7 +21,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    private static String formatModes(
+    private String formatModes(
             @NotNull Set<@NotNull ExecutionMode> modes,
             @NotNull String separator
     )

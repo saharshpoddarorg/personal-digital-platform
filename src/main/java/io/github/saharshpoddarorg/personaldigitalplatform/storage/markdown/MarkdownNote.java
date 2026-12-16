@@ -46,7 +46,7 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    private static Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines) {
+    private Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines) {
         int start = 0;
         int end = lines.size();
         while (start < end && lines.get(start).isBlank()) {

@@ -71,7 +71,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     // Files.isRegularFile also returns false when attributes cannot be read.
-    private static boolean isRegularNote(Path file) throws NoteAccessFailure {
+    private boolean isRegularNote(Path file) throws NoteAccessFailure {
         try {
             return Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)
                     .isRegularFile();
@@ -93,7 +93,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     @NotNull
-    private static MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure {
+    private MarkdownNote readMarkdownNote(@NotNull Path file) throws NoteAccessFailure {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
             return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
@@ -103,7 +103,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader {
     }
 
     @NotNull
-    private static NoteReference referenceFor(@NotNull Path file) {
+    private NoteReference referenceFor(@NotNull Path file) {
         return new NoteReference(file.getFileName().toString());
     }
 }
