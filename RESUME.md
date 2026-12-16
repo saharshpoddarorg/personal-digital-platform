@@ -1,5 +1,12 @@
 # Resume Personal Digital Platform
 
+**2026-12-16 · Current review** — [#17](https://github.com/saharshpoddarorg/personal-digital-platform/pull/17)
+opened from `codex/recap-constants-formatting` after #15 merged at `09ef1ea`.
+Review the [constants and formatting changes](docs/sessions/2026-12-16-constants.md)
+and 19 passing tests. This supersedes earlier #15 review and merge instructions.
+[#16](https://github.com/saharshpoddarorg/personal-digital-platform/pull/16)
+tracks the separate walkthrough. Verify both PRs before continuing. No merge authorized.
+
 ## 2026-12-16 · Review the integrated Java changes
 
 [Start here](START-HERE.md) · [Iteration 001](docs/iterations/iteration-001.md) · [Session evidence](docs/sessions/2026-12-14-recap.md)
@@ -38,8 +45,8 @@ for the reasoning and migration notes. The PR links below retain individual diff
 | [#10](https://github.com/saharshpoddarorg/personal-digital-platform/pull/10) | Exact whitespace after `ref:`, ASCII choice numbers and status 1 on input failure |
 | [#12](https://github.com/saharshpoddarorg/personal-digital-platform/pull/12) and [#13](https://github.com/saharshpoddarorg/personal-digital-platform/pull/13) | JUnit, Mockito, Gradle wrapper and dependency updates |
 
-The separate IntelliJ checkout was at #13 with an unstaged RecapCliMessages.java
-edit to formatModes and method layout. It was left untouched.
+The earlier #13 checkout observation is historical. The local formatModes and
+method layout edits are included in #17.
 
 Try `strategy` then `2` with the [README commands](README.md). The CLI resolves one note
 and shows authored text with its source. Try `strategy` → `Other` → `memory` → `1`
