@@ -7,7 +7,8 @@
 - [x] Implement independent sessions in exploration mode.
 - [x] First offline build passed all 33 tests.
 - [x] Verified switching, isolation, invalid inputs and one-shot lookup. All 33 tests passed without skips.
-- [x] Added the one-word Resume route in both repositories. Check live PRs for this branch.
+- [x] Added the one-word Resume route in both repositories. Verify [implementation #19](https://github.com/saharshpoddarorg/personal-digital-platform/pull/19) and [planning #13](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/13) before continuing.
+- [ ] Next test a changed note across a switch. Compare restored output with a fresh selection.
 - [ ] Review both demonstrations together later.
 
 ## Merged #18 baseline
