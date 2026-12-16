@@ -56,7 +56,7 @@ Numbers use ASCII digits in every locale. Copy references exactly. Every
 character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
-EOF ends input successfully. A failed read reports a technical error on stderr
+EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
 and exits with status 1. Only the [sample fixtures](samples/README.md) are used.
 
 Execution defaults to `NON_AI`. To request it explicitly use
@@ -109,6 +109,20 @@ restores the displayed choices without a search. Selecting 2 opens the general
 Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
 before exiting to return to Memory. Each `/new` starts with no choices or visits.
 Session numbers last until `/done` or end of input, when all sessions end.
+
+### Compare with a changed source
+
+In `--explore`, open a note, enter `/new`, then `/switch 1`. The restored
+snapshot is the screen you left. Use `/refresh` to read the selected reference
+or repeat the displayed search. If the result changed, `/back` restores the
+previous view and its numbering. The numbers on each screen resolve the
+references shown there. To see a revised recap body, refresh the open note.
+Search compares only the ordered matches.
+
+An unchanged result adds no visit. A missing reference or failed refresh
+leaves the snapshot available for retry. Access errors also go to stderr.
+This recoverable check lets the conversation continue. No background checks
+run. A snapshot cannot prove that the file is still available or unchanged.
 
 ### Check CLI selection and input failures
 

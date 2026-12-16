@@ -53,6 +53,33 @@ final class RecapOutput
         }
     }
 
+    void showSnapshotNotice()
+    {
+        out.println("Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
+                + " to check the source.");
+    }
+
+    void showNothingToRefresh()
+    {
+        out.println("Open a note or search first.");
+    }
+
+    void showUnchanged()
+    {
+        out.println("No change to the displayed result.");
+    }
+
+    void showChanged()
+    {
+        out.println("Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
+                + " to compare with the previous view.");
+    }
+
+    void showRefreshUnavailable()
+    {
+        out.println("Could not refresh. Keeping the previous snapshot.");
+    }
+
     void showUsage()
     {
         err.println(messages.usage());

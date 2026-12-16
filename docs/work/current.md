@@ -4,8 +4,9 @@
 Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.md).
 
 - [x] Record the changed-source scenario before coding.
-- [ ] Add explicit refresh and distinguish restored snapshots from fresh reads.
-- [ ] Check changed, missing, unreadable and unchanged sources and restored numbering.
+- [x] Add explicit refresh and distinguish restored snapshots from fresh reads.
+- [x] Verified changed, missing, unreadable and unchanged sources and restored numbering. All 36 tests passed.
+- [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 
 ## Earlier switching trial
 
@@ -17,7 +18,7 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] First offline build passed all 33 tests.
 - [x] Verified switching, isolation, invalid inputs and one-shot lookup. All 33 tests passed without skips.
 - [x] Added the one-word Resume route in both repositories. Verify [implementation #19](https://github.com/saharshpoddarorg/personal-digital-platform/pull/19) and [planning #13](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/13) before continuing.
-- [ ] Next test a changed note across a switch. Compare restored output with a fresh selection.
+- [x] Changed-source follow-up above supersedes this trial.
 - [ ] Review both demonstrations together later.
 
 ## Merged #18 baseline

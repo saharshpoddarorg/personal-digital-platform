@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 public final class RecapCli
@@ -87,6 +88,7 @@ public final class RecapCli
                 case Navigation.DONE -> {
                     return SUCCESS;
                 }
+                case Navigation.REFRESH -> refresh(sessions.active(), conversation, mode);
                 case Navigation.HISTORY -> output.showHistory(sessions.active().history());
                 case Navigation.SESSIONS -> output.showSessions(sessions);
                 case Navigation.NEW -> {
@@ -100,13 +102,9 @@ public final class RecapCli
                         continue;
                     }
                     output.showActiveSession(sessions);
-                    conversation.rememberDisplayedChoices(List.of());
-                    sessions.active().current().ifPresent(view -> display(view, conversation));
+                    restore(sessions.active().current(), conversation);
                 }
-                case Navigation.BACK -> {
-                    conversation.rememberDisplayedChoices(List.of());
-                    sessions.active().back().ifPresent(previous -> display(previous, conversation));
-                }
+                case Navigation.BACK -> restore(sessions.active().back(), conversation);
                 case Submit(var request) -> {
                     var result = workflow.prepare(request, mode);
                     if (result instanceof UnsupportedMode unsupported) {
@@ -125,6 +123,52 @@ public final class RecapCli
                     }
                 }
             }
+        }
+    }
+
+    private void restore(@NotNull Optional<RecapWorkflow.RecapResult> snapshot, @NotNull RecapInput conversation)
+    {
+        conversation.rememberDisplayedChoices(List.of());
+        snapshot.ifPresent(view -> {
+            output.showSnapshotNotice();
+            display(view, conversation);
+        });
+    }
+
+    private void refresh(@NotNull RecapNavigation navigation, @NotNull RecapInput conversation,
+                         @NotNull ExecutionMode mode)
+    {
+        var request = navigation.currentRequest();
+        if (request.isEmpty()) {
+            output.showNothingToRefresh();
+            return;
+        }
+        // Only repeat deterministic, read-only operations in this experiment.
+        if (mode != ExecutionMode.NON_AI) {
+            output.showRefreshUnavailable();
+            return;
+        }
+        try {
+            var result = workflow.prepare(request.get(), mode);
+            if (result instanceof NoteNotFound) {
+                output.showUnknownReference();
+                output.showRefreshUnavailable();
+            }
+            else if (navigation.current().filter(result::equals).isPresent()) {
+                output.showUnchanged();
+            }
+            else if (result instanceof SearchResults || result instanceof NoteFound) {
+                navigation.visit(request.get(), result);
+                output.showChanged();
+                display(result, conversation);
+            }
+            else {
+                output.showRefreshUnavailable();
+            }
+        }
+        catch (NoteAccessFailure failure) {
+            output.showAccessFailure(failure);
+            output.showRefreshUnavailable();
         }
     }
 

@@ -14,14 +14,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.CharBuffer;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -37,6 +38,7 @@ class RecapCliTest
     @Mock
     private RecapReader reader;
 
+    private final ByteArrayOutputStream transcript = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
     @ParameterizedTest
@@ -47,6 +49,59 @@ class RecapCliTest
         assertEquals(2, run(input, "--mode=" + mode));
         assertTrue(errors.toString().contains("Unsupported mode: " + mode));
         verifyNoInteractions(search, reader);
+    }
+
+    @Test
+    void switchingRestoresTheNoteAndOnlyRefreshReadsItsNewContents() throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
+        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
+        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+
+        assertEquals(0, run(new Scanner("ref:one.md\n/new\n/switch 1\n/refresh\n/refresh\n/back\n/history\n"), "--explore"));
+
+        String text = transcript.toString();
+        assertEquals(List.of("Before", "Before", "After", "Before"),
+                text.lines().filter(line -> line.equals("Before") || line.equals("After")).toList());
+        assertTrue(text.contains("No change to the displayed result."));
+        assertEquals(2, text.lines().filter("  Note: One"::equals).count());
+        verify(reader, times(3)).read(reference);
+    }
+
+    @Test
+    void refreshedNumberingAndPreviousNumberingSelectTheirOwnReferences() throws NoteAccessFailure
+    {
+        var a = new NoteSearch.NoteMatch(new NoteReference("a.md"), "A", "a.md");
+        var b = new NoteSearch.NoteMatch(new NoteReference("b.md"), "B", "b.md");
+        when(search.find("topic")).thenReturn(List.of(a, b)).thenReturn(List.of(b, a));
+        when(reader.read(a.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("A", "a.md", Optional.empty())));
+        when(reader.read(b.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("B", "b.md", Optional.empty())));
+
+        assertEquals(0, run(new Scanner("topic\n/refresh\n1\n/back\n/back\n1\n"), "--explore"));
+
+        assertEquals(List.of("Source: b.md", "Source: a.md"),
+                transcript.toString().lines().filter(line -> line.startsWith("Source:")).toList());
+        verify(search, times(2)).find("topic");
+    }
+
+    @Test
+    void missingAndFailedRefreshLeaveTheSnapshotAvailableForRetry() throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var original = new RecapReader.RecapNote("One", "one.md", Optional.empty());
+        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.empty())
+                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, "one.md", new IOException()))
+                .thenReturn(Optional.of(original));
+
+        assertEquals(0, run(new Scanner("/refresh\nref:one.md\n/refresh\n/refresh\n/refresh\n/history\n"), "--explore"));
+
+        String text = transcript.toString();
+        assertTrue(text.contains("Open a note or search first."));
+        assertTrue(text.contains("Unknown sample reference"));
+        assertTrue(errors.toString().contains("Could not read one.md"));
+        assertTrue(text.contains("No change to the displayed result."));
+        assertEquals(1, text.lines().filter("  Note: One"::equals).count());
     }
 
     @Test
@@ -101,7 +156,7 @@ class RecapCliTest
     private int run(Scanner input, String... args)
     {
         var workflow = new RecapWorkflow(search, reader);
-        var output = new RecapOutput(new PrintStream(OutputStream.nullOutputStream()), new PrintStream(errors));
+        var output = new RecapOutput(new PrintStream(transcript), new PrintStream(errors));
         try (input) {
             return new RecapCli(workflow, input, output).run(args);
         }

@@ -76,7 +76,7 @@ final class RecapCommandSyntax
 
     enum Navigation implements Command
     {
-        BACK("/back"), HISTORY("/history"), NEW("/new"), SESSIONS("/sessions"), DONE("/done");
+        REFRESH("/refresh"), BACK("/back"), HISTORY("/history"), NEW("/new"), SESSIONS("/sessions"), DONE("/done");
 
         private final String token;
 

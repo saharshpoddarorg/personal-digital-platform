@@ -16,7 +16,7 @@ import java.util.Optional;
 final class RecapNavigation
 {
 
-    private record View(@NotNull RecapResult result, @NotNull String label)
+    private record View(@NotNull RecapRequest request, @NotNull RecapResult result, @NotNull String label)
     {
     }
 
@@ -36,7 +36,7 @@ final class RecapNavigation
             throw new IllegalArgumentException("Expected a search result or a found note");
         }
         visits.add(label);
-        path.push(new View(result, label));
+        path.push(new View(request, result, label));
     }
 
     @NotNull
@@ -50,6 +50,12 @@ final class RecapNavigation
     Optional<RecapResult> current()
     {
         return Optional.ofNullable(path.peek()).map(View::result);
+    }
+
+    @NotNull
+    Optional<RecapRequest> currentRequest()
+    {
+        return Optional.ofNullable(path.peek()).map(View::request);
     }
 
     @NotNull

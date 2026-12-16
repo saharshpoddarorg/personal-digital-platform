@@ -6,6 +6,8 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 #19 and planning #13 merged. Follow [current work](docs/work/current.md) on
 `codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
+All 36 tests passed. [Refresh](README.md#compare-with-a-changed-source)
+preserves the original screen for comparison. Next model interrupted drafts.
 
 ### Prior switching checkpoint
 
@@ -13,7 +15,7 @@ Implementation #18 and planning #12 merged. Follow [current work](docs/work/curr
 and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
 The [switching demonstration](README.md#switch-between-explorations) passed on
 `codex/exploration-restart` alongside 33 automated cases. Review later.
-Next exercise a changed source while a session is suspended, before disk storage.
+The refresh experiment above follows this switching trial.
 
 ## Merged navigation baseline
 
