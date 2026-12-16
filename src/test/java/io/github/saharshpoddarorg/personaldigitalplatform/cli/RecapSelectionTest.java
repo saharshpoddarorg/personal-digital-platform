@@ -71,8 +71,8 @@ class RecapSelectionTest
         String row = displayedChoices().getFirst();
         assertTrue(row.endsWith("ref: note.md"), row);
         String reference = row.substring(row.indexOf("ref:"));
-        assertEquals(new SelectNote(matches.getFirst().reference()),
-                RecapCommandSyntax.parseRequest(reference, matches));
+        assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getFirst().reference())),
+                RecapCommandSyntax.parseCommand(reference, matches, false));
     }
 
     @Test
@@ -85,8 +85,8 @@ class RecapSelectionTest
             String row = displayedChoices().getLast();
             assertTrue(row.startsWith("2. "), row);
             String number = row.substring(0, row.indexOf('.'));
-            assertEquals(new SelectNote(matches.getLast().reference()),
-                    RecapCommandSyntax.parseRequest(number, matches));
+            assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getLast().reference())),
+                    RecapCommandSyntax.parseCommand(number, matches, false));
         }
         finally {
             Locale.setDefault(Locale.Category.FORMAT, previous);
@@ -98,13 +98,14 @@ class RecapSelectionTest
     void rejectsBlankReferences(String command)
     {
         var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
-                () -> RecapCommandSyntax.parseRequest(command, matches));
+                () -> RecapCommandSyntax.parseCommand(command, matches, false));
         assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()
     {
         var formatter = new RecapResultFormatter();
-        return formatter.formatNumberedChoices(new SearchResults(matches)).lines().toList();
+        var view = new RecapView.Search(new SearchNotes("note"), new SearchResults(matches));
+        return formatter.format(view).lines().toList();
     }
 }

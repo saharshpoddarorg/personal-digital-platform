@@ -140,8 +140,9 @@ final class RecapCommandSyntax
 
     /** Parse a raw input line. Only numbered selections depend on the current choices. */
     @NotNull
-    static RecapRequest parseRequest(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
-            throws InvalidInput
+    private static RecapRequest parseRequest(
+        @NotNull String line,
+        @NotNull List<@NotNull NoteMatch> displayedMatches) throws InvalidInput
     {
         String command = line.stripLeading();
         if (command.startsWith(REFERENCE_PREFIX)) {

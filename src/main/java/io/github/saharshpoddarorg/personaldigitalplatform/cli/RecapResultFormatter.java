@@ -26,7 +26,7 @@ final class RecapResultFormatter
      * For an empty result, suggests trying another topic.
      */
     @NotNull
-    String formatNumberedChoices(@NotNull SearchResults results)
+    private static String formatNumberedChoices(@NotNull SearchResults results)
     {
         var matches = results.matches();
         if (matches.isEmpty()) {
@@ -54,7 +54,7 @@ final class RecapResultFormatter
      * If the recap is absent, directs the reader to the source.
      */
     @NotNull
-    private String formatRecapWithSource(@NotNull RecapNote note)
+    private static String formatRecapWithSource(@NotNull RecapNote note)
     {
         var lines = new StringJoiner(System.lineSeparator());
         lines.add(note.title());
