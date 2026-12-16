@@ -6,6 +6,11 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] Record the changed-source scenario before coding.
 - [x] Add explicit refresh and distinguish restored snapshots from fresh reads.
 - [x] Verified changed, missing, unreadable and unchanged sources and restored numbering. All 36 tests passed.
+- [x] Published [implementation #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20) and [planning #14](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/14).
+- [ ] Recheck the separate IntelliJ checkout before switching branches. At handoff
+  it had local edits to RecapCommandSyntax and RecapCliMessages on
+  `codex/exploration-restart` overlapping the command list and help. Preserve
+  the parser refactor. Those edits are outside the tested PR.
 - [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 
 ## Earlier switching trial
