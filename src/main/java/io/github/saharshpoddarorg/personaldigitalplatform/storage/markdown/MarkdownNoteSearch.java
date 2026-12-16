@@ -28,9 +28,7 @@ public final class MarkdownNoteSearch implements NoteSearch, RecapReader {
 
     @Override
     @NotNull public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure {
-        if (topic == null || topic.isBlank()) {
-            throw new IllegalArgumentException("Search topic must not be blank.");
-        }
+        NoteSearch.validateTopic(topic);
         String query = topic.strip().toLowerCase(Locale.ROOT);
         var matches = new ArrayList<NoteMatch>();
         for (Path file : markdownFiles()) {
