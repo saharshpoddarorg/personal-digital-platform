@@ -11,7 +11,6 @@ public record NoteReference(@NotNull String value)
 {
 
     /**
-     * @throws NullPointerException if the value is null
      * @throws IllegalArgumentException if the value is empty or contains only whitespace
      */
     public NoteReference
