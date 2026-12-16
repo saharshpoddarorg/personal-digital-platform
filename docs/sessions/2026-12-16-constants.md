@@ -34,10 +34,9 @@ At review time #16 and #17 were open and #17 matched local HEAD at `294824b`.
 An isolated trial passed all 19 tests before implementation.
 
 **Accepted for this project** — [Java conventions](../java-conventions.md).
-Use explicit modifiers except for intentional package access. Write public
-on interface members even where implied. This supersedes the earlier suggestion
-to omit redundant modifiers. Package collaborators and JUnit tests retain
-package access.
+The user clarified that explicit access modifiers should omit redundant
+`public` on interface members. This supersedes the broader interpretation
+in `c0f495b`. Package collaborators and JUnit tests retain package access.
 
 - `a841c88` includes the existing repository test edits. Verified whitespace only.
 - `8bbff05` supersedes the instance change in `e3abb0b` and the earlier
@@ -53,3 +52,12 @@ rerun on Java 25 succeeded. All 19 final cases passed without skips.
 The Strategy choice 2 smoke run returned the general recap and source.
 Review the branch on #17. No merge authorized. Broader runtime null validation
 remains a separate question.
+
+## Interface modifier follow-up
+
+On 2026-12-16, `c42dbfd` removed six modifiers on four methods and two member
+records. Top-level interfaces and interfaces declared in RecapWorkflow kept
+their access modifiers. The offline Gradle build reran all tasks and passed
+19 tests without skips. All five affected class files matched their pre-build
+SHA-256 hashes. An unrelated blank line in RecapCommandSyntax.java remained
+unstaged. Review #17 after the authorized push. No merge authorized.

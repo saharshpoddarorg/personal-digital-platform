@@ -5,7 +5,8 @@ See the [package guide](../README.md#code-organization) for responsibilities.
 
 ## Access and encapsulation
 
-Write the access modifier explicitly unless package-private access is intentional.
+Write access modifiers explicitly except for intentional package access and
+implicitly public interface members.
 Choose the narrowest access that lets the intended callers do their work.
 
 | Access | Use | Project example |
@@ -15,9 +16,12 @@ Choose the narrowest access that lets the intended callers do their work.
 | `protected` | A deliberate extension point for subclasses | No current extension hook requires it |
 | `public` | Supported external contracts and cross-package entry points | `RecapCli.run(workflow, args)` |
 
-Write `public` even on implicitly public interface methods and member types.
-For example, `NoteSearch.find` and `NoteSearch.NoteMatch` retain their existing
-visibility. An enclosing private interface still limits who can use its methods.
+Omit redundant `public` on methods, constants and types declared inside an
+interface. For example, `NoteSearch.find`, `NoteSearch.validateTopic` and
+`NoteSearch.NoteMatch` are implicitly public. Keep `private` on private helpers.
+Keep `public` on public top-level interfaces, public interfaces declared in
+classes such as `RecapWorkflow.RecapRequest`, and implementing methods in classes.
+
 Java has no package-private keyword. Subpackages are separate packages.
 
 Keep fields private by default. Share immutable constants at package scope when
