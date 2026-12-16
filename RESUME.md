@@ -11,7 +11,7 @@ includes the four local CLI edits and the [parser refactor](docs/sessions/2026-1
 The [class review](docs/sessions/2026-12-16-class-review.md) covers typed views,
 the one-line Other rule and separate startup, lookup and exploration responsibilities.
 [NoteReference validation](docs/sessions/2026-12-16-class-review.md#final-local-change-review)
-now distinguishes null from blank input. All 80 tests passed with normal and
+uses `isBlank()` directly at `101d244`. All 80 tests passed with normal and
 simulated CRLF output. Review draft #20 before merging. Interrupted drafts
 remain the next discussion.
 

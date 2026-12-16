@@ -144,3 +144,11 @@ this at runtime. No project-wide validation change or merge is implied.
 
 At `404f763` the offline build passed all 80 tests with no skips. A blank CLI reference produced a retry and the next valid reference opened the Strategy recap. All 80 cases passed again with CRLF simulated on the test JVM.
 This completes the local change review. Review #20 before a separate merge decision.
+
+**Accepted follow-up** at `101d244`. The user flagged the redundant guard
+and IntelliJ's warning on an explicit null comparison. This supersedes the
+choice of `Objects.requireNonNull` above. Keep `@NotNull` for static analysis.
+Calling `value.isBlank()` immediately rejects null with the same exception
+type. The JVM supplies the message. Blank input still raises
+`IllegalArgumentException`. All 80 tests passed in the offline Java 25 build
+and again with simulated CRLF, including all six reference cases.

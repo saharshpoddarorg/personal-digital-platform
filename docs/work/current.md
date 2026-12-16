@@ -19,6 +19,7 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] Exported the committed code at `a6d70df`. All 67 tests passed with normal and simulated CRLF output. Four CLI checks passed.
 - [x] [Single responsibility review](../sessions/2026-12-16-class-review.md#single-responsibility-review) at `31281ec`. All 74 tests passed twice and 30 command transcripts matched `39a5aef`.
 - [x] [NoteReference review](../sessions/2026-12-16-class-review.md#final-local-change-review) at `404f763`. All 80 tests passed with normal and simulated CRLF output.
+- [x] Removed the redundant null check at `101d244` and reran both suites. All 80 tests passed twice.
 - [ ] Review draft #20 before a separate merge decision.
 - [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 

@@ -115,6 +115,10 @@ helper when several steps express one rule. Keep its constants with it.
   parameters and type arguments where the contract requires them.
   `List<@NotNull NoteMatch>` describes elements, while the return annotation
   describes the list. Annotations alone perform no runtime validation.
+- Skip `Objects.requireNonNull` when the first operation already rejects null
+  with the intended exception, as `value.isBlank()` does in `NoteReference`.
+  Use an explicit check when storing a required reference without first
+  dereferencing it or when the caller needs a specific diagnostic.
 
 ## Layout and tests
 
