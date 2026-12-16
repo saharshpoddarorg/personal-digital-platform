@@ -22,14 +22,14 @@ public final class RecapCli {
         this.output = output;
     }
 
-    /** Returns 0 on completion, 1 on storage failure, or 2 for invalid arguments. */
+    /** Returns 0 on completion, 1 on storage failure, or 2 for invalid arguments or an unavailable mode. */
     public static int run(@NotNull RecapWorkflow workflow, @NotNull String @NotNull [] args) {
         var cli = new RecapCli(workflow, new Scanner(System.in), new RecapOutput(System.out, System.err));
         return cli.run(args);
     }
 
     int run(@NotNull String @NotNull [] args) {
-        var parsedMode = RecapInput.parseMode(args);
+        var parsedMode = RecapCommandSyntax.parseMode(args);
         if (parsedMode.isEmpty()) {
             output.showUsage();
             return 2;
