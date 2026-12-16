@@ -41,7 +41,7 @@ final class RecapInput
                 return Optional.of(RecapCommandSyntax.parseRequest(line.get(), displayedMatches));
             }
             catch (RecapCommandSyntax.InvalidInput invalid) {
-                output.showInputError(invalid.problem);
+                output.showInputError(invalid.problem());
             }
         }
     }

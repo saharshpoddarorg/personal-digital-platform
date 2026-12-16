@@ -73,7 +73,7 @@ public final class RecapWorkflow
     private interface RecapHandler
     {
         @NotNull
-        RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
+        public RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
     }
 
     private final Map<ExecutionMode, RecapHandler> handlersByMode;

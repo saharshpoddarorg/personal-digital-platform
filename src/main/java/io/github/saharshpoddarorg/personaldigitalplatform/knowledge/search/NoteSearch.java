@@ -17,10 +17,10 @@ public interface NoteSearch
      * @throws NoteAccessFailure if the source could not be searched
      */
     @NotNull
-    List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure;
+    public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure;
 
     /** Shared precondition for typed requests and standalone searches. */
-    static void validateTopic(@NotNull String topic)
+    public static void validateTopic(@NotNull String topic)
     {
         if (topic == null || topic.isBlank()) {
             throw new IllegalArgumentException("Search topic must not be blank.");
@@ -28,7 +28,7 @@ public interface NoteSearch
     }
 
     // sourceDescription is for display, not a value to parse into a file path.
-    record NoteMatch(@NotNull NoteReference reference, @NotNull String title, @NotNull String sourceDescription)
+    public record NoteMatch(@NotNull NoteReference reference, @NotNull String title, @NotNull String sourceDescription)
     {
     }
 }

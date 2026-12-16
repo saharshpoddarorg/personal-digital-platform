@@ -58,7 +58,7 @@ class RecapSelectionTest
     {
         var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
                 () -> RecapCommandSyntax.parseRequest(command, matches));
-        assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem);
+        assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()

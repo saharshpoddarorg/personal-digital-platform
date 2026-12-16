@@ -58,12 +58,18 @@ final class RecapCommandSyntax
     static final class InvalidInput extends Exception
     {
         private static final long serialVersionUID = 1L;
-        final InputProblem problem;
+        private final InputProblem problem;
 
-        InvalidInput(@NotNull InputProblem problem)
+        private InvalidInput(@NotNull InputProblem problem)
         {
             super(problem.name());
             this.problem = problem;
+        }
+
+        @NotNull
+        InputProblem problem()
+        {
+            return problem;
         }
     }
 
