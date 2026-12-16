@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,46 @@ class RecapSelectionTest
     private final List<NoteMatch> matches = List.of(
             new NoteMatch(new NoteReference(" note.md"), "First", "one"),
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
+
+    @Test
+    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandSyntax.InvalidInput
+    {
+        var expected = new SelectNote(matches.getFirst().reference());
+        assertEquals(new RecapCommandSyntax.Submit(expected),
+                RecapCommandSyntax.parseCommand("+1", matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/switch +1", "/switch ١"})
+    void sessionNumbersRequireUnsignedAsciiDigits(String line)
+    {
+        var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
+                () -> RecapCommandSyntax.parseCommand(line, matches, true));
+        assertEquals(RecapCommandSyntax.InputProblem.INVALID_SESSION, error.problem());
+    }
+
+    @Test
+    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandSyntax.InvalidInput
+    {
+        assertEquals(new RecapCommandSyntax.SwitchSession(1),
+                RecapCommandSyntax.parseCommand("  /switch\t 001  ", matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/switch 1", "/refresh"})
+    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandSyntax.InvalidInput
+    {
+        assertEquals(new RecapCommandSyntax.Submit(new SearchNotes(line)),
+                RecapCommandSyntax.parseCommand(line, matches, false));
+    }
+
+    @Test
+    void explorationPreservesBothEndsOfAReference() throws RecapCommandSyntax.InvalidInput
+    {
+        var expected = new SelectNote(new NoteReference(" note.md "));
+        assertEquals(new RecapCommandSyntax.Submit(expected),
+                RecapCommandSyntax.parseCommand("  ref: note.md ", matches, true));
+    }
 
     @Test
     void copiedReferencePreservesLeadingSpace() throws RecapCommandSyntax.InvalidInput
