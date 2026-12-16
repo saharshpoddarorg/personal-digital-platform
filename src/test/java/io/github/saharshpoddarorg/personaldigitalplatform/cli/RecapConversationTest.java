@@ -1,0 +1,93 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Scanner;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RecapConversationTest
+{
+    @TempDir
+    Path directory;
+
+    private final ByteArrayOutputStream output = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
+
+    @Test
+    void selectsOnlyTheNumberedNotesAuthoredSection() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy A\n## Recap\nUnselected");
+        String original = "# Strategy B\n## Recap\n\nFirst\n\nSecond\n## Related\nExcluded";
+        Path selected = Files.writeString(directory.resolve("b.md"), original);
+
+        String transcript = runSuccessfully(" STRATEGY \n2\n");
+        assertTrue(transcript.contains("Source: " + selected));
+        assertTrue(transcript.contains("Authored recap:\nFirst\n\nSecond"));
+        assertFalse(transcript.contains("Unselected"));
+        assertFalse(transcript.contains("Excluded"));
+        assertEquals(original, Files.readString(selected));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"memory", "Other\nmemory"})
+    void newTopicReplacesOldNumberingAndReportsMissingRecap(String nextTopic) throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nPrevious");
+        Path missing = Files.writeString(directory.resolve("b.md"), "# Memory\nBody only");
+
+        String transcript = runSuccessfully("strategy\n" + nextTopic + "\n1\n");
+        assertTrue(transcript.contains("Source: " + missing));
+        assertTrue(transcript.contains("No authored recap available"));
+        assertFalse(transcript.contains("Previous"));
+    }
+
+    @Test
+    void retriesEmptySearchAndUnknownReferenceBeforeExactSelection() throws IOException
+    {
+        Path note = Files.writeString(directory.resolve("one.md"), "# Memory\n## Recap\nFound");
+        String transcript = runSuccessfully("absent\nref:missing.md\nref:one.md\n");
+        assertTrue(transcript.contains("No matching sample notes"));
+        assertTrue(transcript.contains("Unknown sample reference"));
+        assertTrue(transcript.contains("Source: " + note));
+        assertTrue(transcript.contains("Authored recap:\nFound"));
+    }
+
+    @Test
+    void invalidUtf8IsAReadFailureRatherThanAMissingNote() throws IOException
+    {
+        Path invalid = Files.write(directory.resolve("bad.md"), new byte[]{(byte) 0xff});
+        assertEquals(1, run("ref:bad.md\n"));
+        assertTrue(errors.toString().contains("Could not read " + invalid));
+        assertFalse(output.toString().contains("Unknown sample reference"));
+    }
+
+    private String runSuccessfully(String commands)
+    {
+        assertEquals(0, run(commands));
+        assertEquals("", errors.toString());
+        return output.toString();
+    }
+
+    private int run(String commands)
+    {
+        var notes = new MarkdownNoteRepository(directory);
+        var workflow = new RecapWorkflow(notes, notes);
+        var terminal = new RecapOutput(new PrintStream(output), new PrintStream(errors));
+        try (var input = new Scanner(commands)) {
+            return new RecapCli(workflow, input, terminal).run(new String[0]);
+        }
+    }
+}

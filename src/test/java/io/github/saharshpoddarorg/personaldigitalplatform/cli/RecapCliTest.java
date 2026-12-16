@@ -5,6 +5,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -16,6 +18,7 @@ import java.nio.CharBuffer;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
@@ -28,6 +31,16 @@ class RecapCliTest
     private RecapReader reader;
 
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
+    void rejectsUnavailableModeBeforeReadingInput(String mode)
+    {
+        var input = new Scanner(buffer -> { throw new AssertionError("Unexpected prompt read"); });
+        assertEquals(2, run(input, "--mode=" + mode));
+        assertTrue(errors.toString().contains("Unsupported mode: " + mode));
+        verifyNoInteractions(search, reader);
+    }
 
     @Test
     void endOfInputExitsSuccessfully()
@@ -56,12 +69,12 @@ class RecapCliTest
         verifyNoInteractions(search, reader);
     }
 
-    private int run(Scanner input)
+    private int run(Scanner input, String... args)
     {
         var workflow = new RecapWorkflow(search, reader);
         var output = new RecapOutput(new PrintStream(OutputStream.nullOutputStream()), new PrintStream(errors));
         try (input) {
-            return new RecapCli(workflow, input, output).run(new String[0]);
+            return new RecapCli(workflow, input, output).run(args);
         }
     }
 
