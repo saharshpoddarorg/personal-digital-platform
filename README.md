@@ -15,7 +15,7 @@ The wrapper downloads its checksum-verified distribution on first use. Gradle al
 downloads JetBrains Annotations from Maven Central on the first compilation.
 Once cached, the same build works offline. This compile-only dependency supplies
 `@NotNull` for Java contracts. The application has no runtime dependencies
-beyond the JDK. No nullness checker or JUnit setup is configured.
+beyond the JDK. JUnit Jupiter is resolved for tests only. No nullness checker is configured.
 
 From the repository root, with JAVA_HOME pointing to an installed JDK compatible
 with the configured Gradle version:
@@ -43,8 +43,8 @@ JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem" ./gradlew --no-daemon -
 ```
 
 Verified on 2026-11-14: wrapper 9.8.2 on Temurin 25.0.5, successful compilation, and `strategy`
-returning both Strategy sample notes with source paths. These are build/smoke
-checks, not a JUnit test suite. Build outputs are under ignored `build/` and local
+returning both Strategy sample notes with source paths. These smoke checks predate
+the JUnit suite. Build outputs are under ignored `build/` and local
 Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git.
 
 Enter another topic directly or choose `Other` and type a topic. A displayed
@@ -62,21 +62,23 @@ Execution defaults to `NON_AI`. To request it explicitly use
 `BOUNDED_AI` and `AGENT_LED`, exit with an unsupported-mode error before reading
 notes. No automatic fallback. `RecapWorkflow.availableModes()` reports the modes
 with an execution implementation. The CLI calls `workflow.supports(mode)` before prompting
-and uses the available modes in its error message. JUnit remains deferred.
+and uses the available modes in its error message.
 
 ### Check CLI selection and input failures
 
-Run these standalone checks from the repository root with the project JDK.
-They cover copied references, numbered selection under an Arabic locale,
-clean EOF and failed reads before and during a command.
+Run the JUnit Jupiter suite from the repository root. The first run downloads
+test dependencies from Maven Central. Gradle also runs the suite during
+`check` and `build`.
 
 ```sh
-./gradlew classes
-javac -cp build/classes/java/main -d build/cli-checks scripts/RecapCliChecks.java
-java -cp build/classes/java/main:build/cli-checks io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCliChecks
+./gradlew test
 ```
 
-On Windows, use `gradlew.bat` and separate classpath entries with `;`.
+[RecapSelectionTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSelectionTest.java)
+covers copied references, blank identifiers and selectable numbers under
+an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
+checks clean EOF and failed reads before and during a command.
+Open `build/reports/tests/test/index.html` for the test report.
 
 ## Change Java or Gradle versions
 
@@ -134,6 +136,10 @@ same aliases to all projects in this build. Declare dependency repositories only
 in settings. Gradle rejects repositories declared by individual projects.
 Maven Central needs no local Maven installation.
 
+The JUnit BOM uses `junitVersion` to align Jupiter and the JUnit Platform
+launcher. Their catalog entries inherit the version from the BOM. Keep
+the launcher on `testRuntimeOnly`.
+
 ### Add or update a library
 
 1. Put the version in the root registry. For JetBrains Annotations, edit
@@ -146,7 +152,7 @@ Maven Central needs no local Maven installation.
    `implementation` for application libraries or `testImplementation` for
    test libraries. A catalog entry alone adds nothing to a classpath.
 4. Compile and inspect the resolved dependencies. Run the affected examples
-   or tests. JUnit is still deferred.
+   or tests.
 
 ```sh
 ./gradlew classes

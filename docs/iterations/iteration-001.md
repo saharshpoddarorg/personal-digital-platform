@@ -22,11 +22,11 @@ Sample fixtures are not a canonical vault. This experiment does not choose the p
 | Other/free-text alternative | Merged, checked | Re-search another topic; do not force a numbered suggestion |
 | Exact-reference validation | Merged, provisional ref: syntax | Validate an explicit reference; neither clarification route creates a note |
 | Show authored recap and source | Merged, checked | Preserve authored content; missing material gets an explanation, never silent generation |
-| Automated JUnit suite | Deferred | Historic temporary checks and CLI smoke runs are not a committed test suite |
+| Automated JUnit suite | Implemented on review branch | [CLI regression tests](../../README.md#check-cli-selection-and-input-failures) cover selection and input termination |
 
 ## Acceptance examples for the completed slice
 
-Checked locally in the [recap session](../sessions/2026-12-14-recap.md). JUnit and IDE checks remain separate.
+Checked locally in the [recap session](../sessions/2026-12-14-recap.md). IDE checks remain separate.
 
 - `strategy` → two results → select one → its authored recap and source.
 - Instead of selecting, enter another topic → a fresh search and new choices.
@@ -46,7 +46,8 @@ Checked locally in the [recap session](../sessions/2026-12-14-recap.md). JUnit a
 | Accepted | Search interface separates storage from CLI | RecapWorkflow uses NoteSearch; Markdown adapter owns files and translates I/O failures |
 | Provisional | Source-scoped filename references | Opaque to callers; not durable note identity or a selected vault schema |
 | Proposed | Selected-note-only recap for experiment | Exposes scope consequences cheaply; product default remains unresolved |
-| Deferred | JUnit, additional modes, real vault and integrations | Require a concrete next increment/authorization, not empty frameworks |
+| Accepted | JUnit Jupiter via Gradle | Replaces the standalone CLI regression runner |
+| Deferred | Additional modes, real vault and integrations | Require a concrete next increment/authorization, not empty frameworks |
 
 ## Evidence and review order
 
