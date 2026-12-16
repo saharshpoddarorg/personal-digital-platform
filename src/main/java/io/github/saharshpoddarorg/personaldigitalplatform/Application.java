@@ -18,7 +18,8 @@ public final class Application {
     }
 
     /** Build the same read-only workflow for terminal and direct Java callers. */
-    public static @NotNull RecapWorkflow createSampleWorkflow() {
+    @NotNull
+    public static RecapWorkflow createSampleWorkflow() {
         var notes = new MarkdownNoteRepository(Path.of("samples", "notes"));
         return new RecapWorkflow(notes, notes);
     }

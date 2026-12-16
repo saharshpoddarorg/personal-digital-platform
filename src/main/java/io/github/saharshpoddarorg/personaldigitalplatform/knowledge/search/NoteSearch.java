@@ -14,7 +14,8 @@ public interface NoteSearch {
      * @throws IllegalArgumentException if the topic is null or blank
      * @throws NoteAccessFailure if the source could not be searched
      */
-    @NotNull List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure;
+    @NotNull
+    List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure;
 
     /** Shared precondition for typed requests and standalone searches. */
     static void validateTopic(@NotNull String topic) {

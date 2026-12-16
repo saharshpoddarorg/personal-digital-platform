@@ -15,7 +15,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         lines = List.copyOf(lines);
     }
 
-    @NotNull String title() {
+    @NotNull
+    String title() {
         return lines.stream()
                 .filter(line -> line.startsWith(TITLE_PREFIX))
                 .map(line -> line.substring(TITLE_PREFIX.length()).strip())
@@ -23,7 +24,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
                 .orElse(filename);
     }
 
-    @NotNull Optional<String> authoredRecap() {
+    @NotNull
+    Optional<String> authoredRecap() {
         int heading = lines.indexOf(RECAP_HEADING);
         if (heading < 0) {
             return Optional.empty();
@@ -43,7 +45,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         return lines.size();
     }
 
-    private static @NotNull Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines) {
+    @NotNull
+    private static Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines) {
         int start = 0;
         int end = lines.size();
         while (start < end && lines.get(start).isBlank()) {

@@ -46,7 +46,8 @@ public final class RecapWorkflow {
 
     @FunctionalInterface
     private interface RecapHandler {
-        @NotNull RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
+        @NotNull
+        RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
     }
 
     private final Map<ExecutionMode, RecapHandler> handlersByMode;
@@ -63,12 +64,14 @@ public final class RecapWorkflow {
         return handlersByMode.containsKey(mode);
     }
 
-    public @NotNull Set<@NotNull ExecutionMode> availableModes() {
+    @NotNull
+    public Set<@NotNull ExecutionMode> availableModes() {
         return handlersByMode.keySet();
     }
 
     /** The caller chooses the execution mode. Unavailable modes never fall back. */
-    public @NotNull RecapResult prepare(
+    @NotNull
+    public RecapResult prepare(
             @NotNull RecapRequest request,
             @NotNull ExecutionMode mode
     ) throws NoteAccessFailure {
@@ -81,14 +84,16 @@ public final class RecapWorkflow {
         return handler.handle(request);
     }
 
-    private @NotNull RecapResult prepareWithoutAi(@NotNull RecapRequest request) throws NoteAccessFailure {
+    @NotNull
+    private RecapResult prepareWithoutAi(@NotNull RecapRequest request) throws NoteAccessFailure {
         return switch (request) {
             case SearchNotes query -> new SearchResults(search.find(query.topic()));
             case SelectNote selection -> readSelectedNote(selection.reference());
         };
     }
 
-    private @NotNull RecapResult readSelectedNote(@NotNull NoteReference reference) throws NoteAccessFailure {
+    @NotNull
+    private RecapResult readSelectedNote(@NotNull NoteReference reference) throws NoteAccessFailure {
         var note = reader.read(reference);
         return note.isPresent() ? new NoteFound(note.get()) : new NoteNotFound(reference);
     }
