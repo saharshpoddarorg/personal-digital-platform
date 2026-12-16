@@ -8,9 +8,13 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 `codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
 [Draft #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
 includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
-All 43 tests passed before and after extraction. The [refresh walkthrough](README.md#compare-with-a-changed-source)
-confirmed that Back preserves the original screen for comparison. Review the
-draft before merging. Next model interrupted drafts without selecting storage.
+The earlier parser extraction passed 43 tests. The [refresh walkthrough](README.md#compare-with-a-changed-source)
+confirmed that Back preserves the original screen for comparison.
+[Class review and implementation](docs/sessions/2026-12-16-class-review.md)
+cover the one-line Other rule, typed views, session formatting and portable tests.
+All 67 tests passed on the committed sources with normal and simulated CRLF
+line endings. Review draft #20 before merging. Interrupted drafts remain the next product
+discussion. A separate local NoteReference null-check edit is outside #20.
 
 ### Prior switching checkpoint
 

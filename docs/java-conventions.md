@@ -28,6 +28,22 @@ Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
+## Choosing a Java type
+
+| Type | Use it when | Example |
+|---|---|---|
+| Final class | A component coordinates work, holds dependencies or changes over time | `RecapConversation` runs one conversation. `RecapSessions` manages the active exploration. |
+| Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps only a kind and subject. |
+| Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
+| Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
+| Enum | The alternatives are fixed and need no per-invocation data | `Navigation` names commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
+
+Records are shallowly immutable. Copy mutable inputs at the boundary when callers
+must retain a stable snapshot. Use exhaustive switches on closed sets so that
+new variants prompt a review. Give an unexpected combination an explicit failure
+when validating data from two independent types. Keep package-private helpers
+near their callers and introduce an interface only for a concrete contract.
+
 ## Static and instance methods
 
 Ask what supplies the behavior and the data.
@@ -88,7 +104,8 @@ on separate lines. Keep formatting-only changes in their own commit.
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
-Exercise internal helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
+Use platform line endings for terminal transcript assertions. Preserve intentional
+LF separators inside authored text. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
 and check the affected CLI flow before publishing.
 
 ## Generic type parameters

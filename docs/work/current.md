@@ -13,7 +13,11 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] The post-extraction build passed 43 tests with zero skips. CLI selection, switch, refresh and Back passed.
 - [x] Verified a changed temporary file across a switch and Back. See the
   [helper conventions](../java-conventions.md#where-helpers-belong).
-- [ ] Review draft #20 and planning #14. Merge requires separate approval.
+- [x] [Class review](../sessions/2026-12-16-class-review.md) at `d1a401c`. Planning #14 merged. Implementation #20 remains a draft.
+- [x] Apply the approved one-line Other rule and portable terminal assertions.
+- [x] Extract the conversation, typed views and session formatter. All 67 tests passed locally.
+- [x] Exported the committed code at `a6d70df`. All 67 tests passed with normal and simulated CRLF output. Four CLI checks passed.
+- [ ] Review draft #20 before a separate merge decision. Keep the local NoteReference edit separate.
 - [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 
 ## Earlier switching trial
