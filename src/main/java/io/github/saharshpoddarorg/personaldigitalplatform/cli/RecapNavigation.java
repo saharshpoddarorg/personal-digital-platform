@@ -49,19 +49,22 @@ final class RecapNavigation
     @NotNull
     Optional<RecapResult> current()
     {
-        return Optional.ofNullable(path.peek()).map(View::result);
+        return Optional.ofNullable(path.peek())
+                .map(View::result);
     }
 
     @NotNull
     Optional<RecapRequest> currentRequest()
     {
-        return Optional.ofNullable(path.peek()).map(View::request);
+        return Optional.ofNullable(path.peek())
+                .map(View::request);
     }
 
     @NotNull
     Optional<String> focus()
     {
-        return Optional.ofNullable(path.peek()).map(View::label);
+        return Optional.ofNullable(path.peek())
+                .map(View::label);
     }
 
     @NotNull

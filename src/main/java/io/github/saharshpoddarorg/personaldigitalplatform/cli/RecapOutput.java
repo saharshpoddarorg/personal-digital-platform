@@ -38,8 +38,7 @@ final class RecapOutput
 
     void showActiveSession(@NotNull RecapSessions sessions)
     {
-        out.println("Active session " + sessions.activeNumber() + " of " + sessions.count()
-                + ".");
+        out.println("Active session " + sessions.activeNumber() + " of " + sessions.count() + ".");
     }
 
     void showSessions(@NotNull RecapSessions sessions)

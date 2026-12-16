@@ -76,7 +76,13 @@ final class RecapCommandSyntax
 
     enum Navigation implements Command
     {
-        REFRESH("/refresh"), BACK("/back"), HISTORY("/history"), NEW("/new"), SESSIONS("/sessions"), DONE("/done");
+
+        REFRESH("/refresh"),
+        BACK("/back"),
+        HISTORY("/history"),
+        NEW("/new"),
+        SESSIONS("/sessions"),
+        DONE("/done");
 
         private final String token;
 
@@ -96,23 +102,24 @@ final class RecapCommandSyntax
     static Command parseCommand(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
             throws InvalidInput
     {
-        if (explore) {
-            String[] parts = line.strip().split("\\s+", 2);
-            if (SWITCH.equals(parts[0])) {
-                if (parts.length == 2 && parts[1].matches("[0-9]+")) {
-                    try {
-                        return new SwitchSession(Integer.parseInt(parts[1]));
-                    }
-                    catch (NumberFormatException overflow) {
-                        throw new InvalidInput(InputProblem.INVALID_SESSION);
-                    }
+        if (!explore) {
+            return new Submit(parseRequest(line, matches));
+        }
+        String[] parts = line.strip().split("\\s+", 2);
+        if (SWITCH.equals(parts[0])) {
+            if (parts.length == 2 && parts[1].matches("[0-9]+")) {
+                try {
+                    return new SwitchSession(Integer.parseInt(parts[1]));
                 }
-                throw new InvalidInput(InputProblem.INVALID_SESSION);
+                catch (NumberFormatException overflow) {
+                    throw new InvalidInput(InputProblem.INVALID_SESSION);
+                }
             }
-            for (Navigation command : Navigation.values()) {
-                if (command.token().equals(line.strip())) {
-                    return command;
-                }
+            throw new InvalidInput(InputProblem.INVALID_SESSION);
+        }
+        for (Navigation command : Navigation.values()) {
+            if (command.token().equals(line.strip())) {
+                return command;
             }
         }
         return new Submit(parseRequest(line, matches));

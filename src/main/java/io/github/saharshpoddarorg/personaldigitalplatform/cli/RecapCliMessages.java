@@ -50,13 +50,13 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token()
-                + " returns, " + RecapCommandSyntax.Navigation.REFRESH.token()
-                + " checks the current view, " + RecapCommandSyntax.Navigation.HISTORY.token()
-                + " lists visits, " + RecapCommandSyntax.Navigation.NEW.token()
-                + " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token()
-                + " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, "
-                + RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token() +
+                " returns, " + RecapCommandSyntax.Navigation.REFRESH.token() +
+                " checks the current view, " + RecapCommandSyntax.Navigation.HISTORY.token() +
+                " lists visits, " + RecapCommandSyntax.Navigation.NEW.token() +
+                " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token() +
+                " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
+                RecapCommandSyntax.Navigation.DONE.token() + " exits.";
     }
 
     @NotNull
