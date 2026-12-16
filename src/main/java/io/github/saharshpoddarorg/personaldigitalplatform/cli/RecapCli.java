@@ -11,25 +11,29 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Scanner;
 
-public final class RecapCli {
+public final class RecapCli
+{
     private final RecapWorkflow workflow;
     private final Scanner input;
     private final RecapOutput output;
 
-    RecapCli(@NotNull RecapWorkflow workflow, @NotNull Scanner input, @NotNull RecapOutput output) {
+    RecapCli(@NotNull RecapWorkflow workflow, @NotNull Scanner input, @NotNull RecapOutput output)
+    {
         this.workflow = workflow;
         this.input = input;
         this.output = output;
     }
 
-    /** Returns 0 on completion, 1 on storage failure, or 2 for invalid arguments. */
-    public static int run(@NotNull RecapWorkflow workflow, @NotNull String @NotNull [] args) {
+    /** Returns 0 on completion, 1 on storage failure, or 2 for invalid arguments or an unavailable mode. */
+    public static int run(@NotNull RecapWorkflow workflow, @NotNull String @NotNull [] args)
+    {
         var cli = new RecapCli(workflow, new Scanner(System.in), new RecapOutput(System.out, System.err));
         return cli.run(args);
     }
 
-    int run(@NotNull String @NotNull [] args) {
-        var parsedMode = RecapInput.parseMode(args);
+    int run(@NotNull String @NotNull [] args)
+    {
+        var parsedMode = RecapCommandSyntax.parseMode(args);
         if (parsedMode.isEmpty()) {
             output.showUsage();
             return 2;
@@ -47,12 +51,14 @@ public final class RecapCli {
         }
     }
 
-    private int rejectUnsupportedMode(@NotNull ExecutionMode mode) {
+    private int rejectUnsupportedMode(@NotNull ExecutionMode mode)
+    {
         output.showUnsupportedMode(mode, workflow.availableModes());
         return 2;
     }
 
-    private int runConversation(@NotNull ExecutionMode mode) throws NoteAccessFailure {
+    private int runConversation(@NotNull ExecutionMode mode) throws NoteAccessFailure
+    {
         var conversation = new RecapInput(input);
         while (true) {
             var request = conversation.readRequest(output);

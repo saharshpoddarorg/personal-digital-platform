@@ -10,63 +10,77 @@ import java.io.PrintStream;
 import java.util.Set;
 
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
-final class RecapOutput {
+final class RecapOutput
+{
     private final RecapCliMessages messages = new RecapCliMessages();
-    private final SearchResultsFormatter searchResultsFormatter = new SearchResultsFormatter();
-    private final RecapFormatter recapFormatter = new RecapFormatter();
+    private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
     private final PrintStream out;
     private final PrintStream err;
 
-    RecapOutput(@NotNull PrintStream out, @NotNull PrintStream err) {
+    RecapOutput(@NotNull PrintStream out, @NotNull PrintStream err)
+    {
         this.out = out;
         this.err = err;
     }
 
-    void showUsage() {
-        err.println(messages.formatUsage());
+    void showUsage()
+    {
+        err.println(messages.usage());
     }
 
-    void showExecutionMode(@NotNull ExecutionMode mode) {
-        out.println(messages.formatExecutionMode(mode));
+    void showExecutionMode(@NotNull ExecutionMode mode)
+    {
+        out.println(messages.executionMode(mode));
     }
 
-    void showUnsupportedMode(
-            @NotNull ExecutionMode mode,
-            @NotNull Set<@NotNull ExecutionMode> available
-    ) {
-        err.println(messages.formatUnsupportedMode(mode, available));
+    void showUnsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
+    {
+        err.println(messages.unsupportedMode(mode, available));
     }
 
-    void promptForInput(boolean hasChoices) {
-        printPrompt(messages.inputPrompt(hasChoices));
+    void promptForTopic()
+    {
+        printPrompt(messages.topicPrompt());
     }
 
-    void promptForOtherTopic() {
+    void promptForSelection()
+    {
+        printPrompt(messages.selectionPrompt());
+    }
+
+    void promptForOtherTopic()
+    {
         printPrompt(messages.otherTopicPrompt());
     }
 
-    private void printPrompt(@NotNull String prompt) {
+    private void printPrompt(@NotNull String prompt)
+    {
         out.print(prompt);
         out.flush();
     }
 
-    void showInputProblem(@NotNull RecapInput.InputProblem problem) {
-        out.println(messages.formatInputProblem(problem));
+    void showInputError(@NotNull RecapCommandSyntax.InputProblem problem)
+    {
+        out.println(messages.inputError(problem));
     }
 
-    void showUnknownReference() {
+    void showUnknownReference()
+    {
         out.println(messages.unknownReference());
     }
 
-    void showNumberedChoices(@NotNull SearchResults results) {
-        out.println(searchResultsFormatter.formatNumberedChoices(results));
+    void showNumberedChoices(@NotNull SearchResults results)
+    {
+        out.println(resultFormatter.formatNumberedChoices(results));
     }
 
-    void showRecapWithSource(@NotNull RecapNote note) {
-        out.println(recapFormatter.formatRecapWithSource(note));
+    void showRecapWithSource(@NotNull RecapNote note)
+    {
+        out.println(resultFormatter.formatRecapWithSource(note));
     }
 
-    void showAccessFailure(@NotNull NoteAccessFailure failure) {
-        err.println(messages.formatAccessFailure(failure));
+    void showAccessFailure(@NotNull NoteAccessFailure failure)
+    {
+        err.println(messages.accessError(failure));
     }
 }

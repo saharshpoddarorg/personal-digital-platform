@@ -175,16 +175,16 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 | `cli` | Interpret terminal input, retain the displayed choices and present results |
 | `recap` | Define the recap reader contract, check execution mode and dispatch requests |
 
-For a CLI change, start with `RecapCli` for workflow coordination, `RecapInput`
-for command syntax and per-conversation choice handling, and `RecapOutput` for
-stream delivery. [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java)
-supplies prompts, usage and error wording.
+For a CLI change, start with the responsibility you need to change.
 
-[SearchResultsFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/SearchResultsFormatter.java)
-uses `formatNumberedChoices` to preserve selection order and show each reference.
-[RecapFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapFormatter.java)
-uses `formatRecapWithSource` to show the source even when the recap is missing.
-Both return text. `RecapOutput` writes the final line break and flushes prompts.
+| Class | Responsibility |
+|---|---|
+| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Coordinate workflow calls and exit statuses |
+| [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and remember displayed choices |
+| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse modes and requests, and render selectable references |
+| [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, usage and diagnostics |
+| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Format numbered choices in selection order and show recaps with their source |
+| [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteSearch`
 handles file access and lookup.

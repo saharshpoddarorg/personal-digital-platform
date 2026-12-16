@@ -9,26 +9,37 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Wording for command syntax, prompts and diagnostics. */
-final class RecapCliMessages {
-    @NotNull String formatUsage() {
-        return "Usage: " + RecapInput.MODE_PREFIX + formatModes(EnumSet.allOf(ExecutionMode.class), "|");
+final class RecapCliMessages
+{
+    private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
+
+    @NotNull
+    String usage()
+    {
+        return "Usage: " + RecapCommandSyntax.MODE_PREFIX + formatModes(EnumSet.allOf(ExecutionMode.class), "|");
     }
 
-    private static @NotNull String formatModes(
+    @NotNull
+    private static String formatModes(
             @NotNull Set<@NotNull ExecutionMode> modes,
             @NotNull String separator
-    ) {
+    )
+    {
         return modes.stream().sorted().map(ExecutionMode::name).collect(Collectors.joining(separator));
     }
 
-    @NotNull String formatExecutionMode(@NotNull ExecutionMode mode) {
+    @NotNull
+    String executionMode(@NotNull ExecutionMode mode)
+    {
         return "Execution: " + mode + " | Sample fixtures only";
     }
 
-    @NotNull String formatUnsupportedMode(
+    @NotNull
+    String unsupportedMode(
             @NotNull ExecutionMode mode,
             @NotNull Set<@NotNull ExecutionMode> available
-    ) {
+    )
+    {
         String names = formatModes(available, ", ");
         String details = available.size() == 1
                 ? "Only " + names + " is available."
@@ -36,16 +47,27 @@ final class RecapCliMessages {
         return "Unsupported mode: " + mode + ". " + details;
     }
 
-    @NotNull String inputPrompt(boolean hasChoices) {
-        String options = hasChoices ? "Number, other topic" : "Topic";
-        return options + " or " + RecapInput.REFERENCE_PREFIX + "<id>: ";
+    @NotNull
+    String topicPrompt()
+    {
+        return "Topic" + REFERENCE_OPTION;
     }
 
-    @NotNull String otherTopicPrompt() {
+    @NotNull
+    String selectionPrompt()
+    {
+        return "Number, other topic" + REFERENCE_OPTION;
+    }
+
+    @NotNull
+    String otherTopicPrompt()
+    {
         return "Other topic: ";
     }
 
-    @NotNull String formatInputProblem(@NotNull RecapInput.InputProblem problem) {
+    @NotNull
+    String inputError(@NotNull RecapCommandSyntax.InputProblem problem)
+    {
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
@@ -53,11 +75,15 @@ final class RecapCliMessages {
         };
     }
 
-    @NotNull String unknownReference() {
+    @NotNull
+    String unknownReference()
+    {
         return "Unknown sample reference. Try again.";
     }
 
-    @NotNull String formatAccessFailure(@NotNull NoteAccessFailure failure) {
+    @NotNull
+    String accessError(@NotNull NoteAccessFailure failure)
+    {
         String message = switch (failure.operation()) {
             case LIST_NOTES -> "Could not list sample notes in ";
             case READ_NOTE -> "Could not read ";
