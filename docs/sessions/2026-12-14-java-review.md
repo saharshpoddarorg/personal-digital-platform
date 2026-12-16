@@ -258,3 +258,60 @@ PR #7 commit `b16d470` was synced into draft #8 with approval. Both passed
 the 46 comparisons, lint compilation and temporary in-memory checks covering
 an unsorted pair of choices, selecting the second reference, empty results,
 authored spacing and missing content. No PR was merged.
+
+## 2026-12-16 · Follow-up review before fixes
+
+Reviewed all 14 Java files, including the local CLI edits. JDK 25 lint,
+in-memory assertions and 46 CLI comparisons passed. Three additional probes
+reproduced the same problems on the current tree and baseline 446fab0.
+
+1. A displayed reference for a filename starting with a space resolved a
+   different file without that space. The parser strips significant characters.
+2. With ar-EG, copying the displayed second number started a topic search.
+   The formatter uses localized digits while selection expects ASCII.
+3. An input stream throwing IOException produced exit status zero. Scanner
+   exposed the failure through ioException while hasNextLine returned false.
+
+**Proposed** — put reversible reference rendering and parsing together,
+use locale-independent choice numbers and distinguish input failures from
+EOF. Decide compatibility for whitespace in existing references first.
+Keep these behavior changes separate from structural work.
+
+Keep RecapCliMessages as one concrete wording class. Consider separate topic
+and choice prompt names, and move command syntax and the input problem type
+out of the stateful reader to remove the dependency cycle. Keep stream and
+flush policy in RecapOutput. No second message implementation is needed.
+
+## 2026-12-16 · CLI responsibilities, fixes and final review
+
+**Accepted direction** — group related methods while keeping command
+syntax, conversation state, wording, result formatting and stream handling
+independent. Prefer specific names and consistent CLI style. The user
+authorized the three fixes separately from structural work and inclusion of
+the existing brace, annotation and instance-method edits.
+
+- **#9** keeps six CLI classes. RecapCommandSyntax owns command parsing,
+  reference spelling and input problems. The reader owns choices and retries.
+  No formatter or message class depends on the reader. RecapResultFormatter
+  groups two named operations that render workflow data. This supersedes
+  the separate single-operation classes in #7. The CLI style commit preserves
+  braces on new lines for classes and methods, separate return annotations
+  and the instance method for rendering one choice.
+- **#10** preserves characters after `ref:` and rejects blank identifiers.
+  This changes padded input. Ordinary topics and choice numbers still trim
+  whitespace. Numbers render in ASCII. Failed input, including a partial
+  command, exits with status 1 and a diagnostic. Clean EOF succeeds.
+  The [standalone checks](../../scripts/RecapCliChecks.java) run separately
+  from Gradle tests. The leading-space fixture pair also passed on disk.
+- **#11** separates prompting from validation retries and names exit statuses.
+  MarkdownNoteRepository replaces MarkdownNoteSearch. Migrate imports and
+  constructors and recompile. NoteSearch and RecapReader stay independent.
+  Only NON_AI runs. No new interface or shared utility was needed.
+
+The final JDK 25 offline build and sample run, lint compilation, direct caller
+without stdin, in-memory checks and standalone checks passed. All 23 original
+cases matched with LF and simulated CRLF. A local token scan normalized strings
+and excluded imports and comments across 14 production sources and one check.
+No repeated 25-token blocks appeared. At 16 tokens the five matches were
+signatures, exception translation and paired fixtures. PMD CPD was unavailable.
+JUnit and IDE verification remain deferred. See [review order](../../RESUME.md).
