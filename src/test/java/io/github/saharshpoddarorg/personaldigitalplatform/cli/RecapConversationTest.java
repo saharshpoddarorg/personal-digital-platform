@@ -28,6 +28,48 @@ class RecapConversationTest
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
+    @Test
+    void draftSurvivesBackAndSwitchWithoutLeakingIntoHistoryOrNotes() throws IOException
+    {
+        String source = "# Strategy\n## Recap\nAlpha";
+        Path note = Files.writeString(directory.resolve("a.md"), source);
+        String text = runSuccessfully("strategy\n1\n/draft First idea\n/back\n/new\n/draft\n"
+                + "ref:a.md\n/draft Second idea\n/switch 1\n/history\n/sessions\n/draft\n1\n/switch 2\n/draft\n", "--explore");
+
+        assertTrue(text.contains("No draft in this session."));
+        assertEquals(List.of("First idea", "Second idea"),
+                text.lines().filter(line -> line.endsWith(" idea")).toList());
+        assertEquals(4, text.lines().filter("Alpha"::equals).count());
+        assertEquals(source, Files.readString(note));
+    }
+
+    @Test
+    void draftRequiresANoteAndExplicitDiscardBeforeReplacement() throws IOException
+    {
+        Files.writeString(directory.resolve("one.md"), "# One");
+        String text = runSuccessfully("one\n/draft invalid\n1\n/draft Original\n/draft Replacement\n/draft\n"
+                + "/discard-draft\n/draft\n/draft New explanation\n/draft\n", "--explore");
+
+        assertTrue(text.contains("Open a note before starting a draft."));
+        assertTrue(text.contains("Draft unchanged."));
+        assertTrue(text.contains("Draft discarded."));
+        assertTrue(text.contains("No draft in this session."));
+        assertFalse(text.contains("Replacement"));
+        assertTrue(text.lines().anyMatch("Original"::equals));
+        assertTrue(text.lines().anyMatch("New explanation"::equals));
+    }
+
+    @Test
+    void draftIsUnavailableAfterExit() throws IOException
+    {
+        Files.writeString(directory.resolve("one.md"), "# One");
+        runSuccessfully("ref:one.md\n/draft Temporary\n/done\n", "--explore");
+        output.reset();
+        String text = runSuccessfully("/draft\n", "--explore");
+        assertTrue(text.contains("No draft in this session."));
+        assertFalse(text.contains("Temporary"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/history", "/sessions", "/refresh", "/switch 0", "ref:missing.md", ""})
     void otherOverridesOnlyOneLineOfInput(String line) throws IOException

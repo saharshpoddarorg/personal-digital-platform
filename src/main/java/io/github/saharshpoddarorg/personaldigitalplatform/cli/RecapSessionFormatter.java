@@ -11,6 +11,15 @@ final class RecapSessionFormatter
 {
 
     @NotNull
+    String formatDraft(@NotNull RecapSession.Draft draft)
+    {
+        var original = draft.original();
+        return "Draft for " + original.result().note().title() + " [" +
+                RecapCommandSyntax.formatReference(original.request().reference()) + "]" +
+                System.lineSeparator() + draft.text();
+    }
+
+    @NotNull
     String formatHistory(@NotNull List<@NotNull Visit> visits)
     {
         if (visits.isEmpty()) {

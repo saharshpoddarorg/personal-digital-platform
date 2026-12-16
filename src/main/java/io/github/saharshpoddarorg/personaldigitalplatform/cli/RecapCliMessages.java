@@ -50,19 +50,37 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token() +
-                " returns, " + RecapCommandSyntax.Navigation.REFRESH.token() +
-                " checks the current view, " + RecapCommandSyntax.Navigation.HISTORY.token() +
-                " lists visits, " + RecapCommandSyntax.Navigation.NEW.token() +
-                " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token() +
+        return "Exploration (in memory only): " + RecapCommandSyntax.ExplorationAction.BACK.token() +
+                " returns, " + RecapCommandSyntax.ExplorationAction.REFRESH.token() +
+                " checks the current view, " + RecapCommandSyntax.ExplorationAction.HISTORY.token() +
+                " lists visits, " + RecapCommandSyntax.ExplorationAction.NEW.token() +
+                " starts fresh, " + RecapCommandSyntax.ExplorationAction.SESSIONS.token() +
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
-                RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+                RecapCommandSyntax.ExplorationAction.DONE.token() + " exits." + System.lineSeparator() +
+                RecapCommandSyntax.ExplorationAction.SHOW_DRAFT.token() + " [text] shows or starts a draft, " +
+                RecapCommandSyntax.ExplorationAction.DISCARD_DRAFT.token() + " removes it. Drafts expire on exit.";
+    }
+
+    @NotNull
+    String draftStart(@NotNull RecapSession.DraftStart result)
+    {
+        return switch (result) {
+            case STARTED -> "Draft kept in this session only.";
+            case NOTE_REQUIRED -> "Open a note before starting a draft.";
+            case ALREADY_EXISTS -> "Draft unchanged. Review it with /draft before using /discard-draft.";
+        };
+    }
+
+    @NotNull
+    String draftWarning()
+    {
+        return "The displayed note differs from your draft's original snapshot. Draft kept unchanged.";
     }
 
     @NotNull
     String snapshotNotice()
     {
-        return "Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
+        return "Restored snapshot. Use " + RecapCommandSyntax.ExplorationAction.REFRESH.token()
                 + " to check the source.";
     }
 
@@ -81,7 +99,7 @@ final class RecapCliMessages
     @NotNull
     String changed()
     {
-        return "Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
+        return "Result changed. Use " + RecapCommandSyntax.ExplorationAction.BACK.token()
                 + " to compare with the previous view.";
     }
 
@@ -122,7 +140,7 @@ final class RecapCliMessages
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
-                    + RecapCommandSyntax.Navigation.SESSIONS.token() + ".";
+                    + RecapCommandSyntax.ExplorationAction.SESSIONS.token() + ".";
             case INVALID_NUMBER -> "Choose a listed number or enter another topic.";
         };
     }

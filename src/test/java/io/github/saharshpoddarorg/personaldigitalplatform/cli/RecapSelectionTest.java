@@ -25,6 +25,14 @@ class RecapSelectionTest
             new NoteMatch(new NoteReference(" note.md"), "First", "one"),
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/draft", "/draft example", "/discard-draft"})
+    void draftCommandsStayOrdinaryTopicsInQuickLookup(String line) throws RecapCommandSyntax.InvalidInput
+    {
+        assertEquals(new RecapCommandSyntax.Submit(new SearchNotes(line)),
+                RecapCommandSyntax.parseCommand(line, matches, false));
+    }
+
     @Test
     void selectionAcceptsAnExplicitPlusSign() throws RecapCommandSyntax.InvalidInput
     {

@@ -4,8 +4,9 @@
 [Review and experiment](../sessions/2026-12-16-interrupted-draft.md)
 
 - [x] Reconcile the IntelliJ changes, check the 80-test baseline and record the design.
-- [ ] Add in-memory draft recovery without changing quick lookup.
-- [ ] Verify isolation, changed sources and terminal line endings.
+- [x] Add in-memory draft recovery without changing quick lookup.
+- [x] Verify isolation, changed sources and terminal line endings. 88 cases passed in both runs.
+- [ ] Centralize terminal line composition and verify both suites again.
 
 ## Merged refresh history
 

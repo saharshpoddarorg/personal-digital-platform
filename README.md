@@ -127,6 +127,31 @@ leaves the snapshot available for retry. Access errors also go to stderr.
 This recoverable check lets the conversation continue. No background checks
 run. A snapshot cannot prove that the file is still available or unchanged.
 
+### Keep an explanation during a detour
+
+Run `./gradlew --console=plain run --args='--explore'` and enter these lines.
+
+```text
+strategy
+2
+/draft A strategy lets the caller delegate an algorithm.
+/new
+/draft
+/switch 1
+/refresh
+/draft
+/discard-draft
+/done
+```
+
+Session 2 starts empty. Session 1 keeps one submitted line and its original
+note snapshot, even after Back. Use `/draft` to inspect it from any view.
+An existing draft blocks replacement until you explicitly discard it.
+When the same reference displays a different title, source or recap, the CLI
+warns and keeps the original text. This compares displayed data only.
+Drafts stay out of history and note files. Exiting loses all drafts.
+Quick lookup treats these commands as regular topics.
+
 ### Check CLI selection and input failures
 
 Run the JUnit Jupiter suite from the repository root. The first run downloads
@@ -329,6 +354,7 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
+| [RecapSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSession.java) | Keep one exploration’s navigation and optional explanation draft together |
 | [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse interactive commands and requests, and render selectable references |

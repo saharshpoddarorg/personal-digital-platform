@@ -32,7 +32,7 @@ final class RecapCommandSyntax
         return line.strip().equalsIgnoreCase(OTHER_COMMAND);
     }
 
-    sealed interface Command permits Submit, Navigation, SwitchSession
+    sealed interface Command permits Submit, ExplorationAction, SwitchSession, StartDraft
     {
     }
 
@@ -44,9 +44,15 @@ final class RecapCommandSyntax
     {
     }
 
-    enum Navigation implements Command
+    record StartDraft(@NotNull String text) implements Command
+    {
+    }
+
+    enum ExplorationAction implements Command
     {
 
+        SHOW_DRAFT("/draft"),
+        DISCARD_DRAFT("/discard-draft"),
         REFRESH("/refresh"),
         BACK("/back"),
         HISTORY("/history"),
@@ -56,7 +62,7 @@ final class RecapCommandSyntax
 
         private final String token;
 
-        Navigation(@NotNull String token)
+        ExplorationAction(@NotNull String token)
         {
             this.token = token;
         }
@@ -81,9 +87,12 @@ final class RecapCommandSyntax
         if (SWITCH.equals(parts[0])) {
             return parseSwitchSession(parts);
         }
-        for (Navigation navigation : Navigation.values()) {
-            if (navigation.token().equals(command)) {
-                return navigation;
+        if (ExplorationAction.SHOW_DRAFT.token().equals(parts[0]) && parts.length == 2) {
+            return new StartDraft(parts[1]);
+        }
+        for (ExplorationAction action : ExplorationAction.values()) {
+            if (action.token().equals(command)) {
+                return action;
             }
         }
 

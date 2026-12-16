@@ -1,0 +1,58 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
+
+/** State of one in-memory CLI exploration. A draft survives removal of its source view. */
+final class RecapSession
+{
+
+    record Draft(@NotNull RecapView.Note original, @NotNull String text)
+    {
+        boolean differsFrom(@NotNull RecapView view)
+        {
+            return original.request().equals(view.request()) && !original.result().equals(view.result());
+        }
+    }
+
+    enum DraftStart
+    {
+        STARTED,
+        ALREADY_EXISTS,
+        NOTE_REQUIRED
+    }
+
+    private final RecapNavigation navigation = new RecapNavigation();
+    private Optional<Draft> draft = Optional.empty();
+
+    @NotNull
+    RecapNavigation navigation()
+    {
+        return navigation;
+    }
+
+    @NotNull
+    Optional<Draft> draft()
+    {
+        return draft;
+    }
+
+    @NotNull
+    DraftStart startDraft(@NotNull String text)
+    {
+        if (draft.isPresent()) {
+            return DraftStart.ALREADY_EXISTS;
+        }
+        if (navigation.current().orElse(null) instanceof RecapView.Note note) {
+            draft = Optional.of(new Draft(note, text));
+            return DraftStart.STARTED;
+        }
+        return DraftStart.NOTE_REQUIRED;
+    }
+
+    void discardDraft()
+    {
+        draft = Optional.empty();
+    }
+}

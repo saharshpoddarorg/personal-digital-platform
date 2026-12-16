@@ -17,3 +17,23 @@ RecapSessions selects by number. Introduce RecapSession for the selected
 exploration's state. RecapNavigation still owns only the path and visits.
 Keep RecapExploration for coordination and RecapWorkflow for a single lookup.
 No generic engine or platform-wide session API is justified by this example.
+
+## First verification
+
+The navigation enum became ExplorationAction because inspecting or discarding
+a draft never changes the path. The CLI handles the one-line draft separately
+from permanent notes. All 88 tests passed normally and with simulated CRLF.
+A first launch failed because the generated Application class was in a duplicate
+output directory. The packaged JAR passed a temporary-file test. Editing the
+source during session 2, returning to 1, refreshing and going Back showed
+the warning and preserved the draft. The edited file stayed untouched.
+A clean Gradle build restored the expected class path and direct launch passed.
+
+## Centralizing terminal text
+
+The user suggested centralizing environment-sensitive output. Six formatting
+sites choose the platform separator. Give terminal line composition a single
+package-local owner, TerminalText. A broad Environment class would mix
+presentation with unrelated paths and locale rules. No OS detection is needed.
+Keep the existing authored LF block intact. Revisit an injectable output policy
+when a second output target needs different behavior.

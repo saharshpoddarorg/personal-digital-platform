@@ -41,6 +41,40 @@ class RecapCliTest
     private final ByteArrayOutputStream transcript = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
+    @Test
+    void changedNoteWarnsWithoutReplacingDraftOrRereadingOnReturn() throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
+        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
+        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+        var commands = "ref:one.md\n/draft Keep this\n/new\n/switch 1\n/refresh\n/draft\n/back\n/draft\n";
+        assertEquals(0, run(new Scanner(commands), "--explore"));
+
+        String text = transcript.toString();
+        assertEquals(2, text.lines().filter("Keep this"::equals).count());
+        assertEquals(2, text.lines().filter(line -> line.contains("differs from your draft")).count());
+        assertTrue(text.indexOf("After") < text.indexOf("differs from your draft"));
+        verify(reader, times(2)).read(reference);
+        verifyNoMoreInteractions(reader, search);
+    }
+
+    @Test
+    void missingRefreshKeepsDraftAndDifferentNoteDoesNotTriggerAConflict() throws NoteAccessFailure
+    {
+        var first = new NoteReference("one.md");
+        var second = new NoteReference("two.md");
+        when(reader.read(first)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())))
+                .thenReturn(Optional.empty());
+        when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
+        assertEquals(0, run(new Scanner("ref:one.md\n/draft Keep this\n/refresh\nref:two.md\n/draft\n"), "--explore"));
+        String text = transcript.toString();
+        assertTrue(text.contains("Could not refresh"));
+        assertTrue(text.contains("Draft for One [ref:one.md]"));
+        assertTrue(text.lines().anyMatch("Keep this"::equals));
+        assertEquals(0, text.lines().filter(line -> line.contains("differs from your draft")).count());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
     void rejectsUnavailableModeBeforeReadingInput(String mode)

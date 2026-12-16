@@ -6,12 +6,12 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
 and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
-Next test a one-line draft across a switch and changed source.
+The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
+88 tests passed normally and with simulated CRLF. Durable storage remains open.
 
 ### Merged refresh and IntelliJ review
 
-#19 and planning #13 merged. Follow [current work](docs/work/current.md) on
-`codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
+#19 and planning #13 preceded the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
 [Merged #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
 includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
 The [class review](docs/sessions/2026-12-16-class-review.md) covers typed views,
