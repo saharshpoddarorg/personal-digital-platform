@@ -2,18 +2,23 @@
 
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
-## 2026-12-16 · Iteration 002 · Independent explorations
+## 2026-12-16 · Iteration 002 · Interrupted explanations
+
+Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
+and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
+Next test a one-line draft across a switch and changed source.
+
+### Merged refresh and IntelliJ review
 
 #19 and planning #13 merged. Follow [current work](docs/work/current.md) on
 `codex/recap-refresh` for the [changed-source experiment](docs/sessions/2026-12-16-refresh.md).
-[Draft #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
+[Merged #20](https://github.com/saharshpoddarorg/personal-digital-platform/pull/20)
 includes the four local CLI edits and the [parser refactor](docs/sessions/2026-12-16-utility-review.md).
 The [class review](docs/sessions/2026-12-16-class-review.md) covers typed views,
 the one-line Other rule and separate startup, lookup and exploration responsibilities.
 [NoteReference validation](docs/sessions/2026-12-16-class-review.md#final-local-change-review)
 uses `isBlank()` directly at `101d244`. All 80 tests passed with normal and
-simulated CRLF output. Review draft #20 before merging. Interrupted drafts
-remain the next discussion.
+simulated CRLF output. No remaining parser conflict.
 
 ### Prior switching checkpoint
 
