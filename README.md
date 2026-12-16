@@ -359,6 +359,7 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse interactive commands and requests, and render selectable references |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
+| [TerminalText](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/TerminalText.java) | Join terminal lines using the host separator while preserving embedded authored text |
 | [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format the session list and chronological history |
 | [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
 | [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |

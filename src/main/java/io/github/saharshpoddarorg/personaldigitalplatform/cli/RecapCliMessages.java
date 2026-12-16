@@ -50,15 +50,16 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        return "Exploration (in memory only): " + RecapCommandSyntax.ExplorationAction.BACK.token() +
+        String navigation = "Exploration (in memory only): " + RecapCommandSyntax.ExplorationAction.BACK.token() +
                 " returns, " + RecapCommandSyntax.ExplorationAction.REFRESH.token() +
                 " checks the current view, " + RecapCommandSyntax.ExplorationAction.HISTORY.token() +
                 " lists visits, " + RecapCommandSyntax.ExplorationAction.NEW.token() +
                 " starts fresh, " + RecapCommandSyntax.ExplorationAction.SESSIONS.token() +
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
-                RecapCommandSyntax.ExplorationAction.DONE.token() + " exits." + System.lineSeparator() +
-                RecapCommandSyntax.ExplorationAction.SHOW_DRAFT.token() + " [text] shows or starts a draft, " +
+                RecapCommandSyntax.ExplorationAction.DONE.token() + " exits.";
+        String drafts = RecapCommandSyntax.ExplorationAction.SHOW_DRAFT.token() + " [text] shows or starts a draft, " +
                 RecapCommandSyntax.ExplorationAction.DISCARD_DRAFT.token() + " removes it. Drafts expire on exit.";
+        return TerminalText.joinLines(navigation, drafts);
     }
 
     @NotNull
@@ -67,7 +68,8 @@ final class RecapCliMessages
         return switch (result) {
             case STARTED -> "Draft kept in this session only.";
             case NOTE_REQUIRED -> "Open a note before starting a draft.";
-            case ALREADY_EXISTS -> "Draft unchanged. Review it with /draft before using /discard-draft.";
+            case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.ExplorationAction.SHOW_DRAFT.token() +
+                    " before using " + RecapCommandSyntax.ExplorationAction.DISCARD_DRAFT.token() + ".";
         };
     }
 

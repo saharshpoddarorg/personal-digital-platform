@@ -4,7 +4,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Vi
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.StringJoiner;
 
 /** Formats the return path's current focus separately from chronological visits. */
 final class RecapSessionFormatter
@@ -14,9 +13,9 @@ final class RecapSessionFormatter
     String formatDraft(@NotNull RecapSession.Draft draft)
     {
         var original = draft.original();
-        return "Draft for " + original.result().note().title() + " [" +
-                RecapCommandSyntax.formatReference(original.request().reference()) + "]" +
-                System.lineSeparator() + draft.text();
+        String heading = "Draft for " + original.result().note().title() + " [" +
+                RecapCommandSyntax.formatReference(original.request().reference()) + "]";
+        return TerminalText.joinLines(heading, draft.text());
     }
 
     @NotNull
@@ -25,7 +24,7 @@ final class RecapSessionFormatter
         if (visits.isEmpty()) {
             return "No visits yet.";
         }
-        var lines = new StringJoiner(System.lineSeparator());
+        var lines = TerminalText.newLineJoiner();
         lines.add("Visit history:");
         for (var visit : visits) {
             lines.add("  " + label(visit));
@@ -36,7 +35,7 @@ final class RecapSessionFormatter
     @NotNull
     String formatSessions(@NotNull RecapSessions sessions)
     {
-        var lines = new StringJoiner(System.lineSeparator());
+        var lines = TerminalText.newLineJoiner();
         lines.add("Sessions:");
         int number = 1;
         for (var focus : sessions.focuses()) {

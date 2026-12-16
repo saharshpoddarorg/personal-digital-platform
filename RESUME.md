@@ -7,7 +7,8 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
 and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
 The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
-88 tests passed normally and with simulated CRLF. Durable storage remains open.
+TerminalText centralizes terminal separators. All 89 cases passed on native and simulated CRLF output.
+Next review expired access and draft retention before choosing storage.
 
 ### Merged refresh and IntelliJ review
 

@@ -29,6 +29,17 @@ class RecapConversationTest
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
     @Test
+    void terminalLinesUseTheHostSeparatorAndKeepAuthoredLineBreaks() throws IOException
+    {
+        Files.writeString(directory.resolve("one.md"), "# One\r\n## Recap\r\nFirst\r\n\r\nLast");
+        String text = runSuccessfully("ref:one.md\n/draft My answer\n/draft\n/done\n", "--explore");
+        String separator = System.lineSeparator();
+        assertTrue(text.contains("/done exits." + separator + "/draft [text]"));
+        assertTrue(text.contains("Draft for One [ref:one.md]" + separator + "My answer" + separator));
+        assertTrue(text.contains("Authored recap:\nFirst\n\nLast" + separator));
+    }
+
+    @Test
     void draftSurvivesBackAndSwitchWithoutLeakingIntoHistoryOrNotes() throws IOException
     {
         String source = "# Strategy\n## Recap\nAlpha";

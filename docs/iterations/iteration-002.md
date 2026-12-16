@@ -10,6 +10,7 @@ of the full application is still pending.
 [review the choices](../sessions/2026-12-16-interrupted-draft.md).
 The merged IntelliJ refactor passed 80 tests. Eight more cases cover
 draft isolation, explicit discard, changed and missing notes and quick lookup.
+A ninth case verifies terminal separators and authored line breaks.
 Next review what happens when access expires before retaining data on disk.
 
 ## Changed-source follow-up

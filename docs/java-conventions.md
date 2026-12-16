@@ -129,7 +129,11 @@ on separate lines. Keep formatting-only changes in their own commit.
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
-Use platform line endings for terminal transcript assertions. Preserve intentional
+Use `TerminalText.joinLines` for fixed groups of CLI lines and
+`TerminalText.newLineJoiner` for a variable number. PrintStream handles the
+final newline. Leave locale-independent identifiers, paths and Markdown parsing
+with their owners. A general Environment class would mix unrelated policies.
+Use the JDK separator directly as the independent expectation in transcript tests. Preserve intentional
 LF separators inside authored text. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
 and check the affected CLI flow before publishing.
 

@@ -6,7 +6,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
-import java.util.StringJoiner;
 
 /** Renders workflow results as terminal text without writing to a stream. */
 final class RecapResultFormatter
@@ -32,7 +31,7 @@ final class RecapResultFormatter
         if (matches.isEmpty()) {
             return "No matching sample notes. Try another topic.";
         }
-        var lines = new StringJoiner(System.lineSeparator());
+        var lines = TerminalText.newLineJoiner();
         for (int i = 0; i < matches.size(); i++) {
             lines.add(formatChoice(i + 1, matches.get(i)));
         }
@@ -56,7 +55,7 @@ final class RecapResultFormatter
     @NotNull
     private static String formatRecapWithSource(@NotNull RecapNote note)
     {
-        var lines = new StringJoiner(System.lineSeparator());
+        var lines = TerminalText.newLineJoiner();
         lines.add(note.title());
         lines.add("Source: " + note.source());
         var recap = note.authoredRecap();

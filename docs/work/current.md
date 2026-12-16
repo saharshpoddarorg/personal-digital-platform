@@ -6,7 +6,8 @@
 - [x] Reconcile the IntelliJ changes, check the 80-test baseline and record the design.
 - [x] Add in-memory draft recovery without changing quick lookup.
 - [x] Verify isolation, changed sources and terminal line endings. 88 cases passed in both runs.
-- [ ] Centralize terminal line composition and verify both suites again.
+- [x] Centralize terminal line composition. All 89 cases passed normally and with simulated CRLF.
+- [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
 
 ## Merged refresh history
 
@@ -57,7 +58,7 @@ records the discussion and exploration 006 at 26a8504. See [iteration 002](../it
 - [x] Add the opt-in conversation loop, back stack and independent visit history.
 - [x] Verify with automated tests and a manual Strategy walkthrough.
 - [x] Check snapshot reuse and session isolation, rerun full build.
-- [ ] Review [#18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) alongside planning #12. Try the walkthrough, then decide what Back should restore when a source changes.
+- [x] Merged [#18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) alongside planning #12. Back restores the earlier snapshot. Refresh explicitly reads the source.
 
 The user approved incremental work, checkpoints and draft PRs. Merge is separate.
 The prior 19 tests are the #17 baseline. All 25 tests passed with no skips in the offline Gradle build. The Gradle Strategy walkthrough restored the original choices, retained both visits and accepted selection 1. This trial is local to one process.

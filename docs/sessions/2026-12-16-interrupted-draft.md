@@ -37,3 +37,8 @@ package-local owner, TerminalText. A broad Environment class would mix
 presentation with unrelated paths and locale rules. No OS detection is needed.
 Keep the existing authored LF block intact. Revisit an injectable output policy
 when a second output target needs different behavior.
+
+TerminalText now owns the single production line separator lookup. The new
+CLI check supplies CRLF Markdown and checks the LF content and terminal
+boundaries independently. All 89 cases passed twice with no skips, first
+in the native build and then with simulated CRLF on the test JVM.
