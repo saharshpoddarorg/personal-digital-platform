@@ -301,7 +301,7 @@ the existing brace, annotation and instance-method edits.
   This changes padded input. Ordinary topics and choice numbers still trim
   whitespace. Numbers render in ASCII. Failed input, including a partial
   command, exits with status 1 and a diagnostic. Clean EOF succeeds.
-  The [standalone checks](../../scripts/RecapCliChecks.java) run separately
+  The [standalone checks](https://github.com/saharshpoddarorg/personal-digital-platform/blob/6a10942/scripts/RecapCliChecks.java) originally ran separately
   from Gradle tests. The leading-space fixture pair also passed on disk.
 - **#11** separates prompting from validation retries and names exit statuses.
   MarkdownNoteRepository replaces MarkdownNoteSearch. Migrate imports and
@@ -315,3 +315,17 @@ and excluded imports and comments across 14 production sources and one check.
 No repeated 25-token blocks appeared. At 16 tokens the five matches were
 signatures, exception translation and paired fixtures. PMD CPD was unavailable.
 JUnit and IDE verification remain deferred. See [review order](../../RESUME.md).
+
+## 2026-12-16 · JUnit migration
+
+**Accepted** — the request for JUnit supersedes the deferral above. PR #12
+replaces the main-method runner with two Jupiter classes in the standard
+test source set. The shared catalog imports the 6.1.3 BOM for tests only.
+Maven Central and the JUnit documentation listed 6.1.3 as the latest
+stable release at verification. The newer 6.2.0-M1 was a milestone.
+
+Gradle discovered three input termination cases and five selection cases.
+All eight passed with no skips in both the test task and an offline build.
+Dependency inspection confirmed matching Jupiter and launcher versions
+and no production runtime dependencies. No IDE or production changes
+are included in this migration.
