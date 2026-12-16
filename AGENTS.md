@@ -1,5 +1,35 @@
 # Working instructions
 
+## Resume without prior chat
+
+Treat “Resume”, “retry”, “continue” or a project link alone as a request to
+restore this project. Use the repositories as the durable source of truth.
+Work as an architecture partner and pair-programming mentor. Explain one
+small example, implement the next authorized step, verify it and checkpoint.
+Keep deferred reviews visible. A resume request grants no new permissions.
+
+1. Inspect local work, untracked files, stashes, upstream and recent commits.
+   Verify both live default branches and open PRs, including drafts. Compare
+   the last checkpoint with merged PRs. Read relevant in-progress records from
+   the PR head even when the editor is on main. Check for pushed branches
+   awaiting a PR after an interruption. Do not treat every old branch as active.
+   If offline, state what is unverified. Preserve concurrent work.
+2. Read AGENTS.md, START-HERE.md and RESUME.md in both repositories. In
+   [implementation](https://github.com/saharshpoddarorg/personal-digital-platform)
+   also read README.md, docs/work/current.md, docs/continuity.md and the linked
+   active iteration and session. In [planning](https://github.com/saharshpoddarorg/personal-digital-platform-planning)
+   read reviews/current-checkpoint.md, design/discussions/README.md, the relevant
+   discussions, design/explorations/006-session-memory.md, reviews/iteration-map.md
+   and reviews/open-questions.md. Verify access before drawing conclusions.
+3. Give a short recap of what works, what changed, unfinished work, decisions,
+   alternatives and the recommended next action. Distinguish main, review
+   branches and local work. Confirm side effects before retrying. If no action
+   is authorized, identify the decision needed. Never require a chat transcript.
+4. Update the owning records at each meaningful step. Before stopping, check
+   that someone with only these repositories can locate the current example,
+   rationale, verification, unresolved decisions and first unfinished action.
+   Include links to any work still on a branch and disclose local-only changes.
+
 - Read [README.md](README.md) and [RESUME.md](RESUME.md) when starting or resuming work. Follow their links to the authoritative planning records; disclose access gaps rather than inventing missing context.
 - Preserve accepted, provisional and proposed distinctions. A documentation merge does not approve every design proposal it contains.
 - Pair program through small changes: explain the behavior and relevant code before each meaningful change, run it where applicable, and discuss what was learned.
@@ -53,3 +83,15 @@ Check local edits, branches, stashes and live PRs before continuing the first
 unfinished authorized action. Preserve unrelated edits. Save intent and discussion
 before implementation, then refresh the work record at each meaningful boundary.
 Record failed checks and unpushed work immediately. Respect publication scope.
+
+## At every meaningful step, without a reminder
+
+Before changing behavior, write a short dated Markdown entry in `docs/sessions/`
+or extend the relevant one. Describe the concrete problem and example, what
+prompted the choice, alternatives considered and why each was rejected or
+deferred. Label experiments and give a reason to revisit them. Include the
+discussion behind a conclusion, even when the outcome is to change nothing.
+After each implementation or verification step, record evidence, failures and
+the first unfinished action in the linked checkpoint before starting more work.
+Check the final diff against the record. Keep detailed reasoning in one place
+and link to it. Respect the public/private boundary and publication permissions.

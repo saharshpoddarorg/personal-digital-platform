@@ -29,6 +29,42 @@ class RecapConversationTest
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
     @Test
+    void switchesBetweenThreeIndependentPathsWithoutAddingVisits() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
+        Files.writeString(directory.resolve("b.md"), "# Memory\n## Recap\nBeta");
+        String transcript = runSuccessfully(
+                "strategy\n/new\n/history\nmemory\n1\n/new\n/sessions\n/switch 1\n1\n/history\n"
+                        + "/switch 2\n/back\n/sessions\n1\n/switch 3\n/back\n/history\n/done\n", "--explore");
+
+        assertEquals(2, transcript.lines().filter(line -> line.contains("No visits yet.")).count());
+        assertTrue(transcript.contains("1. Search: strategy\n  2. Note: Memory\n* 3. Topic prompt"));
+        assertTrue(transcript.contains("* 2. Search: memory"));
+        assertTrue(transcript.contains("Visit history:\n  Search: strategy\n  Note: Strategy\nTopic"));
+        assertEquals(List.of("Beta", "Alpha", "Beta", "Beta"),
+                transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/switch", "/switch -1", "/switch 0", "/switch 2", "/switch 1 2", "/switch 999999999999"})
+    void invalidSwitchKeepsTheCurrentChoices(String command) throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
+        String transcript = runSuccessfully("strategy\n" + command + "\n1\n/done\n", "--explore");
+        assertTrue(transcript.contains("Use /switch N"));
+        assertTrue(transcript.contains("Authored recap:\nAlpha"));
+    }
+
+    @Test
+    void newSessionClearsTheOldNumbering() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
+        String transcript = runSuccessfully("strategy\n/new\n1\n/history\n/done\n", "--explore");
+        assertTrue(transcript.contains("Search: 1"));
+        assertFalse(transcript.contains("Alpha"));
+    }
+
+    @Test
     void freshConversationHasNoPreviousVisitHistory() throws IOException
     {
         Files.writeString(directory.resolve("saved.md"), "# Earlier topic");

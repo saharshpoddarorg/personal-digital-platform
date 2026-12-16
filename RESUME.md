@@ -1,6 +1,16 @@
 # Resume Personal Digital Platform
 
-## 2026-12-16 · Iteration 002 · Return from a detour
+In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+
+## 2026-12-16 · Iteration 002 · Independent explorations
+
+Implementation #18 and planning #12 merged. Follow [current work](docs/work/current.md)
+and the [session record](docs/sessions/2026-12-16-switching.md) for the switching trial.
+The [switching demonstration](README.md#switch-between-explorations) passed on
+`codex/exploration-restart` alongside 33 automated cases. Review later.
+Next exercise a changed source while a session is suspended, before disk storage.
+
+## Merged navigation baseline
 
 [Start here](START-HERE.md) · [Baseline checklist](docs/iterations/iteration-001.md) · [Access fix and architecture review](docs/sessions/2026-12-16-review.md)
 
@@ -16,7 +26,7 @@ members omit redundant `public`. All 19 tests passed without skips.
 The user endorsed small reviewed increments. The design record is in private
 [planning PR #12](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/12).
 [PR #18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) adds opt-in nested exploration with one-shot lookup preserved.
-All 25 tests passed. Review the two back steps and visit history together next. Closing the process loses the exploration.
+All 25 tests passed. Include Back and history in the combined review. Closing the process loses the exploration.
 The memory model, shared engine and storage mechanisms remain proposals.
 
 ## Review guide
@@ -75,4 +85,4 @@ Check the branch, local edits and remote state first. IDE launch verification
 and personal review of the reference syntax remain open. Follow the [continuity protocol](docs/continuity.md).
 The [earlier checkpoints](docs/history/implementation-checkpoints.md) retain historical rationale.
 
-> Read AGENTS.md, RESUME.md and docs/work/current.md. Verify local and remote state. Resume the first unfinished authorized action, then review the nested Strategy example with me.
+> Resume

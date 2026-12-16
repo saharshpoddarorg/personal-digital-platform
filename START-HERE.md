@@ -1,5 +1,7 @@
 # Returning after a break? Start here
 
+In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+
 This is the five-minute orientation. Read [RESUME.md](RESUME.md) next for dated state and the next action.
 
 ## What we are building
@@ -22,7 +24,7 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
-Try [exploration](README.md#explore-related-notes) on the review branch to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
+Try [exploration](README.md#explore-related-notes) to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
 or a displayed reference instead of a number. The application flow is
 `Application → RecapCli → RecapWorkflow → MarkdownNoteRepository`. Only NON_AI runs.
 See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.
@@ -30,8 +32,8 @@ See [README](README.md) for exact commands and [iteration 001](docs/iterations/i
 ## Where are the ideas and decisions?
 
 The private planning [overview](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md)
-routes to the existing 62-group capability inventory, requirements U01–U30, decisions 001–004,
-explorations, historical alternatives and questions O01–O17. These are preserved ideas with
+routes to the existing 62-group capability inventory, requirements U01–U35, decisions 001–004,
+explorations, historical alternatives and questions O01–O20. These are preserved ideas with
 mixed evidence/status, not 62 approved implementation tasks. Access the planning repository;
 do not copy private evidence into this public project.
 
@@ -48,7 +50,7 @@ Historical checkpoints remain under [docs/history](docs/history/implementation-c
 
 Paste into either chat, with this checkout accessible:
 
-> Read AGENTS.md, START-HERE.md, RESUME.md and the active iteration record. Verify local/Git and live PR state without discarding changes. Restore relevant private planning context. Tell me what works, what is pending, which ideas matter now, and the next small action. Start with a recap and demonstration; do not assume old proposals are approved. Follow docs/continuity.md and update the records as we work.
+> Resume
 
 The chat histories are not shared. Files transfer recorded outcomes, not every sentence.
 Local-only edits require authorized publication or an explicit file transfer to reach another machine.

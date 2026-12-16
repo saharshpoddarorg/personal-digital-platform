@@ -1,4 +1,6 @@
 # personal-digital-platform
+
+In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 Personal Digital Platform — incremental development, starting with PKM and learning.
 
 ## Returning after a break
@@ -84,6 +86,29 @@ numbered choices. Both notes still appear in `/history`. Selecting 1 reads the
 Java example again. Back displays a snapshot, so edits made since the visit
 appear only on a new lookup. These commands are reserved in exploration only.
 Ending the process discards the path and history. Only NON_AI is available.
+
+### Switch between explorations
+
+Run `./gradlew --console=plain run --args='--explore'` and enter these lines.
+
+```text
+strategy
+/new
+memory
+1
+/sessions
+/switch 1
+2
+/history
+/done
+```
+
+Session 1 keeps the Strategy results while you open the Java memory model
+in session 2. The star in `/sessions` marks the active session. Switching back
+restores the displayed choices without a search. Selecting 2 opens the general
+Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
+before exiting to return to Memory. Each `/new` starts with no choices or visits.
+Session numbers last until `/done` or end of input, when all sessions end.
 
 ### Check CLI selection and input failures
 
@@ -275,6 +300,7 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Coordinate workflow calls and exit statuses |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and remember displayed choices |
+| [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Keep a return stack and visit history for one exploration |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse modes and requests, and render selectable references |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, usage and diagnostics |

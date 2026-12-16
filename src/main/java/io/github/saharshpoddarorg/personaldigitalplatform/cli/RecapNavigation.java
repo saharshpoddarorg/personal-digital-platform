@@ -16,28 +16,46 @@ import java.util.Optional;
 final class RecapNavigation
 {
 
-    private final ArrayDeque<RecapResult> path = new ArrayDeque<>();
+    private record View(@NotNull RecapResult result, @NotNull String label)
+    {
+    }
+
+    private final ArrayDeque<View> path = new ArrayDeque<>();
     private final List<String> visits = new ArrayList<>();
 
     void visit(@NotNull RecapRequest request, @NotNull RecapResult result)
     {
+        String label;
         if (result instanceof SearchResults && request instanceof SearchNotes query) {
-            visits.add("Search: " + query.topic());
+            label = "Search: " + query.topic();
         }
         else if (result instanceof NoteFound found) {
-            visits.add("Note: " + found.note().title());
+            label = "Note: " + found.note().title();
         }
         else {
             throw new IllegalArgumentException("Expected a search result or a found note");
         }
-        path.push(result);
+        visits.add(label);
+        path.push(new View(result, label));
     }
 
     @NotNull
     Optional<RecapResult> back()
     {
         path.poll();
-        return Optional.ofNullable(path.peek());
+        return current();
+    }
+
+    @NotNull
+    Optional<RecapResult> current()
+    {
+        return Optional.ofNullable(path.peek()).map(View::result);
+    }
+
+    @NotNull
+    Optional<String> focus()
+    {
+        return Optional.ofNullable(path.peek()).map(View::label);
     }
 
     @NotNull

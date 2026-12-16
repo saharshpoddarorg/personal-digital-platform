@@ -57,7 +57,7 @@ class RecapCliTest
         when(reader.read(first)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
         when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
 
-        assertEquals(0, run(new Scanner("ref:one.md\nref:two.md\n/back\n/done\n"), "--explore"));
+        assertEquals(0, run(new Scanner("ref:one.md\nref:two.md\n/new\n/switch 1\n/back\n/done\n"), "--explore"));
         verify(reader).read(first);
         verify(reader).read(second);
         verifyNoMoreInteractions(reader, search);

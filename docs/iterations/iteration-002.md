@@ -4,7 +4,13 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
-## One demonstration
+## Session switching follow-up
+
+[Switch sessions](../../README.md#switch-between-explorations) and compare the
+numbered choices and histories. [Evidence and rationale](../sessions/2026-12-16-switching.md).
+Multiple in-process sessions extend the original trial below. Durable resume remains open.
+
+## Original demonstration
 
 Run the [CLI walkthrough](../../README.md#explore-related-notes). Search for Strategy and choose 2. Open
 `ref:strategy-pattern-java.md`. Go back to the general recap, then back to
@@ -19,7 +25,7 @@ Choose 1 to check the original numbering. Finish and start a fresh process.
 - Keep quick lookup available. Test an explicit exploration option before deciding
   defaults. Exploration does not change permissions or enable AI.
 - In-memory navigation is one step toward resumable sessions. Durable recovery,
-  multiple sessions, objectives, recommendations, persistent progress and other
+  objectives, recommendations, persistent progress and other
   execution modes are outside this trial. No new storage or framework dependency.
 - Review the two detours before adding a new experience. Discuss whether back
   should return to the last screen or jump to a chosen activity, and what should

@@ -60,7 +60,7 @@ final class RecapCommandSyntax
         return Optional.of(new Options(selected == null ? ExecutionMode.NON_AI : selected, explore));
     }
 
-    sealed interface Command permits Submit, Navigation
+    sealed interface Command permits Submit, Navigation, SwitchSession
     {
     }
 
@@ -68,9 +68,15 @@ final class RecapCommandSyntax
     {
     }
 
+    static final String SWITCH = "/switch";
+
+    record SwitchSession(int number) implements Command
+    {
+    }
+
     enum Navigation implements Command
     {
-        BACK("/back"), HISTORY("/history"), DONE("/done");
+        BACK("/back"), HISTORY("/history"), NEW("/new"), SESSIONS("/sessions"), DONE("/done");
 
         private final String token;
 
@@ -91,6 +97,18 @@ final class RecapCommandSyntax
             throws InvalidInput
     {
         if (explore) {
+            String[] parts = line.strip().split("\\s+", 2);
+            if (SWITCH.equals(parts[0])) {
+                if (parts.length == 2 && parts[1].matches("[0-9]+")) {
+                    try {
+                        return new SwitchSession(Integer.parseInt(parts[1]));
+                    }
+                    catch (NumberFormatException overflow) {
+                        throw new InvalidInput(InputProblem.INVALID_SESSION);
+                    }
+                }
+                throw new InvalidInput(InputProblem.INVALID_SESSION);
+            }
             for (Navigation command : Navigation.values()) {
                 if (command.token().equals(line.strip())) {
                     return command;
@@ -104,6 +122,7 @@ final class RecapCommandSyntax
     {
         BLANK_TOPIC,
         BLANK_REFERENCE,
+        INVALID_SESSION,
         INVALID_NUMBER
     }
 

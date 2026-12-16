@@ -1,5 +1,18 @@
 # Development checkpoint
 
+2026-12-16 · `codex/exploration-restart` from 4f6937e. Planning #12 merged at c4e8a0c.
+[Session record](../sessions/2026-12-16-switching.md) · Personal review deferred.
+
+- [x] Record the switching scenario, alternatives and checkpoint routine.
+- [x] Implement independent sessions in exploration mode.
+- [x] First offline build passed all 33 tests.
+- [x] Verified switching, isolation, invalid inputs and one-shot lookup. All 33 tests passed without skips.
+- [x] Added the one-word Resume route in both repositories. Verify [implementation #19](https://github.com/saharshpoddarorg/personal-digital-platform/pull/19) and [planning #13](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/13) before continuing.
+- [ ] Next test a changed note across a switch. Compare restored output with a fresh selection.
+- [ ] Review both demonstrations together later.
+
+## Merged #18 baseline
+
 2026-12-16 · Branch `codex/session-continuity` from #17 at ea69f3a.
 Planning [PR #12](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/12)
 records the discussion and exploration 006 at 26a8504. See [iteration 002](../iterations/iteration-002.md).
