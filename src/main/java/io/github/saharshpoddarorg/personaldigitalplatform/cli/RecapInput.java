@@ -10,20 +10,25 @@ import java.util.Optional;
 import java.util.Scanner;
 
 /** Reads requests for one conversation. Numbers refer only to the latest displayed choices. */
-final class RecapInput {
+final class RecapInput
+{
     private final Scanner input;
     private List<@NotNull NoteMatch> displayedMatches = List.of();
 
-    RecapInput(@NotNull Scanner input) {
+    RecapInput(@NotNull Scanner input)
+    {
         this.input = input;
     }
 
-    void useChoices(@NotNull SearchResults results) {
+    void useChoices(@NotNull SearchResults results)
+    {
         displayedMatches = results.matches();
     }
 
     /** Retry invalid input and return empty at EOF. */
-    @NotNull Optional<RecapRequest> readRequest(@NotNull RecapOutput output) {
+    @NotNull
+    Optional<RecapRequest> readRequest(@NotNull RecapOutput output)
+    {
         while (true) {
             if (displayedMatches.isEmpty()) {
                 output.promptForTopic();
@@ -49,7 +54,9 @@ final class RecapInput {
         }
     }
 
-    private @NotNull Optional<String> readLine() {
+    @NotNull
+    private Optional<String> readLine()
+    {
         return input.hasNextLine() ? Optional.of(input.nextLine().strip()) : Optional.empty();
     }
 }

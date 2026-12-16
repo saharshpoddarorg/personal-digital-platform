@@ -12,17 +12,21 @@ import java.util.List;
 import java.util.Optional;
 
 /** The command language shared by terminal input, prompts and displayed references. */
-final class RecapCommandSyntax {
+final class RecapCommandSyntax
+{
     static final String MODE_PREFIX = "--mode=";
     static final String REFERENCE_PREFIX = "ref:";
 
     private RecapCommandSyntax() {}
 
-    static boolean requestsAnotherTopic(@NotNull String line) {
+    static boolean requestsAnotherTopic(@NotNull String line)
+    {
         return line.equalsIgnoreCase("other");
     }
 
-    static @NotNull Optional<ExecutionMode> parseMode(@NotNull String @NotNull [] args) {
+    @NotNull
+    static Optional<ExecutionMode> parseMode(@NotNull String @NotNull [] args)
+    {
         if (args.length == 0) {
             return Optional.of(ExecutionMode.NON_AI);
         }
@@ -39,24 +43,30 @@ final class RecapCommandSyntax {
 
     enum InputProblem { BLANK_TOPIC, BLANK_REFERENCE, INVALID_NUMBER }
 
-    static final class InvalidInput extends Exception {
+    static final class InvalidInput extends Exception
+    {
         private static final long serialVersionUID = 1L;
         final InputProblem problem;
 
-        InvalidInput(@NotNull InputProblem problem) {
+        InvalidInput(@NotNull InputProblem problem)
+        {
             super(problem.name());
             this.problem = problem;
         }
     }
 
-    static @NotNull String formatReference(@NotNull NoteReference reference) {
+    @NotNull
+    static String formatReference(@NotNull NoteReference reference)
+    {
         return REFERENCE_PREFIX + reference.value();
     }
 
-    static @NotNull RecapRequest parseRequest(
+    @NotNull
+    static RecapRequest parseRequest(
             @NotNull String line,
             @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput {
+    ) throws InvalidInput
+    {
         if (line.isBlank()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
@@ -69,7 +79,9 @@ final class RecapCommandSyntax {
         return new SearchNotes(line);
     }
 
-    private static @NotNull SelectNote selectionByReference(@NotNull String line) throws InvalidInput {
+    @NotNull
+    private static SelectNote selectionByReference(@NotNull String line) throws InvalidInput
+    {
         String value = line.substring(REFERENCE_PREFIX.length()).strip();
         if (value.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_REFERENCE);
@@ -77,10 +89,12 @@ final class RecapCommandSyntax {
         return new SelectNote(new NoteReference(value));
     }
 
-    private static @NotNull SelectNote selectionByNumber(
+    @NotNull
+    private static SelectNote selectionByNumber(
             @NotNull String line,
             @NotNull List<@NotNull NoteMatch> displayedMatches
-    ) throws InvalidInput {
+    ) throws InvalidInput
+    {
         try {
             int number = Integer.parseInt(line);
             if (number >= 1 && number <= displayedMatches.size()) {

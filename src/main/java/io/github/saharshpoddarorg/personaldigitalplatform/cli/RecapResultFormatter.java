@@ -8,12 +8,15 @@ import org.jetbrains.annotations.NotNull;
 import java.util.StringJoiner;
 
 /** Renders workflow results as terminal text without writing to a stream. */
-final class RecapResultFormatter {
+final class RecapResultFormatter
+{
     /**
      * Numbers matches from one in selection order, including title, source and ref: token.
      * For an empty result, suggests trying another topic.
      */
-    @NotNull String formatNumberedChoices(@NotNull SearchResults results) {
+    @NotNull
+    String formatNumberedChoices(@NotNull SearchResults results)
+    {
         var matches = results.matches();
         if (matches.isEmpty()) {
             return "No matching sample notes. Try another topic.";
@@ -25,7 +28,9 @@ final class RecapResultFormatter {
         return lines.toString();
     }
 
-    private static @NotNull String formatChoice(int number, @NotNull NoteMatch match) {
+    @NotNull
+    private String formatChoice(int number, @NotNull NoteMatch match)
+    {
         String reference = RecapCommandSyntax.formatReference(match.reference());
         return "%d. %s [%s] %s".formatted(number, match.title(), match.sourceDescription(), reference);
     }
@@ -34,7 +39,9 @@ final class RecapResultFormatter {
      * Includes the title and source, followed by the authored text with its spacing intact.
      * If the recap is absent, directs the reader to the source.
      */
-    @NotNull String formatRecapWithSource(@NotNull RecapNote note) {
+    @NotNull
+    String formatRecapWithSource(@NotNull RecapNote note)
+    {
         var lines = new StringJoiner(System.lineSeparator());
         lines.add(note.title());
         lines.add("Source: " + note.source());
