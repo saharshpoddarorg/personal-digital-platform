@@ -17,6 +17,7 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] Apply the approved one-line Other rule and portable terminal assertions.
 - [x] Extract the conversation, typed views and session formatter. All 67 tests passed locally.
 - [x] Exported the committed code at `a6d70df`. All 67 tests passed with normal and simulated CRLF output. Four CLI checks passed.
+- [x] [Single responsibility review](../sessions/2026-12-16-class-review.md#single-responsibility-review) at `31281ec`. All 74 tests passed twice and 30 command transcripts matched `39a5aef`.
 - [ ] Review draft #20 before a separate merge decision. Keep the local NoteReference edit separate.
 - [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
 

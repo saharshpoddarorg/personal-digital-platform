@@ -137,6 +137,8 @@ test dependencies from Maven Central. Gradle also runs the suite during
 ./gradlew test
 ```
 
+[RecapOptionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptionsTest.java)
+checks startup defaults, argument order and invalid flags.
 [RecapSelectionTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSelectionTest.java)
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
@@ -321,16 +323,18 @@ For a CLI change, start with the responsibility you need to change.
 
 | Class | Responsibility |
 |---|---|
-| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Validate startup options and map outcomes and failures to exit statuses |
-| [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Dispatch commands, call the workflow and coordinate display, navigation and refresh |
+| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
+| [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
+| [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
+| [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
 | [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
-| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse modes and requests, and render selectable references |
+| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse interactive commands and requests, and render selectable references |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
 | [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format the session list and chronological history |
-| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Format numbered choices in selection order and show recaps with their source |
+| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
 | [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`

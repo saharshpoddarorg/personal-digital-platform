@@ -12,9 +12,10 @@ The earlier parser extraction passed 43 tests. The [refresh walkthrough](README.
 confirmed that Back preserves the original screen for comparison.
 [Class review and implementation](docs/sessions/2026-12-16-class-review.md)
 cover the one-line Other rule, typed views, session formatting and portable tests.
-All 67 tests passed on the committed sources with normal and simulated CRLF
-line endings. Review draft #20 before merging. Interrupted drafts remain the next product
-discussion. A separate local NoteReference null-check edit is outside #20.
+The [single responsibility review](docs/sessions/2026-12-16-class-review.md#single-responsibility-review)
+separated options, input retries, ordinary lookup and exploration. All 74 tests
+passed with normal and simulated CRLF output. Thirty CLI comparisons matched.
+Review draft #20 before merging. Interrupted drafts remain the next discussion. A separate local NoteReference null-check edit is outside #20.
 
 ### Prior switching checkpoint
 

@@ -28,6 +28,27 @@ Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
+## Single responsibility
+
+**Class level.** Group decisions that change together. Ask where a contributor
+would go to change one rule. Startup flags belong in `RecapOptions`, interactive
+syntax in `RecapCommandSyntax`, and snapshot recovery in `RecapExploration`.
+A change to refresh failure handling should leave ordinary lookup exit codes
+alone. Search and lookup share one Markdown source policy, so they can stay
+on the same repository.
+
+**Method level.** Give a method one outcome a caller can describe. A coordinator
+can call several steps at the same level. Extract a helper when a step has its
+own decision or failure policy. For example, `RecapInput.readCommand` retries
+invalid input and `readOnce` interprets a single prompt exchange. In exploration,
+`refresh` handles eligibility and access failures, while `applyRefresh` decides
+whether the returned result should add a visit.
+
+**Review check.** Follow one example through the code. Keep a single owner for
+each decision and test through the entry point callers use. Keep small related
+operations together when splitting them would only add forwarding methods.
+Method count and line count alone are poor reasons to add a class.
+
 ## Choosing a Java type
 
 | Type | Use it when | Example |

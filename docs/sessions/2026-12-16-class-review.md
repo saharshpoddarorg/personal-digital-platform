@@ -92,3 +92,42 @@ Other → /refresh → 2 selected the expected source. See the
 
 Review draft #20 before merging. The next product discussion is interrupted
 drafts. No persistence decision or runtime null policy change was made.
+
+## Single responsibility review
+
+The user requested a class-level and method-level review and fixes as part
+of #20. Startup option parsing currently lives with interaction syntax.
+RecapConversation.run nests workflow result handling inside navigation
+dispatch. RecapInput mixes prompt handling with retries. Split these where
+they have different reasons to change. Preserve the two local CLI layout
+edits and keep the pre-existing NoteReference change separate. Check the
+transcripts against the reviewed baseline before publication.
+
+All 74 cases passed at `62b53a3`, including seven focused startup checks. Next separate reading one command from retries, and separate processing submitted requests from exploration actions. Keep the result-to-format choice with the formatter.
+
+All 74 cases passed with the navigation loop separated from ordinary
+submissions. RecapExploration handles snapshot changes and recovery, while
+RecapResultFormatter selects the layout. RecapInput now retries around one
+prompt/read attempt. Next narrow the parser and formatter entry points
+and compare old and new command transcripts.
+
+All 74 tests passed at `31281ec` with private parser and formatter helpers. Next compare clean exports with the prior PR head `39a5aef` and rerun the full normal and CRLF suites.
+
+The class-level split keeps startup flags in RecapOptions, interactive grammar
+in RecapCommandSyntax, ordinary submissions in RecapConversation and session
+actions in RecapExploration. At method level, nextRequest consumes navigation
+until submission or exit. refresh handles the read and applyRefresh handles
+the result. RecapInput and RecapResultFormatter keep their internal steps
+private. See the [review checks](../java-conventions.md#single-responsibility).
+
+Keep mode dispatch and unsupported-mode handling together in RecapWorkflow.
+Keep Markdown headings in MarkdownNote and directory policy in the repository.
+The search and read contracts already separate callers from storage. Further
+interfaces or per-command classes would add indirection without a new policy.
+
+On a clean export at `31281ec`, all 74 cases passed with zero skips in the
+offline build and again with CRLF simulated on the test JVM. Compared 30
+invocations with a clean export of `39a5aef`. Exit status, stdout and stderr
+matched byte for byte across startup, quick lookup, invalid input, Other,
+session switching, Back, history and refresh. The separate local NoteReference
+edit was excluded. Review the updated draft before any merge.
