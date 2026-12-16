@@ -62,7 +62,7 @@ public final class RecapCli {
 
             switch (workflow.prepare(request.get(), mode)) {
                 case SearchResults results -> {
-                    output.showSearchResults(results.matches());
+                    output.showSearchResults(results);
                     conversation.useChoices(results);
                 }
                 case NoteFound found -> {

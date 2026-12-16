@@ -55,7 +55,9 @@ EOF ends input. Only the [sample fixtures](samples/README.md) are used.
 Execution defaults to `NON_AI`. To request it explicitly use
 `./gradlew run --args="--mode=NON_AI"`. The other recognized values,
 `BOUNDED_AI` and `AGENT_LED`, exit with an unsupported-mode error before reading
-notes. No automatic fallback. JUnit remains deferred.
+notes. No automatic fallback. `RecapWorkflow.availableModes()` reports the modes
+with an execution implementation. The CLI calls `workflow.supports(mode)` before prompting
+and uses the available modes in its error message. JUnit remains deferred.
 
 ## Change Java or Gradle versions
 
@@ -168,15 +170,35 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 
 | Package | Responsibility |
 |---|---|
-| `knowledge.search` | Search contract, source-scoped note references and search failures; no filesystem types |
+| `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
 | `cli` | Interpret terminal input, retain the displayed choices and present results |
-| `recap` | Check execution mode and dispatch typed requests to search or read |
+| `recap` | Define the recap reader contract, check execution mode and dispatch requests |
+
+For a CLI change, start with `RecapCli` for workflow coordination, `RecapInput`
+for command syntax and per-conversation choice handling, and `RecapOutput` for
+stream delivery. [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java)
+supplies prompts, usage and error wording.
+
+[`TextFormatter<T>`](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/TextFormatter.java)
+converts one typed value to text. [SearchResultsTextFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/SearchResultsTextFormatter.java)
+preserves the order of the numbered choices. [RecapTextFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapTextFormatter.java)
+renders the selected note and its source, including a missing-recap message
+when necessary. RecapOutput accepts these formatters independently and writes
+the final line break. These types are internal to the CLI. Each formatter has one
+operation so a caller can replace either independently. Prompts and diagnostics
+stay together as named methods on `RecapCliMessages`.
+
+For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteSearch`
+handles file access and lookup.
 
 Gradle launches `Application`. It supplies one Markdown adapter as both
-`NoteSearch` and `RecapWorkflow.Reader`. Follow `RecapCli` into `RecapWorkflow.prepare`.
-A query produces choices. A selection carries an opaque reference back to the
-adapter. Only the adapter knows that references currently match filenames.
+`NoteSearch` and `RecapReader`. Follow `RecapCli` into `RecapWorkflow.prepare`.
+The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
+`RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or
+more matches. `SelectNote` passes an opaque reference to the adapter and yields
+`NoteFound` or `NoteNotFound`. A found note may have no authored recap.
+Only the adapter knows that references currently match filenames.
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.
 
