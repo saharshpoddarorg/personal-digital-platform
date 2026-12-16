@@ -28,6 +28,25 @@ class RecapConversationTest
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/history", "/sessions", "/refresh", "/switch 0", "ref:missing.md", ""})
+    void otherOverridesOnlyOneLineOfInput(String line) throws IOException
+    {
+        Path note = Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
+        String transcript = runSuccessfully("strategy\nOther\n" + line + "\n1\n/done\n", "--explore");
+        assertTrue(transcript.contains("Source: " + note), transcript);
+    }
+
+    @Test
+    void otherStillSearchesForANumericTopic() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nWrong selection");
+        Path numeric = Files.writeString(directory.resolve("b.md"), "# Chapter 1");
+        String transcript = runSuccessfully("strategy\nOther\n1\n1\n");
+        assertTrue(transcript.contains("Source: " + numeric), transcript);
+        assertFalse(transcript.contains("Wrong selection"));
+    }
+
     @Test
     void switchesBetweenThreeIndependentPathsWithoutAddingVisits() throws IOException
     {

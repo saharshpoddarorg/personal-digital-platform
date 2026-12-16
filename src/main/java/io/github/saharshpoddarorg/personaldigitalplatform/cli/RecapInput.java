@@ -31,38 +31,31 @@ final class RecapInput
     Optional<Command> readCommand(@NotNull RecapOutput output, boolean explore) throws IOException
     {
         while (true) {
-            var line = promptAndReadCommand(output);
+            if (displayedMatches.isEmpty()) {
+                output.promptForTopic();
+            }
+            else {
+                output.promptForSelection();
+            }
+
+            var line = readLine();
+            var choices = displayedMatches;
+            if (line.isPresent() && RecapCommandSyntax.requestsAnotherTopic(line.get())) {
+                // A number on this line is a topic. Navigation can still return to the same choices.
+                choices = List.of();
+                output.promptForOtherTopic();
+                line = readLine();
+            }
             if (line.isEmpty()) {
                 return Optional.empty();
             }
-
             try {
-                return Optional.of(RecapCommandSyntax.parseCommand(line.get(), displayedMatches, explore));
+                return Optional.of(RecapCommandSyntax.parseCommand(line.get(), choices, explore));
             }
             catch (RecapCommandSyntax.InvalidInput invalid) {
                 output.showInputError(invalid.problem());
             }
         }
-    }
-
-    @NotNull
-    private Optional<String> promptAndReadCommand(@NotNull RecapOutput output) throws IOException
-    {
-        if (displayedMatches.isEmpty()) {
-            output.promptForTopic();
-        }
-        else {
-            output.promptForSelection();
-        }
-        var line = readLine();
-        if (line.isEmpty() || !RecapCommandSyntax.requestsAnotherTopic(line.get())) {
-            return line;
-        }
-
-        // After Other, even a number starts a new search.
-        displayedMatches = List.of();
-        output.promptForOtherTopic();
-        return readLine();
     }
 
     @NotNull

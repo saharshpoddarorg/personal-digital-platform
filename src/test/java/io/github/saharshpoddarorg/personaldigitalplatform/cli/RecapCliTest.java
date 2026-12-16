@@ -52,6 +52,21 @@ class RecapCliTest
     }
 
     @Test
+    void failedSearchRefreshAfterOtherRetainsDisplayedChoices() throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var match = new NoteSearch.NoteMatch(reference, "One", "one.md");
+        when(search.find("topic")).thenReturn(List.of(match))
+                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, "notes", new IOException()));
+
+        assertEquals(0, run(new Scanner("topic\nOther\n/refresh\n1\n/done\n"), "--explore"));
+        assertTrue(errors.toString().contains("Could not list sample notes"));
+        verify(reader).read(reference);
+        verify(search, times(2)).find("topic");
+        verifyNoMoreInteractions(search);
+    }
+
+    @Test
     void switchingRestoresTheNoteAndOnlyRefreshReadsItsNewContents() throws NoteAccessFailure
     {
         var reference = new NoteReference("one.md");
@@ -69,8 +84,9 @@ class RecapCliTest
         verify(reader, times(3)).read(reference);
     }
 
-    @Test
-    void refreshedNumberingAndPreviousNumberingSelectTheirOwnReferences() throws NoteAccessFailure
+    @ParameterizedTest
+    @ValueSource(strings = {"/refresh", "Other\n/refresh"})
+    void refreshedNumberingAndPreviousNumberingSelectTheirOwnReferences(String refresh) throws NoteAccessFailure
     {
         var a = new NoteSearch.NoteMatch(new NoteReference("a.md"), "A", "a.md");
         var b = new NoteSearch.NoteMatch(new NoteReference("b.md"), "B", "b.md");
@@ -78,7 +94,7 @@ class RecapCliTest
         when(reader.read(a.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("A", "a.md", Optional.empty())));
         when(reader.read(b.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("B", "b.md", Optional.empty())));
 
-        assertEquals(0, run(new Scanner("topic\n/refresh\n1\n/back\n/back\n1\n"), "--explore"));
+        assertEquals(0, run(new Scanner("topic\n" + refresh + "\n1\n/back\n/back\n1\n"), "--explore"));
 
         assertEquals(List.of("Source: b.md", "Source: a.md"),
                 transcript.toString().lines().filter(line -> line.startsWith("Source:")).toList());
