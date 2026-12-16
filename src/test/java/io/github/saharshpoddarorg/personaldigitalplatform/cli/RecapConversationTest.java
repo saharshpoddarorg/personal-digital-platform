@@ -38,9 +38,11 @@ class RecapConversationTest
                         + "/switch 2\n/back\n/sessions\n1\n/switch 3\n/back\n/history\n/done\n", "--explore");
 
         assertEquals(2, transcript.lines().filter(line -> line.contains("No visits yet.")).count());
-        assertTrue(transcript.contains("1. Search: strategy\n  2. Note: Memory\n* 3. Topic prompt"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(),
+                "1. Search: strategy", "  2. Note: Memory", "* 3. Topic prompt")));
         assertTrue(transcript.contains("* 2. Search: memory"));
-        assertTrue(transcript.contains("Visit history:\n  Search: strategy\n  Note: Strategy\nTopic"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(),
+                "Visit history:", "  Search: strategy", "  Note: Strategy", "Topic")));
         assertEquals(List.of("Beta", "Alpha", "Beta", "Beta"),
                 transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
     }
