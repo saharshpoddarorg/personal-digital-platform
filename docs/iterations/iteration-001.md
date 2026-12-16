@@ -15,7 +15,7 @@ Sample fixtures are not a canonical vault. This experiment does not choose the p
 |---|---|---|
 | Search sample titles | Implemented and merged | `strategy` returns two notes; title matching ignores case and trims whitespace |
 | Explain no matches vs invalid input vs technical failure | Implemented | Empty results, blank-input message and NoteAccessFailure paths exist; historic temporary checks passed |
-| Separate startup from terminal interaction | Implemented and merged | Application now wires MarkdownNoteSearch into RecapWorkflow for the CLI |
+| Separate startup from terminal interaction | Implemented and merged | Application wires the Markdown adapter into RecapWorkflow. Its proposed name is MarkdownNoteRepository |
 | Reproducible local build/run | Implemented and merged | Wrapper, version registry, toolchain checks and update helper; recorded smoke checks passed |
 | Verify IDE source recognition/JVM/Application launch | Pending verification | Check current IntelliJ state; no duplicate modules needed merely to satisfy this checklist |
 | Choose a numbered result | Merged, checked | Resolve the selected source-scoped reference; do not parse a display path |
@@ -53,7 +53,7 @@ Checked locally in the [recap session](../sessions/2026-12-14-recap.md). JUnit a
 Source: [RecapWorkflow](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflow.java), [Application](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/Application.java),
 [RecapCli](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java),
 [NoteSearch](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteSearch.java),
-[MarkdownNoteSearch](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteSearch.java).
+[MarkdownNoteRepository](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepository.java).
 
 Demonstrate the program first, then explain wiring → interaction → search/storage.
 Review the increment together; do not require disconnected class-by-class approvals.

@@ -11,52 +11,53 @@ This supersedes the [earlier review instructions](docs/sessions/2026-12-14-resta
 
 [Implementation #5](https://github.com/saharshpoddarorg/personal-digital-platform/pull/5)
 and [planning #10](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/10)
-are merged. Verified GitHub main at `446fab0`. Local main remains at `734f20b`.
-The three review branches are published. Only the review branch sync from #7 into #8 was authorized. No PR merge is authorized.
+are merged. [#6 Shared Gradle setup](https://github.com/saharshpoddarorg/personal-digital-platform/pull/6) merged at `f1c1444`.
+Verified that main has the same tree as the #6 branch and retargeted #7.
+Local main remains at `734f20b`. No PR merge is authorized.
 
-| Open review | Branch and code commits | Base |
+| Open review | Branch and key commits | Base |
 |---|---|---|
-| [#6 Shared Gradle setup](https://github.com/saharshpoddarorg/personal-digital-platform/pull/6) | `codex/gradle-dependencies` · `2318cbe` | main |
-| [#7 Java refactor and formatting](https://github.com/saharshpoddarorg/personal-digital-platform/pull/7) | `codex/java-refactor` · `771a5ea`, `86a4f3e`, `b16d470` | #6 branch |
-| [#8 Java entry and validation](https://github.com/saharshpoddarorg/personal-digital-platform/pull/8) · draft | `codex/recap-java-entry` · `77bccc9` plus this checkpoint | #7 branch |
+| [#7 Java refactor and formatting](https://github.com/saharshpoddarorg/personal-digital-platform/pull/7) | `codex/java-refactor` · `b16d470` | main |
+| [#8 Java entry and validation](https://github.com/saharshpoddarorg/personal-digital-platform/pull/8) · draft | `codex/recap-java-entry` · `2c1afb0` | #7 branch |
+| [#9 CLI responsibilities and style](https://github.com/saharshpoddarorg/personal-digital-platform/pull/9) | `codex/cli-responsibilities` · `6a0fe6d`, `c23a0a9` | #8 branch |
+| [#10 CLI correctness and checks](https://github.com/saharshpoddarorg/personal-digital-platform/pull/10) | `codex/cli-correctness` · `6a10942` | #9 branch |
+| [#11 Readability and adapter rename](https://github.com/saharshpoddarorg/personal-digital-platform/pull/11) | `codex/recap-readability` · `6650e4e`, `01ecf39` plus this checkpoint | #10 branch |
 
-The current branch is `codex/recap-java-entry`. The [Java review](docs/sessions/2026-12-14-java-review.md)
-covers all 14 current Java sources, method responsibilities, duplication, naming and
-migration. All intended changes are included in the stack. No separate local
-patch is needed. Temporary test harnesses are outside the repository.
+Current branch is `codex/recap-readability`. All intended work, including the
+two original CLI style edits, is in the stack. No separate local patch is
+needed. The [Java review](docs/sessions/2026-12-14-java-review.md) records
+the design, superseded alternatives, checks and migration notes.
 
 Try `strategy` then `2` with the [README commands](README.md). The CLI resolves one note
 and shows authored text with its source. Try `strategy` → `Other` → `memory` → `1`
-to see missing material. Offline Gradle and 30 before/after CLI comparisons passed.
-Another 23 cases with LF and simulated CRLF matched the baseline on both
-Java branches. Only NON_AI runs. BOUNDED_AI and AGENT_LED remain unavailable.
+to see missing material. Offline Gradle build/run, direct Java checks and
+46 comparisons with the original CLI passed. The new [standalone checks](README.md#check-cli-selection-and-input-failures)
+cover behavior deliberately changed in #10. Other harnesses remain temporary.
+Only NON_AI runs. BOUNDED_AI and AGENT_LED remain unavailable.
 JUnit, AI integration and IDE verification remain deferred.
 
 **Accepted** — JetBrains Annotations 26.1.0, compile-only. The outer `@NotNull`
 covers a list and the inner one covers its elements. No nullable contract
 or runtime dependency was introduced.
 
-**Accepted** — use dedicated concrete CLI formatters and name the output at
-the call site. `formatNumberedChoices` preserves selection order and
-`formatRecapWithSource` keeps the source visible even for a missing recap.
-This supersedes the generic formatter proposal. The updated #7 branch is
-included in draft #8. Both passed the 46 CLI comparisons and a targeted
-check linking choice numbers to the displayed references.
+**Accepted direction** — use specific names and group cohesive behavior.
+In #9, RecapResultFormatter owns both numbered choices and sourced recaps.
+RecapCliMessages owns prompts and diagnostics. RecapCommandSyntax shares
+command grammar between input and presentation. No generic formatter interface.
 See the [dependency guide](README.md#repository-wide-dependency-management)
 and [Java example](README.md#call-the-sample-workflow-from-java).
 
 ## Next action
 
-Review #6 then #7, including the formatter method names, Java type migrations,
-result snapshots, exception
-handling and the exit status returned by RecapCli.run. Decide separately whether
-to keep the sample factory and earlier request validation in #8. Verify each
-base and diff again after any upstream merge. Commits, pushes and PRs were
-authorized for this review. Merges and further implementation require approval.
-The provisional ref syntax and linked Strategy example remain open questions.
+Review #7 and decide whether to retain the factory and stricter request
+validation in draft #8 before integrating #9–#11. Review exact whitespace
+after `ref:` in #10 and the public MarkdownNoteRepository rename in #11.
+Recheck each diff and base after upstream merges. Commits, pushes and PRs
+were authorized for this review. Further implementation or merging needs
+approval. The provisional ref syntax and linked Strategy example remain open.
 
 Follow the [continuity protocol](docs/continuity.md) and
 [private idea map](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/START-HERE.md).
 The older [checkpoints](docs/history/implementation-checkpoints.md) preserve earlier decisions.
 
-> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Verify local and remote state, then review #6, #7 and draft #8 with me. Do not merge.
+> Read AGENTS.md, START-HERE.md, RESUME.md and iteration 001. Verify local and remote state, then review #7 through #11, including draft #8, with me. Do not merge.

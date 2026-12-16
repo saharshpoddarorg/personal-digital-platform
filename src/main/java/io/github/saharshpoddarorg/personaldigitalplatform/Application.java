@@ -2,7 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCli;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -19,7 +19,7 @@ public final class Application {
 
     /** Build the same read-only workflow for terminal and direct Java callers. */
     public static @NotNull RecapWorkflow createSampleWorkflow() {
-        var notes = new MarkdownNoteSearch(Path.of("samples", "notes"));
+        var notes = new MarkdownNoteRepository(Path.of("samples", "notes"));
         return new RecapWorkflow(notes, notes);
     }
 }

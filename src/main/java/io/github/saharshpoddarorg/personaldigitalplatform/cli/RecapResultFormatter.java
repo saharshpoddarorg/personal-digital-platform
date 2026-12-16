@@ -34,7 +34,8 @@ final class RecapResultFormatter
     {
         String reference = RecapCommandSyntax.formatReference(match.reference());
         // Match the ASCII digits accepted by the command parser in every locale.
-        return String.format(Locale.ROOT, "%d. %s [%s] %s", number, match.title(), match.sourceDescription(), reference);
+        return String.format(Locale.ROOT, "%d. %s [%s] %s",
+                number, match.title(), match.sourceDescription(), reference);
     }
 
     /**

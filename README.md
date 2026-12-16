@@ -205,8 +205,10 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Format numbered choices in selection order and show recaps with their source |
 | [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
-For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteSearch`
-handles file access and lookup.
+For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
+handles file access and lookup. Java callers that previously constructed
+`MarkdownNoteSearch` should update the class name in imports and constructors
+and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by this rename.
 
 Gradle launches `Application`. It supplies one Markdown adapter as both
 `NoteSearch` and `RecapReader`. Follow `RecapCli` into `RecapWorkflow.prepare`.

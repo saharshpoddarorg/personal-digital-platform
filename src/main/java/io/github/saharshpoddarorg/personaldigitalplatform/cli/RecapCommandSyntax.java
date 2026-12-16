@@ -61,6 +61,7 @@ final class RecapCommandSyntax
         return REFERENCE_PREFIX + reference.value();
     }
 
+    /** Parse a raw input line. Only numbered selections depend on the current choices. */
     @NotNull
     static RecapRequest parseRequest(
             @NotNull String line,
@@ -72,14 +73,14 @@ final class RecapCommandSyntax
             return selectionByReference(command);
         }
 
-        String topic = command.stripTrailing();
-        if (topic.isEmpty()) {
+        String token = command.stripTrailing();
+        if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && topic.matches("[+-]?[0-9]+")) {
-            return selectionByNumber(topic, displayedMatches);
+        if (!displayedMatches.isEmpty() && token.matches("[+-]?[0-9]+")) {
+            return selectionByNumber(token, displayedMatches);
         }
-        return new SearchNotes(topic);
+        return new SearchNotes(token);
     }
 
     @NotNull
