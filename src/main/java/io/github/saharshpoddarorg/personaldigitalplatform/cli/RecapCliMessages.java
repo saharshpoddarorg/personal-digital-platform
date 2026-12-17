@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -50,19 +51,51 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        return "Exploration (in memory only): " + RecapCommandSyntax.Navigation.BACK.token() +
-                " returns, " + RecapCommandSyntax.Navigation.REFRESH.token() +
-                " checks the current view, " + RecapCommandSyntax.Navigation.HISTORY.token() +
-                " lists visits, " + RecapCommandSyntax.Navigation.NEW.token() +
-                " starts fresh, " + RecapCommandSyntax.Navigation.SESSIONS.token() +
+        String navigation = "Exploration (in memory only): " + RecapCommandSyntax.BACK +
+                " returns, " + RecapCommandSyntax.REFRESH +
+                " checks the current view, " + RecapCommandSyntax.HISTORY +
+                " lists visits, " + RecapCommandSyntax.NEW +
+                " starts fresh, " + RecapCommandSyntax.SESSIONS +
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
-                RecapCommandSyntax.Navigation.DONE.token() + " exits.";
+                RecapCommandSyntax.DONE + " exits.";
+        String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
+                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit.";
+        return LineEndings.SYSTEM.join(navigation, drafts);
+    }
+
+    @NotNull
+    String draftStart(@NotNull RecapSession.DraftStart result)
+    {
+        return switch (result) {
+            case STARTED -> "Draft kept in this session only.";
+            case NOTE_REQUIRED -> "Open a note before starting a draft.";
+            case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.SHOW_DRAFT +
+                    " before using " + RecapCommandSyntax.DISCARD_DRAFT + ".";
+        };
+    }
+
+    @NotNull
+    String noDraft()
+    {
+        return "No draft in this session.";
+    }
+
+    @NotNull
+    String draftDiscarded()
+    {
+        return "Draft discarded.";
+    }
+
+    @NotNull
+    String draftWarning()
+    {
+        return "The displayed note differs from your draft's original snapshot. Draft kept unchanged.";
     }
 
     @NotNull
     String snapshotNotice()
     {
-        return "Restored snapshot. Use " + RecapCommandSyntax.Navigation.REFRESH.token()
+        return "Restored snapshot. Use " + RecapCommandSyntax.REFRESH
                 + " to check the source.";
     }
 
@@ -81,7 +114,7 @@ final class RecapCliMessages
     @NotNull
     String changed()
     {
-        return "Result changed. Use " + RecapCommandSyntax.Navigation.BACK.token()
+        return "Result changed. Use " + RecapCommandSyntax.BACK
                 + " to compare with the previous view.";
     }
 
@@ -116,13 +149,14 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String inputError(@NotNull RecapCommandSyntax.InputProblem problem)
+    String inputError(@NotNull RecapCommandParser.InputProblem problem)
     {
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
-                    + RecapCommandSyntax.Navigation.SESSIONS.token() + ".";
+                    + RecapCommandSyntax.SESSIONS + ".";
+            case UNEXPECTED_ARGUMENT -> "This command does not accept arguments.";
             case INVALID_NUMBER -> "Choose a listed number or enter another topic.";
         };
     }

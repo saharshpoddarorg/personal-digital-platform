@@ -44,7 +44,7 @@ def availableUpdates = {
 
     def gradleRelease = new JsonSlurper().parseText(fetchMetadata('https://services.gradle.org/versions/current'))
     if (!gradleRelease.current || !gradleRelease.final || gradleRelease.broken || !(gradleRelease.version ==~ releasePattern)
-            || !(gradleRelease.checksum ==~ /[a-f0-9]{64}/)) {
+            || !(gradleRelease.checksum ==~ sha256Pattern)) {
         throw new GradleException('Invalid Gradle release metadata')
     }
     check('projectGradleVersion', gradleRelease.version)

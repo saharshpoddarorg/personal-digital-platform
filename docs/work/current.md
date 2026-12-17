@@ -1,6 +1,26 @@
 # Development checkpoint
 
-2026-12-16 · Active branch `codex/recap-refresh` from #19 (079d26b).
+2026-12-16 · `codex/interrupted-draft` from merged #20 (3af55cf) and planning #14 (c79e4bb).
+[Review and experiment](../sessions/2026-12-16-interrupted-draft.md)
+
+- [x] Reconcile the IntelliJ changes, check the 80-test baseline and record the design.
+- [x] Add in-memory draft recovery without changing quick lookup.
+- [x] Verify isolation, changed sources and terminal line endings. 88 cases passed in both runs.
+- [x] Centralize terminal line composition. All 89 cases passed normally and with simulated CRLF.
+- [x] 2026-12-17 · Shared LineEndings passed all 89 tests on both configurations. [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
+- [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
+
+[Command review](../sessions/2026-12-17-command-review.md) · Authorized follow-up
+
+- [x] Reproduce malformed fixed commands, separate parser and command types, verify no search side effects.
+- [x] Centralize line handling, verify native and simulated CRLF rendering and unchanged Markdown.
+
+- [x] Reviewed shared behavior across production, tests and tooling. Both 100-case runs passed.
+      See the [verified outcome](../sessions/2026-12-17-command-review.md#verified-outcome-on-the-review-branch).
+
+## Merged refresh history
+
+2026-12-16 · Earlier branch `codex/recap-refresh` from #19 (079d26b).
 Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.md).
 
 - [x] Record the changed-source scenario before coding.
@@ -13,15 +33,14 @@ Planning #13 merged at 2a78d95. [Refresh record](../sessions/2026-12-16-refresh.
 - [x] The post-extraction build passed 43 tests with zero skips. CLI selection, switch, refresh and Back passed.
 - [x] Verified a changed temporary file across a switch and Back. See the
   [helper conventions](../java-conventions.md#where-helpers-belong).
-- [x] [Class review](../sessions/2026-12-16-class-review.md) at `d1a401c`. Planning #14 merged. Implementation #20 remains a draft.
+- [x] [Class review](../sessions/2026-12-16-class-review.md) at `d1a401c`. Planning #14 merged. Implementation #20 subsequently merged.
 - [x] Apply the approved one-line Other rule and portable terminal assertions.
 - [x] Extract the conversation, typed views and session formatter. All 67 tests passed locally.
 - [x] Exported the committed code at `a6d70df`. All 67 tests passed with normal and simulated CRLF output. Four CLI checks passed.
 - [x] [Single responsibility review](../sessions/2026-12-16-class-review.md#single-responsibility-review) at `31281ec`. All 74 tests passed twice and 30 command transcripts matched `39a5aef`.
 - [x] [NoteReference review](../sessions/2026-12-16-class-review.md#final-local-change-review) at `404f763`. All 80 tests passed with normal and simulated CRLF output.
 - [x] Removed the redundant null check at `101d244` and reran both suites. All 80 tests passed twice.
-- [ ] Review draft #20 before a separate merge decision.
-- [ ] Next model a draft interrupted by a changed source. Keep storage undecided.
+- [x] #20 merged including the class review and exact reference checks.
 
 ## Earlier switching trial
 
@@ -48,7 +67,7 @@ records the discussion and exploration 006 at 26a8504. See [iteration 002](../it
 - [x] Add the opt-in conversation loop, back stack and independent visit history.
 - [x] Verify with automated tests and a manual Strategy walkthrough.
 - [x] Check snapshot reuse and session isolation, rerun full build.
-- [ ] Review [#18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) alongside planning #12. Try the walkthrough, then decide what Back should restore when a source changes.
+- [x] Merged [#18](https://github.com/saharshpoddarorg/personal-digital-platform/pull/18) alongside planning #12. Back restores the earlier snapshot. Refresh explicitly reads the source.
 
 The user approved incremental work, checkpoints and draft PRs. Merge is separate.
 The prior 19 tests are the #17 baseline. All 25 tests passed with no skips in the offline Gradle build. The Gradle Strategy walkthrough restored the original choices, retained both visits and accepted selection 1. This trial is local to one process.

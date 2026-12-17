@@ -33,13 +33,49 @@ final class RecapExploration
     @NotNull
     List<@NotNull NoteMatch> choices()
     {
-        return sessions.active().choices();
+        return sessions.active().navigation().choices();
     }
 
     void visit(@NotNull RecapView view)
     {
-        sessions.active().visit(view);
+        sessions.active().navigation().visit(view);
+        display(view);
+    }
+
+    private void display(@NotNull RecapView view)
+    {
         output.showView(view);
+        showDraftWarning(view);
+    }
+
+    private void showDraftWarning(@NotNull RecapView view)
+    {
+        if (sessions.active().draft().filter(draft -> draft.differsFrom(view)).isPresent()) {
+            output.showDraftWarning();
+        }
+    }
+
+    void startDraft(@NotNull String text)
+    {
+        output.showDraftStart(sessions.active().startDraft(text));
+    }
+
+    void showDraft()
+    {
+        var session = sessions.active();
+        session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
+        session.navigation().current().ifPresent(this::showDraftWarning);
+    }
+
+    void discardDraft()
+    {
+        var session = sessions.active();
+        if (session.draft().isEmpty()) {
+            output.showNoDraft();
+            return;
+        }
+        session.discardDraft();
+        output.showDraftDiscarded();
     }
 
     void startSession()
@@ -51,21 +87,21 @@ final class RecapExploration
     void switchSession(int number)
     {
         if (!sessions.activate(number)) {
-            output.showInputError(RecapCommandSyntax.InputProblem.INVALID_SESSION);
+            output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
             return;
         }
         output.showActiveSession(sessions);
-        restore(sessions.active().current());
+        restore(sessions.active().navigation().current());
     }
 
     void back()
     {
-        restore(sessions.active().back());
+        restore(sessions.active().navigation().back());
     }
 
     void showHistory()
     {
-        output.showHistory(sessions.active().history());
+        output.showHistory(sessions.active().navigation().history());
     }
 
     void showSessions()
@@ -77,13 +113,13 @@ final class RecapExploration
     {
         snapshot.ifPresent(view -> {
             output.showSnapshotNotice();
-            output.showView(view);
+            display(view);
         });
     }
 
     void refresh()
     {
-        var current = sessions.active().current();
+        var current = sessions.active().navigation().current();
         if (current.isEmpty()) {
             output.showNothingToRefresh();
             return;

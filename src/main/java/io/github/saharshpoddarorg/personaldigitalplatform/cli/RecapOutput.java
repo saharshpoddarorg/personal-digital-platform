@@ -30,6 +30,31 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
+    void showDraftStart(@NotNull RecapSession.DraftStart result)
+    {
+        out.println(messages.draftStart(result));
+    }
+
+    void showDraft(@NotNull RecapSession.Draft draft)
+    {
+        out.println(sessionFormatter.formatDraft(draft));
+    }
+
+    void showNoDraft()
+    {
+        out.println(messages.noDraft());
+    }
+
+    void showDraftWarning()
+    {
+        out.println(messages.draftWarning());
+    }
+
+    void showDraftDiscarded()
+    {
+        out.println(messages.draftDiscarded());
+    }
+
     void showHistory(@NotNull List<@NotNull Visit> visits)
     {
         out.println(sessionFormatter.formatHistory(visits));
@@ -106,7 +131,7 @@ final class RecapOutput
         out.flush();
     }
 
-    void showInputError(@NotNull RecapCommandSyntax.InputProblem problem)
+    void showInputError(@NotNull RecapCommandParser.InputProblem problem)
     {
         out.println(messages.inputError(problem));
     }

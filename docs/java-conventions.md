@@ -57,7 +57,7 @@ Method count and line count alone are poor reasons to add a class.
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps only a kind and subject. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
-| Enum | The alternatives are fixed and need no per-invocation data | `Navigation` names commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
+| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
 
 Records are shallowly immutable. Copy mutable inputs at the boundary when callers
 must retain a stable snapshot. Use exhaustive switches on closed sets so that
@@ -90,7 +90,7 @@ Use the JDK directly when it already expresses the operation. For example,
 `String.isBlank()` needs no wrapper or extra dependency. Name a private
 helper when several steps express one rule. Keep its constants with it.
 
-- In `RecapCommandSyntax`, `parseSwitchSession` checks the argument and
+- In `RecapCommandParser`, `parseSwitchSession` checks the argument and
   converts it to an integer. `RecapSessions.activate` knows which sessions
   exist. Keep those checks separate.
 - Name patterns for their role. A displayed choice accepts `+1`, while
@@ -129,8 +129,11 @@ on separate lines. Keep formatting-only changes in their own commit.
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
-Use platform line endings for terminal transcript assertions. Preserve intentional
-LF separators inside authored text. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
+Choose the separator by output format. Use LineEndings.SYSTEM.join or
+newJoiner for native lines. Normalize embedded recap text at the display
+boundary. MarkdownNote uses LineEndings.LF.join to keep data stable across
+hosts. PrintStream terminates the final line. Use the JDK separator as an
+independent test expectation. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
 and check the affected CLI flow before publishing.
 
 ## Generic type parameters

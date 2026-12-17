@@ -4,6 +4,17 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Interrupted explanation
+
+[Try a draft](../../README.md#keep-an-explanation-during-a-detour) and
+[review the choices](../sessions/2026-12-16-interrupted-draft.md).
+The merged IntelliJ refactor passed 80 tests. Eight more cases cover
+draft isolation, explicit discard, changed and missing notes and quick lookup.
+A ninth case verifies terminal separators and authored line breaks.
+The [command and duplication review](../sessions/2026-12-17-command-review.md)
+adds eleven cases covering invalid actions, topic boundaries and line handling.
+Next review what happens when access expires before retaining data on disk.
+
 ## Changed-source follow-up
 
 [Refresh the active view](../../README.md#compare-with-a-changed-source).

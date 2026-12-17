@@ -25,59 +25,67 @@ class RecapSelectionTest
             new NoteMatch(new NoteReference(" note.md"), "First", "one"),
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/draft", "/draft example", "/discard-draft"})
+    void draftCommandsStayOrdinaryTopicsInQuickLookup(String line) throws RecapCommandParser.InvalidInput
+    {
+        assertEquals(new RecapCommand.Submit(new SearchNotes(line)),
+                RecapCommandParser.parse(line, matches, false));
+    }
+
     @Test
-    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandSyntax.InvalidInput
+    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandParser.InvalidInput
     {
         var expected = new SelectNote(matches.getFirst().reference());
-        assertEquals(new RecapCommandSyntax.Submit(expected),
-                RecapCommandSyntax.parseCommand("+1", matches, true));
+        assertEquals(new RecapCommand.Submit(expected),
+                RecapCommandParser.parse("+1", matches, true));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/switch +1", "/switch ١"})
     void sessionNumbersRequireUnsignedAsciiDigits(String line)
     {
-        var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
-                () -> RecapCommandSyntax.parseCommand(line, matches, true));
-        assertEquals(RecapCommandSyntax.InputProblem.INVALID_SESSION, error.problem());
+        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, error.problem());
     }
 
     @Test
-    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandSyntax.InvalidInput
+    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandParser.InvalidInput
     {
-        assertEquals(new RecapCommandSyntax.SwitchSession(1),
-                RecapCommandSyntax.parseCommand("  /switch\t 001  ", matches, true));
+        assertEquals(new RecapCommand.SwitchSession(1),
+                RecapCommandParser.parse("  /switch\t 001  ", matches, true));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/switch 1", "/refresh"})
-    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandSyntax.InvalidInput
+    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandParser.InvalidInput
     {
-        assertEquals(new RecapCommandSyntax.Submit(new SearchNotes(line)),
-                RecapCommandSyntax.parseCommand(line, matches, false));
+        assertEquals(new RecapCommand.Submit(new SearchNotes(line)),
+                RecapCommandParser.parse(line, matches, false));
     }
 
     @Test
-    void explorationPreservesBothEndsOfAReference() throws RecapCommandSyntax.InvalidInput
+    void explorationPreservesBothEndsOfAReference() throws RecapCommandParser.InvalidInput
     {
         var expected = new SelectNote(new NoteReference(" note.md "));
-        assertEquals(new RecapCommandSyntax.Submit(expected),
-                RecapCommandSyntax.parseCommand("  ref: note.md ", matches, true));
+        assertEquals(new RecapCommand.Submit(expected),
+                RecapCommandParser.parse("  ref: note.md ", matches, true));
     }
 
     @Test
-    void copiedReferencePreservesLeadingSpace() throws RecapCommandSyntax.InvalidInput
+    void copiedReferencePreservesLeadingSpace() throws RecapCommandParser.InvalidInput
     {
         String row = displayedChoices().getFirst();
         assertTrue(row.endsWith("ref: note.md"), row);
         String reference = row.substring(row.indexOf("ref:"));
-        assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getFirst().reference())),
-                RecapCommandSyntax.parseCommand(reference, matches, false));
+        assertEquals(new RecapCommand.Submit(new SelectNote(matches.getFirst().reference())),
+                RecapCommandParser.parse(reference, matches, false));
     }
 
     @Test
     @ResourceLock(Resources.LOCALE)
-    void displayedNumberIsSelectableUnderArabicLocale() throws RecapCommandSyntax.InvalidInput
+    void displayedNumberIsSelectableUnderArabicLocale() throws RecapCommandParser.InvalidInput
     {
         Locale previous = Locale.getDefault(Locale.Category.FORMAT);
         try {
@@ -85,8 +93,8 @@ class RecapSelectionTest
             String row = displayedChoices().getLast();
             assertTrue(row.startsWith("2. "), row);
             String number = row.substring(0, row.indexOf('.'));
-            assertEquals(new RecapCommandSyntax.Submit(new SelectNote(matches.getLast().reference())),
-                    RecapCommandSyntax.parseCommand(number, matches, false));
+            assertEquals(new RecapCommand.Submit(new SelectNote(matches.getLast().reference())),
+                    RecapCommandParser.parse(number, matches, false));
         }
         finally {
             Locale.setDefault(Locale.Category.FORMAT, previous);
@@ -97,9 +105,9 @@ class RecapSelectionTest
     @ValueSource(strings = {"ref:", "ref: ", "ref:\t"})
     void rejectsBlankReferences(String command)
     {
-        var error = assertThrows(RecapCommandSyntax.InvalidInput.class,
-                () -> RecapCommandSyntax.parseCommand(command, matches, false));
-        assertEquals(RecapCommandSyntax.InputProblem.BLANK_REFERENCE, error.problem());
+        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse(command, matches, false));
+        assertEquals(RecapCommandParser.InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()
@@ -107,5 +115,16 @@ class RecapSelectionTest
         var formatter = new RecapResultFormatter();
         var view = new RecapView.Search(new SearchNotes("note"), new SearchResults(matches));
         return formatter.format(view).lines().toList();
+    }
+
+    @Test
+    void onlyExactExplorationTokensAreReserved() throws RecapCommandParser.InvalidInput
+    {
+        assertEquals(new RecapCommand.Submit(new SearchNotes("/backlog ideas")),
+                RecapCommandParser.parse("/backlog ideas", matches, true));
+        assertEquals(new RecapCommand.Submit(new SearchNotes("/back now")),
+                RecapCommandParser.parse("/back now", matches, false));
+        assertEquals(new RecapCommand.StartDraft("two  words"),
+                RecapCommandParser.parse(" /draft\t two  words ", matches, true));
     }
 }

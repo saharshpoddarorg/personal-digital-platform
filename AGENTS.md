@@ -95,3 +95,10 @@ After each implementation or verification step, record evidence, failures and
 the first unfinished action in the linked checkpoint before starting more work.
 Check the final diff against the record. Keep detailed reasoning in one place
 and link to it. Respect the public/private boundary and publication permissions.
+
+## Shared behavior
+
+When changing a rule, check its other callers across production code, tests
+and tooling. Give repeated decisions a focused owner. Preserve intentional
+differences with examples and tests. Record meaningful extractions, exceptions
+and verification in the active session record.

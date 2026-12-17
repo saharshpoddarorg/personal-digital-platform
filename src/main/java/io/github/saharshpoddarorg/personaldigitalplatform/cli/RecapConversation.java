@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Navigation;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Submit;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submit;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
@@ -80,26 +80,29 @@ final class RecapConversation
         }
     }
 
-    /** Handle navigation until the user submits a lookup or ends the conversation. */
+    /** Handle exploration actions until the user submits a lookup or ends the conversation. */
     @NotNull
     private Optional<RecapRequest> nextRequest(@NotNull List<@NotNull NoteMatch> quickChoices) throws IOException
     {
         while (true) {
             var choices = options.explore() ? exploration.choices() : quickChoices;
             var command = input.readCommand(output, options.explore(), choices);
-            switch (command.orElse(Navigation.DONE)) {
-                case Navigation.DONE -> {
+            switch (command.orElse(ExplorationAction.DONE)) {
+                case ExplorationAction.DONE -> {
                     return Optional.empty();
                 }
                 case Submit(var request) -> {
                     return Optional.of(request);
                 }
-                case Navigation.NEW -> exploration.startSession();
+                case RecapCommand.StartDraft(var text) -> exploration.startDraft(text);
+                case ExplorationAction.SHOW_DRAFT -> exploration.showDraft();
+                case ExplorationAction.DISCARD_DRAFT -> exploration.discardDraft();
+                case ExplorationAction.NEW -> exploration.startSession();
                 case SwitchSession(int number) -> exploration.switchSession(number);
-                case Navigation.BACK -> exploration.back();
-                case Navigation.REFRESH -> exploration.refresh();
-                case Navigation.HISTORY -> exploration.showHistory();
-                case Navigation.SESSIONS -> exploration.showSessions();
+                case ExplorationAction.BACK -> exploration.back();
+                case ExplorationAction.REFRESH -> exploration.refresh();
+                case ExplorationAction.HISTORY -> exploration.showHistory();
+                case ExplorationAction.SESSIONS -> exploration.showSessions();
             }
         }
     }

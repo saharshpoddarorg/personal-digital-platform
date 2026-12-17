@@ -18,15 +18,15 @@ class RecapSessionsTest
     {
         var sessions = new RecapSessions();
         var first = sessions.active();
-        first.visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
+        first.navigation().visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
         sessions.start();
         var second = sessions.active();
 
         assertFalse(sessions.activate(3));
         assertSame(second, sessions.active());
-        assertTrue(second.history().isEmpty());
+        assertTrue(second.navigation().history().isEmpty());
         assertTrue(sessions.activate(1));
         assertSame(first, sessions.active());
-        assertTrue(first.current().isPresent());
+        assertTrue(first.navigation().current().isPresent());
     }
 }

@@ -24,10 +24,12 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
+On the interrupted-draft branch, try [keeping an explanation across a switch](README.md#keep-an-explanation-during-a-detour).
+
 Try [exploration](README.md#explore-related-notes) to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
 or a displayed reference instead of a number. The application flow is
 `Application → RecapCli → RecapWorkflow → MarkdownNoteRepository`. Only NON_AI runs.
-See [README](README.md) for exact commands and [iteration 001](docs/iterations/iteration-001.md) for scope and evidence.
+See [README](README.md) for exact commands and [iteration 002](docs/iterations/iteration-002.md) for current scope and evidence.
 
 ## Where are the ideas and decisions?
 
@@ -37,7 +39,7 @@ explorations, historical alternatives and questions O01–O20. These are preserv
 mixed evidence/status, not 62 approved implementation tasks. Access the planning repository;
 do not copy private evidence into this public project.
 
-Implementation-specific choices and their rationale are in [iteration 001](docs/iterations/iteration-001.md).
+Implementation-specific choices and their rationale span [iteration 001](docs/iterations/iteration-001.md) and [iteration 002](docs/iterations/iteration-002.md).
 Historical checkpoints remain under [docs/history](docs/history/implementation-checkpoints.md).
 
 ## What to do when returning

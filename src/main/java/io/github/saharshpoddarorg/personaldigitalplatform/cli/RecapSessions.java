@@ -11,7 +11,7 @@ import java.util.Optional;
 final class RecapSessions
 {
 
-    private final List<RecapNavigation> sessions = new ArrayList<>();
+    private final List<RecapSession> sessions = new ArrayList<>();
     private int activeNumber;
 
     RecapSessions()
@@ -21,13 +21,13 @@ final class RecapSessions
 
     void start()
     {
-        sessions.add(new RecapNavigation());
+        sessions.add(new RecapSession());
         activeNumber = sessions.size();
     }
 
     boolean activate(int number)
     {
-        if (number < 1 || number > sessions.size()) {
+        if (!NumberedChoices.contains(number, sessions.size())) {
             return false;
         }
         activeNumber = number;
@@ -35,7 +35,7 @@ final class RecapSessions
     }
 
     @NotNull
-    RecapNavigation active()
+    RecapSession active()
     {
         return sessions.get(activeNumber - 1);
     }
@@ -48,7 +48,7 @@ final class RecapSessions
     @NotNull
     List<@NotNull Optional<Visit>> focuses()
     {
-        return sessions.stream().map(RecapNavigation::focus).toList();
+        return sessions.stream().map(session -> session.navigation().focus()).toList();
     }
 
     int count()
