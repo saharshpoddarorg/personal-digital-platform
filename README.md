@@ -179,7 +179,7 @@ unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
 [RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
-and [RecapSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionsTest.java)
+and [RecapSessionSwitcherTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcherTest.java)
 check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
@@ -360,8 +360,8 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [RecapSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSession.java) | Keep one exploration’s navigation and optional explanation draft together |
-| [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
+| [RecapCliSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSession.java) | Keep one exploration’s navigation and optional explanation draft together |
+| [RecapSessionSwitcher](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcher.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
 | [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent typed submissions and exploration actions |

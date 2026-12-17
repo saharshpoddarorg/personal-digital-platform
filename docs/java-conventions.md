@@ -53,7 +53,7 @@ Method count and line count alone are poor reasons to add a class.
 
 | Type | Use it when | Example |
 |---|---|---|
-| Final class | A component coordinates work, holds dependencies or changes over time | `RecapConversation` runs one conversation. `RecapSessions` manages the active exploration. |
+| Final class | A component coordinates work, holds dependencies or changes over time | `RecapConversation` runs one conversation. `RecapSessionSwitcher` manages the active exploration. |
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps only a kind and subject. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
@@ -91,7 +91,7 @@ Use the JDK directly when it already expresses the operation. For example,
 helper when several steps express one rule. Keep its constants with it.
 
 - In `RecapCommandParser`, `parseSwitchSession` checks the argument and
-  converts it to an integer. `RecapSessions.activate` knows which sessions
+  converts it to an integer. `RecapSessionSwitcher.switchTo` knows which sessions
   exist. Keep those checks separate.
 - Name patterns for their role. A displayed choice accepts `+1`, while
   `/switch +1` is invalid. A shared `isNumeric` would hide that difference.

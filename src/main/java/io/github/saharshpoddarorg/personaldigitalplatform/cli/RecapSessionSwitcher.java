@@ -8,24 +8,24 @@ import java.util.List;
 import java.util.Optional;
 
 /** One CLI invocation. Session numbers are stable until the process exits. */
-final class RecapSessions
+final class RecapSessionSwitcher
 {
 
-    private final List<RecapSession> sessions = new ArrayList<>();
+    private final List<RecapCliSession> sessions = new ArrayList<>();
     private int activeNumber;
 
-    RecapSessions()
+    RecapSessionSwitcher()
     {
-        start();
+        startNewSession();
     }
 
-    void start()
+    void startNewSession()
     {
-        sessions.add(new RecapSession());
+        sessions.add(new RecapCliSession());
         activeNumber = sessions.size();
     }
 
-    boolean activate(int number)
+    boolean switchTo(int number)
     {
         if (!NumberedChoices.contains(number, sessions.size())) {
             return false;
@@ -35,7 +35,7 @@ final class RecapSessions
     }
 
     @NotNull
-    RecapSession active()
+    RecapCliSession active()
     {
         return sessions.get(activeNumber - 1);
     }

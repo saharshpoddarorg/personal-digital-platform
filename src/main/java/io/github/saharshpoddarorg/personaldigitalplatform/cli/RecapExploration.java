@@ -18,7 +18,7 @@ import java.util.Optional;
 final class RecapExploration
 {
 
-    private final RecapSessions sessions = new RecapSessions();
+    private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
     private final RecapWorkflow workflow;
     private final RecapOutput output;
     private final ExecutionMode mode;
@@ -80,13 +80,13 @@ final class RecapExploration
 
     void startSession()
     {
-        sessions.start();
+        sessions.startNewSession();
         output.showActiveSession(sessions);
     }
 
     void switchSession(int number)
     {
-        if (!sessions.activate(number)) {
+        if (!sessions.switchTo(number)) {
             output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
             return;
         }

@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /** State of one in-memory CLI exploration. A draft survives removal of its source view. */
-final class RecapSession
+final class RecapCliSession
 {
 
     record Draft(@NotNull RecapView.Note original, @NotNull String text)

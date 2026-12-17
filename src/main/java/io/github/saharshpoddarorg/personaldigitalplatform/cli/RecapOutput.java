@@ -30,12 +30,12 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    void showDraftStart(@NotNull RecapSession.DraftStart result)
+    void showDraftStart(@NotNull RecapCliSession.DraftStart result)
     {
         out.println(messages.draftStart(result));
     }
 
-    void showDraft(@NotNull RecapSession.Draft draft)
+    void showDraft(@NotNull RecapCliSession.Draft draft)
     {
         out.println(sessionFormatter.formatDraft(draft));
     }
@@ -60,12 +60,12 @@ final class RecapOutput
         out.println(sessionFormatter.formatHistory(visits));
     }
 
-    void showActiveSession(@NotNull RecapSessions sessions)
+    void showActiveSession(@NotNull RecapSessionSwitcher sessions)
     {
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showSessions(@NotNull RecapSessions sessions)
+    void showSessions(@NotNull RecapSessionSwitcher sessions)
     {
         out.println(sessionFormatter.formatSessions(sessions));
     }

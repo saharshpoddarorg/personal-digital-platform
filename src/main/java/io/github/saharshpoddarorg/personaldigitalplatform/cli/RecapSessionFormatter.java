@@ -11,7 +11,7 @@ final class RecapSessionFormatter
 {
 
     @NotNull
-    String formatDraft(@NotNull RecapSession.Draft draft)
+    String formatDraft(@NotNull RecapCliSession.Draft draft)
     {
         var original = draft.original();
         String heading = "Draft for " + original.result().note().title() + " [" +
@@ -34,7 +34,7 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatSessions(@NotNull RecapSessions sessions)
+    String formatSessions(@NotNull RecapSessionSwitcher sessions)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Sessions:");

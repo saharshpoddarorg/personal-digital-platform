@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## 2026-12-17 · codex/recap-access-denial
+
+- [x] Verified merges #21 and planning #15. [Scenario and names](../sessions/2026-12-17-access-denial.md).
+- [x] Verified CLI names with 100 passing cases and reproduced the denied-refresh leak.
+- [ ] Verify denied refresh and ordinary retry.
+
+## Previous draft trial (merged)
+
 2026-12-16 · `codex/interrupted-draft` from merged #20 (3af55cf) and planning #14 (c79e4bb).
 [Review and experiment](../sessions/2026-12-16-interrupted-draft.md)
 
@@ -8,7 +16,7 @@
 - [x] Verify isolation, changed sources and terminal line endings. 88 cases passed in both runs.
 - [x] Centralize terminal line composition. All 89 cases passed normally and with simulated CRLF.
 - [x] 2026-12-17 · Shared LineEndings passed all 89 tests on both configurations. [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
-- [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
+- [x] Access review continued in the dated scenario above.
 
 [Command review](../sessions/2026-12-17-command-review.md) · Authorized follow-up
 
