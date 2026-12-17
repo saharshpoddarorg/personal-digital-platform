@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
@@ -28,6 +29,21 @@ final class RecapOutput
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showObjective(@NotNull Optional<String> label)
+    {
+        out.println(messages.objective(label));
+    }
+
+    void showRestartPreview()
+    {
+        out.println(messages.restartPreview());
+    }
+
+    void showRestarted(int number)
+    {
+        out.println(messages.restarted(number));
     }
 
     void showDraftStart(@NotNull RecapCliSession.DraftStart result)

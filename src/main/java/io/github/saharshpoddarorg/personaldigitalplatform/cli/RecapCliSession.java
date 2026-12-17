@@ -25,6 +25,18 @@ final class RecapCliSession
 
     private final RecapNavigation navigation = new RecapNavigation();
     private Optional<Draft> draft = Optional.empty();
+    private Optional<String> objectiveLabel = Optional.empty();
+
+    @NotNull
+    Optional<String> objectiveLabel()
+    {
+        return objectiveLabel;
+    }
+
+    void setObjectiveLabel(@NotNull String label)
+    {
+        objectiveLabel = Optional.of(label);
+    }
 
     @NotNull
     RecapNavigation navigation()

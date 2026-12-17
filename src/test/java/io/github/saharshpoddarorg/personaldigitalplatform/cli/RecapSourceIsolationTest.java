@@ -19,7 +19,8 @@ class RecapSourceIsolationTest
 {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/draft", "/history", "/sessions", "/back", "/switch 1", "/refresh", "ref:one.md"})
+    @ValueSource(strings = {"/draft", "/history", "/sessions", "/back", "/switch 1", "/refresh", "ref:one.md",
+            "/objective", "/restart confirm"})
     void revocationDuringInputStopsOnlyTheAffectedRun(String action)
     {
         var first = new RecapCliHarness();
@@ -31,7 +32,7 @@ class RecapSourceIsolationTest
 
         // Pause B with a draft while A loses permission, then return to B.
         var input = twoInputs("ref:one.md\n/draft Keep B\n", () -> {
-            var commands = twoInputs("ref:one.md\n/draft Secret A\n",
+            var commands = twoInputs("ref:one.md\n/draft Secret A\n/objective Goal A\n",
                     () -> allowed.set(false), action + "\n/draft\n");
             assertEquals(1, first.run(a, commands, "--explore"));
         }, "/draft\n/history\n/done\n");
@@ -40,6 +41,8 @@ class RecapSourceIsolationTest
         assertEquals(1, reads.get());
         assertTrue(first.diagnostics().contains("Access denied"));
         assertFalse(first.transcript().contains("Secret A"));
+        assertFalse(first.transcript().contains("Restarted session"));
+        assertEquals(1, first.transcript().lines().filter(line -> line.contains("Goal A")).count());
         assertEquals(1, first.transcript().split("Alpha", -1).length - 1);
         assertTrue(second.transcript().contains("Keep B"));
         assertTrue(second.transcript().contains("Note: Beta"));

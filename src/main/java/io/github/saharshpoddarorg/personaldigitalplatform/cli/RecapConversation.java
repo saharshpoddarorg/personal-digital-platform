@@ -97,6 +97,10 @@ final class RecapConversation
                 case Submit(var request) -> {
                     return Optional.of(request);
                 }
+                case RecapCommand.SetObjective(var label) -> exploration.setObjectiveLabel(label);
+                case ExplorationAction.SHOW_OBJECTIVE -> exploration.showObjective();
+                case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
+                case ExplorationAction.CONFIRM_RESTART -> exploration.restartActiveSession();
                 case RecapCommand.StartDraft(var text) -> exploration.startDraft(text);
                 case ExplorationAction.SHOW_DRAFT -> exploration.showDraft();
                 case ExplorationAction.DISCARD_DRAFT -> exploration.discardDraft();

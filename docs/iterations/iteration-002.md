@@ -4,6 +4,14 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Source isolation and a fresh start
+
+[Walkthrough](../../README.md#restart-under-the-same-objective) and
+[trial evidence](../sessions/2026-12-17-source-isolation.md). A source-wide
+decision can gate cached actions for one invocation. The sample still uses
+filesystem errors. A confirmed restart keeps only the active label and number.
+Review these trade-offs before moving on to a dismissible suggestion.
+
 ## Interrupted explanation
 
 [Try a draft](../../README.md#keep-an-explanation-during-a-detour) and

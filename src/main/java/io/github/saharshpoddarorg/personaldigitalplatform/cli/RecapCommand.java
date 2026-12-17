@@ -18,9 +18,16 @@ sealed interface RecapCommand
     {
     }
 
+    record SetObjective(@NotNull String label) implements RecapCommand
+    {
+    }
+
     enum ExplorationAction implements RecapCommand
     {
 
+        SHOW_OBJECTIVE,
+        PREVIEW_RESTART,
+        CONFIRM_RESTART,
         SHOW_DRAFT,
         DISCARD_DRAFT,
         REFRESH,

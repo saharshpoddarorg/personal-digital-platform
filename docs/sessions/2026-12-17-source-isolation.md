@@ -30,3 +30,16 @@ Use /objective Compare strategies, draft a line and open another session.
 Switch back. /restart previews the loss. Only /restart confirm replaces the
 active session in its numbered slot, retaining its objective label. Clear all
 visits, navigation, results and the draft together. /new remains independent.
+
+## Verification
+
+Java 25 and Gradle 9.9.4 offline clean build and simulated CRLF run each
+passed all 121 cases. The packaged example retained session 1's objective,
+cleared its history and draft and preserved session 2's draft. Sample bytes
+were unchanged. Missing or incorrect confirmation preserved choices. Quick
+lookup still treats these actions as topics. Revocation tests include the
+objective and restart actions. This is logical replacement in memory, with
+no promise of secure erasure or recovery after exit.
+
+Next review the independent source and fresh-start examples. Try one optional
+deterministic suggestion with a reason and dismissal before adding persistence.

@@ -77,6 +77,24 @@ final class RecapExploration
         output.showDraftDiscarded();
     }
 
+    void setObjectiveLabel(@NotNull String label)
+    {
+        sessions.active().setObjectiveLabel(label);
+        showObjective();
+    }
+
+    void showObjective()
+    {
+        output.showObjective(sessions.active().objectiveLabel());
+    }
+
+    void restartActiveSession()
+    {
+        sessions.restartActiveSession();
+        output.showRestarted(sessions.activeNumber());
+        showObjective();
+    }
+
     void startSession()
     {
         sessions.startNewSession();

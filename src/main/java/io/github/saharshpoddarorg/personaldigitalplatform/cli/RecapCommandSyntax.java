@@ -11,6 +11,9 @@ final class RecapCommandSyntax
 {
 
     static final String REFERENCE_PREFIX = "ref:";
+    static final String OBJECTIVE = "/objective";
+    static final String RESTART = "/restart";
+    static final String CONFIRM = "confirm";
     static final String SWITCH = "/switch";
     static final String SHOW_DRAFT = "/draft";
     static final String DISCARD_DRAFT = "/discard-draft";
@@ -22,6 +25,8 @@ final class RecapCommandSyntax
     static final String DONE = "/done";
 
     static final Map<String, ExplorationAction> ACTIONS = Map.of(
+            OBJECTIVE, ExplorationAction.SHOW_OBJECTIVE,
+            RESTART, ExplorationAction.PREVIEW_RESTART,
             SHOW_DRAFT, ExplorationAction.SHOW_DRAFT,
             DISCARD_DRAFT, ExplorationAction.DISCARD_DRAFT,
             REFRESH, ExplorationAction.REFRESH,

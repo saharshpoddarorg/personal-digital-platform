@@ -25,6 +25,14 @@ final class RecapSessionSwitcher
         activeNumber = sessions.size();
     }
 
+    /** Replace the whole session so new forms of retained state also start empty by default. */
+    void restartActiveSession()
+    {
+        var fresh = new RecapCliSession();
+        active().objectiveLabel().ifPresent(fresh::setObjectiveLabel);
+        sessions.set(activeNumber - 1, fresh);
+    }
+
     boolean switchTo(int number)
     {
         if (!NumberedChoices.contains(number, sessions.size())) {

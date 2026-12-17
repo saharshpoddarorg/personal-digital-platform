@@ -232,6 +232,46 @@ class RecapConversationTest
     }
 
     @Test
+    void confirmedRestartKeepsOnlyTheObjectiveAndLeavesTheOtherSessionIntact() throws IOException
+    {
+        String original = "# Strategy\n## Recap\nFirst answer";
+        Path file = Files.writeString(directory.resolve("strategy.md"), original);
+        Files.writeString(directory.resolve("memory.md"), "# Memory\n## Recap\nSecond answer");
+        String transcript = runSuccessfully(
+                "/objective Compare  patterns\nstrategy\n1\n/draft First draft\n/back\n"
+                + "/new\n/objective\nref:memory.md\n/draft Second draft\n/switch 1\n"
+                + "/restart confirm\n/draft\n/history\n/back\n/sessions\n1\n"
+                + "/switch 2\n/draft\n/history\n/switch 1\n/objective\n", "--explore");
+        assertTrue(transcript.contains("No objective in this session."));
+        assertTrue(transcript.contains("Restarted session 1."));
+        String after = transcript.substring(transcript.indexOf("Restarted session 1."));
+        assertEquals(2, after.lines().filter(line -> line.contains("Objective: Compare  patterns")).count());
+        assertTrue(after.contains("No draft in this session."));
+        assertTrue(after.contains("No visits yet."));
+        assertTrue(after.contains("* 1. Topic prompt"));
+        assertTrue(after.contains("No matching sample notes"));
+        assertFalse(after.contains("Strategy"));
+        assertFalse(after.contains("First draft"));
+        assertTrue(after.contains("Second draft"));
+        assertTrue(after.contains("Note: Memory"));
+        assertEquals(original, Files.readString(file));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/restart", "/restart yes", "/restart confirm extra"})
+    void restartRequiresExactConfirmation(String command) throws IOException
+    {
+        Files.writeString(directory.resolve("note.md"), "# Topic\n## Recap\nOriginal");
+        String text = runSuccessfully("topic\n1\n/draft Keep this\n/back\n" + command +
+                "\n/draft\n1\n/history\n", "--explore");
+        assertTrue(text.contains("type /restart confirm"));
+        assertFalse(text.contains("Restarted session"));
+        assertTrue(text.lines().anyMatch("Keep this"::equals));
+        assertEquals(2, text.lines().filter("Original"::equals).count());
+        assertFalse(text.contains("Search: /restart"));
+    }
+
+    @Test
     void ordinaryLookupFinishesAfterOneSelection() throws IOException
     {
         Files.writeString(directory.resolve("a.md"), "# Topic A\n## Recap\nFirst");
