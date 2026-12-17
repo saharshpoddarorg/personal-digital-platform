@@ -13,7 +13,8 @@ draft isolation, explicit discard, changed and missing notes and quick lookup.
 A ninth case verifies terminal separators and authored line breaks.
 The [command and duplication review](../sessions/2026-12-17-command-review.md)
 adds eleven cases covering invalid actions, topic boundaries and line handling.
-Next review what happens when access expires before retaining data on disk.
+The [access denial trial](../sessions/2026-12-17-access-denial.md) ends the run
+on detected denial. Test the trade-off with unrelated drafts before persistence.
 
 ## Changed-source follow-up
 

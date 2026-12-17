@@ -2,19 +2,19 @@
 
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
-## 2026-12-17 · Iteration 002 · Interrupted explanations
+## 2026-12-17 · Iteration 002 · Access denial
 
-[Command and line-ending review](docs/sessions/2026-12-17-command-review.md) covers the implemented parser split, malformed-command fix and shared behavior review.
+[Implementation #22](https://github.com/saharshpoddarorg/personal-digital-platform/pull/22) · [Planning #16](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/16)
 
-Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
-and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
-The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
-[Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
+[Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21)
+merged at 091b9b7 and planning #15 at 37fcb6f. The [draft walkthrough](README.md#keep-an-explanation-during-a-detour)
+and [command review](docs/sessions/2026-12-17-command-review.md) are on main.
 
-Shared `text.LineEndings` keeps Markdown data LF and renders every CLI line natively.
-All 100 cases passed on native and simulated CRLF output. Try /back extra
-after a search and then select 1. The original choices remain available.
-Next review expired access and draft retention before choosing storage.
+On `codex/recap-access-denial`, [current work](docs/work/current.md) and the
+[permission test](docs/sessions/2026-12-17-access-denial.md) cover temporary
+CLI session naming and the provisional decision to end all sessions on known
+denial. Only NON_AI runs. Both suites passed 103 cases. Next review two
+independent sources and whether unrelated drafts may survive denial.
 
 ### Merged refresh and IntelliJ review
 

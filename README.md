@@ -127,10 +127,14 @@ previous view and its numbering. The numbers on each screen resolve the
 references shown there. To see a revised recap body, refresh the open note.
 Search compares only the ordered matches.
 
-An unchanged result adds no visit. A missing reference or failed refresh
-leaves the snapshot available for retry. Access errors also go to stderr.
-This recoverable check lets the conversation continue. No background checks
-run. A snapshot cannot prove that the file is still available or unchanged.
+An unchanged result adds no visit. A missing reference or ordinary read error
+during refresh keeps the snapshot available for retry.
+
+**A confirmed access denial ends the entire run with status 1.** All sessions
+share the sample directory. Unsaved drafts in every session expire. The CLI
+reports the denial on stderr without the source path. Back and switching
+restore cached views without checking permissions. Only a new source operation
+can report denial. Previously printed text remains in terminal history.
 
 ### Keep an explanation during a detour
 
@@ -179,7 +183,7 @@ unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
 [RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
-and [RecapSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionsTest.java)
+and [RecapSessionSwitcherTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcherTest.java)
 check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
@@ -360,8 +364,8 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [RecapSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSession.java) | Keep one exploration’s navigation and optional explanation draft together |
-| [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
+| [RecapCliSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSession.java) | Keep one exploration’s navigation and optional explanation draft together |
+| [RecapSessionSwitcher](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcher.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
 | [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent typed submissions and exploration actions |
