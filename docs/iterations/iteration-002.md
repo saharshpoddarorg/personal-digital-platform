@@ -11,6 +11,8 @@ of the full application is still pending.
 The merged IntelliJ refactor passed 80 tests. Eight more cases cover
 draft isolation, explicit discard, changed and missing notes and quick lookup.
 A ninth case verifies terminal separators and authored line breaks.
+The [command and duplication review](../sessions/2026-12-17-command-review.md)
+adds eleven cases covering invalid actions, topic boundaries and line handling.
 Next review what happens when access expires before retaining data on disk.
 
 ## Changed-source follow-up

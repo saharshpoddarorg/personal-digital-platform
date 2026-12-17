@@ -4,14 +4,16 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-17 · Iteration 002 · Interrupted explanations
 
-[Command and line-ending review](docs/sessions/2026-12-17-command-review.md) records two proposed fixes. Runtime unchanged.
+[Command and line-ending review](docs/sessions/2026-12-17-command-review.md) covers the implemented parser split, malformed-command fix and shared behavior review.
 
 Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
 and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
 The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
 [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
 
-Shared `text.LineEndings` defines `SYSTEM` for host output and `LF` for the authored block. All 89 cases passed on native and simulated CRLF output.
+Shared `text.LineEndings` keeps Markdown data LF and renders every CLI line natively.
+All 100 cases passed on native and simulated CRLF output. Try /back extra
+after a search and then select 1. The original choices remain available.
 Next review expired access and draft retention before choosing storage.
 
 ### Merged refresh and IntelliJ review

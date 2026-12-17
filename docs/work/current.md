@@ -10,7 +10,13 @@
 - [x] 2026-12-17 · Shared LineEndings passed all 89 tests on both configurations. [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
 - [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
 
-[Review findings](../sessions/2026-12-17-command-review.md) · First proposed fix is rejecting malformed fixed commands before lookup. Native rendering is a separate change.
+[Command review](../sessions/2026-12-17-command-review.md) · Authorized follow-up
+
+- [x] Reproduce malformed fixed commands, separate parser and command types, verify no search side effects.
+- [x] Centralize line handling, verify native and simulated CRLF rendering and unchanged Markdown.
+
+- [x] Reviewed shared behavior across production, tests and tooling. Both 100-case runs passed.
+      See the [verified outcome](../sessions/2026-12-17-command-review.md#verified-outcome-on-the-review-branch).
 
 ## Merged refresh history
 

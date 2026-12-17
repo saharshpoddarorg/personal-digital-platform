@@ -90,7 +90,7 @@ Use the JDK directly when it already expresses the operation. For example,
 `String.isBlank()` needs no wrapper or extra dependency. Name a private
 helper when several steps express one rule. Keep its constants with it.
 
-- In `RecapCommandSyntax`, `parseSwitchSession` checks the argument and
+- In `RecapCommandParser`, `parseSwitchSession` checks the argument and
   converts it to an integer. `RecapSessions.activate` knows which sessions
   exist. Keep those checks separate.
 - Name patterns for their role. A displayed choice accepts `+1`, while
@@ -129,13 +129,11 @@ on separate lines. Keep formatting-only changes in their own commit.
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
-Choose the separator by output format. Use `String.join(LineEndings.SYSTEM, ...)`
-or `new StringJoiner(LineEndings.SYSTEM)` for native lines. Use `LineEndings.LF`
-when assembling authored Markdown blocks, regardless of the running OS. PrintStream handles the
-final newline. Leave locale-independent identifiers, paths and Markdown parsing
-with their owners. A general Environment class would mix unrelated policies.
-Use the JDK separator directly as the independent expectation in transcript tests. Preserve intentional
-LF separators inside authored text. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
+Choose the separator by output format. Use LineEndings.SYSTEM.join or
+newJoiner for native lines. Normalize embedded recap text at the display
+boundary. MarkdownNote uses LineEndings.LF.join to keep data stable across
+hosts. PrintStream terminates the final line. Use the JDK separator as an
+independent test expectation. Exercise helpers through observable behavior. Run [the Gradle suite](../README.md#check-cli-selection-and-input-failures)
 and check the affected CLI flow before publishing.
 
 ## Generic type parameters

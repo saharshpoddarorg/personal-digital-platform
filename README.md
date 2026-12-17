@@ -59,6 +59,11 @@ Numbers use ASCII digits in every locale. Copy references exactly. Every
 character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
+In exploration, try `/back extra` after a search. The CLI rejects the extra
+argument and keeps the numbered choices. Only `/draft` and `/switch` take
+arguments. Unknown slash-prefixed topics such as `/backlog` remain searchable.
+Quick lookup treats exploration commands as topics.
+
 EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
 and exits with status 1. Only the [sample fixtures](samples/README.md) are used.
 
@@ -339,7 +344,7 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 
 | Package | Responsibility |
 |---|---|
-| `text` | [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) defines `SYSTEM` for native output and `LF` for fixed-format text shared by Markdown and CLI code |
+| `text` | [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
 | `cli` | Interpret terminal input, retain the displayed choices and present results |
@@ -358,7 +363,10 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSession.java) | Keep one exploration’s navigation and optional explanation draft together |
 | [RecapSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessions.java) | Number independent explorations and select the active one |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
-| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Parse interactive commands and requests, and render selectable references |
+| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
+| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent typed submissions and exploration actions |
+| [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
+| [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Share one-based ranges and ASCII labels across notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
 | [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format the session list and chronological history |
 | [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
