@@ -1,0 +1,142 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submit;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+/** Parses one line against the choices displayed for this prompt. */
+final class RecapCommandParser
+{
+
+    private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\p{javaWhitespace}+");
+    private static final Pattern SESSION_NUMBER = Pattern.compile("[0-9]+");
+    private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
+
+    private RecapCommandParser()
+    {
+    }
+
+    @NotNull
+    static RecapCommand parse(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
+            throws InvalidInput
+    {
+        if (explore) {
+            String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+            if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
+                return parseSwitchSession(parts);
+            }
+            var action = RecapCommandSyntax.ACTIONS.get(parts[0]);
+            if (action != null) {
+                if (parts.length == 1) {
+                    return action;
+                }
+                if (action == ExplorationAction.SHOW_DRAFT) {
+                    return new StartDraft(parts[1]);
+                }
+                throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+            }
+        }
+        // Unknown slash topics and opaque references retain the original input.
+        return new Submit(parseRequest(line, matches));
+    }
+
+    @NotNull
+    private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
+            throw new InvalidInput(InputProblem.INVALID_SESSION);
+        }
+        return new SwitchSession(parseNumber(parts[1], InputProblem.INVALID_SESSION));
+    }
+
+    private static int parseNumber(@NotNull String token, @NotNull InputProblem problem) throws InvalidInput
+    {
+        try {
+            return Integer.parseInt(token);
+        }
+        catch (NumberFormatException overflow) {
+            throw new InvalidInput(problem);
+        }
+    }
+
+    enum InputProblem
+    {
+        BLANK_TOPIC,
+        BLANK_REFERENCE,
+        INVALID_SESSION,
+        UNEXPECTED_ARGUMENT,
+        INVALID_NUMBER
+    }
+
+    static final class InvalidInput extends Exception
+    {
+
+        private static final long serialVersionUID = 1L;
+        private final InputProblem problem;
+
+        private InvalidInput(@NotNull InputProblem problem)
+        {
+            super(problem.name());
+            this.problem = problem;
+        }
+
+        @NotNull
+        InputProblem problem()
+        {
+            return problem;
+        }
+    }
+
+    /** Parse a raw input line. Only numbered selections depend on the current choices. */
+    @NotNull
+    private static RecapRequest parseRequest(
+        @NotNull String line,
+        @NotNull List<@NotNull NoteMatch> displayedMatches) throws InvalidInput
+    {
+        String command = line.stripLeading();
+        if (command.startsWith(RecapCommandSyntax.REFERENCE_PREFIX)) {
+            return selectionByReference(command);
+        }
+
+        String token = command.stripTrailing();
+        if (token.isEmpty()) {
+            throw new InvalidInput(InputProblem.BLANK_TOPIC);
+        }
+        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
+            return selectionByNumber(token, displayedMatches);
+        }
+        return new SearchNotes(token);
+    }
+
+    @NotNull
+    private static SelectNote selectionByReference(@NotNull String line) throws InvalidInput
+    {
+        // Whitespace after the prefix belongs to the opaque reference.
+        String value = line.substring(RecapCommandSyntax.REFERENCE_PREFIX.length());
+        if (value.isBlank()) {
+            throw new InvalidInput(InputProblem.BLANK_REFERENCE);
+        }
+        return new SelectNote(new NoteReference(value));
+    }
+
+    @NotNull
+    private static SelectNote selectionByNumber(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws InvalidInput
+    {
+        int number = parseNumber(line, InputProblem.INVALID_NUMBER);
+        if (!NumberedChoices.contains(number, displayedMatches.size())) {
+            throw new InvalidInput(InputProblem.INVALID_NUMBER);
+        }
+        return new SelectNote(displayedMatches.get(number - 1).reference());
+    }
+}

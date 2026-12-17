@@ -39,6 +39,11 @@ final class RecapExploration
     void visit(@NotNull RecapView view)
     {
         sessions.active().navigation().visit(view);
+        display(view);
+    }
+
+    private void display(@NotNull RecapView view)
+    {
         output.showView(view);
         showDraftWarning(view);
     }
@@ -82,7 +87,7 @@ final class RecapExploration
     void switchSession(int number)
     {
         if (!sessions.activate(number)) {
-            output.showInputError(RecapCommandSyntax.InputProblem.INVALID_SESSION);
+            output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
             return;
         }
         output.showActiveSession(sessions);
@@ -108,8 +113,7 @@ final class RecapExploration
     {
         snapshot.ifPresent(view -> {
             output.showSnapshotNotice();
-            output.showView(view);
-            showDraftWarning(view);
+            display(view);
         });
     }
 

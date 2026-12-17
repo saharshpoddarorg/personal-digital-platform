@@ -1,0 +1,33 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import org.jetbrains.annotations.NotNull;
+
+/** Typed input for the conversation, independent of command spellings. */
+sealed interface RecapCommand
+{
+    record Submit(@NotNull RecapRequest request) implements RecapCommand
+    {
+    }
+
+    record SwitchSession(int number) implements RecapCommand
+    {
+    }
+
+    record StartDraft(@NotNull String text) implements RecapCommand
+    {
+    }
+
+    enum ExplorationAction implements RecapCommand
+    {
+
+        SHOW_DRAFT,
+        DISCARD_DRAFT,
+        REFRESH,
+        BACK,
+        HISTORY,
+        NEW,
+        SESSIONS,
+        DONE
+    }
+}

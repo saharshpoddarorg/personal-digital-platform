@@ -5,7 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.StringJoiner;
 
 /** Formats the return path's current focus separately from chronological visits. */
 final class RecapSessionFormatter
@@ -17,7 +16,7 @@ final class RecapSessionFormatter
         var original = draft.original();
         String heading = "Draft for " + original.result().note().title() + " [" +
                 RecapCommandSyntax.formatReference(original.request().reference()) + "]";
-        return String.join(LineEndings.SYSTEM, heading, draft.text());
+        return LineEndings.SYSTEM.join(heading, draft.text());
     }
 
     @NotNull
@@ -26,7 +25,7 @@ final class RecapSessionFormatter
         if (visits.isEmpty()) {
             return "No visits yet.";
         }
-        var lines = new StringJoiner(LineEndings.SYSTEM);
+        var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Visit history:");
         for (var visit : visits) {
             lines.add("  " + label(visit));
@@ -37,13 +36,13 @@ final class RecapSessionFormatter
     @NotNull
     String formatSessions(@NotNull RecapSessions sessions)
     {
-        var lines = new StringJoiner(LineEndings.SYSTEM);
+        var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Sessions:");
         int number = 1;
         for (var focus : sessions.focuses()) {
             String marker = number == sessions.activeNumber() ? "* " : "  ";
             String title = focus.map(RecapSessionFormatter::label).orElse("Topic prompt");
-            lines.add(marker + number + ". " + title);
+            lines.add(marker + NumberedChoices.label(number, title));
             number++;
         }
         return lines.toString();

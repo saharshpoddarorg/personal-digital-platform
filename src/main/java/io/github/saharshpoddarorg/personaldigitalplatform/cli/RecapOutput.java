@@ -42,7 +42,7 @@ final class RecapOutput
 
     void showNoDraft()
     {
-        out.println("No draft in this session.");
+        out.println(messages.noDraft());
     }
 
     void showDraftWarning()
@@ -52,7 +52,7 @@ final class RecapOutput
 
     void showDraftDiscarded()
     {
-        out.println("Draft discarded.");
+        out.println(messages.draftDiscarded());
     }
 
     void showHistory(@NotNull List<@NotNull Visit> visits)
@@ -131,7 +131,7 @@ final class RecapOutput
         out.flush();
     }
 
-    void showInputError(@NotNull RecapCommandSyntax.InputProblem problem)
+    void showInputError(@NotNull RecapCommandParser.InputProblem problem)
     {
         out.println(messages.inputError(problem));
     }

@@ -27,7 +27,7 @@ final class RecapSessions
 
     boolean activate(int number)
     {
-        if (number < 1 || number > sessions.size()) {
+        if (!NumberedChoices.contains(number, sessions.size())) {
             return false;
         }
         activeNumber = number;

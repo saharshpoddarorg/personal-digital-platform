@@ -12,9 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.CharBuffer;
 import java.util.List;
 import java.util.Optional;
@@ -38,20 +36,16 @@ class RecapCliTest
     @Mock
     private RecapReader reader;
 
-    private final ByteArrayOutputStream transcript = new ByteArrayOutputStream();
-    private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
+    private final RecapCliHarness cli = new RecapCliHarness();
 
     @Test
     void changedNoteWarnsWithoutReplacingDraftOrRereadingOnReturn() throws NoteAccessFailure
     {
-        var reference = new NoteReference("one.md");
-        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
-        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
-        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+        var reference = stubChangedNote();
         var commands = "ref:one.md\n/draft Keep this\n/new\n/switch 1\n/refresh\n/draft\n/back\n/draft\n";
         assertEquals(0, run(new Scanner(commands), "--explore"));
 
-        String text = transcript.toString();
+        String text = cli.transcript();
         assertEquals(2, text.lines().filter("Keep this"::equals).count());
         assertEquals(2, text.lines().filter(line -> line.contains("differs from your draft")).count());
         assertTrue(text.indexOf("After") < text.indexOf("differs from your draft"));
@@ -68,11 +62,27 @@ class RecapCliTest
                 .thenReturn(Optional.empty());
         when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
         assertEquals(0, run(new Scanner("ref:one.md\n/draft Keep this\n/refresh\nref:two.md\n/draft\n"), "--explore"));
-        String text = transcript.toString();
+        String text = cli.transcript();
         assertTrue(text.contains("Could not refresh"));
         assertTrue(text.contains("Draft for One [ref:one.md]"));
         assertTrue(text.lines().anyMatch("Keep this"::equals));
         assertEquals(0, text.lines().filter(line -> line.contains("differs from your draft")).count());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/back", "/new", "/history", "/sessions", "/refresh", "/done", "/discard-draft"})
+    void extraArgumentsNeitherStartSearchNorReplaceChoices(String action) throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var match = new NoteSearch.NoteMatch(reference, "One", "one.md");
+        when(search.find("topic")).thenReturn(List.of(match));
+        when(reader.read(reference)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
+
+        assertEquals(0, run(new Scanner("topic\n" + action + "\t extra\n1\n/done\n"), "--explore"));
+        assertTrue(cli.transcript().contains("does not accept arguments"));
+        verify(search).find("topic");
+        verify(reader).read(reference);
+        verifyNoMoreInteractions(search, reader);
     }
 
     @ParameterizedTest
@@ -81,7 +91,7 @@ class RecapCliTest
     {
         var input = new Scanner(buffer -> { throw new AssertionError("Unexpected prompt read"); });
         assertEquals(2, run(input, "--mode=" + mode));
-        assertTrue(errors.toString().contains("Unsupported mode: " + mode));
+        assertTrue(cli.diagnostics().contains("Unsupported mode: " + mode));
         verifyNoInteractions(search, reader);
     }
 
@@ -94,7 +104,7 @@ class RecapCliTest
                 .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, "notes", new IOException()));
 
         assertEquals(0, run(new Scanner("topic\nOther\n/refresh\n1\n/done\n"), "--explore"));
-        assertTrue(errors.toString().contains("Could not list sample notes"));
+        assertTrue(cli.diagnostics().contains("Could not list sample notes"));
         verify(reader).read(reference);
         verify(search, times(2)).find("topic");
         verifyNoMoreInteractions(search);
@@ -103,14 +113,11 @@ class RecapCliTest
     @Test
     void switchingRestoresTheNoteAndOnlyRefreshReadsItsNewContents() throws NoteAccessFailure
     {
-        var reference = new NoteReference("one.md");
-        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
-        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
-        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+        var reference = stubChangedNote();
 
         assertEquals(0, run(new Scanner("ref:one.md\n/new\n/switch 1\n/refresh\n/refresh\n/back\n/history\n"), "--explore"));
 
-        String text = transcript.toString();
+        String text = cli.transcript();
         assertEquals(List.of("Before", "Before", "After", "Before"),
                 text.lines().filter(line -> line.equals("Before") || line.equals("After")).toList());
         assertTrue(text.contains("No change to the displayed result."));
@@ -131,7 +138,7 @@ class RecapCliTest
         assertEquals(0, run(new Scanner("topic\n" + refresh + "\n1\n/back\n/back\n1\n"), "--explore"));
 
         assertEquals(List.of("Source: b.md", "Source: a.md"),
-                transcript.toString().lines().filter(line -> line.startsWith("Source:")).toList());
+                cli.transcript().lines().filter(line -> line.startsWith("Source:")).toList());
         verify(search, times(2)).find("topic");
     }
 
@@ -146,10 +153,10 @@ class RecapCliTest
 
         assertEquals(0, run(new Scanner("/refresh\nref:one.md\n/refresh\n/refresh\n/refresh\n/history\n"), "--explore"));
 
-        String text = transcript.toString();
+        String text = cli.transcript();
         assertTrue(text.contains("Open a note or search first."));
         assertTrue(text.contains("Unknown sample reference"));
-        assertTrue(errors.toString().contains("Could not read one.md"));
+        assertTrue(cli.diagnostics().contains("Could not read one.md"));
         assertTrue(text.contains("No change to the displayed result."));
         assertEquals(1, text.lines().filter("  Note: One"::equals).count());
     }
@@ -180,7 +187,7 @@ class RecapCliTest
     void endOfInputExitsSuccessfully()
     {
         assertEquals(0, run(new Scanner("")));
-        assertEquals("", errors.toString());
+        assertEquals("", cli.diagnostics());
         verifyNoInteractions(search, reader);
     }
 
@@ -199,17 +206,22 @@ class RecapCliTest
     private void assertReadFailure(Scanner input)
     {
         assertEquals(1, run(input));
-        assertEquals("Technical failure: Could not read terminal input." + System.lineSeparator(), errors.toString());
+        assertEquals("Technical failure: Could not read terminal input." + System.lineSeparator(), cli.diagnostics());
         verifyNoInteractions(search, reader);
+    }
+
+    private NoteReference stubChangedNote() throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
+        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
+        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+        return reference;
     }
 
     private int run(Scanner input, String... args)
     {
-        var workflow = new RecapWorkflow(search, reader);
-        var output = new RecapOutput(new PrintStream(transcript), new PrintStream(errors));
-        try (input) {
-            return new RecapCli(workflow, input, output).run(args);
-        }
+        return cli.run(new RecapWorkflow(search, reader), input, args);
     }
 
     private static final class InterruptedLine implements Readable

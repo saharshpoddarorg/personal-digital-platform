@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.ExplorationAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.Submit;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommandSyntax.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submit;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
@@ -94,7 +94,7 @@ final class RecapConversation
                 case Submit(var request) -> {
                     return Optional.of(request);
                 }
-                case RecapCommandSyntax.StartDraft(var text) -> exploration.startDraft(text);
+                case RecapCommand.StartDraft(var text) -> exploration.startDraft(text);
                 case ExplorationAction.SHOW_DRAFT -> exploration.showDraft();
                 case ExplorationAction.DISCARD_DRAFT -> exploration.discardDraft();
                 case ExplorationAction.NEW -> exploration.startSession();

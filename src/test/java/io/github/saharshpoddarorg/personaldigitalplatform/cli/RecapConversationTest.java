@@ -7,9 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -25,18 +23,30 @@ class RecapConversationTest
     @TempDir
     private Path directory;
 
-    private final ByteArrayOutputStream output = new ByteArrayOutputStream();
-    private final ByteArrayOutputStream errors = new ByteArrayOutputStream();
+    private final RecapCliHarness cli = new RecapCliHarness();
+
+    @Test
+    void malformedDiscardLeavesDraftFocusAndHistoryIntact() throws IOException
+    {
+        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nExample");
+        String text = runSuccessfully("ref:a.md\n/draft Keep me\n/discard-draft now\n/history\n/sessions\n/draft\n", "--explore");
+        assertTrue(text.contains("does not accept arguments"));
+        assertFalse(text.contains("Search:"));
+        assertTrue(text.contains("* 1. Note: Strategy"));
+        assertTrue(text.lines().anyMatch("Keep me"::equals));
+    }
 
     @Test
     void terminalLinesUseTheHostSeparatorAndKeepAuthoredLineBreaks() throws IOException
     {
-        Files.writeString(directory.resolve("one.md"), "# One\r\n## Recap\r\nFirst\r\n\r\nLast");
+        String source = "# One\r\n## Recap\r\nFirst\r\n\r\nLast";
+        Files.writeString(directory.resolve("one.md"), source);
         String text = runSuccessfully("ref:one.md\n/draft My answer\n/draft\n/done\n", "--explore");
         String separator = System.lineSeparator();
         assertTrue(text.contains("/done exits." + separator + "/draft [text]"));
         assertTrue(text.contains("Draft for One [ref:one.md]" + separator + "My answer" + separator));
-        assertTrue(text.contains("Authored recap:\nFirst\n\nLast" + separator));
+        assertTrue(text.contains(String.join(System.lineSeparator(), "Authored recap:", "First", "", "Last") + separator));
+        assertEquals(source, Files.readString(directory.resolve("one.md")));
     }
 
     @Test
@@ -75,7 +85,6 @@ class RecapConversationTest
     {
         Files.writeString(directory.resolve("one.md"), "# One");
         runSuccessfully("ref:one.md\n/draft Temporary\n/done\n", "--explore");
-        output.reset();
         String text = runSuccessfully("/draft\n", "--explore");
         assertTrue(text.contains("No draft in this session."));
         assertFalse(text.contains("Temporary"));
@@ -126,7 +135,7 @@ class RecapConversationTest
         Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nAlpha");
         String transcript = runSuccessfully("strategy\n" + command + "\n1\n/done\n", "--explore");
         assertTrue(transcript.contains("Use /switch N"));
-        assertTrue(transcript.contains("Authored recap:\nAlpha"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(), "Authored recap:", "Alpha")));
     }
 
     @Test
@@ -143,7 +152,6 @@ class RecapConversationTest
     {
         Files.writeString(directory.resolve("saved.md"), "# Earlier topic");
         assertTrue(runSuccessfully("ref:saved.md\n", "--explore").contains("Earlier topic"));
-        output.reset();
         String fresh = runSuccessfully("/history\n/back\n/done\n", "--explore");
         assertTrue(fresh.contains("No visits yet."));
         assertFalse(fresh.contains("Earlier topic"));
@@ -158,7 +166,7 @@ class RecapConversationTest
 
         String transcript = runSuccessfully(" STRATEGY \n2\n");
         assertTrue(transcript.contains("Source: " + selected));
-        assertTrue(transcript.contains("Authored recap:\nFirst\n\nSecond"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(), "Authored recap:", "First", "", "Second")));
         assertFalse(transcript.contains("Unselected"));
         assertFalse(transcript.contains("Excluded"));
         assertEquals(original, Files.readString(selected));
@@ -185,7 +193,7 @@ class RecapConversationTest
         assertTrue(transcript.contains("No matching sample notes"));
         assertTrue(transcript.contains("Unknown sample reference"));
         assertTrue(transcript.contains("Source: " + note));
-        assertTrue(transcript.contains("Authored recap:\nFound"));
+        assertTrue(transcript.contains(String.join(System.lineSeparator(), "Authored recap:", "Found")));
     }
 
     @Test
@@ -193,8 +201,8 @@ class RecapConversationTest
     {
         Path invalid = Files.write(directory.resolve("bad.md"), new byte[]{(byte) 0xff});
         assertEquals(1, run("ref:bad.md\n"));
-        assertTrue(errors.toString().contains("Could not read " + invalid));
-        assertFalse(output.toString().contains("Unknown sample reference"));
+        assertTrue(cli.diagnostics().contains("Could not read " + invalid));
+        assertFalse(cli.transcript().contains("Unknown sample reference"));
     }
 
     @Test
@@ -237,17 +245,13 @@ class RecapConversationTest
     private String runSuccessfully(String commands, String... args)
     {
         assertEquals(0, run(commands, args));
-        assertEquals("", errors.toString());
-        return output.toString();
+        assertEquals("", cli.diagnostics());
+        return cli.transcript();
     }
 
     private int run(String commands, String... args)
     {
         var notes = new MarkdownNoteRepository(directory);
-        var workflow = new RecapWorkflow(notes, notes);
-        var terminal = new RecapOutput(new PrintStream(output), new PrintStream(errors));
-        try (var input = new Scanner(commands)) {
-            return new RecapCli(workflow, input, terminal).run(args);
-        }
+        return cli.run(new RecapWorkflow(notes, notes), new Scanner(commands), args);
     }
 }
