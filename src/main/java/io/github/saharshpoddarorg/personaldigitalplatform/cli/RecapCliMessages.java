@@ -53,7 +53,7 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        String navigation = "Exploration (in memory only): " + RecapCommandSyntax.BACK +
+        String navigation = "Exploration (in memory by default): " + RecapCommandSyntax.BACK +
                 " returns, " + RecapCommandSyntax.REFRESH +
                 " checks the current view, " + RecapCommandSyntax.HISTORY +
                 " lists visits, " + RecapCommandSyntax.NEW +
@@ -61,11 +61,13 @@ final class RecapCliMessages
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
                 RecapCommandSyntax.DONE + " exits.";
         String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
-                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit." +
+                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Unsaved drafts expire on exit." +
                 " Access denial ends all sessions.";
         String objectives = RecapCommandSyntax.OBJECTIVE + " [text] shows or sets the objective. " +
                 RecapCommandSyntax.RESTART + " previews a fresh start under that objective.";
-        return LineEndings.SYSTEM.join(navigation, drafts, objectives);
+        String revision = RecapCommandSyntax.REVISE + " starts a check on an open note. " +
+                RecapCommandSyntax.RESUME + " returns to the nearest check after a detour.";
+        return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision);
     }
 
     @NotNull
@@ -200,6 +202,7 @@ final class RecapCliMessages
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
                     RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
+            case MISSING_ANSWER -> "Use " + RecapCommandSyntax.ANSWER + " <text> or " + RecapCommandSyntax.REVEAL + ".";
             case INVALID_RESTART -> restartPreview();
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
                     + RecapCommandSyntax.SESSIONS + ".";

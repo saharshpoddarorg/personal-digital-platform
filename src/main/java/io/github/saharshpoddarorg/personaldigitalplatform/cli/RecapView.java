@@ -9,7 +9,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import org.jetbrains.annotations.NotNull;
 
 /** A displayable snapshot retains the precise request needed to refresh it. */
-sealed interface RecapView
+sealed interface RecapView extends StudyFrame
 {
 
     @NotNull

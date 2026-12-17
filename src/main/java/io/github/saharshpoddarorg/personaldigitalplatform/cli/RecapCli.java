@@ -6,6 +6,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Ex
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.function.BooleanSupplier;
 
@@ -39,7 +41,17 @@ public final class RecapCli
         @NotNull BooleanSupplier accessAllowed,
         @NotNull String @NotNull [] args)
     {
-        var source = new RecapCliSource(workflow, accessAllowed);
+        return launch(new RecapCliSource(workflow, accessAllowed), args);
+    }
+
+    public static int runSamples(@NotNull RecapWorkflow workflow, @NotNull Path root, @NotNull String @NotNull [] args)
+    {
+        var saves = new LocalStudyFiles(Path.of(System.getProperty("user.home"), ".pdp-study"), root);
+        return launch(new RecapCliSource(workflow, () -> true, Optional.of(saves)), args);
+    }
+
+    private static int launch(@NotNull RecapCliSource source, @NotNull String @NotNull [] args)
+    {
         var cli = new RecapCli(source, new Scanner(System.in), new RecapOutput(System.out, System.err));
         return cli.run(args);
     }

@@ -64,7 +64,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
         }
         Path file = resolved.get();
         MarkdownNote note = readMarkdownNote(file);
-        return Optional.of(new RecapNote(note.title(), file.toString(), note.authoredRecap()));
+        return Optional.of(new RecapNote(note.title(), file.toString(), note.authoredRecap(),
+                note.revisionQuestions()));
     }
 
     @NotNull

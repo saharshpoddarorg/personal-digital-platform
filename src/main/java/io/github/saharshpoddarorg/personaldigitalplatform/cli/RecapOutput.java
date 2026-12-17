@@ -15,6 +15,7 @@ import java.util.Set;
 final class RecapOutput
 {
 
+    private final RevisionFormatter revisionFormatter = new RevisionFormatter();
     private final RecapCliMessages messages = new RecapCliMessages();
     private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
     private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
@@ -27,9 +28,31 @@ final class RecapOutput
         this.err = err;
     }
 
+    void showCheckpointHelp()
+    {
+        out.println(RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
+                + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
+                + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen.");
+    }
+
+    void showCheckpointStatus(String message)
+    {
+        out.println(message);
+    }
+
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showRevision(@NotNull StudyFrame.Revision revision)
+    {
+        out.println(revisionFormatter.format(revision));
+    }
+
+    void showRevisionNotice(@NotNull RevisionInteraction.RevisionNotice notice)
+    {
+        out.println(revisionFormatter.notice(notice));
     }
 
     void showSuggestion(@NotNull Suggestion suggestion)
