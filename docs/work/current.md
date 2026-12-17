@@ -6,7 +6,10 @@
 
 - [x] 131 cases passed including authored checks and mode boundaries.
 - [x] Verified nested return, changed source, denial and modes. 144 cases passed twice.
-- [ ] Review answer lifetime, Back versus Resume and requirements for a cold restart.
+- [x] Reviewed answer lifetime and navigation. Keep only live question responses.
+- [x] Verified explicit pause and cold restore across sessions and changed sources.
+- [x] 155 cases passed twice and the packaged two-process example passed.
+- [ ] Review stale source behavior, retention and explicit removal of old saves.
 
 
 ## 2026-12-17 · codex/recap-source-isolation

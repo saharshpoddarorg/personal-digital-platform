@@ -8,8 +8,8 @@ of the full application is still pending.
 
 [Try two nested exercises](../../README.md#guided-revision-and-nested-detours).
 [Evidence and limits](../sessions/2026-12-17-guided-revision.md) distinguish
-session-only restoration from durable progress. Review the lifetime of
-responses before deciding what to retain.
+[explicit local pauses](../../README.md#pause-and-restore-across-runs)
+from lasting learning evidence. Review stale-source handling and deletion next.
 
 ## Source isolation and a fresh start
 

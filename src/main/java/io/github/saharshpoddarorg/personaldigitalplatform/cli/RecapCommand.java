@@ -6,6 +6,10 @@ import org.jetbrains.annotations.NotNull;
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
 {
+    record Checkpoint(boolean pause, @NotNull String name) implements RecapCommand
+    {
+    }
+
     record Submit(@NotNull RecapRequest request) implements RecapCommand
     {
     }

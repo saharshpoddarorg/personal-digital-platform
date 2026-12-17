@@ -19,6 +19,12 @@ final class RecapSessionSwitcher
         startNewSession();
     }
 
+    @NotNull
+    List<RecapCliSession> allSessions()
+    {
+        return List.copyOf(sessions);
+    }
+
     void startNewSession()
     {
         sessions.add(new RecapCliSession());

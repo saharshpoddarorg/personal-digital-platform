@@ -93,7 +93,7 @@ The first `/back` restores the general recap. The second restores the original
 numbered choices. Both notes still appear in `/history`. Selecting 1 reads the
 Java example again. Back displays a snapshot, so edits made since the visit
 appear only on a new lookup. These commands are reserved in exploration only.
-Ending the process discards the path and history. Only NON_AI is available.
+Ending without a pause discards the path and history. Only NON_AI is available.
 
 ### Switch between explorations
 
@@ -162,10 +162,60 @@ from its captured question. A draft stays separate from a revision response.
 History and session lists omit responses. Terminal scrollback can still contain
 them. Avoid private data in this sample.
 
-**Recovery lasts only for the current run.** Restarting a session clears its
+**Ordinary exploration stays in memory.** Restarting a session clears its
 checks. Exit or detected access denial ends the run. No learning progress is
 saved. BOUNDED_AI and AGENT_LED are recognized and return status 2 before
 starting a check. Quick lookup keeps treating slash commands as topics.
+
+### Pause and restore across runs
+
+In the sample application run `./gradlew --console=plain run --args='--explore'`.
+Use fictional data. A pause saves **all sessions** in an unencrypted local file.
+
+```text
+ref:strategy-pattern.md
+/draft Explain
+/revise
+/skip
+/answer Add strategy
+ref:strategy-pattern-java.md
+/revise
+/new
+/pause demo
+```
+
+After the confirmation the process exits. Run the same command again from
+the same checkout. Enter these lines starting at the first prompt.
+
+```text
+/restore demo
+/switch 1
+/reveal
+/next
+/resume
+/draft
+/history
+```
+
+Session 2 was active at pause. Session 1 returns to the Java question.
+After finishing it, `/resume` shows the pricing question and your comparison.
+The draft still belongs to the original note. Suggestions reset on launch.
+A normal launch always starts fresh. No automatic save occurs on EOF or crash.
+
+- Each pause needs a new name of 1–48 ASCII letters, digits, underscores or
+  hyphens. Files in `~/.pdp-study/` persist until you manually delete them,
+  including after restore, restart or discarding a draft. Delete `demo.study`
+  there to forget this example. Backups and terminal history may retain copies.
+- Saves include the sample directory, references, searches, history labels,
+  objectives, drafts and each open question's position and current response.
+  Finished answers and authored guidance are omitted. Older saves remain intact.
+- The sample requires a private POSIX directory and hard links. Limits are
+  1 MiB of data, 1,024 entries per list and 65,535 modified UTF-8 bytes per
+  field. Use only your own trusted files. The checksum detects corruption.
+- Restore rechecks the sample location, permissions and visible results for
+  every retained view, including question text and guidance. A changed view,
+  inaccessible source or incompatible save blocks recovery of the whole set.
+  The file stays available. No prior commands are replayed. Only NON_AI runs.
 
 ### Try an optional explanation
 
@@ -210,7 +260,7 @@ ref:java-memory-model.md
 `/restart` previews the effect. **Typing `/restart confirm` immediately discards
 the active session's draft, revision checks, history, choices and return path**, even without
 a preview. Its number and objective label remain. Session 2 still displays
-Second. Nothing persists after exit. Previous terminal output remains visible.
+Second. This example creates no save. Previous terminal output remains visible.
 
 ### Compare with a changed source
 
@@ -260,7 +310,7 @@ note snapshot, even after Back. Use `/draft` to inspect it from any view.
 An existing draft blocks replacement until you explicitly discard it.
 When the same reference displays a different title, source or recap, the CLI
 warns and keeps the original text. This compares displayed data only.
-Drafts stay out of history and note files. Exiting loses all drafts.
+Drafts stay out of history and note files. Exiting without a pause loses unsaved drafts.
 Quick lookup treats these commands as regular topics.
 
 ### Check CLI selection and input failures

@@ -43,6 +43,43 @@ public final class GuidedRevision
         };
     }
 
+    /** Only an open question can be suspended. The caller must verify its source version. */
+    public record Position(int number, boolean revealed, @NotNull Optional<String> response)
+    {
+        public Position
+        {
+            if (number < 1 || number > MAX_QUESTIONS || response.filter(String::isBlank).isPresent()
+                    || (!revealed && response.isPresent())) {
+                throw new IllegalArgumentException("Invalid revision position");
+            }
+        }
+    }
+
+    @NotNull
+    public Position position()
+    {
+        if (finished) {
+            throw new IllegalStateException("Revision is complete");
+        }
+        return new Position(number(), revealed, response);
+    }
+
+    @NotNull
+    public static GuidedRevision restore(
+        @NotNull ExecutionMode mode,
+        @NotNull List<@NotNull RevisionQuestion> questions,
+        @NotNull Position position)
+    {
+        var exercise = new GuidedRevision(mode, questions);
+        if (position.number() > exercise.count()) {
+            throw new IllegalArgumentException("Missing revision question");
+        }
+        exercise.index = position.number() - 1;
+        exercise.revealed = position.revealed();
+        exercise.response = position.response();
+        return exercise;
+    }
+
     public int number()
     {
         return index + 1;

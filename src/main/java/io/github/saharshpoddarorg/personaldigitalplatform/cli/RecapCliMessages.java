@@ -53,7 +53,7 @@ final class RecapCliMessages
     @NotNull
     String explorationHelp()
     {
-        String navigation = "Exploration (in memory only): " + RecapCommandSyntax.BACK +
+        String navigation = "Exploration (in memory by default): " + RecapCommandSyntax.BACK +
                 " returns, " + RecapCommandSyntax.REFRESH +
                 " checks the current view, " + RecapCommandSyntax.HISTORY +
                 " lists visits, " + RecapCommandSyntax.NEW +
@@ -61,7 +61,7 @@ final class RecapCliMessages
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
                 RecapCommandSyntax.DONE + " exits.";
         String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
-                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit." +
+                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Unsaved drafts expire on exit." +
                 " Access denial ends all sessions.";
         String objectives = RecapCommandSyntax.OBJECTIVE + " [text] shows or sets the objective. " +
                 RecapCommandSyntax.RESTART + " previews a fresh start under that objective.";

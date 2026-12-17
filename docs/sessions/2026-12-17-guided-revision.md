@@ -50,3 +50,32 @@ Review a paused check versus a completed one. Next decide whether to keep
 answers from previous questions and what explicit consent, source-version
 and access checks would be required for a cross-run checkpoint. Until then
 closing the process, leaving a check or restarting cannot recover that state.
+
+## Recovery trial
+
+Review the workflow boundary by pausing a nested question, then returning
+in a fresh process. Verify every session before displaying any. No automatic
+persistence or replay. Keep a failed save recoverable in memory.
+
+Named pauses now use versioned data and source checks. The CLI verifies that
+the state can reopen before publishing. Fresh restore reconstructs the
+switcher off-screen. Verification of cold return and failure paths pending.
+
+## Recovery outcome
+
+[Reproduce the two-process example](../../README.md#pause-and-restore-across-runs).
+Session 2 opened first. Switching to session 1 returned to the unfinished
+Java exercise. After its completion, Resume restored the outer question,
+response and comparison. The independent draft and four visits survived.
+
+The Java 25 clean build and simulated CRLF run each passed 155 cases. Tests
+include detached drafts, changed inactive guidance, source mismatch, blocked
+modes, denial during restore, damaged files, symlinks, name collisions and a
+stale pause retaining its live exercise. No IntelliJ configuration was changed.
+
+The conversation owns entry and exit. StudyFrame distinguishes views and
+revision. GuidedRevision owns its position. The checkpoint rebuilds a new
+switcher from read-only results before exposing any session. Explicit
+snapshots avoid command replay and accidental overwrite. A stale frame can
+block the whole save. Review that trade-off and deletion next. File permissions
+and checksums do not protect against malicious edits by the same user.

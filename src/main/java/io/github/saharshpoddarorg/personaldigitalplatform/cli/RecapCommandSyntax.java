@@ -33,6 +33,8 @@ final class RecapCommandSyntax
     static final String HISTORY = "/history";
     static final String NEW = "/new";
     static final String SESSIONS = "/sessions";
+    static final String PAUSE = "/pause";
+    static final String RESTORE = "/restore";
     static final String DONE = "/done";
 
     static final Map<String, RevisionAction> REVISION_ACTIONS = Map.of(

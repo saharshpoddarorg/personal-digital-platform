@@ -12,6 +12,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +20,7 @@ import java.util.Optional;
 final class RecapExploration
 {
 
-    private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
+    private RecapSessionSwitcher sessions = new RecapSessionSwitcher();
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
     private final RevisionInteraction revision;
@@ -39,6 +40,53 @@ final class RecapExploration
     List<@NotNull NoteMatch> choices()
     {
         return sessions.active().navigation().choices();
+    }
+
+    boolean pause(String name) throws NoteAccessFailure
+    {
+        if (mode == ExecutionMode.NON_AI && source.saves().isPresent()) {
+            try {
+                source.saves().get().pause(name, source, sessions);
+                output.showCheckpointStatus("Paused. Saved all sessions.");
+                return true;
+            }
+            catch (NoteAccessFailure failure) {
+                if (failure.isAccessDenied()) {
+                    throw failure;
+                }
+                output.showAccessFailure(failure);
+            }
+            catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException failure) {
+                // Report a generic message below. Paths and saved data stay private.
+            }
+        }
+        output.showCheckpointStatus("Pause failed. Check source and storage. Use a new name (1-48 letters, digits, _ or -).");
+        return false;
+    }
+
+    boolean restore(String name) throws NoteAccessFailure
+    {
+        if (mode == ExecutionMode.NON_AI && source.saves().isPresent()) {
+            try {
+                sessions = source.saves().get().restore(name, source);
+            }
+            catch (NoteAccessFailure failure) {
+                if (failure.isAccessDenied()) {
+                    throw failure;
+                }
+                output.showAccessFailure(failure);
+                return false;
+            }
+            catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException failure) {
+                output.showCheckpointStatus("Restore failed. Check name, permissions, format and unchanged sample sources.");
+                return false;
+            }
+            output.showActiveSession(sessions);
+            restoreSnapshot(sessions.active().navigation().current());
+            return true;
+        }
+        output.showCheckpointStatus("Restore unavailable for this source or mode.");
+        return false;
     }
 
     void setSuggestionsEnabled(boolean enabled)

@@ -32,6 +32,10 @@ final class RecapCommandParser
     {
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+            boolean pause = RecapCommandSyntax.PAUSE.equals(parts[0]);
+            if (pause || RecapCommandSyntax.RESTORE.equals(parts[0])) {
+                return new RecapCommand.Checkpoint(pause, parts.length == 2 ? parts[1] : "");
+            }
             if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
                 return parseSwitchSession(parts);
             }

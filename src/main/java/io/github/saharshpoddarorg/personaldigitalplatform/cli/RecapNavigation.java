@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
@@ -13,7 +14,7 @@ final class RecapNavigation
 {
 
     /** Retain the subject of each visit without holding the full snapshot after Back. */
-    record Visit(@NotNull Kind kind, @NotNull String subject)
+    record Visit(@NotNull Kind kind, @NotNull String subject, @NotNull RecapRequest request)
     {
         enum Kind
         {
@@ -26,15 +27,30 @@ final class RecapNavigation
         private static Visit from(@NotNull StudyFrame view)
         {
             return switch (view) {
-                case StudyFrame.Revision revision -> new Visit(Kind.REVISION, revision.origin().result().note().title());
-                case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic());
-                case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title());
+                case StudyFrame.Revision revision -> new Visit(Kind.REVISION, revision.origin().result().note().title(), revision.origin().request());
+                case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic(), search.request());
+                case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title(), note.request());
             };
         }
     }
 
     private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
     private final List<Visit> visits = new ArrayList<>();
+
+    @NotNull
+    List<StudyFrame> frames()
+    {
+        return List.copyOf(path);
+    }
+
+    void restore(@NotNull List<StudyFrame> frames, @NotNull List<Visit> history)
+    {
+        if (!path.isEmpty() || !visits.isEmpty() || frames.size() > history.size()) {
+            throw new IllegalArgumentException("Invalid navigation state");
+        }
+        path.addAll(frames);
+        visits.addAll(history);
+    }
 
     void visit(@NotNull StudyFrame view)
     {

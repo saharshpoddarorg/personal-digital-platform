@@ -69,6 +69,11 @@ final class RecapCliSession
         return DraftStart.NOTE_REQUIRED;
     }
 
+    void restoreDraft(@NotNull Draft saved)
+    {
+        draft = Optional.of(saved);
+    }
+
     void discardDraft()
     {
         draft = Optional.empty();

@@ -11,9 +11,10 @@ Review the parent drafts first. Verify the base branch after their merge.
 On `codex/guided-revision` above implementation #23 and planning #17.
 [Try the exercise](README.md#guided-revision-and-nested-detours) and read
 [current work](docs/work/current.md) and [test evidence](docs/sessions/2026-12-17-guided-revision.md).
-Both suites passed 144 cases. Only NON_AI runs. /resume restores the closest
-check in this session. There is no disk checkpoint for learners. Review
-previous-answer retention and consent before implementing cold restart.
+[Pause and restore](README.md#pause-and-restore-across-runs) passed a two-process
+walkthrough and 155 cases twice. Only NON_AI runs. /resume returns to a live
+check. /restore NAME opens an explicit local sample save in a fresh run.
+Review stale-source refusal and deletion before broader use.
 
 ## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 

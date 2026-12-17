@@ -31,6 +31,7 @@ final class RecapConversation
     private final RecapOutput output;
     private final RecapOptions options;
     private final RecapExploration exploration;
+    private boolean restoreAllowed = true;
 
     RecapConversation(
         @NotNull RecapCliSource source,
@@ -51,6 +52,9 @@ final class RecapConversation
         List<@NotNull NoteMatch> quickChoices = List.of();
         if (options.explore()) {
             output.showExplorationHelp();
+            if (source.saves().isPresent()) {
+                output.showCheckpointHelp();
+            }
         }
         while (true) {
             var next = nextRequest(quickChoices);
@@ -90,7 +94,23 @@ final class RecapConversation
             if (command.isPresent() && command.get() != ExplorationAction.DONE) {
                 source.requireAccess();
             }
+            if (!(command.orElse(null) instanceof RecapCommand.Checkpoint)) {
+                restoreAllowed = false;
+            }
             switch (command.orElse(ExplorationAction.DONE)) {
+                case RecapCommand.Checkpoint(var pause, var name) -> {
+                    if (pause) {
+                        if (exploration.pause(name)) {
+                            return Optional.empty();
+                        }
+                    }
+                    else if (restoreAllowed) {
+                        restoreAllowed = !exploration.restore(name);
+                    }
+                    else {
+                        output.showCheckpointStatus("Restore only at the start of a new exploration.");
+                    }
+                }
                 case ExplorationAction.DONE -> {
                     return Optional.empty();
                 }
