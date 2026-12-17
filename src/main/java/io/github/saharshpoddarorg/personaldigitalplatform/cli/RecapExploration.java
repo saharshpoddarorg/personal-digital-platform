@@ -2,7 +2,6 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
@@ -19,13 +18,13 @@ final class RecapExploration
 {
 
     private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
-    private final RecapWorkflow workflow;
+    private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    RecapExploration(@NotNull RecapWorkflow workflow, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    RecapExploration(@NotNull RecapCliSource source, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
-        this.workflow = workflow;
+        this.source = source;
         this.output = output;
         this.mode = mode;
     }
@@ -50,7 +49,7 @@ final class RecapExploration
 
     private void showDraftWarning(@NotNull RecapView view)
     {
-        if (sessions.active().draft().filter(draft -> draft.differsFrom(view)).isPresent()) {
+        if (sessions.active().draft().filter(draft -> draft.hasChangedRecapForSameNote(view)).isPresent()) {
             output.showDraftWarning();
         }
     }
@@ -91,12 +90,12 @@ final class RecapExploration
             return;
         }
         output.showActiveSession(sessions);
-        restore(sessions.active().navigation().current());
+        restoreSnapshot(sessions.active().navigation().current());
     }
 
     void back()
     {
-        restore(sessions.active().navigation().back());
+        restoreSnapshot(sessions.active().navigation().back());
     }
 
     void showHistory()
@@ -109,7 +108,7 @@ final class RecapExploration
         output.showSessions(sessions);
     }
 
-    private void restore(@NotNull Optional<RecapView> snapshot)
+    private void restoreSnapshot(@NotNull Optional<RecapView> snapshot)
     {
         snapshot.ifPresent(view -> {
             output.showSnapshotNotice();
@@ -131,7 +130,7 @@ final class RecapExploration
         }
         var view = current.get();
         try {
-            applyRefresh(view, workflow.prepare(view.request(), mode));
+            applyRefresh(view, source.prepare(view.request(), mode));
         }
         catch (NoteAccessFailure failure) {
             // All sessions share this source. A denied refresh must not return to cached views.

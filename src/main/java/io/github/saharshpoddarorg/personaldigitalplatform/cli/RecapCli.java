@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.Scanner;
+import java.util.function.BooleanSupplier;
 
 public final class RecapCli
 {
@@ -15,13 +16,13 @@ public final class RecapCli
     private static final int IO_FAILURE = 1;
     private static final int USAGE_ERROR = 2;
 
-    private final RecapWorkflow workflow;
+    private final RecapCliSource source;
     private final Scanner input;
     private final RecapOutput output;
 
-    RecapCli(@NotNull RecapWorkflow workflow, @NotNull Scanner input, @NotNull RecapOutput output)
+    RecapCli(@NotNull RecapCliSource source, @NotNull Scanner input, @NotNull RecapOutput output)
     {
-        this.workflow = workflow;
+        this.source = source;
         this.input = input;
         this.output = output;
     }
@@ -29,7 +30,17 @@ public final class RecapCli
     /** Returns 0 on completion, 1 on input or storage failure, or 2 for invalid arguments or an unavailable mode. */
     public static int run(@NotNull RecapWorkflow workflow, @NotNull String @NotNull [] args)
     {
-        var cli = new RecapCli(workflow, new Scanner(System.in), new RecapOutput(System.out, System.err));
+        return run(workflow, () -> true, args);
+    }
+
+    /** The caller supplies a current, source-wide access decision for this run, including cached actions. */
+    public static int run(
+        @NotNull RecapWorkflow workflow,
+        @NotNull BooleanSupplier accessAllowed,
+        @NotNull String @NotNull [] args)
+    {
+        var source = new RecapCliSource(workflow, accessAllowed);
+        var cli = new RecapCli(source, new Scanner(System.in), new RecapOutput(System.out, System.err));
         return cli.run(args);
     }
 
@@ -42,11 +53,11 @@ public final class RecapCli
         }
         ExecutionMode mode = options.get().mode();
         output.showExecutionMode(mode);
-        if (!workflow.supports(mode)) {
+        if (!source.workflow().supports(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {
-            var conversation = new RecapConversation(workflow, new RecapInput(input), output, options.get());
+            var conversation = new RecapConversation(source, new RecapInput(input), output, options.get());
             return switch (conversation.run()) {
                 case COMPLETE -> SUCCESS;
                 case UNSUPPORTED_MODE -> rejectUnsupportedMode(mode);
@@ -64,7 +75,7 @@ public final class RecapCli
 
     private int rejectUnsupportedMode(@NotNull ExecutionMode mode)
     {
-        output.showUnsupportedMode(mode, workflow.availableModes());
+        output.showUnsupportedMode(mode, source.workflow().availableModes());
         return USAGE_ERROR;
     }
 }

@@ -10,7 +10,7 @@ final class RecapCliSession
 
     record Draft(@NotNull RecapView.Note original, @NotNull String text)
     {
-        boolean differsFrom(@NotNull RecapView view)
+        boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
             return original.request().equals(view.request()) && !original.result().equals(view.result());
         }

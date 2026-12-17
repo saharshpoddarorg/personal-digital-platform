@@ -131,10 +131,18 @@ An unchanged result adds no visit. A missing reference or ordinary read error
 during refresh keeps the snapshot available for retry.
 
 **A confirmed access denial ends the entire run with status 1.** All sessions
-share the sample directory. Unsaved drafts in every session expire. The CLI
+in the sample share the sample directory. Unsaved drafts in every session expire. The CLI
 reports the denial on stderr without the source path. Back and switching
-restore cached views without checking permissions. Only a new source operation
-can report denial. Previously printed text remains in terminal history.
+reuse cached views. The sample only detects denial during source operations.
+Previously printed text remains in terminal history.
+
+Java callers with an independent source-wide permission signal can use
+`RecapCli.run(workflow, accessAllowed, args)`. Supply a current BooleanSupplier
+for one source. It is checked after input before dispatch and after a lookup
+before displaying its result. Return false when access cannot be established.
+Use separate invocations for independent scopes. The public entry point uses
+standard streams. [Isolation tests](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSourceIsolationTest.java)
+use separate streams and overlapping note IDs. No background checks run.
 
 ### Keep an explanation during a detour
 
@@ -360,6 +368,7 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
+| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind one workflow to its CLI access check |
 | [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
 | [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |

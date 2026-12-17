@@ -181,6 +181,7 @@ final class RecapCliMessages
             return "Access denied. This run has ended. Check permissions before restarting.";
         }
         String message = switch (failure.operation()) {
+            case CHECK_ACCESS -> "Could not check access to ";
             case LIST_NOTES -> "Could not list sample notes in ";
             case READ_NOTE -> "Could not read ";
         };
