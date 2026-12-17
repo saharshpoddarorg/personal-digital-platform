@@ -4,6 +4,8 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-17 · Iteration 002 · Access denial
 
+[Implementation #22](https://github.com/saharshpoddarorg/personal-digital-platform/pull/22) · [Planning #16](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/16)
+
 [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21)
 merged at 091b9b7 and planning #15 at 37fcb6f. The [draft walkthrough](README.md#keep-an-explanation-during-a-detour)
 and [command review](docs/sessions/2026-12-17-command-review.md) are on main.
