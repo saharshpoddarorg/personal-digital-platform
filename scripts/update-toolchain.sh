@@ -10,6 +10,10 @@ if [[ $# -gt 1 || ($# -eq 1 && $1 != --latest) ]]; then
     exit 2
 fi
 
+run_project_gradle() {
+    ./gradlew --no-daemon --console=plain "$@"
+}
+
 phase='checking the bootstrap Java installation'
 report_result() {
     result=$?
@@ -35,19 +39,19 @@ fi
 
 if [[ ${1:-} == --latest ]]; then
     phase='checking stable Gradle and library releases'
-    ./gradlew --no-daemon --console=plain updateDependencyVersions
+    run_project_gradle updateDependencyVersions
 fi
 
 phase='validating settings and locating the installed Java toolchain'
-./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false checkToolchain
+run_project_gradle -Dorg.gradle.java.installations.auto-download=false checkToolchain
 
 phase='generating the requested wrapper configuration with the current Gradle'
-./gradlew --no-daemon --console=plain wrapper --rerun-tasks
+run_project_gradle wrapper --rerun-tasks
 
 phase='refreshing wrapper launchers with the requested Gradle'
-./gradlew --no-daemon --console=plain wrapper --rerun-tasks
+run_project_gradle wrapper --rerun-tasks
 
 phase='verifying Gradle and running the full build'
 ./gradlew --version
-./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false verifyToolchain build --rerun-tasks
+run_project_gradle -Dorg.gradle.java.installations.auto-download=false verifyToolchain build --rerun-tasks
 echo 'Toolchain update verified. Review the changes before committing.'
