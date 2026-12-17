@@ -117,7 +117,7 @@ final class RecapExploration
         });
     }
 
-    void refresh()
+    void refresh() throws NoteAccessFailure
     {
         var current = sessions.active().navigation().current();
         if (current.isEmpty()) {
@@ -134,6 +134,10 @@ final class RecapExploration
             applyRefresh(view, workflow.prepare(view.request(), mode));
         }
         catch (NoteAccessFailure failure) {
+            // All sessions share this source. A denied refresh must not return to cached views.
+            if (failure.isAccessDenied()) {
+                throw failure;
+            }
             output.showAccessFailure(failure);
             output.showRefreshUnavailable();
         }

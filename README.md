@@ -127,10 +127,14 @@ previous view and its numbering. The numbers on each screen resolve the
 references shown there. To see a revised recap body, refresh the open note.
 Search compares only the ordered matches.
 
-An unchanged result adds no visit. A missing reference or failed refresh
-leaves the snapshot available for retry. Access errors also go to stderr.
-This recoverable check lets the conversation continue. No background checks
-run. A snapshot cannot prove that the file is still available or unchanged.
+An unchanged result adds no visit. A missing reference or ordinary read error
+during refresh keeps the snapshot available for retry.
+
+**A confirmed access denial ends the entire run with status 1.** All sessions
+share the sample directory. Unsaved drafts in every session expire. The CLI
+reports the denial on stderr without the source path. Back and switching
+restore cached views without checking permissions. Only a new source operation
+can report denial. Previously printed text remains in terminal history.
 
 ### Keep an explanation during a detour
 

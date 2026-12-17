@@ -82,7 +82,8 @@ final class RecapConversation
 
     /** Handle exploration actions until the user submits a lookup or ends the conversation. */
     @NotNull
-    private Optional<RecapRequest> nextRequest(@NotNull List<@NotNull NoteMatch> quickChoices) throws IOException
+    private Optional<RecapRequest> nextRequest(@NotNull List<@NotNull NoteMatch> quickChoices)
+            throws IOException, NoteAccessFailure
     {
         while (true) {
             var choices = options.explore() ? exploration.choices() : quickChoices;

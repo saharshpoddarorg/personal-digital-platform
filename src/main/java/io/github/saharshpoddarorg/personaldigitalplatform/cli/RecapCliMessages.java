@@ -59,7 +59,8 @@ final class RecapCliMessages
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
                 RecapCommandSyntax.DONE + " exits.";
         String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
-                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit.";
+                RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit." +
+                " Access denial ends all sessions.";
         return LineEndings.SYSTEM.join(navigation, drafts);
     }
 
@@ -176,6 +177,9 @@ final class RecapCliMessages
     @NotNull
     String accessError(@NotNull NoteAccessFailure failure)
     {
+        if (failure.isAccessDenied()) {
+            return "Access denied. This run has ended. Check permissions before restarting.";
+        }
         String message = switch (failure.operation()) {
             case LIST_NOTES -> "Could not list sample notes in ";
             case READ_NOTE -> "Could not read ";

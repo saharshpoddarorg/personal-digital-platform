@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -93,6 +94,44 @@ class RecapCliTest
         assertEquals(2, run(input, "--mode=" + mode));
         assertTrue(cli.diagnostics().contains("Unsupported mode: " + mode));
         verifyNoInteractions(search, reader);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ref:one.md", "topic"})
+    void deniedRefreshEndsAllSessionsBeforeCachedContentCanReturn(String lookup) throws NoteAccessFailure
+    {
+        var reference = new NoteReference("one.md");
+        var note = new RecapReader.RecapNote("One", "one.md", Optional.of("Original recap"));
+        var denial = new NoteAccessFailure(
+                lookup.equals("topic") ? NoteAccessFailure.Operation.LIST_NOTES : NoteAccessFailure.Operation.READ_NOTE,
+                "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
+        var reads = when(reader.read(reference)).thenReturn(Optional.of(note));
+        if (lookup.equals("topic")) {
+            when(search.find("topic")).thenReturn(List.of()).thenThrow(denial);
+        }
+        else {
+            reads.thenReturn(Optional.of(note)).thenThrow(denial);
+        }
+
+        String commands = "ref:one.md\n/draft Private draft\n/new\n" + lookup +
+                "\n/refresh\n/switch 1\n/draft\n/history\n/back\n";
+        assertEquals(1, run(new Scanner(commands), "--explore"));
+        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.diagnostics().contains("private/path"));
+        assertFalse(cli.transcript().contains("Private draft"));
+        assertFalse(cli.transcript().contains("Restored snapshot"));
+        assertFalse(cli.transcript().contains("Visit history:"));
+        assertFalse(cli.transcript().contains("Keeping the previous snapshot"));
+    }
+
+    @Test
+    void deniedQuickLookupOmitsTheSourcePath() throws NoteAccessFailure
+    {
+        when(search.find("topic")).thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES,
+                "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException()));
+        assertEquals(1, run(new Scanner("topic\n")));
+        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.diagnostics().contains("private/path"));
     }
 
     @Test

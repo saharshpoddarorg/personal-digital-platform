@@ -4,7 +4,8 @@
 
 - [x] Verified merges #21 and planning #15. [Scenario and names](../sessions/2026-12-17-access-denial.md).
 - [x] Verified CLI names with 100 passing cases and reproduced the denied-refresh leak.
-- [ ] Verify denied refresh and ordinary retry.
+- [x] Verified denial, ordinary retry and CLI exit with a temporary permission change. All 103 tests passed twice.
+- [ ] Review loss of unrelated drafts with two independent source scopes before choosing storage.
 
 ## Previous draft trial (merged)
 

@@ -14,14 +14,37 @@ public final class NoteAccessFailure extends Exception
         READ_NOTE
     }
 
+    public enum Reason
+    {
+        ACCESS_DENIED,
+        OTHER
+    }
+
+    private final Reason reason;
     private final Operation operation;
     private final String source;
 
+    /** For unclassified failures. Adapters must signal known denial explicitly with Reason.ACCESS_DENIED. */
     public NoteAccessFailure(@NotNull Operation operation, @NotNull String source, @NotNull Throwable cause)
     {
+        this(operation, source, Reason.OTHER, cause);
+    }
+
+    public NoteAccessFailure(
+        @NotNull Operation operation,
+        @NotNull String source,
+        @NotNull Reason reason,
+        @NotNull Throwable cause)
+    {
         super(operation + ": " + source, cause);
+        this.reason = reason;
         this.operation = operation;
         this.source = source;
+    }
+
+    public boolean isAccessDenied()
+    {
+        return reason == Reason.ACCESS_DENIED;
     }
 
     @NotNull

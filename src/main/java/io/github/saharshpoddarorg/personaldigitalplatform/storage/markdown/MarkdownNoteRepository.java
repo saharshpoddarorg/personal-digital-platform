@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
@@ -89,7 +90,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
             return false;
         }
         catch (IOException | SecurityException e) {
-            throw new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, file.toString(), e);
+            throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);
         }
     }
 
@@ -103,7 +104,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
                     .toList();
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
-            throw new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, directory.toString(), e);
+            throw accessFailure(NoteAccessFailure.Operation.LIST_NOTES, directory, e);
         }
     }
 
@@ -115,8 +116,22 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
             return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
-            throw new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, file.toString(), e);
+            throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);
         }
+    }
+
+    @NotNull
+    private static NoteAccessFailure accessFailure(
+        @NotNull NoteAccessFailure.Operation operation,
+        @NotNull Path path,
+        @NotNull Exception failure)
+    {
+        // Directory and line streams can wrap the filesystem exception during iteration.
+        var cause = failure instanceof UncheckedIOException wrapped ? wrapped.getCause() : failure;
+        var reason = cause instanceof AccessDeniedException || cause instanceof SecurityException
+                ? NoteAccessFailure.Reason.ACCESS_DENIED
+                : NoteAccessFailure.Reason.OTHER;
+        return new NoteAccessFailure(operation, path.toString(), reason, failure);
     }
 
     @NotNull
