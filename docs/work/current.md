@@ -10,6 +10,8 @@
 - [x] 2026-12-17 · Shared LineEndings passed all 89 tests on both configurations. [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
 - [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
 
+[Review findings](../sessions/2026-12-17-command-review.md) · First proposed fix is rejecting malformed fixed commands before lookup. Native rendering is a separate change.
+
 ## Merged refresh history
 
 2026-12-16 · Earlier branch `codex/recap-refresh` from #19 (079d26b).

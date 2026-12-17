@@ -4,6 +4,8 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-17 · Iteration 002 · Interrupted explanations
 
+[Command and line-ending review](docs/sessions/2026-12-17-command-review.md) records two proposed fixes. Runtime unchanged.
+
 Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
 and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
 The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
