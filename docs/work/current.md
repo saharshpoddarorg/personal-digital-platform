@@ -1,5 +1,13 @@
 # Development checkpoint
 
+## 2026-12-17 · codex/guided-revision
+
+[Guided revision](../sessions/2026-12-17-guided-revision.md) builds on #23 and planning #17.
+
+- [x] 131 cases passed including authored checks and mode boundaries.
+- [ ] Verify nested detours, source access and exact in-run return.
+
+
 ## 2026-12-17 · codex/recap-source-isolation
 
 - [x] Verified #22 and planning #16 merged. [Examples](../sessions/2026-12-17-source-isolation.md).
