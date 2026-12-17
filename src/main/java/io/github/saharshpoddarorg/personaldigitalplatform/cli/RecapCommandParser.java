@@ -40,14 +40,33 @@ final class RecapCommandParser
                 if (parts.length == 1) {
                     return action;
                 }
-                if (action == ExplorationAction.SHOW_DRAFT) {
-                    return new StartDraft(parts[1]);
-                }
-                throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+                return withArgument(action, parts[1]);
             }
         }
         // Unknown slash topics and opaque references retain the original input.
         return new Submit(parseRequest(line, matches));
+    }
+
+    @NotNull
+    private static RecapCommand withArgument(@NotNull ExplorationAction action, @NotNull String argument)
+            throws InvalidInput
+    {
+        return switch (action) {
+            case SHOW_SUGGESTIONS_SETTING -> switch (argument) {
+                case RecapCommandSyntax.ON -> ExplorationAction.ENABLE_SUGGESTIONS;
+                case RecapCommandSyntax.OFF -> ExplorationAction.DISABLE_SUGGESTIONS;
+                default -> throw new InvalidInput(InputProblem.INVALID_SUGGESTIONS_SETTING);
+            };
+            case SHOW_DRAFT -> new StartDraft(argument);
+            case SHOW_OBJECTIVE -> new RecapCommand.SetObjective(argument);
+            case PREVIEW_RESTART -> {
+                if (!RecapCommandSyntax.CONFIRM.equals(argument)) {
+                    throw new InvalidInput(InputProblem.INVALID_RESTART);
+                }
+                yield ExplorationAction.CONFIRM_RESTART;
+            }
+            default -> throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+        };
     }
 
     @NotNull
@@ -74,6 +93,8 @@ final class RecapCommandParser
         BLANK_TOPIC,
         BLANK_REFERENCE,
         INVALID_SESSION,
+        INVALID_RESTART,
+        INVALID_SUGGESTIONS_SETTING,
         UNEXPECTED_ARGUMENT,
         INVALID_NUMBER
     }

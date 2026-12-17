@@ -1,11 +1,13 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -61,7 +63,9 @@ final class RecapCliMessages
         String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
                 RecapCommandSyntax.DISCARD_DRAFT + " removes it. Drafts expire on exit." +
                 " Access denial ends all sessions.";
-        return LineEndings.SYSTEM.join(navigation, drafts);
+        String objectives = RecapCommandSyntax.OBJECTIVE + " [text] shows or sets the objective. " +
+                RecapCommandSyntax.RESTART + " previews a fresh start under that objective.";
+        return LineEndings.SYSTEM.join(navigation, drafts, objectives);
     }
 
     @NotNull
@@ -73,6 +77,45 @@ final class RecapCliMessages
             case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.SHOW_DRAFT +
                     " before using " + RecapCommandSyntax.DISCARD_DRAFT + ".";
         };
+    }
+
+    @NotNull
+    String suggestion(@NotNull Suggestion suggestion)
+    {
+        String action = switch (suggestion.action()) {
+            case EXPLAIN_IN_OWN_WORDS -> "Explain this in your own words with " +
+                    RecapCommandSyntax.SHOW_DRAFT + " <text>.";
+        };
+        return "Suggestion: " + action + " " + suggestion.reason() + " Hide for this run with " +
+                RecapCommandSyntax.SUGGESTIONS + " " + RecapCommandSyntax.OFF + ".";
+    }
+
+    @NotNull
+    String suggestionsSetting(boolean enabled)
+    {
+        String status = enabled ? RecapCommandSyntax.ON : RecapCommandSyntax.OFF;
+        String toggle = enabled ? RecapCommandSyntax.OFF : RecapCommandSyntax.ON;
+        return "Suggestions are " + status + " for this run. Use " + RecapCommandSyntax.SUGGESTIONS + " " + toggle +
+                " to change this.";
+    }
+
+    @NotNull
+    String objective(@NotNull Optional<String> label)
+    {
+        return label.map(text -> "Objective: " + text).orElse("No objective in this session.");
+    }
+
+    @NotNull
+    String restartPreview()
+    {
+        return "To clear this session's draft, choices, history and return path while keeping its objective, type " +
+                RecapCommandSyntax.RESTART + " " + RecapCommandSyntax.CONFIRM + ".";
+    }
+
+    @NotNull
+    String restarted(int number)
+    {
+        return "Restarted session " + number + ".";
     }
 
     @NotNull
@@ -155,6 +198,9 @@ final class RecapCliMessages
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
+            case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
+                    RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
+            case INVALID_RESTART -> restartPreview();
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
                     + RecapCommandSyntax.SESSIONS + ".";
             case UNEXPECTED_ARGUMENT -> "This command does not accept arguments.";
@@ -181,6 +227,7 @@ final class RecapCliMessages
             return "Access denied. This run has ended. Check permissions before restarting.";
         }
         String message = switch (failure.operation()) {
+            case CHECK_ACCESS -> "Could not check access to ";
             case LIST_NOTES -> "Could not list sample notes in ";
             case READ_NOTE -> "Could not read ";
         };

@@ -2,7 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
@@ -19,13 +19,15 @@ final class RecapExploration
 {
 
     private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
-    private final RecapWorkflow workflow;
+    private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
+    private boolean suggestionsEnabled = true;
+    private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    RecapExploration(@NotNull RecapWorkflow workflow, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    RecapExploration(@NotNull RecapCliSource source, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
-        this.workflow = workflow;
+        this.source = source;
         this.output = output;
         this.mode = mode;
     }
@@ -36,7 +38,28 @@ final class RecapExploration
         return sessions.active().navigation().choices();
     }
 
-    void visit(@NotNull RecapView view)
+    void setSuggestionsEnabled(boolean enabled)
+    {
+        suggestionsEnabled = enabled;
+        showSuggestionsSetting();
+    }
+
+    void showSuggestionsSetting()
+    {
+        output.showSuggestionsSetting(suggestionsEnabled);
+    }
+
+    /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
+    void presentLookup(@NotNull RecapView view)
+    {
+        visit(view);
+        if (suggestionsEnabled && view instanceof RecapView.Note note) {
+            recommendations.recommend(note.result().note(), sessions.active().draft().isPresent())
+                    .ifPresent(output::showSuggestion);
+        }
+    }
+
+    private void visit(@NotNull RecapView view)
     {
         sessions.active().navigation().visit(view);
         display(view);
@@ -50,7 +73,7 @@ final class RecapExploration
 
     private void showDraftWarning(@NotNull RecapView view)
     {
-        if (sessions.active().draft().filter(draft -> draft.differsFrom(view)).isPresent()) {
+        if (sessions.active().draft().filter(draft -> draft.hasChangedRecapForSameNote(view)).isPresent()) {
             output.showDraftWarning();
         }
     }
@@ -78,6 +101,24 @@ final class RecapExploration
         output.showDraftDiscarded();
     }
 
+    void setObjectiveLabel(@NotNull String label)
+    {
+        sessions.active().setObjectiveLabel(label);
+        showObjective();
+    }
+
+    void showObjective()
+    {
+        output.showObjective(sessions.active().objectiveLabel());
+    }
+
+    void restartActiveSession()
+    {
+        sessions.restartActiveSession();
+        output.showRestarted(sessions.activeNumber());
+        showObjective();
+    }
+
     void startSession()
     {
         sessions.startNewSession();
@@ -91,12 +132,12 @@ final class RecapExploration
             return;
         }
         output.showActiveSession(sessions);
-        restore(sessions.active().navigation().current());
+        restoreSnapshot(sessions.active().navigation().current());
     }
 
     void back()
     {
-        restore(sessions.active().navigation().back());
+        restoreSnapshot(sessions.active().navigation().back());
     }
 
     void showHistory()
@@ -109,7 +150,7 @@ final class RecapExploration
         output.showSessions(sessions);
     }
 
-    private void restore(@NotNull Optional<RecapView> snapshot)
+    private void restoreSnapshot(@NotNull Optional<RecapView> snapshot)
     {
         snapshot.ifPresent(view -> {
             output.showSnapshotNotice();
@@ -131,7 +172,7 @@ final class RecapExploration
         }
         var view = current.get();
         try {
-            applyRefresh(view, workflow.prepare(view.request(), mode));
+            applyRefresh(view, source.prepare(view.request(), mode));
         }
         catch (NoteAccessFailure failure) {
             // All sessions share this source. A denied refresh must not return to cached views.

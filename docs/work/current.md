@@ -1,11 +1,21 @@
 # Development checkpoint
 
+## 2026-12-17 · codex/recap-source-isolation
+
+- [x] Verified #22 and planning #16 merged. [Examples](../sessions/2026-12-17-source-isolation.md).
+- [x] 111 tests passed. Test independent access decisions with overlapping references.
+- [x] Fresh start preserved the objective and another session. Both runs passed 121 cases.
+- [x] Reviewed source and session boundaries.
+- [x] Verified the optional suggestion and run-wide dismissal. All 126 tests passed twice.
+- [ ] Review repeat frequency and compare a skippable authored question with the draft exercise.
+
+
 ## 2026-12-17 · codex/recap-access-denial
 
 - [x] Verified merges #21 and planning #15. [Scenario and names](../sessions/2026-12-17-access-denial.md).
 - [x] Verified CLI names with 100 passing cases and reproduced the denied-refresh leak.
 - [x] Verified denial, ordinary retry and CLI exit with a temporary permission change. All 103 tests passed twice.
-- [ ] Review loss of unrelated drafts with two independent source scopes before choosing storage.
+- [x] Review loss of unrelated drafts with two independent source scopes before choosing storage.
 
 ## Previous draft trial (merged)
 

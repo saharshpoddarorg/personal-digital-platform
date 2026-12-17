@@ -11,6 +11,12 @@ final class RecapCommandSyntax
 {
 
     static final String REFERENCE_PREFIX = "ref:";
+    static final String SUGGESTIONS = "/suggestions";
+    static final String ON = "on";
+    static final String OFF = "off";
+    static final String OBJECTIVE = "/objective";
+    static final String RESTART = "/restart";
+    static final String CONFIRM = "confirm";
     static final String SWITCH = "/switch";
     static final String SHOW_DRAFT = "/draft";
     static final String DISCARD_DRAFT = "/discard-draft";
@@ -21,15 +27,18 @@ final class RecapCommandSyntax
     static final String SESSIONS = "/sessions";
     static final String DONE = "/done";
 
-    static final Map<String, ExplorationAction> ACTIONS = Map.of(
-            SHOW_DRAFT, ExplorationAction.SHOW_DRAFT,
-            DISCARD_DRAFT, ExplorationAction.DISCARD_DRAFT,
-            REFRESH, ExplorationAction.REFRESH,
-            BACK, ExplorationAction.BACK,
-            HISTORY, ExplorationAction.HISTORY,
-            NEW, ExplorationAction.NEW,
-            SESSIONS, ExplorationAction.SESSIONS,
-            DONE, ExplorationAction.DONE);
+    static final Map<String, ExplorationAction> ACTIONS = Map.ofEntries(
+            Map.entry(SUGGESTIONS, ExplorationAction.SHOW_SUGGESTIONS_SETTING),
+            Map.entry(OBJECTIVE, ExplorationAction.SHOW_OBJECTIVE),
+            Map.entry(RESTART, ExplorationAction.PREVIEW_RESTART),
+            Map.entry(SHOW_DRAFT, ExplorationAction.SHOW_DRAFT),
+            Map.entry(DISCARD_DRAFT, ExplorationAction.DISCARD_DRAFT),
+            Map.entry(REFRESH, ExplorationAction.REFRESH),
+            Map.entry(BACK, ExplorationAction.BACK),
+            Map.entry(HISTORY, ExplorationAction.HISTORY),
+            Map.entry(NEW, ExplorationAction.NEW),
+            Map.entry(SESSIONS, ExplorationAction.SESSIONS),
+            Map.entry(DONE, ExplorationAction.DONE));
 
     private static final String OTHER_COMMAND = "Other";
 

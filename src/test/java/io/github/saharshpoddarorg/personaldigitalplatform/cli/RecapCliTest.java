@@ -160,6 +160,7 @@ class RecapCliTest
         assertEquals(List.of("Before", "Before", "After", "Before"),
                 text.lines().filter(line -> line.equals("Before") || line.equals("After")).toList());
         assertTrue(text.contains("No change to the displayed result."));
+        assertEquals(1, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
         assertEquals(2, text.lines().filter("  Note: One"::equals).count());
         verify(reader, times(3)).read(reference);
     }
@@ -197,6 +198,7 @@ class RecapCliTest
         assertTrue(text.contains("Unknown sample reference"));
         assertTrue(cli.diagnostics().contains("Could not read one.md"));
         assertTrue(text.contains("No change to the displayed result."));
+        assertFalse(text.contains("Suggestion:"));
         assertEquals(1, text.lines().filter("  Note: One"::equals).count());
     }
 

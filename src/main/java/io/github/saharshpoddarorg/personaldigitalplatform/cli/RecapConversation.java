@@ -5,7 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submi
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
@@ -27,23 +26,23 @@ final class RecapConversation
         UNSUPPORTED_MODE
     }
 
-    private final RecapWorkflow workflow;
+    private final RecapCliSource source;
     private final RecapInput input;
     private final RecapOutput output;
     private final RecapOptions options;
     private final RecapExploration exploration;
 
     RecapConversation(
-        @NotNull RecapWorkflow workflow,
+        @NotNull RecapCliSource source,
         @NotNull RecapInput input,
         @NotNull RecapOutput output,
         @NotNull RecapOptions options)
     {
-        this.workflow = workflow;
+        this.source = source;
         this.input = input;
         this.output = output;
         this.options = options;
-        this.exploration = new RecapExploration(workflow, output, options.mode());
+        this.exploration = new RecapExploration(source, output, options.mode());
     }
 
     @NotNull
@@ -59,7 +58,7 @@ final class RecapConversation
                 return Outcome.COMPLETE;
             }
             var request = next.get();
-            switch (workflow.prepare(request, options.mode())) {
+            switch (source.prepare(request, options.mode())) {
                 case UnsupportedMode _ -> {
                     return Outcome.UNSUPPORTED_MODE;
                 }
@@ -88,6 +87,9 @@ final class RecapConversation
         while (true) {
             var choices = options.explore() ? exploration.choices() : quickChoices;
             var command = input.readCommand(output, options.explore(), choices);
+            if (command.isPresent() && command.get() != ExplorationAction.DONE) {
+                source.requireAccess();
+            }
             switch (command.orElse(ExplorationAction.DONE)) {
                 case ExplorationAction.DONE -> {
                     return Optional.empty();
@@ -95,6 +97,13 @@ final class RecapConversation
                 case Submit(var request) -> {
                     return Optional.of(request);
                 }
+                case RecapCommand.SetObjective(var label) -> exploration.setObjectiveLabel(label);
+                case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> exploration.showSuggestionsSetting();
+                case ExplorationAction.ENABLE_SUGGESTIONS -> exploration.setSuggestionsEnabled(true);
+                case ExplorationAction.DISABLE_SUGGESTIONS -> exploration.setSuggestionsEnabled(false);
+                case ExplorationAction.SHOW_OBJECTIVE -> exploration.showObjective();
+                case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
+                case ExplorationAction.CONFIRM_RESTART -> exploration.restartActiveSession();
                 case RecapCommand.StartDraft(var text) -> exploration.startDraft(text);
                 case ExplorationAction.SHOW_DRAFT -> exploration.showDraft();
                 case ExplorationAction.DISCARD_DRAFT -> exploration.discardDraft();
@@ -111,7 +120,7 @@ final class RecapConversation
     private void present(@NotNull RecapView view)
     {
         if (options.explore()) {
-            exploration.visit(view);
+            exploration.presentLookup(view);
         }
         else {
             output.showView(view);

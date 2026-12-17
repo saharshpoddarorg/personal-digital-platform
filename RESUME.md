@@ -2,19 +2,22 @@
 
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
-## 2026-12-17 · Iteration 002 · Access denial
+## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 
-[Implementation #22](https://github.com/saharshpoddarorg/personal-digital-platform/pull/22) · [Planning #16](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/16)
+[Implementation #23](https://github.com/saharshpoddarorg/personal-digital-platform/pull/23) · [Planning #17](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/17)
 
-[Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21)
-merged at 091b9b7 and planning #15 at 37fcb6f. The [draft walkthrough](README.md#keep-an-explanation-during-a-detour)
-and [command review](docs/sessions/2026-12-17-command-review.md) are on main.
+Implementation #22 merged at e322d47 and planning #16 at adec2e0.
+[Known denial](docs/sessions/2026-12-17-access-denial.md) ends a single run.
 
-On `codex/recap-access-denial`, [current work](docs/work/current.md) and the
-[permission test](docs/sessions/2026-12-17-access-denial.md) cover temporary
-CLI session naming and the provisional decision to end all sessions on known
-denial. Only NON_AI runs. Both suites passed 103 cases. Next review two
-independent sources and whether unrelated drafts may survive denial.
+On `codex/recap-source-isolation`, see [current work](docs/work/current.md),
+[trial evidence](docs/sessions/2026-12-17-source-isolation.md) and the
+[fresh-start walkthrough](README.md#restart-under-the-same-objective).
+Independent runs can consult caller-supplied access decisions. The sample
+does not monitor permissions. /restart confirm keeps the session number
+and objective label and removes its other temporary state. [Optional suggestions](README.md#try-an-optional-explanation)
+are now available in exploration. /suggestions off lasts for the run. All
+126 cases passed twice. Only NON_AI runs. Review frequency before adding
+a skippable authored question. Persistent recovery remains open.
 
 ### Merged refresh and IntelliJ review
 

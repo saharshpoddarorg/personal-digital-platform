@@ -15,10 +15,15 @@ final class RecapCliHarness
 
     int run(RecapWorkflow workflow, Scanner input, String... args)
     {
+        return run(new RecapCliSource(workflow, () -> true), input, args);
+    }
+
+    int run(RecapCliSource source, Scanner input, String... args)
+    {
         output.reset();
         errors.reset();
         try (input; var out = new PrintStream(output); var err = new PrintStream(errors)) {
-            return new RecapCli(workflow, input, new RecapOutput(out, err)).run(args);
+            return new RecapCli(source, input, new RecapOutput(out, err)).run(args);
         }
     }
 

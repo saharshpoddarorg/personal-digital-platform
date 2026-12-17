@@ -60,8 +60,8 @@ character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
-argument and keeps the numbered choices. Only `/draft` and `/switch` take
-arguments. Unknown slash-prefixed topics such as `/backlog` remain searchable.
+argument and keeps the numbered choices. Commands taking arguments are `/draft`,
+`/switch`, `/objective`, `/suggestions` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
 EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
@@ -118,6 +118,51 @@ Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
 before exiting to return to Memory. Each `/new` starts with no choices or visits.
 Session numbers last until `/done` or end of input, when all sessions end.
 
+### Try an optional explanation
+
+In `--explore`, enter `strategy` and then `2`. After the authored recap,
+the CLI suggests explaining it in your own words so you can compare the two.
+Enter `/draft My explanation` or keep exploring. No action starts automatically.
+
+- `/suggestions off` hides hints for this run, including after /new and /restart.
+- `/suggestions` reports the setting. `/suggestions on` enables future hints.
+- Each explicit selection can show the hint again if there is an authored
+  recap and no existing draft. Back, switching, refresh and quick lookup stay quiet.
+- A draft always targets the currently open note. Suggestions have no saved target.
+
+The [recap recommendation provider](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapRecommendationProvider.java)
+returns an action and reason. The CLI controls timing, wording and dismissal.
+
+### Restart under the same objective
+
+In `--explore`, try the following with sample data.
+
+```text
+/objective Compare strategies
+strategy
+2
+/draft First
+/new
+ref:java-memory-model.md
+/draft Second
+/switch 1
+/restart
+/restart confirm
+/history
+/draft
+/sessions
+/switch 2
+/draft
+/done
+```
+
+`/objective` shows the active label. Supplying text sets or replaces it.
+`/new` opens an empty, unlabelled session and leaves earlier work available.
+`/restart` previews the effect. **Typing `/restart confirm` immediately discards
+the active session's draft, history, choices and return path**, even without
+a preview. Its number and objective label remain. Session 2 still displays
+Second. Nothing persists after exit. Previous terminal output remains visible.
+
 ### Compare with a changed source
 
 In `--explore`, open a note, enter `/new`, then `/switch 1`. The restored
@@ -131,10 +176,18 @@ An unchanged result adds no visit. A missing reference or ordinary read error
 during refresh keeps the snapshot available for retry.
 
 **A confirmed access denial ends the entire run with status 1.** All sessions
-share the sample directory. Unsaved drafts in every session expire. The CLI
+in a sample run share one directory. Unsaved drafts in every session expire. The CLI
 reports the denial on stderr without the source path. Back and switching
-restore cached views without checking permissions. Only a new source operation
-can report denial. Previously printed text remains in terminal history.
+reuse cached views. The sample only detects denial during source operations.
+Previously printed text remains in terminal history.
+
+Java callers with an independent source-wide permission signal can use
+`RecapCli.run(workflow, accessAllowed, args)`. Supply a current BooleanSupplier
+for one source. It is checked after input before dispatch and after a lookup
+before displaying its result. Return false when access cannot be established.
+Use separate invocations for independent scopes. The public entry point uses
+standard streams. [Isolation tests](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSourceIsolationTest.java)
+use separate streams and overlapping note IDs. No background checks run.
 
 ### Keep an explanation during a detour
 
@@ -360,6 +413,7 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
+| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind one workflow to its CLI access check |
 | [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
 | [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
