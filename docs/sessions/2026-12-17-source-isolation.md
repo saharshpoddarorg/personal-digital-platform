@@ -43,3 +43,25 @@ no promise of secure erasure or recovery after exit.
 
 Next review the independent source and fresh-start examples. Try one optional
 deterministic suggestion with a reason and dismissal before adding persistence.
+
+## Optional recap suggestion · 2026-12-17
+
+Both drafts remain open with matching heads. Try selecting an authored recap
+in exploration. Offer an explanation exercise only when there is room for a
+draft. Display a reason and let the learner use /draft or continue. Lookups,
+Back, refresh and switches should not all share a suggestion trigger. Use an
+explicit selection as the trigger and keep quick lookup quiet. /suggestions off
+dismisses these hints across this invocation, including restarts. /suggestions on
+opts back in for the next selection. No saved preference or new note access.
+Next test dismissal, no automatic actions, and expiry after navigation.
+
+Initial run passed 125 of 126. An added expectation incorrectly required a
+suggestion for the missing/failed refresh fixture. Its note has no authored
+recap. Correct the expectation to zero and retain the independent changed-note
+test for one suggestion on the original selection.
+
+The clean build and simulated CRLF rerun each passed 126 cases with no skips.
+The packaged walkthrough showed two hints around an off/on interval, left
+quick lookup quiet and preserved fixture bytes. Review whether a repeat
+selection should suggest again. Next compare one skippable authored question
+with the free-form exercise. Do not infer a saved attempt from either.

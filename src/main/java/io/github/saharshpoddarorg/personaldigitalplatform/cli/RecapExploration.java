@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
@@ -18,6 +19,8 @@ final class RecapExploration
 {
 
     private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
+    private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
+    private boolean suggestionsEnabled = true;
     private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
@@ -35,7 +38,28 @@ final class RecapExploration
         return sessions.active().navigation().choices();
     }
 
-    void visit(@NotNull RecapView view)
+    void setSuggestionsEnabled(boolean enabled)
+    {
+        suggestionsEnabled = enabled;
+        showSuggestionsSetting();
+    }
+
+    void showSuggestionsSetting()
+    {
+        output.showSuggestionsSetting(suggestionsEnabled);
+    }
+
+    /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
+    void presentLookup(@NotNull RecapView view)
+    {
+        visit(view);
+        if (suggestionsEnabled && view instanceof RecapView.Note note) {
+            recommendations.recommend(note.result().note(), sessions.active().draft().isPresent())
+                    .ifPresent(output::showSuggestion);
+        }
+    }
+
+    private void visit(@NotNull RecapView view)
     {
         sessions.active().navigation().visit(view);
         display(view);

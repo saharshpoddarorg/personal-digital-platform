@@ -10,7 +10,8 @@ of the full application is still pending.
 [trial evidence](../sessions/2026-12-17-source-isolation.md). A source-wide
 decision can gate cached actions for one invocation. The sample still uses
 filesystem errors. A confirmed restart keeps only the active label and number.
-Review these trade-offs before moving on to a dismissible suggestion.
+[Try a suggestion](../../README.md#try-an-optional-explanation) after a recap.
+Review repeat frequency and dismissal before expanding guided revision.
 
 ## Interrupted explanation
 

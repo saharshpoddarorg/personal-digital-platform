@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,6 +30,16 @@ final class RecapOutput
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showSuggestion(@NotNull Suggestion suggestion)
+    {
+        out.println(messages.suggestion(suggestion));
+    }
+
+    void showSuggestionsSetting(boolean enabled)
+    {
+        out.println(messages.suggestionsSetting(enabled));
     }
 
     void showObjective(@NotNull Optional<String> label)

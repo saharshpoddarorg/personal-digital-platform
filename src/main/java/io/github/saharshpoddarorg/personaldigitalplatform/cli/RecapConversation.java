@@ -98,6 +98,9 @@ final class RecapConversation
                     return Optional.of(request);
                 }
                 case RecapCommand.SetObjective(var label) -> exploration.setObjectiveLabel(label);
+                case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> exploration.showSuggestionsSetting();
+                case ExplorationAction.ENABLE_SUGGESTIONS -> exploration.setSuggestionsEnabled(true);
+                case ExplorationAction.DISABLE_SUGGESTIONS -> exploration.setSuggestionsEnabled(false);
                 case ExplorationAction.SHOW_OBJECTIVE -> exploration.showObjective();
                 case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
                 case ExplorationAction.CONFIRM_RESTART -> exploration.restartActiveSession();
@@ -117,7 +120,7 @@ final class RecapConversation
     private void present(@NotNull RecapView view)
     {
         if (options.explore()) {
-            exploration.visit(view);
+            exploration.presentLookup(view);
         }
         else {
             output.showView(view);

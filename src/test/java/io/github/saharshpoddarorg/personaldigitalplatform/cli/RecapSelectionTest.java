@@ -118,7 +118,7 @@ class RecapSelectionTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/objective", "/objective Sample", "/restart", "/restart confirm"})
+    @ValueSource(strings = {"/objective", "/objective Sample", "/restart", "/restart confirm", "/suggestions off"})
     void sessionManagementIsOrdinaryTopicTextInQuickLookup(String line) throws RecapCommandParser.InvalidInput
     {
         assertEquals(new RecapCommand.Submit(new SearchNotes(line)), RecapCommandParser.parse(line, matches, false));

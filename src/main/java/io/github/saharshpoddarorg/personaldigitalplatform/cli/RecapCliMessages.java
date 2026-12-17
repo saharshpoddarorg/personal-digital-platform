@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
@@ -76,6 +77,26 @@ final class RecapCliMessages
             case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.SHOW_DRAFT +
                     " before using " + RecapCommandSyntax.DISCARD_DRAFT + ".";
         };
+    }
+
+    @NotNull
+    String suggestion(@NotNull Suggestion suggestion)
+    {
+        String action = switch (suggestion.action()) {
+            case EXPLAIN_IN_OWN_WORDS -> "Explain this in your own words with " +
+                    RecapCommandSyntax.SHOW_DRAFT + " <text>.";
+        };
+        return "Suggestion: " + action + " " + suggestion.reason() + " Hide for this run with " +
+                RecapCommandSyntax.SUGGESTIONS + " " + RecapCommandSyntax.OFF + ".";
+    }
+
+    @NotNull
+    String suggestionsSetting(boolean enabled)
+    {
+        String status = enabled ? RecapCommandSyntax.ON : RecapCommandSyntax.OFF;
+        String toggle = enabled ? RecapCommandSyntax.OFF : RecapCommandSyntax.ON;
+        return "Suggestions are " + status + " for this run. Use " + RecapCommandSyntax.SUGGESTIONS + " " + toggle +
+                " to change this.";
     }
 
     @NotNull
@@ -177,6 +198,8 @@ final class RecapCliMessages
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
             case BLANK_REFERENCE -> "A note reference must not be blank.";
+            case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
+                    RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
             case INVALID_RESTART -> restartPreview();
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
                     + RecapCommandSyntax.SESSIONS + ".";

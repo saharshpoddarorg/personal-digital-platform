@@ -61,7 +61,7 @@ identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
 argument and keeps the numbered choices. Commands taking arguments are `/draft`,
-`/switch`, `/objective` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
+`/switch`, `/objective`, `/suggestions` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
 EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
@@ -117,6 +117,21 @@ restores the displayed choices without a search. Selecting 2 opens the general
 Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
 before exiting to return to Memory. Each `/new` starts with no choices or visits.
 Session numbers last until `/done` or end of input, when all sessions end.
+
+### Try an optional explanation
+
+In `--explore`, enter `strategy` and then `2`. After the authored recap,
+the CLI suggests explaining it in your own words so you can compare the two.
+Enter `/draft My explanation` or keep exploring. No action starts automatically.
+
+- `/suggestions off` hides hints for this run, including after /new and /restart.
+- `/suggestions` reports the setting. `/suggestions on` enables future hints.
+- Each explicit selection can show the hint again if there is an authored
+  recap and no existing draft. Back, switching, refresh and quick lookup stay quiet.
+- A draft always targets the currently open note. Suggestions have no saved target.
+
+The [recap recommendation provider](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapRecommendationProvider.java)
+returns an action and reason. The CLI controls timing, wording and dismissal.
 
 ### Restart under the same objective
 

@@ -5,7 +5,9 @@
 - [x] Verified #22 and planning #16 merged. [Examples](../sessions/2026-12-17-source-isolation.md).
 - [x] 111 tests passed. Test independent access decisions with overlapping references.
 - [x] Fresh start preserved the objective and another session. Both runs passed 121 cases.
-- [ ] Review the two trials. Next explore an optional explained suggestion with dismissal.
+- [x] Reviewed source and session boundaries.
+- [x] Verified the optional suggestion and run-wide dismissal. All 126 tests passed twice.
+- [ ] Review repeat frequency and compare a skippable authored question with the draft exercise.
 
 
 ## 2026-12-17 · codex/recap-access-denial

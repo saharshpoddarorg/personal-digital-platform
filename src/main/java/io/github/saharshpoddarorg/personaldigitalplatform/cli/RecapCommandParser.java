@@ -52,6 +52,11 @@ final class RecapCommandParser
             throws InvalidInput
     {
         return switch (action) {
+            case SHOW_SUGGESTIONS_SETTING -> switch (argument) {
+                case RecapCommandSyntax.ON -> ExplorationAction.ENABLE_SUGGESTIONS;
+                case RecapCommandSyntax.OFF -> ExplorationAction.DISABLE_SUGGESTIONS;
+                default -> throw new InvalidInput(InputProblem.INVALID_SUGGESTIONS_SETTING);
+            };
             case SHOW_DRAFT -> new StartDraft(argument);
             case SHOW_OBJECTIVE -> new RecapCommand.SetObjective(argument);
             case PREVIEW_RESTART -> {
@@ -89,6 +94,7 @@ final class RecapCommandParser
         BLANK_REFERENCE,
         INVALID_SESSION,
         INVALID_RESTART,
+        INVALID_SUGGESTIONS_SETTING,
         UNEXPECTED_ARGUMENT,
         INVALID_NUMBER
     }
