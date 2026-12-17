@@ -7,6 +7,7 @@
 - [x] Add in-memory draft recovery without changing quick lookup.
 - [x] Verify isolation, changed sources and terminal line endings. 88 cases passed in both runs.
 - [x] Centralize terminal line composition. All 89 cases passed normally and with simulated CRLF.
+- [x] 2026-12-17 · Shared LineEndings passed all 89 tests on both configurations. [Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
 - [ ] Next review expired access and draft retention with the navigation examples before selecting storage.
 
 ## Merged refresh history

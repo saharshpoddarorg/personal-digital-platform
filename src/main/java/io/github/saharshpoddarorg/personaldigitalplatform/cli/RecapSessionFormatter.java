@@ -1,9 +1,11 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.StringJoiner;
 
 /** Formats the return path's current focus separately from chronological visits. */
 final class RecapSessionFormatter
@@ -15,7 +17,7 @@ final class RecapSessionFormatter
         var original = draft.original();
         String heading = "Draft for " + original.result().note().title() + " [" +
                 RecapCommandSyntax.formatReference(original.request().reference()) + "]";
-        return TerminalText.joinLines(heading, draft.text());
+        return String.join(LineEndings.SYSTEM, heading, draft.text());
     }
 
     @NotNull
@@ -24,7 +26,7 @@ final class RecapSessionFormatter
         if (visits.isEmpty()) {
             return "No visits yet.";
         }
-        var lines = TerminalText.newLineJoiner();
+        var lines = new StringJoiner(LineEndings.SYSTEM);
         lines.add("Visit history:");
         for (var visit : visits) {
             lines.add("  " + label(visit));
@@ -35,7 +37,7 @@ final class RecapSessionFormatter
     @NotNull
     String formatSessions(@NotNull RecapSessions sessions)
     {
-        var lines = TerminalText.newLineJoiner();
+        var lines = new StringJoiner(LineEndings.SYSTEM);
         lines.add("Sessions:");
         int number = 1;
         for (var focus : sessions.focuses()) {

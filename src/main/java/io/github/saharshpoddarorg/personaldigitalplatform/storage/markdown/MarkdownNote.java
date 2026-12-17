@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -62,6 +63,6 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         while (end > start && lines.get(end - 1).isBlank()) {
             end--;
         }
-        return start == end ? Optional.empty() : Optional.of(String.join("\n", lines.subList(start, end)));
+        return start == end ? Optional.empty() : Optional.of(String.join(LineEndings.LF, lines.subList(start, end)));
     }
 }

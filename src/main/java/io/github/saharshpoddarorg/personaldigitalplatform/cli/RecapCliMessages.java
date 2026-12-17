@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -59,7 +60,7 @@ final class RecapCliMessages
                 RecapCommandSyntax.ExplorationAction.DONE.token() + " exits.";
         String drafts = RecapCommandSyntax.ExplorationAction.SHOW_DRAFT.token() + " [text] shows or starts a draft, " +
                 RecapCommandSyntax.ExplorationAction.DISCARD_DRAFT.token() + " removes it. Drafts expire on exit.";
-        return TerminalText.joinLines(navigation, drafts);
+        return String.join(LineEndings.SYSTEM, navigation, drafts);
     }
 
     @NotNull

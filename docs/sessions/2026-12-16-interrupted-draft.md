@@ -42,3 +42,14 @@ TerminalText now owns the single production line separator lookup. The new
 CLI check supplies CRLF Markdown and checks the LF content and terminal
 boundaries independently. All 89 cases passed twice with no skips, first
 in the native build and then with simulated CRLF on the test JVM.
+
+## Naming correction · 2026-12-17
+
+The user pointed out that TerminalText describes one consumer and obscures
+the reusable concept. Supersede that name with text.LineEndings. Both the
+Markdown reader and CLI use LF for the authored block. The CLI chooses SYSTEM
+for surrounding display lines. Share the two separators across packages and
+use standard String.join and StringJoiner at the call sites. This removes
+the forwarding methods and avoids a dependency from storage to CLI.
+
+2026-12-17 · After the rename, all 89 cases passed in the clean Gradle build and again with simulated CRLF on the test JVM. No skips.

@@ -2,12 +2,14 @@
 
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
-## 2026-12-16 · Iteration 002 · Interrupted explanations
+## 2026-12-17 · Iteration 002 · Interrupted explanations
 
 Implementation #20 and planning #14 merged. See [current work](docs/work/current.md)
 and [review](docs/sessions/2026-12-16-interrupted-draft.md) on `codex/interrupted-draft`.
 The [draft walkthrough](README.md#keep-an-explanation-during-a-detour) preserves one explanation per session.
-TerminalText centralizes terminal separators. All 89 cases passed on native and simulated CRLF output.
+[Implementation #21](https://github.com/saharshpoddarorg/personal-digital-platform/pull/21) · [Planning #15](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/15)
+
+Shared `text.LineEndings` defines `SYSTEM` for host output and `LF` for the authored block. All 89 cases passed on native and simulated CRLF output.
 Next review expired access and draft retention before choosing storage.
 
 ### Merged refresh and IntelliJ review

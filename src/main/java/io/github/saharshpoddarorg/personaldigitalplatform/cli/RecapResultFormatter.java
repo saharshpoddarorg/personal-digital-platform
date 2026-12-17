@@ -3,9 +3,11 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.StringJoiner;
 
 /** Renders workflow results as terminal text without writing to a stream. */
 final class RecapResultFormatter
@@ -31,7 +33,7 @@ final class RecapResultFormatter
         if (matches.isEmpty()) {
             return "No matching sample notes. Try another topic.";
         }
-        var lines = TerminalText.newLineJoiner();
+        var lines = new StringJoiner(LineEndings.SYSTEM);
         for (int i = 0; i < matches.size(); i++) {
             lines.add(formatChoice(i + 1, matches.get(i)));
         }
@@ -55,13 +57,13 @@ final class RecapResultFormatter
     @NotNull
     private static String formatRecapWithSource(@NotNull RecapNote note)
     {
-        var lines = TerminalText.newLineJoiner();
+        var lines = new StringJoiner(LineEndings.SYSTEM);
         lines.add(note.title());
         lines.add("Source: " + note.source());
         var recap = note.authoredRecap();
         if (recap.isPresent()) {
             // The authored block uses LF even on terminals with CRLF line endings.
-            lines.add("Authored recap:\n" + recap.get());
+            lines.add("Authored recap:" + LineEndings.LF + recap.get());
         }
         else {
             lines.add("No authored recap available. See the source note above.");

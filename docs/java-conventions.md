@@ -129,8 +129,9 @@ on separate lines. Keep formatting-only changes in their own commit.
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.
-Use `TerminalText.joinLines` for fixed groups of CLI lines and
-`TerminalText.newLineJoiner` for a variable number. PrintStream handles the
+Choose the separator by output format. Use `String.join(LineEndings.SYSTEM, ...)`
+or `new StringJoiner(LineEndings.SYSTEM)` for native lines. Use `LineEndings.LF`
+when assembling authored Markdown blocks, regardless of the running OS. PrintStream handles the
 final newline. Leave locale-independent identifiers, paths and Markdown parsing
 with their owners. A general Environment class would mix unrelated policies.
 Use the JDK separator directly as the independent expectation in transcript tests. Preserve intentional
