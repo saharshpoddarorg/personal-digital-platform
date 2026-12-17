@@ -22,6 +22,24 @@ sealed interface RecapCommand
     {
     }
 
+    sealed interface Revision extends RecapCommand
+    {
+    }
+
+    record Answer(@NotNull String text) implements Revision
+    {
+    }
+
+    enum RevisionAction implements Revision
+    {
+        REVISE,
+        REVEAL,
+        NEXT,
+        SKIP,
+        RECAP,
+        RESUME
+    }
+
     enum ExplorationAction implements RecapCommand
     {
 

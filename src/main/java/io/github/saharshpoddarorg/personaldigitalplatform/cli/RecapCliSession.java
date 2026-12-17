@@ -12,7 +12,13 @@ final class RecapCliSession
     {
         boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
-            return original.request().equals(view.request()) && !original.result().equals(view.result());
+            if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
+                return false;
+            }
+            var before = original.result().note();
+            var after = current.result().note();
+            return !before.title().equals(after.title()) || !before.source().equals(after.source())
+                    || !before.authoredRecap().equals(after.authoredRecap());
         }
     }
 

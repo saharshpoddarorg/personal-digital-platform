@@ -97,6 +97,7 @@ final class RecapConversation
                 case Submit(var request) -> {
                     return Optional.of(request);
                 }
+                case RecapCommand.Revision action -> exploration.revise(action);
                 case RecapCommand.SetObjective(var label) -> exploration.setObjectiveLabel(label);
                 case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> exploration.showSuggestionsSetting();
                 case ExplorationAction.ENABLE_SUGGESTIONS -> exploration.setSuggestionsEnabled(true);

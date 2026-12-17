@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RevisionInteraction.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
@@ -21,6 +22,7 @@ final class RecapExploration
     private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
+    private final RevisionInteraction revision;
     private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
@@ -30,6 +32,7 @@ final class RecapExploration
         this.source = source;
         this.output = output;
         this.mode = mode;
+        this.revision = new RevisionInteraction(mode, output);
     }
 
     @NotNull
@@ -59,16 +62,21 @@ final class RecapExploration
         }
     }
 
-    private void visit(@NotNull RecapView view)
+    private void visit(@NotNull StudyFrame view)
     {
         sessions.active().navigation().visit(view);
         display(view);
     }
 
-    private void display(@NotNull RecapView view)
+    private void display(@NotNull StudyFrame frame)
     {
-        output.showView(view);
-        showDraftWarning(view);
+        switch (frame) {
+            case StudyFrame.Revision revision -> output.showRevision(revision);
+            case RecapView view -> {
+                output.showView(view);
+                showDraftWarning(view);
+            }
+        }
     }
 
     private void showDraftWarning(@NotNull RecapView view)
@@ -76,6 +84,11 @@ final class RecapExploration
         if (sessions.active().draft().filter(draft -> draft.hasChangedRecapForSameNote(view)).isPresent()) {
             output.showDraftWarning();
         }
+    }
+
+    void revise(@NotNull RecapCommand.Revision command)
+    {
+        revision.handle(command, sessions.active().navigation()).ifPresent(this::display);
     }
 
     void startDraft(@NotNull String text)
@@ -87,7 +100,9 @@ final class RecapExploration
     {
         var session = sessions.active();
         session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
-        session.navigation().current().ifPresent(this::showDraftWarning);
+        if (session.navigation().current().orElse(null) instanceof RecapView view) {
+            showDraftWarning(view);
+        }
     }
 
     void discardDraft()
@@ -150,10 +165,12 @@ final class RecapExploration
         output.showSessions(sessions);
     }
 
-    private void restoreSnapshot(@NotNull Optional<RecapView> snapshot)
+    private void restoreSnapshot(@NotNull Optional<StudyFrame> snapshot)
     {
         snapshot.ifPresent(view -> {
-            output.showSnapshotNotice();
+            if (view instanceof RecapView) {
+                output.showSnapshotNotice();
+            }
             display(view);
         });
     }
@@ -170,7 +187,10 @@ final class RecapExploration
             output.showRefreshUnavailable();
             return;
         }
-        var view = current.get();
+        if (!(current.get() instanceof RecapView view)) {
+            output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
+            return;
+        }
         try {
             applyRefresh(view, source.prepare(view.request(), mode));
         }

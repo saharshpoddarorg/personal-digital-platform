@@ -4,6 +4,13 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Guided revision
+
+[Try two nested exercises](../../README.md#guided-revision-and-nested-detours).
+[Evidence and limits](../sessions/2026-12-17-guided-revision.md) distinguish
+session-only restoration from durable progress. Review the lifetime of
+responses before deciding what to retain.
+
 ## Source isolation and a fresh start
 
 [Walkthrough](../../README.md#restart-under-the-same-objective) and

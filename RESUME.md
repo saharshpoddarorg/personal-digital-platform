@@ -2,6 +2,15 @@
 
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
+## 2026-12-17 · Guided revision
+
+On `codex/guided-revision` above implementation #23 and planning #17.
+[Try the exercise](README.md#guided-revision-and-nested-detours) and read
+[current work](docs/work/current.md) and [test evidence](docs/sessions/2026-12-17-guided-revision.md).
+Both suites passed 144 cases. Only NON_AI runs. /resume restores the closest
+check in this session. There is no disk checkpoint for learners. Review
+previous-answer retention and consent before implementing cold restart.
+
 ## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 
 [Implementation #23](https://github.com/saharshpoddarorg/personal-digital-platform/pull/23) · [Planning #17](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/17)
@@ -16,8 +25,7 @@ Independent runs can consult caller-supplied access decisions. The sample
 does not monitor permissions. /restart confirm keeps the session number
 and objective label and removes its other temporary state. [Optional suggestions](README.md#try-an-optional-explanation)
 are now available in exploration. /suggestions off lasts for the run. All
-126 cases passed twice. Only NON_AI runs. Review frequency before adding
-a skippable authored question. Persistent recovery remains open.
+126 cases passed twice. Only NON_AI runs. The guided trial above adds skippable questions. Persistent recovery remains open.
 
 ### Merged refresh and IntelliJ review
 

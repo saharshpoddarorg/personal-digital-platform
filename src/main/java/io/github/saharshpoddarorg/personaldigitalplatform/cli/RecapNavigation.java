@@ -18,37 +18,52 @@ final class RecapNavigation
         enum Kind
         {
             SEARCH,
-            NOTE
+            NOTE,
+            REVISION
         }
 
         @NotNull
-        private static Visit from(@NotNull RecapView view)
+        private static Visit from(@NotNull StudyFrame view)
         {
             return switch (view) {
+                case StudyFrame.Revision revision -> new Visit(Kind.REVISION, revision.origin().result().note().title());
                 case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic());
                 case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title());
             };
         }
     }
 
-    private final ArrayDeque<RecapView> path = new ArrayDeque<>();
+    private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
     private final List<Visit> visits = new ArrayList<>();
 
-    void visit(@NotNull RecapView view)
+    void visit(@NotNull StudyFrame view)
     {
         path.push(view);
         visits.add(Visit.from(view));
     }
 
     @NotNull
-    Optional<RecapView> back()
+    Optional<StudyFrame> back()
     {
         path.poll();
         return current();
     }
 
+    /** Unwind only after locating a revision. A failed resume must leave the path intact. */
     @NotNull
-    Optional<RecapView> current()
+    Optional<StudyFrame> resumeRevision()
+    {
+        if (path.stream().noneMatch(StudyFrame.Revision.class::isInstance)) {
+            return Optional.empty();
+        }
+        while (!(path.peek() instanceof StudyFrame.Revision)) {
+            path.pop();
+        }
+        return current();
+    }
+
+    @NotNull
+    Optional<StudyFrame> current()
     {
         return Optional.ofNullable(path.peek());
     }

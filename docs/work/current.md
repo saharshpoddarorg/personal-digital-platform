@@ -5,7 +5,8 @@
 [Guided revision](../sessions/2026-12-17-guided-revision.md) builds on #23 and planning #17.
 
 - [x] 131 cases passed including authored checks and mode boundaries.
-- [ ] Verify nested detours, source access and exact in-run return.
+- [x] Verified nested return, changed source, denial and modes. 144 cases passed twice.
+- [ ] Review answer lifetime, Back versus Resume and requirements for a cold restart.
 
 
 ## 2026-12-17 · codex/recap-source-isolation
@@ -15,7 +16,7 @@
 - [x] Fresh start preserved the objective and another session. Both runs passed 121 cases.
 - [x] Reviewed source and session boundaries.
 - [x] Verified the optional suggestion and run-wide dismissal. All 126 tests passed twice.
-- [ ] Review repeat frequency and compare a skippable authored question with the draft exercise.
+- [x] Added a skippable question trial above. Suggestion frequency remains open.
 
 
 ## 2026-12-17 · codex/recap-access-denial
