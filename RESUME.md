@@ -4,6 +4,8 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 
+[Implementation #23](https://github.com/saharshpoddarorg/personal-digital-platform/pull/23) · [Planning #17](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/17)
+
 Implementation #22 merged at e322d47 and planning #16 at adec2e0.
 [Known denial](docs/sessions/2026-12-17-access-denial.md) ends a single run.
 
