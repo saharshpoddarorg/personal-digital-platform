@@ -4,6 +4,10 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 
 ## 2026-12-17 · Guided revision
 
+[Implementation #24](https://github.com/saharshpoddarorg/personal-digital-platform/pull/24) · [Planning #18](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/18)
+
+Review the parent drafts first. Verify the base branch after their merge.
+
 On `codex/guided-revision` above implementation #23 and planning #17.
 [Try the exercise](README.md#guided-revision-and-nested-detours) and read
 [current work](docs/work/current.md) and [test evidence](docs/sessions/2026-12-17-guided-revision.md).
