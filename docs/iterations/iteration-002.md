@@ -1,8 +1,17 @@
 # Iteration 002 · Return from a detour
 
+See the [integrated review checkpoint](../work/current.md) for current status and verification.
+
 Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
+
+## Guided revision
+
+[Try two nested exercises](../../README.md#guided-revision-and-nested-detours).
+[Evidence and limits](../sessions/2026-12-17-guided-revision.md) distinguish
+[explicit local pauses](../../README.md#pause-and-restore-across-runs)
+from lasting learning evidence. Review stale-source handling and deletion next.
 
 ## Source isolation and a fresh start
 

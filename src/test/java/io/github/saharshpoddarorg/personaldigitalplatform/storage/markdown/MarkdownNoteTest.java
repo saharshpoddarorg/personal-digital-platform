@@ -38,6 +38,21 @@ class MarkdownNoteTest
     }
 
     @Test
+    void authoredChecksPairByNumberAndIgnoreIncompleteAndOutOfRangeSections()
+    {
+        var note = new MarkdownNote("example.md", List.of(
+                "## Recap", "Summary", "## Question 1", "Missing key",
+                "## Question 2", "Prompt", "## Answer 2", "One", "", "Two",
+                "## Question 3", " ", "## Answer 3", "Missing prompt",
+                "## Question 4", "Extra", "## Answer 4", "Extra key"));
+        assertEquals(Optional.of("Summary"), note.authoredRecap());
+        var questions = note.revisionQuestions();
+        assertEquals(1, questions.size());
+        assertEquals("Prompt", questions.getFirst().prompt());
+        assertEquals("One\n\nTwo", questions.getFirst().guidance());
+    }
+
+    @Test
     void recapCanEndAtEndOfFile()
     {
         var note = new MarkdownNote("example.md", List.of("## Recap", "Last line"));

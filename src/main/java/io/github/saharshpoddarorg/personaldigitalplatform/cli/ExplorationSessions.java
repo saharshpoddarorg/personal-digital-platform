@@ -8,27 +8,33 @@ import java.util.List;
 import java.util.Optional;
 
 /** One CLI invocation. Session numbers are stable until the process exits. */
-final class RecapSessionSwitcher
+final class ExplorationSessions
 {
 
-    private final List<RecapCliSession> sessions = new ArrayList<>();
+    private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
 
-    RecapSessionSwitcher()
+    ExplorationSessions()
     {
         startNewSession();
     }
 
+    @NotNull
+    List<ExplorationSession> allSessions()
+    {
+        return List.copyOf(sessions);
+    }
+
     void startNewSession()
     {
-        sessions.add(new RecapCliSession());
+        sessions.add(new ExplorationSession());
         activeNumber = sessions.size();
     }
 
     /** Replace the whole session so new forms of retained state also start empty by default. */
     void restartActiveSession()
     {
-        var fresh = new RecapCliSession();
+        var fresh = new ExplorationSession();
         active().objectiveLabel().ifPresent(fresh::setObjectiveLabel);
         sessions.set(activeNumber - 1, fresh);
     }
@@ -43,7 +49,7 @@ final class RecapSessionSwitcher
     }
 
     @NotNull
-    RecapCliSession active()
+    ExplorationSession active()
     {
         return sessions.get(activeNumber - 1);
     }
@@ -54,9 +60,9 @@ final class RecapSessionSwitcher
     }
 
     @NotNull
-    List<@NotNull Optional<Visit>> focuses()
+    List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
-        return sessions.stream().map(session -> session.navigation().focus()).toList();
+        return sessions.stream().map(session -> session.navigation().currentVisit()).toList();
     }
 
     int count()

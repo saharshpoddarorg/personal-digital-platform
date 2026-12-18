@@ -2,13 +2,13 @@ package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader.StudyNote;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -69,61 +69,69 @@ public final class RecapWorkflow
     {
     }
 
-    @FunctionalInterface
-    private interface RecapHandler
-    {
-        @NotNull
-        RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
-    }
+    private static final Set<ExecutionMode> AVAILABLE_MODES = Set.of(ExecutionMode.NON_AI);
 
-    private final Map<ExecutionMode, RecapHandler> handlersByMode;
     private final NoteSearch search;
-    private final RecapReader reader;
+    private final StudyReader reader;
 
     public RecapWorkflow(@NotNull NoteSearch search, @NotNull RecapReader reader)
     {
         this.search = Objects.requireNonNull(search, "search");
-        this.reader = Objects.requireNonNull(reader, "reader");
-        this.handlersByMode = Map.of(ExecutionMode.NON_AI, this::prepareWithoutAi);
+        Objects.requireNonNull(reader, "reader");
+        this.reader = reader instanceof StudyReader studyReader ? studyReader
+                : reference -> reader.read(reference).map(note -> new StudyNote(note, List.of()));
     }
 
     public boolean supports(@NotNull ExecutionMode mode)
     {
-        return handlersByMode.containsKey(mode);
+        return AVAILABLE_MODES.contains(mode);
     }
 
     @NotNull
     public Set<@NotNull ExecutionMode> availableModes()
     {
-        return handlersByMode.keySet();
+        return AVAILABLE_MODES;
     }
 
     /** The caller chooses the execution mode. Unavailable modes never fall back. */
     @NotNull
     public RecapResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
+        return prepareForStudy(request, mode).result();
+    }
+
+    /** Keep the original result hierarchy and record patterns stable for recap-only clients. */
+    public record StudyResult(@NotNull RecapResult result, @NotNull List<@NotNull RevisionQuestion> questions)
+    {
+        public StudyResult
+        {
+            Objects.requireNonNull(result, "result");
+            questions = List.copyOf(questions);
+            if (!(result instanceof NoteFound) && !questions.isEmpty()) {
+                throw new IllegalArgumentException("Questions require a note");
+            }
+        }
+
+        private StudyResult(RecapResult result)
+        {
+            this(result, List.of());
+        }
+    }
+
+    @NotNull
+    public StudyResult prepareForStudy(@NotNull RecapRequest request, @NotNull ExecutionMode mode)
+            throws NoteAccessFailure
+    {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(mode, "mode");
-        RecapHandler handler = handlersByMode.get(mode);
-        if (handler == null) {
-            return new UnsupportedMode(mode);
+        if (!supports(mode)) {
+            return new StudyResult(new UnsupportedMode(mode));
         }
-        return handler.handle(request);
-    }
-
-    @NotNull
-    private RecapResult prepareWithoutAi(@NotNull RecapRequest request) throws NoteAccessFailure
-    {
         return switch (request) {
-            case SearchNotes query -> new SearchResults(search.find(query.topic()));
-            case SelectNote selection -> readSelectedNote(selection.reference());
+            case SearchNotes query -> new StudyResult(new SearchResults(search.find(query.topic())));
+            case SelectNote selection -> reader.readForStudy(selection.reference())
+                    .map(study -> new StudyResult(new NoteFound(study.note()), study.questions()))
+                    .orElseGet(() -> new StudyResult(new NoteNotFound(selection.reference())));
         };
-    }
-
-    @NotNull
-    private RecapResult readSelectedNote(@NotNull NoteReference reference) throws NoteAccessFailure
-    {
-        var note = reader.read(reference);
-        return note.isPresent() ? new NoteFound(note.get()) : new NoteNotFound(reference);
     }
 }

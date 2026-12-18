@@ -11,7 +11,7 @@ final class RecapSessionFormatter
 {
 
     @NotNull
-    String formatDraft(@NotNull RecapCliSession.Draft draft)
+    String formatDraft(@NotNull ExplorationSession.Draft draft)
     {
         var original = draft.original();
         String heading = "Draft for " + original.result().note().title() + " [" +
@@ -34,14 +34,14 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatSessions(@NotNull RecapSessionSwitcher sessions)
+    String formatSessions(@NotNull ExplorationSessions sessions)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Sessions:");
         int number = 1;
-        for (var focus : sessions.focuses()) {
+        for (var visit : sessions.currentVisitsBySession()) {
             String marker = number == sessions.activeNumber() ? "* " : "  ";
-            String title = focus.map(RecapSessionFormatter::label).orElse("Topic prompt");
+            String title = visit.map(RecapSessionFormatter::label).orElse("Topic prompt");
             lines.add(marker + NumberedChoices.label(number, title));
             number++;
         }
@@ -53,6 +53,7 @@ final class RecapSessionFormatter
     {
         return switch (visit.kind()) {
             case SEARCH -> "Search: " + visit.subject();
+            case REVISION -> "Revision: " + visit.subject();
             case NOTE -> "Note: " + visit.subject();
         };
     }

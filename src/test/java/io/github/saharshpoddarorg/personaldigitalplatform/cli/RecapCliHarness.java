@@ -4,7 +4,9 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Optional;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Captures a single CLI invocation, including input failures and diagnostics. */
 final class RecapCliHarness
@@ -20,10 +22,15 @@ final class RecapCliHarness
 
     int run(RecapCliSource source, Scanner input, String... args)
     {
+        return run(source, Optional.empty(), input, args);
+    }
+
+    int run(RecapCliSource source, Optional<StudyCheckpoints> saves, Scanner input, String... args)
+    {
         output.reset();
         errors.reset();
         try (input; var out = new PrintStream(output); var err = new PrintStream(errors)) {
-            return new RecapCli(source, input, new RecapOutput(out, err)).run(args);
+            return new RecapCli(source, saves, input, new RecapOutput(out, err)).run(args);
         }
     }
 
@@ -35,5 +42,22 @@ final class RecapCliHarness
     String diagnostics()
     {
         return errors.toString();
+    }
+
+    static Scanner twoInputs(String before, Runnable between, String after)
+    {
+        var step = new AtomicInteger();
+        return new Scanner(buffer -> switch (step.getAndIncrement()) {
+            case 0 -> {
+                buffer.put(before);
+                yield before.length();
+            }
+            case 1 -> {
+                between.run();
+                buffer.put(after);
+                yield after.length();
+            }
+            default -> -1;
+        });
     }
 }

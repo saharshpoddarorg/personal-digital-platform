@@ -10,13 +10,15 @@ import java.nio.file.Path;
 public final class Application
 {
 
+    private static final Path SAMPLE_ROOT = Path.of("samples", "notes");
+
     private Application()
     {
     }
 
     public static void main(@NotNull String @NotNull [] args)
     {
-        int exitCode = RecapCli.run(createSampleWorkflow(), args);
+        int exitCode = RecapCli.runSamples(SAMPLE_ROOT, args);
         if (exitCode != 0) {
             System.exit(exitCode);
         }
@@ -26,7 +28,7 @@ public final class Application
     @NotNull
     public static RecapWorkflow createSampleWorkflow()
     {
-        var notes = new MarkdownNoteRepository(Path.of("samples", "notes"));
+        var notes = new MarkdownNoteRepository(SAMPLE_ROOT);
         return new RecapWorkflow(notes, notes);
     }
 }

@@ -6,23 +6,57 @@ import org.jetbrains.annotations.NotNull;
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
 {
-    record Submit(@NotNull RecapRequest request) implements RecapCommand
+    record Pause(@NotNull String name) implements RecapCommand
     {
     }
 
-    record SwitchSession(int number) implements RecapCommand
+    record Restore(@NotNull String name) implements RecapCommand
     {
     }
 
-    record StartDraft(@NotNull String text) implements RecapCommand
+    record Lookup(@NotNull RecapRequest request) implements RecapCommand
     {
     }
 
-    record SetObjective(@NotNull String label) implements RecapCommand
+    record Done() implements RecapCommand
     {
     }
 
-    enum ExplorationAction implements RecapCommand
+    sealed interface Exploration extends RecapCommand
+    {
+    }
+
+    record SwitchSession(int number) implements Exploration
+    {
+    }
+
+    record StartDraft(@NotNull String text) implements Exploration
+    {
+    }
+
+    record SetObjective(@NotNull String label) implements Exploration
+    {
+    }
+
+    sealed interface Revision extends Exploration
+    {
+    }
+
+    record Answer(@NotNull String text) implements Revision
+    {
+    }
+
+    enum RevisionAction implements Revision
+    {
+        REVISE,
+        REVEAL,
+        NEXT,
+        SKIP,
+        RECAP,
+        RESUME
+    }
+
+    enum ExplorationAction implements Exploration
     {
 
         SHOW_SUGGESTIONS_SETTING,
@@ -37,7 +71,6 @@ sealed interface RecapCommand
         BACK,
         HISTORY,
         NEW,
-        SESSIONS,
-        DONE
+        SESSIONS
     }
 }

@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Lookup;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submit;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
@@ -32,8 +32,33 @@ final class RecapCommandParser
     {
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+            if (RecapCommandSyntax.PAUSE.equals(parts[0])) {
+                return new RecapCommand.Pause(parts.length == 2 ? parts[1] : "");
+            }
+            if (RecapCommandSyntax.RESTORE.equals(parts[0])) {
+                return new RecapCommand.Restore(parts.length == 2 ? parts[1] : "");
+            }
+            if (RecapCommandSyntax.DONE.equals(parts[0])) {
+                if (parts.length != 1) {
+                    throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+                }
+                return new RecapCommand.Done();
+            }
             if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
                 return parseSwitchSession(parts);
+            }
+            if (RecapCommandSyntax.ANSWER.equals(parts[0])) {
+                if (parts.length == 1) {
+                    throw new InvalidInput(InputProblem.MISSING_ANSWER);
+                }
+                return new RecapCommand.Answer(parts[1]);
+            }
+            var revision = RecapCommandSyntax.REVISION_ACTIONS.get(parts[0]);
+            if (revision != null) {
+                if (parts.length != 1) {
+                    throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+                }
+                return revision;
             }
             var action = RecapCommandSyntax.ACTIONS.get(parts[0]);
             if (action != null) {
@@ -44,7 +69,7 @@ final class RecapCommandParser
             }
         }
         // Unknown slash topics and opaque references retain the original input.
-        return new Submit(parseRequest(line, matches));
+        return new Lookup(parseRequest(line, matches));
     }
 
     @NotNull
@@ -94,6 +119,7 @@ final class RecapCommandParser
         BLANK_REFERENCE,
         INVALID_SESSION,
         INVALID_RESTART,
+        MISSING_ANSWER,
         INVALID_SUGGESTIONS_SETTING,
         UNEXPECTED_ARGUMENT,
         INVALID_NUMBER

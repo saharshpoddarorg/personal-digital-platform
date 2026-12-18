@@ -3,7 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /** Read-only search and recap lookup within one directory of Markdown notes. */
-public final class MarkdownNoteRepository implements NoteSearch, RecapReader
+public final class MarkdownNoteRepository implements NoteSearch, StudyReader
 {
 
     private static final String MARKDOWN_SUFFIX = ".md";
@@ -56,7 +56,7 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
 
     @Override
     @NotNull
-    public Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure
+    public Optional<StudyNote> readForStudy(@NotNull NoteReference reference) throws NoteAccessFailure
     {
         var resolved = resolveReference(reference);
         if (resolved.isEmpty()) {
@@ -64,7 +64,8 @@ public final class MarkdownNoteRepository implements NoteSearch, RecapReader
         }
         Path file = resolved.get();
         MarkdownNote note = readMarkdownNote(file);
-        return Optional.of(new RecapNote(note.title(), file.toString(), note.authoredRecap()));
+        var recap = new RecapNote(note.title(), file.toString(), note.authoredRecap());
+        return Optional.of(new StudyNote(recap, note.revisionQuestions()));
     }
 
     @NotNull

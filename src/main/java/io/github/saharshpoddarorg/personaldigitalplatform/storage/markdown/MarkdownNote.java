@@ -1,8 +1,10 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,6 +12,7 @@ import java.util.Optional;
 record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
 {
 
+    private static final int LAST_QUESTION_HEADING = 3;
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
     private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
@@ -32,7 +35,27 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     @NotNull
     Optional<String> authoredRecap()
     {
-        int heading = lines.indexOf(RECAP_HEADING);
+        return section(RECAP_HEADING);
+    }
+
+    @NotNull
+    List<@NotNull RevisionQuestion> revisionQuestions()
+    {
+        var questions = new ArrayList<RevisionQuestion>();
+        for (int number = 1; number <= LAST_QUESTION_HEADING; number++) {
+            var prompt = section(SECTION_PREFIX + "Question " + number);
+            var guidance = section(SECTION_PREFIX + "Answer " + number);
+            if (prompt.isPresent() && guidance.isPresent()) {
+                questions.add(new RevisionQuestion(prompt.get(), guidance.get()));
+            }
+        }
+        return List.copyOf(questions);
+    }
+
+    @NotNull
+    private Optional<String> section(@NotNull String name)
+    {
+        int heading = lines.indexOf(name);
         if (heading < 0) {
             return Optional.empty();
         }

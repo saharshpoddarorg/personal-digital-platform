@@ -5,14 +5,17 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /** State of one in-memory CLI exploration. A draft survives removal of its source view. */
-final class RecapCliSession
+final class ExplorationSession
 {
 
     record Draft(@NotNull RecapView.Note original, @NotNull String text)
     {
         boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
-            return original.request().equals(view.request()) && !original.result().equals(view.result());
+            if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
+                return false;
+            }
+            return !original.result().equals(current.result());
         }
     }
 
@@ -61,6 +64,11 @@ final class RecapCliSession
             return DraftStart.STARTED;
         }
         return DraftStart.NOTE_REQUIRED;
+    }
+
+    void restoreDraft(@NotNull Draft saved)
+    {
+        draft = Optional.of(saved);
     }
 
     void discardDraft()

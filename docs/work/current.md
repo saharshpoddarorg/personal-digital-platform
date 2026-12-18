@@ -1,5 +1,32 @@
 # Development checkpoint
 
+## 2026-12-18 · Integrated review
+
+[PR #25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25) is open from `codex/recap-refactoring-review` against main.
+Includes #24 via its parent branch. Main remains at 6fc3e30.
+[Integration record](../sessions/2026-12-17-integration.md) covers the two review passes,
+conflict resolution, compatibility and tests. All 175 passed in each of the
+clean build and simulated CRLF run.
+
+Next review the PR and try the sample walkthrough. Merge requires separate approval.
+Personal walkthrough of stale recovery and manual deletion, retention policy,
+suggestion frequency and IDE review remain open.
+Resume interrupted authorized work before starting new work.
+
+## Earlier checkpoints (historical)
+
+## 2026-12-17 · codex/guided-revision
+
+[Guided revision](../sessions/2026-12-17-guided-revision.md) builds on #23 and planning #17.
+
+- [x] 131 cases passed including authored checks and mode boundaries.
+- [x] Verified nested return, changed source, denial and modes. 144 cases passed twice.
+- [x] Reviewed answer lifetime and navigation. Keep only live question responses.
+- [x] Verified explicit pause and cold restore across sessions and changed sources.
+- [x] 155 cases passed twice and the packaged two-process example passed.
+- [ ] Review stale source behavior, retention and explicit removal of old saves.
+
+
 ## 2026-12-17 · codex/recap-source-isolation
 
 - [x] Verified #22 and planning #16 merged. [Examples](../sessions/2026-12-17-source-isolation.md).
@@ -7,7 +34,7 @@
 - [x] Fresh start preserved the objective and another session. Both runs passed 121 cases.
 - [x] Reviewed source and session boundaries.
 - [x] Verified the optional suggestion and run-wide dismissal. All 126 tests passed twice.
-- [ ] Review repeat frequency and compare a skippable authored question with the draft exercise.
+- [x] Added a skippable question trial above. Suggestion frequency remains open.
 
 
 ## 2026-12-17 · codex/recap-access-denial

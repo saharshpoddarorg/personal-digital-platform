@@ -1,6 +1,33 @@
 # Resume Personal Digital Platform
 
-In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+## 2026-12-18 · Integrated review
+
+[PR #25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25) is open from `codex/recap-refactoring-review` against main.
+Includes #24 via its parent branch. Main remains at 6fc3e30.
+[Integration record](docs/sessions/2026-12-17-integration.md) covers the two review passes,
+conflict resolution, compatibility and tests. All 175 passed in each of the
+clean build and simulated CRLF run.
+
+Next review the PR and try the sample walkthrough. Merge requires separate approval.
+Personal walkthrough of stale recovery and manual deletion, retention policy,
+suggestion frequency and IDE review remain open.
+Resume interrupted authorized work before starting new work.
+
+## Earlier checkpoints (historical)
+
+## 2026-12-17 · Guided revision
+
+[Implementation #24](https://github.com/saharshpoddarorg/personal-digital-platform/pull/24) · [Planning #18](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/18)
+
+Implementation #24 and planning #18 merged into codex/recap-source-isolation, outside main. No open PRs at verification. Next review recovery and deletion before choosing a publication base.
+
+Historical guided baseline above implementation #23 and planning #17.
+[Try the exercise](README.md#guided-revision-and-nested-detours) and read
+[current work](docs/work/current.md) and [test evidence](docs/sessions/2026-12-17-guided-revision.md).
+[Pause and restore](README.md#pause-and-restore-across-runs) passed a two-process
+walkthrough and 155 cases twice. Only NON_AI runs. /resume returns to a live
+check. /restore NAME opens an explicit local sample save in a fresh run.
+Review stale-source refusal and deletion before broader use.
 
 ## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 
@@ -16,8 +43,7 @@ Independent runs can consult caller-supplied access decisions. The sample
 does not monitor permissions. /restart confirm keeps the session number
 and objective label and removes its other temporary state. [Optional suggestions](README.md#try-an-optional-explanation)
 are now available in exploration. /suggestions off lasts for the run. All
-126 cases passed twice. Only NON_AI runs. Review frequency before adding
-a skippable authored question. Persistent recovery remains open.
+126 cases passed twice. Only NON_AI runs. The guided trial above adds skippable questions. Persistent recovery remains open.
 
 ### Merged refresh and IntelliJ review
 

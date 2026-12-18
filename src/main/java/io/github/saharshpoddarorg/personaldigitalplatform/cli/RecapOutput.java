@@ -15,6 +15,7 @@ import java.util.Set;
 final class RecapOutput
 {
 
+    private final RevisionFormatter revisionFormatter = new RevisionFormatter();
     private final RecapCliMessages messages = new RecapCliMessages();
     private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
     private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
@@ -27,9 +28,24 @@ final class RecapOutput
         this.err = err;
     }
 
+    void showCheckpointStatus(@NotNull CheckpointStatus status)
+    {
+        out.println(messages.checkpointStatus(status));
+    }
+
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showRevision(@NotNull StudyFrame.Revision revision)
+    {
+        out.println(revisionFormatter.format(revision));
+    }
+
+    void showRevisionNotice(@NotNull RevisionNotice notice)
+    {
+        out.println(revisionFormatter.notice(notice));
     }
 
     void showSuggestion(@NotNull Suggestion suggestion)
@@ -57,12 +73,12 @@ final class RecapOutput
         out.println(messages.restarted(number));
     }
 
-    void showDraftStart(@NotNull RecapCliSession.DraftStart result)
+    void showDraftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
-        out.println(messages.draftStart(result));
+        out.println(messages.draftStart(result, canSave));
     }
 
-    void showDraft(@NotNull RecapCliSession.Draft draft)
+    void showDraft(@NotNull ExplorationSession.Draft draft)
     {
         out.println(sessionFormatter.formatDraft(draft));
     }
@@ -87,12 +103,12 @@ final class RecapOutput
         out.println(sessionFormatter.formatHistory(visits));
     }
 
-    void showActiveSession(@NotNull RecapSessionSwitcher sessions)
+    void showActiveSession(@NotNull ExplorationSessions sessions)
     {
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showSessions(@NotNull RecapSessionSwitcher sessions)
+    void showSessions(@NotNull ExplorationSessions sessions)
     {
         out.println(sessionFormatter.formatSessions(sessions));
     }
