@@ -1,17 +1,10 @@
 # Resume Personal Digital Platform
 
-## 2026-12-18 · Integrated review
+## 2026-12-18 · Checkpoint management
 
-[PR #25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25) is open from `codex/recap-refactoring-review` against main.
-Includes #24 via its parent branch. Main remains at 6fc3e30.
-[Integration record](docs/sessions/2026-12-17-integration.md) covers the two review passes,
-conflict resolution, compatibility and tests. All 175 passed in each of the
-clean build and simulated CRLF run.
-
-Next review the PR and try the sample walkthrough. Merge requires separate approval.
-Personal walkthrough of stale recovery and manual deletion, retention policy,
-suggestion frequency and IDE review remain open.
-Resume interrupted authorized work before starting new work.
+Merged #23–25 through f3f752a. [Current trial](docs/sessions/2026-12-18-checkpoint-management.md) on codex/checkpoint-management.
+Next verify listing, retention, deletion and changed-source recovery.
+Personal walkthrough and IDE review remain open.
 
 ## Earlier checkpoints (historical)
 

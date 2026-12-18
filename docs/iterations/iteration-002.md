@@ -1,6 +1,6 @@
 # Iteration 002 · Return from a detour
 
-See the [integrated review checkpoint](../work/current.md) for current status and verification.
+See the [active checkpoint](../work/current.md) for current status and verification.
 
 Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review

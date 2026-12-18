@@ -1,5 +1,18 @@
 # Working instructions
 
+## Before every increment, including ongoing chats
+
+Reconcile both repositories before coding, even when the prompt only says
+proceed. Fetch both default branches, inspect local clones, stashes, active
+branches, merged and open PRs and compare code and tests with both handoffs.
+For stacked PRs check the base and actual contents on main. A merged child
+can still be absent there. Preserve concurrent edits. Record unresolved
+access gaps and recover missing records on a review branch.
+Update affected architecture discussions, decisions and alternatives,
+iteration map, open questions, current work and RESUME links before moving
+on. Distinguish proposals, experiments, merged behavior and unfinished work.
+Capture verification and the next action after each meaningful step.
+
 ## Resume without prior chat
 
 Treat “Resume”, “retry”, “continue” or a project link alone as a request to
