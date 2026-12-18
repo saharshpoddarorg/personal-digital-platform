@@ -66,3 +66,9 @@ Choose 1 to check the original numbering. Finish and start a fresh process.
 - Review the two detours before adding a new experience. Discuss whether back
   should return to the last screen or jump to a chosen activity, and what should
   be retained when sources change.
+
+## Checkpoint management
+
+[Try listing and selective recovery](../../README.md#manage-checkpoints-and-changed-notes).
+[Evidence](../sessions/2026-12-18-checkpoint-management.md) covers the merged
+baseline, exact return and fresh lookup. Retention is a reminder only.

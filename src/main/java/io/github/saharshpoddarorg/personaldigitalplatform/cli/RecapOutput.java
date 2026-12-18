@@ -28,6 +28,23 @@ final class RecapOutput
         this.err = err;
     }
 
+    void showSaves(@NotNull List<StudyCheckpoints.Entry> entries)
+    {
+        out.println(entries.isEmpty() ? "No matching saves." : "Saved checkpoints (kept until deleted):");
+        for (var entry : entries) {
+            out.println(entry.name() + " | " + entry.ageDays() + " days old"
+                    + (entry.reviewDue() ? " | review retention" : ""));
+        }
+    }
+
+    void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
+    {
+        for (var status : statuses) {
+            out.println("Session " + status.number() + (status.active() ? " (active)" : "")
+                    + (status.verified() ? " | verified" : " | changed or missing"));
+        }
+    }
+
     void showCheckpointStatus(@NotNull CheckpointStatus status)
     {
         out.println(messages.checkpointStatus(status));

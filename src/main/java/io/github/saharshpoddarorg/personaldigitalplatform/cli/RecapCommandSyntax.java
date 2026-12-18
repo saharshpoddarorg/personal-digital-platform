@@ -33,6 +33,11 @@ final class RecapCommandSyntax
     static final String HISTORY = "/history";
     static final String NEW = "/new";
     static final String SESSIONS = "/sessions";
+    static final String SAVES = "/saves";
+    static final String INSPECT = "/inspect";
+    static final String DELETE = "/delete";
+    static final String RECOVER = "/recover";
+    static final String REOPEN = "/reopen";
     static final String PAUSE = "/pause";
     static final String RESTORE = "/restore";
     static final String DONE = "/done";

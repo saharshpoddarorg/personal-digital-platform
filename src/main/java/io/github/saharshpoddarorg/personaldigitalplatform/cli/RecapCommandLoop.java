@@ -69,11 +69,15 @@ final class RecapCommandLoop
                     }
                     continue;
                 }
-                case RecapCommand.Restore restore -> {
+                case RecapCommand.Management management -> {
+                    exploration.manage(management);
+                    continue;
+                }
+                case RecapCommand.Recovery restore -> {
                     if (!restoreAllowed) {
                         output.showCheckpointStatus(CheckpointStatus.RESTORE_TOO_LATE);
                     }
-                    else if (exploration.restore(restore.name())) {
+                    else if (exploration.restore(restore)) {
                         restoreAllowed = false;
                     }
                     continue;

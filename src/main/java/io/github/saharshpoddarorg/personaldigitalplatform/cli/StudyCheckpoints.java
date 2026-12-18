@@ -8,7 +8,11 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /** Verify complete sessions before publishing a save or replacing the live run. */
 final class StudyCheckpoints
@@ -46,7 +50,100 @@ final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
+        return verified(decode(files.read(name)), source);
+    }
+
+    record Entry(@NotNull String name, long ageDays)
+    {
+        boolean reviewDue()
+        {
+            return ageDays >= 30;
+        }
+    }
+
+    @NotNull
+    List<Entry> list(@NotNull RecapCliSource source, @NotNull Instant now) throws IOException, NoteAccessFailure
+    {
+        source.requireAccess();
+        var entries = new ArrayList<Entry>();
+        for (String name : files.candidates()) {
+            try {
+                decode(files.read(name));
+                long days = Duration.between(files.modified(name), now).toDays();
+                entries.add(new Entry(name, Math.max(0, days)));
+            }
+            catch (IOException unavailable) {
+                // Ignore unrelated roots, unreadable files and invalid data without disclosing names.
+            }
+        }
+        source.requireAccess();
+        return entries;
+    }
+
+    void delete(@NotNull String name, @NotNull RecapCliSource source) throws IOException, NoteAccessFailure
+    {
+        source.requireAccess();
         var contents = files.read(name);
+        decode(contents);
+        files.delete(name, contents, source::requireAccess);
+    }
+
+    record SessionStatus(int number, boolean active, boolean verified)
+    {
+    }
+
+    @NotNull
+    List<SessionStatus> inspect(String name, RecapCliSource source) throws IOException, NoteAccessFailure
+    {
+        source.requireAccess();
+        var study = decode(files.read(name));
+        var statuses = new ArrayList<SessionStatus>();
+        for (int number = 1; number <= study.sessions().size(); number++) {
+            try {
+                verified(single(study, number), source);
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), true));
+            }
+            catch (IOException changed) {
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), false));
+            }
+        }
+        source.requireAccess();
+        return statuses;
+    }
+
+    @NotNull
+    ExplorationSessions recover(RecapCommand.Recover command, RecapCliSource source)
+            throws IOException, NoteAccessFailure
+    {
+        source.requireAccess();
+        var selected = single(decode(files.read(command.name())), command.number());
+        if (!command.fresh()) {
+            return verified(selected, source);
+        }
+        // Use just the read request. No old response, choice, objective or history is transplanted.
+        var frames = selected.sessions().getFirst().frames();
+        if (frames.isEmpty()) {
+            throw new IOException("No focus to reopen");
+        }
+        var verifier = new CheckpointSource(source);
+        var sessions = new ExplorationSessions();
+        sessions.active().navigation().visit(verifier.currentView(frames.getFirst().view().request()));
+        verifier.recheckRetained();
+        return sessions;
+    }
+
+    @NotNull
+    private SavedStudy single(SavedStudy study, int number) throws IOException
+    {
+        if (!NumberedChoices.contains(number, study.sessions().size())) {
+            throw new IOException("Invalid session");
+        }
+        return new SavedStudy(1, List.of(study.sessions().get(number - 1)));
+    }
+
+    @NotNull
+    private SavedStudy decode(byte[] contents) throws IOException
+    {
         if (contents.length < CHECKSUM_BYTES) {
             throw new IOException("Incomplete checkpoint");
         }
@@ -55,9 +152,14 @@ final class StudyCheckpoints
         if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(bytes))) {
             throw new IOException("Invalid save");
         }
-        var codec = codec();
+        return codec().decode(bytes);
+    }
+
+    @NotNull
+    private ExplorationSessions verified(SavedStudy study, RecapCliSource source) throws IOException, NoteAccessFailure
+    {
         var verifier = new CheckpointSource(source);
-        var restored = verifier.restore(codec.decode(bytes));
+        var restored = verifier.restore(study);
         verifier.recheckRetained();
         return restored;
     }

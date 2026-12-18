@@ -89,14 +89,20 @@ final class CheckpointSource
     }
 
     @NotNull
+    RecapView currentView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
+    {
+        var view = resolve(request);
+        retained.add(request);
+        return view;
+    }
+
+    @NotNull
     private RecapView verifiedView(SavedStudy.View saved) throws IOException, NoteAccessFailure
     {
-        var request = saved.request();
-        var view = resolve(request);
+        var view = currentView(saved.request());
         if (!saved.matches(CheckpointDigests.version(view))) {
             throw new IOException("Changed source");
         }
-        retained.add(request);
         return view;
     }
 

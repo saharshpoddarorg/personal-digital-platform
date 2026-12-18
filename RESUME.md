@@ -3,7 +3,11 @@
 ## 2026-12-18 · Checkpoint management
 
 Merged #23–25 through f3f752a. [Current trial](docs/sessions/2026-12-18-checkpoint-management.md) on codex/checkpoint-management.
-Next verify listing, retention, deletion and changed-source recovery.
+183 tests passed twice with a four-process sample trial. Start with /saves
+and /inspect NAME. Use /restore for exact return, /recover NAME N for one
+verified session or /reopen NAME N for fresh material. Only NON_AI runs.
+Next review the 30-day reminder and returning to a changed nested activity.
+Consider explicit session lifecycle transitions before adding another engine.
 Personal walkthrough and IDE review remain open.
 
 ## Earlier checkpoints (historical)

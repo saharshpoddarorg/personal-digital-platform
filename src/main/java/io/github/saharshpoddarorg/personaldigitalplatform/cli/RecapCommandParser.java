@@ -32,6 +32,12 @@ final class RecapCommandParser
     {
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+            switch (parts[0]) {
+                case RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
+                     RecapCommandSyntax.RECOVER, RecapCommandSyntax.REOPEN -> {
+                    return checkpointCommand(COMMAND_SEPARATOR.split(line.strip()));
+                }
+            }
             if (RecapCommandSyntax.PAUSE.equals(parts[0])) {
                 return new RecapCommand.Pause(parts.length == 2 ? parts[1] : "");
             }
@@ -70,6 +76,27 @@ final class RecapCommandParser
         }
         // Unknown slash topics and opaque references retain the original input.
         return new Lookup(parseRequest(line, matches));
+    }
+
+    @NotNull
+    private static RecapCommand checkpointCommand(String[] parts) throws InvalidInput
+    {
+        if (parts.length == 1 && parts[0].equals(RecapCommandSyntax.SAVES)) {
+            return new RecapCommand.ListSaves();
+        }
+        if (parts.length == 2 && parts[0].equals(RecapCommandSyntax.INSPECT)) {
+            return new RecapCommand.Inspect(parts[1]);
+        }
+        if (parts[0].equals(RecapCommandSyntax.DELETE)
+                && (parts.length == 2 || (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
+            return new RecapCommand.Delete(parts[1], parts.length == 3);
+        }
+        boolean fresh = parts[0].equals(RecapCommandSyntax.REOPEN);
+        if (parts.length == 3 && (fresh || parts[0].equals(RecapCommandSyntax.RECOVER))
+                && SESSION_NUMBER.matcher(parts[2]).matches()) {
+            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), fresh);
+        }
+        throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
     }
 
     @NotNull
@@ -118,6 +145,7 @@ final class RecapCommandParser
         BLANK_TOPIC,
         BLANK_REFERENCE,
         INVALID_SESSION,
+        INVALID_CHECKPOINT,
         INVALID_RESTART,
         MISSING_ANSWER,
         INVALID_SUGGESTIONS_SETTING,

@@ -97,14 +97,46 @@ final class ExplorationCommands
         return false;
     }
 
-    boolean restore(@NotNull String name) throws NoteAccessFailure
+    void manage(@NotNull RecapCommand.Management command) throws NoteAccessFailure
+    {
+        if (saves.isEmpty()) {
+            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            return;
+        }
+        var checkpoints = saves.get();
+        try {
+            switch (command) {
+                case RecapCommand.ListSaves _ -> output.showSaves(checkpoints.list(source, java.time.Instant.now()));
+                case RecapCommand.Inspect(var name) -> output.showInspection(checkpoints.inspect(name, source));
+                case RecapCommand.Delete(var name, var confirmed) -> {
+                    if (!confirmed) {
+                        output.showCheckpointStatus(CheckpointStatus.DELETE_PREVIEW);
+                        return;
+                    }
+                    checkpoints.delete(name, source);
+                    output.showCheckpointStatus(CheckpointStatus.DELETED);
+                }
+            }
+        }
+        catch (NoteAccessFailure failure) {
+            reportRecoverableFailure(failure);
+        }
+        catch (IOException | java.io.UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
+            output.showCheckpointStatus(CheckpointStatus.MANAGEMENT_FAILED);
+        }
+    }
+
+    boolean restore(@NotNull RecapCommand.Recovery command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
             output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
             return false;
         }
         try {
-            sessions = saves.get().restore(name, source);
+            sessions = switch (command) {
+                case RecapCommand.Restore(var name) -> saves.get().restore(name, source);
+                case RecapCommand.Recover recovery -> saves.get().recover(recovery, source);
+            };
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
@@ -114,8 +146,17 @@ final class ExplorationCommands
             output.showCheckpointStatus(CheckpointStatus.RESTORE_FAILED);
             return false;
         }
+        if (command instanceof RecapCommand.Recover recovery) {
+            output.showCheckpointStatus(recovery.fresh() ? CheckpointStatus.REOPENED : CheckpointStatus.RECOVERED);
+        }
         output.showActiveSession(sessions);
-        showReturningFrame(sessions.active().navigation().current());
+        var current = sessions.active().navigation().current();
+        if (command instanceof RecapCommand.Recover recovery && recovery.fresh()) {
+            current.ifPresent(this::display);
+        }
+        else {
+            showReturningFrame(current);
+        }
         return true;
     }
 

@@ -51,17 +51,33 @@ final class RecapCliMessages
     }
 
     @NotNull
+    private String checkpointCommands()
+    {
+        return RecapCommandSyntax.SAVES + " lists saves. " + RecapCommandSyntax.INSPECT + " NAME checks sessions. "
+                + RecapCommandSyntax.RECOVER + " NAME N restores one verified session. "
+                + RecapCommandSyntax.REOPEN + " NAME N starts fresh at the current source without saved answers or drafts. "
+                + RecapCommandSyntax.DELETE + " NAME explains removal.";
+    }
+
+    @NotNull
     String checkpointStatus(@NotNull CheckpointStatus status)
     {
         return switch (status) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
                     + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
-                    + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen.";
+                    + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen. " + checkpointCommands();
+            case DELETE_PREVIEW -> "Remove one saved file permanently with " + RecapCommandSyntax.DELETE
+                    + " NAME " + RecapCommandSyntax.CONFIRM + ". Live sessions and backups remain.";
+            case DELETED -> "Deleted the named checkpoint. Live sessions are unchanged.";
+            case MANAGEMENT_FAILED -> "Checkpoint operation failed. Check name, scope and permissions.";
+            case REOPENED -> "Opened current material as a fresh lookup. No saved work was imported.";
+            case RECOVERED -> "Recovered the selected session as session 1. Original save unchanged.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
             case PAUSED -> "Paused. Saved all sessions.";
             case PAUSED_WITH_CLEANUP_WARNING -> "Paused. Saved all sessions. A temporary copy may remain in ~/.pdp-study.";
             case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-48 letters, digits, _ or -).";
-            case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources.";
+            case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources. Try "
+                    + RecapCommandSyntax.INSPECT + " NAME.";
             case RESTORE_UNAVAILABLE -> "Restore unavailable for this source or mode.";
         };
     }
@@ -221,6 +237,7 @@ final class RecapCliMessages
             case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
                     RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
             case MISSING_ANSWER -> "Use " + RecapCommandSyntax.ANSWER + " <text> or " + RecapCommandSyntax.REVEAL + ".";
+            case INVALID_CHECKPOINT -> checkpointCommands();
             case INVALID_RESTART -> restartPreview();
             case INVALID_SESSION -> "Use " + RecapCommandSyntax.SWITCH + " N with a number from "
                     + RecapCommandSyntax.SESSIONS + ".";
