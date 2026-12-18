@@ -8,7 +8,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.Reca
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -69,14 +68,8 @@ public final class RecapWorkflow
     {
     }
 
-    @FunctionalInterface
-    private interface RecapHandler
-    {
-        @NotNull
-        RecapResult handle(@NotNull RecapRequest request) throws NoteAccessFailure;
-    }
+    private static final Set<ExecutionMode> AVAILABLE_MODES = Set.of(ExecutionMode.NON_AI);
 
-    private final Map<ExecutionMode, RecapHandler> handlersByMode;
     private final NoteSearch search;
     private final RecapReader reader;
 
@@ -84,18 +77,17 @@ public final class RecapWorkflow
     {
         this.search = Objects.requireNonNull(search, "search");
         this.reader = Objects.requireNonNull(reader, "reader");
-        this.handlersByMode = Map.of(ExecutionMode.NON_AI, this::prepareWithoutAi);
     }
 
     public boolean supports(@NotNull ExecutionMode mode)
     {
-        return handlersByMode.containsKey(mode);
+        return AVAILABLE_MODES.contains(mode);
     }
 
     @NotNull
     public Set<@NotNull ExecutionMode> availableModes()
     {
-        return handlersByMode.keySet();
+        return AVAILABLE_MODES;
     }
 
     /** The caller chooses the execution mode. Unavailable modes never fall back. */
@@ -104,16 +96,9 @@ public final class RecapWorkflow
     {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(mode, "mode");
-        RecapHandler handler = handlersByMode.get(mode);
-        if (handler == null) {
+        if (!supports(mode)) {
             return new UnsupportedMode(mode);
         }
-        return handler.handle(request);
-    }
-
-    @NotNull
-    private RecapResult prepareWithoutAi(@NotNull RecapRequest request) throws NoteAccessFailure
-    {
         return switch (request) {
             case SearchNotes query -> new SearchResults(search.find(query.topic()));
             case SelectNote selection -> readSelectedNote(selection.reference());
