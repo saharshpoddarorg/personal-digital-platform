@@ -19,7 +19,7 @@ public final class StudyFileStore
     @FunctionalInterface
     public interface PublicationCheck
     {
-        void verify() throws NoteAccessFailure;
+        void verify() throws IOException, NoteAccessFailure;
     }
 
     private final Path directory;

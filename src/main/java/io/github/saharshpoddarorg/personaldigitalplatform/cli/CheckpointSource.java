@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.DataOutputStream;
@@ -11,10 +12,33 @@ import java.io.OutputStream;
 import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 
 /** Recheck retained views and history against the current source before exposing any session. */
-record CheckpointSource(@NotNull RecapCliSource source)
+final class CheckpointSource
 {
+
+    private final RecapCliSource source;
+    private final Map<RecapRequest, RecapView> observed = new LinkedHashMap<>();
+    private final Set<RecapRequest> retained = new LinkedHashSet<>();
+
+    CheckpointSource(@NotNull RecapCliSource source)
+    {
+        this.source = source;
+    }
+
+    void recheckRetained() throws IOException, NoteAccessFailure
+    {
+        for (var request : retained) {
+            if (!observed.get(request).equals(read(request))) {
+                throw new IOException("Source changed during verification");
+            }
+        }
+        source.requireAccess();
+    }
 
     @NotNull
     RecapView verifiedView(RecapRequest request, byte[] expectedVersion) throws IOException, NoteAccessFailure
@@ -23,6 +47,7 @@ record CheckpointSource(@NotNull RecapCliSource source)
         if (!MessageDigest.isEqual(expectedVersion, version(view))) {
             throw new IOException("Changed source");
         }
+        retained.add(request);
         return view;
     }
 
@@ -44,10 +69,25 @@ record CheckpointSource(@NotNull RecapCliSource source)
     }
 
     @NotNull
-    private RecapView resolve(RecapRequest request) throws NoteAccessFailure
+    private RecapView resolve(RecapRequest request) throws IOException, NoteAccessFailure
+    {
+        var view = observed.get(request);
+        if (view == null) {
+            view = read(request);
+            observed.put(request, view);
+        }
+        return view;
+    }
+
+    @NotNull
+    private RecapView read(RecapRequest request) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        return RecapView.of(request, source.prepare(request, ExecutionMode.NON_AI));
+        var result = source.prepare(request, ExecutionMode.NON_AI);
+        if (result instanceof NoteNotFound) {
+            throw new IOException("Missing saved note");
+        }
+        return RecapView.of(request, result);
     }
 
     @NotNull

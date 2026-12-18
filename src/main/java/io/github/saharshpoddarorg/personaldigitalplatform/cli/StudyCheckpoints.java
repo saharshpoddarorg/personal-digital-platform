@@ -36,7 +36,7 @@ final class StudyCheckpoints
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + bytes.length);
         contents.put(CheckpointSource.digest().digest(bytes)).put(bytes);
-        files.save(name, contents.array(), source::requireAccess);
+        files.save(name, contents.array(), codec.source()::recheckRetained);
     }
 
     @NotNull
@@ -53,8 +53,9 @@ final class StudyCheckpoints
         if (!MessageDigest.isEqual(checksum, CheckpointSource.digest().digest(bytes))) {
             throw new IOException("Invalid save");
         }
-        var restored = codec(source).decode(bytes);
-        source.requireAccess();
+        var codec = codec(source);
+        var restored = codec.decode(bytes);
+        codec.source().recheckRetained();
         return restored;
     }
 

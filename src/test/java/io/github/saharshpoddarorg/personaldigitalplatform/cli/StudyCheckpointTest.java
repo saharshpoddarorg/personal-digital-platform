@@ -154,6 +154,50 @@ class StudyCheckpointTest
     }
 
     @Test
+    void pauseRefusesAChangedRecapEvenWhenTheHistoryTitleStillMatches()
+    {
+        var reads = new AtomicInteger();
+        source = changingSource(reads, 2);
+
+        String text = explore("ref:a.md\n/objective Keep me\n/pause changed\n/objective\n");
+        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.lastIndexOf("Keep me") > text.indexOf("Pause failed"));
+        assertFalse(Files.exists(saves.resolve("changed.study")));
+    }
+
+    @Test
+    void restoreRechecksRetainedContentBeforeDisplayingAnything()
+    {
+        source = changingSource(new AtomicInteger(), Integer.MAX_VALUE);
+        explore("ref:a.md\n/objective Private\n/pause initial\n");
+        source = changingSource(new AtomicInteger(), 1);
+        String text = explore("/restore initial\n/objective\n");
+        assertTrue(text.contains("Restore failed"));
+        assertFalse(text.contains("Private"));
+        assertFalse(text.contains("Original"));
+    }
+
+    @Test
+    void repeatedRequestsShareVerificationOnlyWithinOneOperation()
+    {
+        var reads = new AtomicInteger();
+        source = changingSource(reads, Integer.MAX_VALUE);
+        assertTrue(explore("ref:a.md\n".repeat(10) + "/draft text\n/pause repeated\n").contains("Paused."));
+        assertEquals(12, reads.get());
+        assertTrue(explore("/restore repeated\n/draft\n").contains("text"));
+        assertEquals(14, reads.get());
+    }
+
+    private RecapCliSource changingSource(AtomicInteger reads, int originalReads)
+    {
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+            String text = reads.incrementAndGet() <= originalReads ? "Original" : "Updated";
+            return Optional.of(new RecapNote("Alpha", "a.md", Optional.of(text)));
+        });
+        return new RecapCliSource(workflow, () -> true, source.saves());
+    }
+
+    @Test
     void invalidPauseNameDoesNotRereadTheSource()
     {
         var reads = new AtomicInteger();
