@@ -43,7 +43,7 @@ final class RecapOutput
         out.println(revisionFormatter.format(revision));
     }
 
-    void showRevisionNotice(@NotNull RevisionCommands.RevisionNotice notice)
+    void showRevisionNotice(@NotNull RevisionNotice notice)
     {
         out.println(revisionFormatter.notice(notice));
     }
@@ -73,9 +73,9 @@ final class RecapOutput
         out.println(messages.restarted(number));
     }
 
-    void showDraftStart(@NotNull ExplorationSession.DraftStart result)
+    void showDraftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
-        out.println(messages.draftStart(result));
+        out.println(messages.draftStart(result, canSave));
     }
 
     void showDraft(@NotNull ExplorationSession.Draft draft)

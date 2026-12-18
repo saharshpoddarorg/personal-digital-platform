@@ -18,7 +18,7 @@ public final class Application
 
     public static void main(@NotNull String @NotNull [] args)
     {
-        int exitCode = RecapCli.runSamples(createSampleWorkflow(), SAMPLE_ROOT, args);
+        int exitCode = RecapCli.runSamples(SAMPLE_ROOT, args);
         if (exitCode != 0) {
             System.exit(exitCode);
         }

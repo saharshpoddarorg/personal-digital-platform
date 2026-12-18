@@ -1,7 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RevisionCommands.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
@@ -26,12 +25,15 @@ final class ExplorationCommands
     private boolean suggestionsEnabled = true;
     private final RevisionCommands revision;
     private final RecapCliSource source;
+    private final Optional<StudyCheckpoints> saves;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    ExplorationCommands(@NotNull RecapCliSource source, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    ExplorationCommands(@NotNull RecapCliSource source, @NotNull Optional<StudyCheckpoints> saves,
+                        @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
         this.source = source;
+        this.saves = mode == ExecutionMode.NON_AI ? saves : Optional.empty();
         this.output = output;
         this.mode = mode;
         this.revision = new RevisionCommands(mode, output);
@@ -66,43 +68,54 @@ final class ExplorationCommands
         }
     }
 
-    boolean applyCheckpoint(@NotNull RecapCommand.Checkpoint command) throws NoteAccessFailure
+    boolean canSave()
     {
-        if (mode != ExecutionMode.NON_AI || source.saves().isEmpty()) {
-            output.showCheckpointStatus(command instanceof RecapCommand.Pause
-                    ? CheckpointStatus.PAUSE_FAILED : CheckpointStatus.RESTORE_UNAVAILABLE);
+        return saves.isPresent();
+    }
+
+    boolean pause(@NotNull String name) throws NoteAccessFailure
+    {
+        if (saves.isEmpty()) {
+            output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
             return false;
         }
-        var saves = source.saves().get();
         try {
-            switch (command) {
-                case RecapCommand.Pause(var name) -> {
-                    var result = saves.pause(name, source, sessions);
-                    output.showCheckpointStatus(switch (result) {
-                        case PUBLISHED -> CheckpointStatus.PAUSED;
-                        case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointStatus.PAUSED_WITH_CLEANUP_WARNING;
-                    });
-                }
-                case RecapCommand.Restore(var name) -> sessions = saves.restore(name, source);
-            }
+            var result = saves.get().pause(name, source, sessions);
+            output.showCheckpointStatus(switch (result) {
+                case PUBLISHED -> CheckpointStatus.PAUSED;
+                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointStatus.PAUSED_WITH_CLEANUP_WARNING;
+            });
+            return true;
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
-            if (command instanceof RecapCommand.Pause) {
-                output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
-            }
+        }
+        catch (IOException | UnsupportedOperationException | SecurityException failure) {
+            // File paths and saved data stay out of terminal diagnostics.
+        }
+        output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+        return false;
+    }
+
+    boolean restore(@NotNull String name) throws NoteAccessFailure
+    {
+        if (saves.isEmpty()) {
+            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            return false;
+        }
+        try {
+            sessions = saves.get().restore(name, source);
+        }
+        catch (NoteAccessFailure failure) {
+            reportRecoverableFailure(failure);
             return false;
         }
         catch (IOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointStatus(command instanceof RecapCommand.Pause
-                    ? CheckpointStatus.PAUSE_FAILED : CheckpointStatus.RESTORE_FAILED);
+            output.showCheckpointStatus(CheckpointStatus.RESTORE_FAILED);
             return false;
         }
-
-        if (command instanceof RecapCommand.Restore) {
-            output.showActiveSession(sessions);
-            displaySnapshot(sessions.active().navigation().current());
-        }
+        output.showActiveSession(sessions);
+        showReturningFrame(sessions.active().navigation().current());
         return true;
     }
 
@@ -167,7 +180,7 @@ final class ExplorationCommands
 
     private void startDraft(@NotNull String text)
     {
-        output.showDraftStart(sessions.active().startDraft(text));
+        output.showDraftStart(sessions.active().startDraft(text), canSave());
     }
 
     private void showDraft()
@@ -221,12 +234,12 @@ final class ExplorationCommands
             return;
         }
         output.showActiveSession(sessions);
-        displaySnapshot(sessions.active().navigation().current());
+        showReturningFrame(sessions.active().navigation().current());
     }
 
     private void back()
     {
-        displaySnapshot(sessions.active().navigation().back());
+        showReturningFrame(sessions.active().navigation().back());
     }
 
     private void showHistory()
@@ -239,13 +252,13 @@ final class ExplorationCommands
         output.showSessions(sessions);
     }
 
-    private void displaySnapshot(@NotNull Optional<StudyFrame> snapshot)
+    private void showReturningFrame(@NotNull Optional<StudyFrame> returningFrame)
     {
-        snapshot.ifPresent(view -> {
-            if (view instanceof RecapView) {
+        returningFrame.ifPresent(frame -> {
+            if (frame instanceof RecapView) {
                 output.showSnapshotNotice();
             }
-            display(view);
+            display(frame);
         });
     }
 

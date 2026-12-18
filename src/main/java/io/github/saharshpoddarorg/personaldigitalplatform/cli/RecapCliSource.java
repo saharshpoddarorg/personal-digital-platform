@@ -7,17 +7,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapResult;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 /** One invocation's workflow and its independent permission to use cached source content. */
-record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed,
-                      @NotNull Optional<StudyCheckpoints> saves)
+record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
 {
-    RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
-    {
-        this(workflow, accessAllowed, Optional.empty());
-    }
 
     void requireAccess() throws NoteAccessFailure
     {

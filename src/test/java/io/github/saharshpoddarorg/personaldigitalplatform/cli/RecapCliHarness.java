@@ -4,6 +4,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -21,10 +22,15 @@ final class RecapCliHarness
 
     int run(RecapCliSource source, Scanner input, String... args)
     {
+        return run(source, Optional.empty(), input, args);
+    }
+
+    int run(RecapCliSource source, Optional<StudyCheckpoints> saves, Scanner input, String... args)
+    {
         output.reset();
         errors.reset();
         try (input; var out = new PrintStream(output); var err = new PrintStream(errors)) {
-            return new RecapCli(source, input, new RecapOutput(out, err)).run(args);
+            return new RecapCli(source, saves, input, new RecapOutput(out, err)).run(args);
         }
     }
 

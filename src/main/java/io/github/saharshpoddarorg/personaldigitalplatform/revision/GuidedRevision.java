@@ -36,6 +36,14 @@ public final class GuidedRevision
         this.questions = List.copyOf(questions);
     }
 
+    /** Choose an exercise without truncating the note used for source verification. */
+    @NotNull
+    public static List<@NotNull RevisionQuestion> selectQuestions(
+        @NotNull List<@NotNull RevisionQuestion> authored)
+    {
+        return authored.stream().limit(MAX_QUESTIONS).toList();
+    }
+
     public static boolean supports(@NotNull ExecutionMode mode)
     {
         return switch (mode) {

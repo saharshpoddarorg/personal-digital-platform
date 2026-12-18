@@ -1,7 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,6 +12,7 @@ import java.util.Optional;
 record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
 {
 
+    private static final int LAST_QUESTION_HEADING = 3;
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
     private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
@@ -42,7 +42,7 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     List<@NotNull RevisionQuestion> revisionQuestions()
     {
         var questions = new ArrayList<RevisionQuestion>();
-        for (int number = 1; number <= GuidedRevision.MAX_QUESTIONS; number++) {
+        for (int number = 1; number <= LAST_QUESTION_HEADING; number++) {
             var prompt = section(SECTION_PREFIX + "Question " + number);
             var guidance = section(SECTION_PREFIX + "Answer " + number);
             if (prompt.isPresent() && guidance.isPresent()) {

@@ -6,15 +6,11 @@ import org.jetbrains.annotations.NotNull;
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
 {
-    sealed interface Checkpoint extends RecapCommand
+    record Pause(@NotNull String name) implements RecapCommand
     {
     }
 
-    record Pause(@NotNull String name) implements Checkpoint
-    {
-    }
-
-    record Restore(@NotNull String name) implements Checkpoint
+    record Restore(@NotNull String name) implements RecapCommand
     {
     }
 

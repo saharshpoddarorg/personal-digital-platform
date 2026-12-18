@@ -31,7 +31,7 @@ sealed interface RecapView extends StudyFrame
         @NotNull
         List<@NotNull RevisionQuestion> exerciseQuestions()
         {
-            return result.note().revisionQuestions().stream().limit(GuidedRevision.MAX_QUESTIONS).toList();
+            return GuidedRevision.selectQuestions(result.note().revisionQuestions());
         }
     }
 

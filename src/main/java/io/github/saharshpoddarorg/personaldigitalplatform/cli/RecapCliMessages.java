@@ -87,10 +87,12 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String draftStart(@NotNull ExplorationSession.DraftStart result)
+    String draftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
         return switch (result) {
-            case STARTED -> "Draft kept in this session only.";
+            case STARTED -> canSave
+                    ? "Draft kept in this session. " + RecapCommandSyntax.PAUSE + " also saves it to disk."
+                    : "Draft kept in this session only.";
             case NOTE_REQUIRED -> "Open a note before starting a draft.";
             case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.SHOW_DRAFT +
                     " before using " + RecapCommandSyntax.DISCARD_DRAFT + ".";

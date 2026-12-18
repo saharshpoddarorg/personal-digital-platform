@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /** Runs one invocation. Quick lookup retains only the latest list of choices. */
 final class RecapCommandLoop
@@ -30,6 +31,7 @@ final class RecapCommandLoop
 
     RecapCommandLoop(
         @NotNull RecapCliSource source,
+        @NotNull Optional<StudyCheckpoints> saves,
         @NotNull RecapInput input,
         @NotNull RecapOutput output,
         @NotNull RecapOptions options)
@@ -38,7 +40,7 @@ final class RecapCommandLoop
         this.input = input;
         this.output = output;
         this.options = options;
-        this.exploration = new ExplorationCommands(source, output, options.mode());
+        this.exploration = new ExplorationCommands(source, saves, output, options.mode());
     }
 
     @NotNull
@@ -47,7 +49,7 @@ final class RecapCommandLoop
         List<@NotNull NoteMatch> quickChoices = List.of();
         if (options.explore()) {
             output.showExplorationHelp();
-            if (source.saves().isPresent()) {
+            if (exploration.canSave()) {
                 output.showCheckpointStatus(CheckpointStatus.HELP);
             }
         }
@@ -62,7 +64,7 @@ final class RecapCommandLoop
             RecapRequest request;
             switch (command) {
                 case RecapCommand.Pause pause -> {
-                    if (exploration.applyCheckpoint(pause)) {
+                    if (exploration.pause(pause.name())) {
                         return Outcome.COMPLETE;
                     }
                     continue;
@@ -71,7 +73,7 @@ final class RecapCommandLoop
                     if (!restoreAllowed) {
                         output.showCheckpointStatus(CheckpointStatus.RESTORE_TOO_LATE);
                     }
-                    else if (exploration.applyCheckpoint(restore)) {
+                    else if (exploration.restore(restore.name())) {
                         restoreAllowed = false;
                     }
                     continue;

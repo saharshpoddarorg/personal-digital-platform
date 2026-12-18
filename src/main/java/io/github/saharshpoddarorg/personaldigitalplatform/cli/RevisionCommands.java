@@ -21,19 +21,6 @@ final class RevisionCommands
         this.output = output;
     }
 
-    enum RevisionNotice
-    {
-        NOTE_REQUIRED,
-        NO_QUESTIONS,
-        NO_REVISION,
-        NOT_IN_REVISION,
-        PINNED_QUESTION,
-        MODE_UNAVAILABLE,
-        ALREADY_REVEALED,
-        ANSWER_OR_SKIP_FIRST,
-        FINISHED
-    }
-
     @NotNull
     Optional<StudyFrame> handle(@NotNull RecapCommand.Revision command, @NotNull RecapNavigation navigation)
     {
