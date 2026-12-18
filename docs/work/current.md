@@ -1,5 +1,14 @@
 # Development checkpoint
 
+## 2026-12-17 · Post-refactoring review
+
+[Findings, examples and proposed fixes](../sessions/2026-12-17-post-refactoring-review.md). The 164-test build passed. A changing reader exposed inconsistent pause verification, and a relative save directory failed. Start with the changing-reader regression. Review the record-pattern compatibility change before publication. Review only, no fixes applied.
+
+Follow [guided refactoring](../sessions/2026-12-17-guided-refactoring.md) for the current step and tests.
+
+- [x] Local guided refactoring passed build and simulated CRLF with 164 tests each. Version 1 save bytes and bidirectional restore matched.
+- [ ] Review the stale-source and deletion walkthrough before selecting a publication base.
+
 ## 2026-12-17 · codex/guided-revision
 
 [Guided revision](../sessions/2026-12-17-guided-revision.md) builds on #23 and planning #17.

@@ -51,6 +51,21 @@ final class RecapCliMessages
     }
 
     @NotNull
+    String checkpointStatus(@NotNull CheckpointStatus status)
+    {
+        return switch (status) {
+            case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
+                    + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
+                    + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen.";
+            case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
+            case PAUSED -> "Paused. Saved all sessions.";
+            case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-48 letters, digits, _ or -).";
+            case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources.";
+            case RESTORE_UNAVAILABLE -> "Restore unavailable for this source or mode.";
+        };
+    }
+
+    @NotNull
     String explorationHelp()
     {
         String navigation = "Exploration (in memory by default): " + RecapCommandSyntax.BACK +
@@ -71,7 +86,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String draftStart(@NotNull RecapCliSession.DraftStart result)
+    String draftStart(@NotNull ExplorationSession.DraftStart result)
     {
         return switch (result) {
             case STARTED -> "Draft kept in this session only.";

@@ -120,6 +120,12 @@ Session numbers last until `/done` or end of input, when all sessions end.
 
 ### Guided revision and nested detours
 
+Java callers upgrading from #24 should import
+`io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion`
+and recompile. The question is authored note data. GuidedRevision owns the
+exercise position and uses the first three questions supplied by the CLI.
+The complete note still participates in source checks.
+
 Run `./gradlew --console=plain run --args='--explore --mode=NON_AI'`.
 Try this sequence one line at a time.
 
@@ -148,8 +154,8 @@ and comparison. The last `/next` returns to the Strategy note.
 
 | Command | Behavior in exploration |
 |---|---|
-| `/revise` | Start up to three authored checks on the open note, one at a time. |
-| `/answer <text>` | Submit one line and compare with the authored answer. Free text is never graded. |
+| `/revise` | Use the first three available questions in order, one at a time. |
+| `/answer <text>` | Lookup one line and compare with the authored answer. Free text is never graded. |
 | `/reveal` | Show guidance without submitting text. |
 | `/next` or `/skip` | Advance after comparison or skip directly. This drops the current response. |
 | `/recap` | Inspect the original note while keeping the exercise on the return path. |
@@ -325,17 +331,17 @@ test dependencies from Maven Central. Gradle also runs the suite during
 
 [RecapOptionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptionsTest.java)
 checks startup defaults, argument order and invalid flags.
-[RecapSelectionTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSelectionTest.java)
+[RecapCommandParserTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParserTest.java)
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
-[RecapConversationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversationTest.java)
+[RecapCommandLoopTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
 uses temporary Markdown files to check selection, changing topics, missing material,
 unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
 [RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
-and [RecapSessionSwitcherTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcherTest.java)
+and [ExplorationSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessionsTest.java)
 check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
@@ -502,6 +508,7 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 |---|---|
 | `text` | [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
+| `storage.study` | [StudyFileStore](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
 | `cli` | Interpret terminal input, retain the displayed choices and present results |
 | `revision` | [GuidedRevision](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/revision/GuidedRevision.java) owns question position, response and comparison state |
@@ -513,19 +520,23 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
-| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind one workflow to its CLI access check |
-| [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
-| [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check and optional local saves |
+| [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
+| [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Verify the full save can be reopened before publishing it or replacing a live session set |
+| [StudyCheckpointCodec](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java) | Read and write version 1 sessions, frames and visits within the size limit |
+| [CheckpointSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java) | Compare saved results and history against the live source |
+| [CheckpointStatus](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointStatus.java) | Name terminal outcomes rendered by RecapCliMessages |
 | [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
-| [RevisionInteraction](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionInteraction.java) | Route revision actions to the active exercise and navigation |
+| [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Route revision actions to the active exercise and navigation |
 | [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionFormatter.java) | Render the visible question or comparison |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [RecapCliSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSession.java) | Keep one exploration’s navigation and optional explanation draft together |
-| [RecapSessionSwitcher](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcher.java) | Number independent explorations and select the active one |
+| [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
+| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, list and restart numbered explorations |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
-| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent typed submissions and exploration actions |
+| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
 | [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Share one-based ranges and ASCII labels across notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
@@ -539,7 +550,7 @@ handles file access and lookup. Java callers that previously constructed
 and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by this rename.
 
 Gradle launches `Application`. It supplies one Markdown adapter as both
-`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapConversation` to `RecapWorkflow.prepare`.
+`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapCommandLoop` to `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or
 more matches. `SelectNote` passes an opaque reference to the adapter and yields

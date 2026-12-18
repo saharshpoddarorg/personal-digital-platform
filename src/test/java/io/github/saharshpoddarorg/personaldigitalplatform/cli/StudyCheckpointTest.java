@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,12 +14,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -41,13 +45,41 @@ class StudyCheckpointTest
         Files.writeString(notes.resolve("b.md"), "# Beta\n## Question 1\nNested prompt\n## Answer 1\nNested key");
         var repository = new MarkdownNoteRepository(notes);
         source = new RecapCliSource(new RecapWorkflow(repository, repository), () -> true,
-                Optional.of(new LocalStudyFiles(saves, notes)));
+                Optional.of(new StudyCheckpoints(saves, notes)));
     }
 
     private String explore(String input)
     {
         assertEquals(0, cli.run(source, new Scanner(input), "--explore"));
         return cli.transcript();
+    }
+
+    @Test
+    void customReaderKeepsAllQuestionsButRestoresOnlyTheFirstThreeForRevision()
+    {
+        source = fourQuestionSource("Fourth");
+        String saved = explore("ref:a.md\n/revise\n/skip\n/skip\n/pause three\n");
+        assertTrue(saved.contains("Question 1 of 3: First"));
+        assertTrue(saved.contains("Question 2 of 3: Second"));
+        assertTrue(saved.contains("Paused."));
+
+        String restored = explore("/restore three\n/skip\n");
+        assertTrue(restored.contains("Question 3 of 3: Third"));
+        assertTrue(restored.contains("Revision ended."));
+        assertFalse(restored.contains("Fourth"));
+
+        source = fourQuestionSource("Edited fourth");
+        assertTrue(explore("/restore three\n").contains("Restore failed"));
+    }
+
+    private RecapCliSource fourQuestionSource(String fourth)
+    {
+        var questions = List.of("First", "Second", "Third", fourth).stream()
+                .map(prompt -> new RevisionQuestion(prompt, "Guidance"))
+                .toList();
+        var note = new RecapNote("Alpha", "a.md", Optional.empty(), questions);
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> Optional.of(note));
+        return new RecapCliSource(workflow, () -> true, source.saves());
     }
 
     @Test
@@ -83,6 +115,60 @@ class StudyCheckpointTest
     }
 
     @Test
+    void failedRestoreAllowsRetryUntilTheFirstSuccess()
+    {
+        explore("/objective Original\n/pause one\n");
+        String text = explore("/restore absent\n/restore one\n/restore one\n/objective\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Objective: Original"));
+        assertEquals(1, text.lines().filter(line -> line.contains("Restore only")).count());
+    }
+
+    @Test
+    void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
+    {
+        var codec = new StudyCheckpointCodec(new CheckpointSource(source), "sample");
+        var sessions = new ExplorationSessions();
+        for (int i = 0; i < 15; i++) {
+            sessions.active().setObjectiveLabel("a".repeat(65535));
+            sessions.startNewSession();
+        }
+        int limit = 1024 * 1024;
+        int remaining = limit - codec.encode(sessions).length;
+        sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
+        assertEquals(limit - 1, codec.encode(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining));
+        assertEquals(limit, codec.encode(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
+        assertThrows(IOException.class, () -> codec.encode(sessions));
+    }
+
+    @Test
+    void oversizedPauseRetainsLiveObjectiveAndPublishesNothing()
+    {
+        String largeSession = "/objective " + "a".repeat(65535) + "\n/new\n";
+        String text = explore(largeSession.repeat(16) + "/objective Live\n/pause huge\n/objective\n");
+        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.indexOf("Pause failed") < text.lastIndexOf("Objective: Live"));
+        assertFalse(Files.exists(saves.resolve("huge.study")));
+    }
+
+    @Test
+    void invalidPauseNameDoesNotRereadTheSource()
+    {
+        var reads = new AtomicInteger();
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+            reads.incrementAndGet();
+            return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
+        });
+        source = new RecapCliSource(workflow, () -> true, source.saves());
+
+        assertTrue(explore("ref:a.md\n/pause ../invalid\n").contains("Pause failed"));
+        assertEquals(1, reads.get());
+        assertFalse(Files.exists(saves));
+    }
+
+    @Test
     void noImplicitSaveOrReplacementOfLiveWork()
     {
         explore("alpha\n/done\n");
@@ -111,7 +197,7 @@ class StudyCheckpointTest
     {
         explore("alpha\n1\n/pause one\n");
         Path other = Files.createDirectory(directory.resolve("other"));
-        source = new RecapCliSource(source.workflow(), () -> true, Optional.of(new LocalStudyFiles(saves, other)));
+        source = new RecapCliSource(source.workflow(), () -> true, Optional.of(new StudyCheckpoints(saves, other)));
         assertTrue(explore("/restore one\n").contains("Restore failed"));
     }
 
@@ -155,7 +241,7 @@ class StudyCheckpointTest
         assertTrue(explore("/restore alias\n").contains("Restore failed"));
         var data = Files.readAllBytes(file);
         data[32 + 2] ^= 1;
-        var checksum = StudyCheckpoint.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
+        var checksum = CheckpointSource.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
         System.arraycopy(checksum, 0, data, 0, 32);
         Files.write(file, data);
         assertTrue(explore("/restore one\n").contains("Restore failed"));

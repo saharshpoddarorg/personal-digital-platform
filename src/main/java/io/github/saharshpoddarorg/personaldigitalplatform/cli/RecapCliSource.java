@@ -12,13 +12,12 @@ import java.util.function.BooleanSupplier;
 
 /** One invocation's workflow and its independent permission to use cached source content. */
 record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed,
-                      @NotNull Optional<LocalStudyFiles> saves)
+                      @NotNull Optional<StudyCheckpoints> saves)
 {
     RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
     {
         this(workflow, accessAllowed, Optional.empty());
     }
-
 
     void requireAccess() throws NoteAccessFailure
     {

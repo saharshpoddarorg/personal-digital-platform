@@ -6,7 +6,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /** A displayable snapshot retains the precise request needed to refresh it. */
 sealed interface RecapView extends StudyFrame
@@ -24,6 +28,11 @@ sealed interface RecapView extends StudyFrame
 
     record Note(@NotNull SelectNote request, @NotNull NoteFound result) implements RecapView
     {
+        @NotNull
+        List<@NotNull RevisionQuestion> exerciseQuestions()
+        {
+            return result.note().revisionQuestions().stream().limit(GuidedRevision.MAX_QUESTIONS).toList();
+        }
     }
 
     @NotNull

@@ -1,7 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 

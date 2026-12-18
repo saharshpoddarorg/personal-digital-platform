@@ -19,6 +19,19 @@ class RecapSourceIsolationTest
 {
 
     @ParameterizedTest
+    @ValueSource(strings = {"", "/done\n"})
+    void exitingDoesNotRequireSourceAccess(String input)
+    {
+        var source = new RecapCliSource(workflow("Unused", () -> {}), () -> {
+            throw new AssertionError("Exit must not check source access");
+        });
+        var cli = new RecapCliHarness();
+
+        assertEquals(0, cli.run(source, new Scanner(input), "--explore"));
+        assertEquals("", cli.diagnostics());
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"/draft", "/history", "/sessions", "/back", "/switch 1", "/refresh", "ref:one.md",
             "/objective", "/restart confirm"})
     void revocationDuringInputStopsOnlyTheAffectedRun(String action)

@@ -28,16 +28,9 @@ final class RecapOutput
         this.err = err;
     }
 
-    void showCheckpointHelp()
+    void showCheckpointStatus(@NotNull CheckpointStatus status)
     {
-        out.println(RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
-                + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
-                + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen.");
-    }
-
-    void showCheckpointStatus(String message)
-    {
-        out.println(message);
+        out.println(messages.checkpointStatus(status));
     }
 
     void showExplorationHelp()
@@ -50,7 +43,7 @@ final class RecapOutput
         out.println(revisionFormatter.format(revision));
     }
 
-    void showRevisionNotice(@NotNull RevisionInteraction.RevisionNotice notice)
+    void showRevisionNotice(@NotNull RevisionCommands.RevisionNotice notice)
     {
         out.println(revisionFormatter.notice(notice));
     }
@@ -80,12 +73,12 @@ final class RecapOutput
         out.println(messages.restarted(number));
     }
 
-    void showDraftStart(@NotNull RecapCliSession.DraftStart result)
+    void showDraftStart(@NotNull ExplorationSession.DraftStart result)
     {
         out.println(messages.draftStart(result));
     }
 
-    void showDraft(@NotNull RecapCliSession.Draft draft)
+    void showDraft(@NotNull ExplorationSession.Draft draft)
     {
         out.println(sessionFormatter.formatDraft(draft));
     }
@@ -110,12 +103,12 @@ final class RecapOutput
         out.println(sessionFormatter.formatHistory(visits));
     }
 
-    void showActiveSession(@NotNull RecapSessionSwitcher sessions)
+    void showActiveSession(@NotNull ExplorationSessions sessions)
     {
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showSessions(@NotNull RecapSessionSwitcher sessions)
+    void showSessions(@NotNull ExplorationSessions sessions)
     {
         out.println(sessionFormatter.formatSessions(sessions));
     }

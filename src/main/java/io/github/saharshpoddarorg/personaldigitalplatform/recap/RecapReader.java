@@ -2,7 +2,6 @@ package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.RevisionQuestion;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

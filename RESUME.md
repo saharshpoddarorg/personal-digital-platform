@@ -1,14 +1,20 @@
 # Resume Personal Digital Platform
 
+## 2026-12-17 · Post-refactoring review
+
+[Findings, examples and proposed fixes](docs/sessions/2026-12-17-post-refactoring-review.md). The 164-test build passed. A changing reader exposed inconsistent pause verification, and a relative save directory failed. Start with the changing-reader regression. Review the record-pattern compatibility change before publication. Review only, no fixes applied.
+
+Local codex/guided-refactoring from 25f8962, uncommitted with untracked additions. Build and simulated CRLF passed 164 cases each. [Steps, decisions and next action](docs/sessions/2026-12-17-guided-refactoring.md). No publication.
+
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
 ## 2026-12-17 · Guided revision
 
 [Implementation #24](https://github.com/saharshpoddarorg/personal-digital-platform/pull/24) · [Planning #18](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/18)
 
-Review the parent drafts first. Verify the base branch after their merge.
+Implementation #24 and planning #18 merged into codex/recap-source-isolation, outside main. No open PRs at verification. Next review recovery and deletion before choosing a publication base.
 
-On `codex/guided-revision` above implementation #23 and planning #17.
+Historical guided baseline above implementation #23 and planning #17.
 [Try the exercise](README.md#guided-revision-and-nested-detours) and read
 [current work](docs/work/current.md) and [test evidence](docs/sessions/2026-12-17-guided-revision.md).
 [Pause and restore](README.md#pause-and-restore-across-runs) passed a two-process

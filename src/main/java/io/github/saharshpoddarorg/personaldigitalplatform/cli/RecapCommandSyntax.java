@@ -55,8 +55,7 @@ final class RecapCommandSyntax
             Map.entry(BACK, ExplorationAction.BACK),
             Map.entry(HISTORY, ExplorationAction.HISTORY),
             Map.entry(NEW, ExplorationAction.NEW),
-            Map.entry(SESSIONS, ExplorationAction.SESSIONS),
-            Map.entry(DONE, ExplorationAction.DONE));
+            Map.entry(SESSIONS, ExplorationAction.SESSIONS));
 
     private static final String OTHER_COMMAND = "Other";
 

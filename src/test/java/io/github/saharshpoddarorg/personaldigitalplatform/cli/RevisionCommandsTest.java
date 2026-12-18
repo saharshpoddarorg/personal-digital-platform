@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class RevisionInteractionTest
+class RevisionCommandsTest
 {
 
     private static final String NOTE = "# Alpha\n## Recap\nSummary\n## Question 1\nFirst prompt\n"

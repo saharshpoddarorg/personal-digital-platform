@@ -24,9 +24,9 @@ final class RecapNavigation
         }
 
         @NotNull
-        private static Visit from(@NotNull StudyFrame view)
+        private static Visit from(@NotNull StudyFrame frame)
         {
-            return switch (view) {
+            return switch (frame) {
                 case StudyFrame.Revision revision -> new Visit(Kind.REVISION, revision.origin().result().note().title(), revision.origin().request());
                 case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic(), search.request());
                 case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title(), note.request());
@@ -52,10 +52,10 @@ final class RecapNavigation
         visits.addAll(history);
     }
 
-    void visit(@NotNull StudyFrame view)
+    void visit(@NotNull StudyFrame frame)
     {
-        path.push(view);
-        visits.add(Visit.from(view));
+        path.push(frame);
+        visits.add(Visit.from(frame));
     }
 
     @NotNull
@@ -85,13 +85,13 @@ final class RecapNavigation
     }
 
     @NotNull
-    List<@NotNull NoteMatch> choices()
+    List<@NotNull NoteMatch> currentChoices()
     {
         return path.peek() instanceof RecapView.Search search ? search.result().matches() : List.of();
     }
 
     @NotNull
-    Optional<Visit> focus()
+    Optional<Visit> currentVisit()
     {
         return current().map(Visit::from);
     }

@@ -9,13 +9,13 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** Applies revision commands to the active return path and returns the frame to display, if any. */
-final class RevisionInteraction
+final class RevisionCommands
 {
 
     private final ExecutionMode mode;
     private final RecapOutput output;
 
-    RevisionInteraction(@NotNull ExecutionMode mode, @NotNull RecapOutput output)
+    RevisionCommands(@NotNull ExecutionMode mode, @NotNull RecapOutput output)
     {
         this.mode = mode;
         this.output = output;
@@ -63,7 +63,7 @@ final class RevisionInteraction
         if (!GuidedRevision.supports(mode)) {
             return notice(RevisionNotice.MODE_UNAVAILABLE);
         }
-        var questions = note.result().note().revisionQuestions();
+        var questions = note.exerciseQuestions();
         if (questions.isEmpty()) {
             return notice(RevisionNotice.NO_QUESTIONS);
         }

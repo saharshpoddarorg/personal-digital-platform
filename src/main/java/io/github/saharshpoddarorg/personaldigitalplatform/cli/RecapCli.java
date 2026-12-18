@@ -46,7 +46,7 @@ public final class RecapCli
 
     public static int runSamples(@NotNull RecapWorkflow workflow, @NotNull Path root, @NotNull String @NotNull [] args)
     {
-        var saves = new LocalStudyFiles(Path.of(System.getProperty("user.home"), ".pdp-study"), root);
+        var saves = new StudyCheckpoints(Path.of(System.getProperty("user.home"), ".pdp-study"), root);
         return launch(new RecapCliSource(workflow, () -> true, Optional.of(saves)), args);
     }
 
@@ -69,7 +69,7 @@ public final class RecapCli
             return rejectUnsupportedMode(mode);
         }
         try {
-            var conversation = new RecapConversation(source, new RecapInput(input), output, options.get());
+            var conversation = new RecapCommandLoop(source, new RecapInput(input), output, options.get());
             return switch (conversation.run()) {
                 case COMPLETE -> SUCCESS;
                 case UNSUPPORTED_MODE -> rejectUnsupportedMode(mode);

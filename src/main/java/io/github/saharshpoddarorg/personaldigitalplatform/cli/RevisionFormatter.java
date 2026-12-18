@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RevisionInteraction.RevisionNotice;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RevisionCommands.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 

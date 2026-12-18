@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.revision;
+package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
 import org.jetbrains.annotations.NotNull;
 

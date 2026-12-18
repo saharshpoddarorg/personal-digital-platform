@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.revision;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
