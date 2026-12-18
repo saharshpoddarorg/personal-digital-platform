@@ -1,6 +1,39 @@
 # Resume Personal Digital Platform
 
+## 2026-12-17 · Post-refactoring review
+
+Use `git worktree list` to find `codex/guided-refactoring`. Read its
+`docs/sessions/2026-12-17-post-refactoring-review.md` first. The guided
+build passed 164 cases. Independent checks found a pause consistency issue,
+a relative path failure and a Java record pattern compatibility break.
+Next reproduce the changing reader in a test before changing verification.
+Review only. No publication or implementation in this pass.
+
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+
+## 2026-12-17 · Guided refactoring in a separate worktree
+
+Use `git worktree list` to locate sibling `personal-digital-platform-guided-refactoring`
+on `codex/guided-refactoring` at 25f8962. Read its RESUME.md and
+`docs/sessions/2026-12-17-guided-refactoring.md`. It includes this pass adapted
+to #24, the four-question fix and storage refactoring. Build and simulated
+CRLF each passed 164 cases. Version 1 saves worked in both directions.
+No merge or publication. Both checkouts contain local changes. Preserve the
+staged additions here and untracked additions in the sibling checkout.
+Next review retention, deletion and the intended publication base.
+
+## 2026-12-17 · Earlier local refactoring
+
+[Findings, reproducer and next steps](docs/sessions/2026-12-17-refactoring-review.md)
+on `codex/recap-refactoring-review` from main at 6fc3e30. This checkout now has staged additions and unstaged changes. Implementation #23 and planning #17 merged into main.
+[Implementation #24](https://github.com/saharshpoddarorg/personal-digital-platform/pull/24)
+and [planning #18](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/18)
+merged into `codex/recap-source-isolation` in their respective repositories.
+No open PRs. Tests passed on main (126) and the guided tree (155).
+Follow [incremental refactoring](docs/sessions/2026-12-17-refactoring.md) and [current work](docs/work/current.md). Local refactoring authorized with tests after each change. No publication authorized. Preserve the deferred reviews in the linked record.
+
+[Package and naming review](docs/sessions/2026-12-17-refactoring-review.md#developer-walkthrough-and-naming-review) covers both trees. ExplorationSession and ExplorationSessions now separate one exploration from the collection. RecapCommandLoop dispatches to ExplorationCommands or lookup. The full build and simulated CRLF each passed 128 tests. Twelve CLI comparisons matched main.
+The sibling worktree supersedes this checkpoint for guided work. Existing main imports remain unchanged.
 
 ## 2026-12-17 · Iteration 002 · Source isolation and fresh starts
 
@@ -9,7 +42,7 @@ In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-witho
 Implementation #22 merged at e322d47 and planning #16 at adec2e0.
 [Known denial](docs/sessions/2026-12-17-access-denial.md) ends a single run.
 
-On `codex/recap-source-isolation`, see [current work](docs/work/current.md),
+For the merged #23 baseline, see [current work](docs/work/current.md),
 [trial evidence](docs/sessions/2026-12-17-source-isolation.md) and the
 [fresh-start walkthrough](README.md#restart-under-the-same-objective).
 Independent runs can consult caller-supplied access decisions. The sample

@@ -54,13 +54,13 @@ final class RecapNavigation
     }
 
     @NotNull
-    List<@NotNull NoteMatch> choices()
+    List<@NotNull NoteMatch> currentChoices()
     {
         return path.peek() instanceof RecapView.Search search ? search.result().matches() : List.of();
     }
 
     @NotNull
-    Optional<Visit> focus()
+    Optional<Visit> currentVisit()
     {
         return current().map(Visit::from);
     }

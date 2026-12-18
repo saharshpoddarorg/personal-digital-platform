@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,24 +18,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class RecapConversationTest
+class RecapCommandLoopTest
 {
 
     @TempDir
     private Path directory;
 
     private final RecapCliHarness cli = new RecapCliHarness();
-
-    @Test
-    void malformedDiscardLeavesDraftFocusAndHistoryIntact() throws IOException
-    {
-        Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nExample");
-        String text = runSuccessfully("ref:a.md\n/draft Keep me\n/discard-draft now\n/history\n/sessions\n/draft\n", "--explore");
-        assertTrue(text.contains("does not accept arguments"));
-        assertFalse(text.contains("Search:"));
-        assertTrue(text.contains("* 1. Note: Strategy"));
-        assertTrue(text.lines().anyMatch("Keep me"::equals));
-    }
 
     @Test
     void terminalLinesUseTheHostSeparatorAndKeepAuthoredLineBreaks() throws IOException
@@ -47,47 +37,6 @@ class RecapConversationTest
         assertTrue(text.contains("Draft for One [ref:one.md]" + separator + "My answer" + separator));
         assertTrue(text.contains(String.join(System.lineSeparator(), "Authored recap:", "First", "", "Last") + separator));
         assertEquals(source, Files.readString(directory.resolve("one.md")));
-    }
-
-    @Test
-    void draftSurvivesBackAndSwitchWithoutLeakingIntoHistoryOrNotes() throws IOException
-    {
-        String source = "# Strategy\n## Recap\nAlpha";
-        Path note = Files.writeString(directory.resolve("a.md"), source);
-        String text = runSuccessfully("strategy\n1\n/draft First idea\n/back\n/new\n/draft\n"
-                + "ref:a.md\n/draft Second idea\n/switch 1\n/history\n/sessions\n/draft\n1\n/switch 2\n/draft\n", "--explore");
-
-        assertTrue(text.contains("No draft in this session."));
-        assertEquals(List.of("First idea", "Second idea"),
-                text.lines().filter(line -> line.endsWith(" idea")).toList());
-        assertEquals(4, text.lines().filter("Alpha"::equals).count());
-        assertEquals(source, Files.readString(note));
-    }
-
-    @Test
-    void draftRequiresANoteAndExplicitDiscardBeforeReplacement() throws IOException
-    {
-        Files.writeString(directory.resolve("one.md"), "# One");
-        String text = runSuccessfully("one\n/draft invalid\n1\n/draft Original\n/draft Replacement\n/draft\n"
-                + "/discard-draft\n/draft\n/draft New explanation\n/draft\n", "--explore");
-
-        assertTrue(text.contains("Open a note before starting a draft."));
-        assertTrue(text.contains("Draft unchanged."));
-        assertTrue(text.contains("Draft discarded."));
-        assertTrue(text.contains("No draft in this session."));
-        assertFalse(text.contains("Replacement"));
-        assertTrue(text.lines().anyMatch("Original"::equals));
-        assertTrue(text.lines().anyMatch("New explanation"::equals));
-    }
-
-    @Test
-    void draftIsUnavailableAfterExit() throws IOException
-    {
-        Files.writeString(directory.resolve("one.md"), "# One");
-        runSuccessfully("ref:one.md\n/draft Temporary\n/done\n", "--explore");
-        String text = runSuccessfully("/draft\n", "--explore");
-        assertTrue(text.contains("No draft in this session."));
-        assertFalse(text.contains("Temporary"));
     }
 
     @ParameterizedTest
@@ -272,54 +221,6 @@ class RecapConversationTest
     }
 
     @Test
-    void suggestionExplainsTheChoiceAndNeverCreatesOrRetargetsADraft() throws IOException
-    {
-        Files.writeString(directory.resolve("a.md"), "# Alpha\n## Recap\nFirst");
-        Files.writeString(directory.resolve("b.md"), "# Beta\n## Recap\nSecond");
-        String text = runSuccessfully("ref:a.md\n/draft\nref:b.md\n/draft My explanation\n/draft\n"
-                + "ref:a.md\n/history\n", "--explore");
-        assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
-        assertTrue(text.contains("compare your explanation with the authored recap"));
-        assertTrue(text.contains("No draft in this session."));
-        assertTrue(text.contains("Draft for Beta [ref:b.md]"));
-        assertTrue(text.contains(String.join(System.lineSeparator(),
-                "Visit history:", "  Note: Alpha", "  Note: Beta", "  Note: Alpha")));
-    }
-
-    @Test
-    void dismissalSurvivesSwitchAndRestartUntilExplicitlyEnabledOrTheRunEnds() throws IOException
-    {
-        Files.writeString(directory.resolve("a.md"), "# Topic\n## Recap\nFirst");
-        String text = runSuccessfully("ref:a.md\n/suggestions off\n/new\nref:a.md\n/switch 1\n"
-                + "/restart confirm\nref:a.md\n/suggestions\n/suggestions on\nref:a.md\n", "--explore");
-        assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
-        assertEquals(2, text.lines().filter(line -> line.contains("Suggestions are off")).count());
-        assertFalse(text.substring(text.indexOf("Suggestions are off"), text.indexOf("Suggestions are on"))
-                .contains("Suggestion:"));
-        assertTrue(runSuccessfully("/suggestions off\n/suggestions\n", "--explore").contains("Suggestions are off"));
-        assertTrue(runSuccessfully("ref:a.md\n", "--explore").contains("Suggestion:"));
-        assertFalse(runSuccessfully("ref:a.md\n").contains("Suggestion:"));
-    }
-
-    @Test
-    void suggestionsSkipMissingRecapsAndSnapshotRestoration() throws IOException
-    {
-        Files.writeString(directory.resolve("a.md"), "# Alpha\n## Recap\nFirst");
-        Files.writeString(directory.resolve("b.md"), "# Beta");
-        String text = runSuccessfully("ref:a.md\nref:b.md\n/back\n/new\n/switch 1\n/refresh\n", "--explore");
-        assertEquals(1, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
-    }
-
-    @Test
-    void invalidSuggestionSettingDoesNotReplaceChoices() throws IOException
-    {
-        Files.writeString(directory.resolve("a.md"), "# Topic\n## Recap\nFirst");
-        String text = runSuccessfully("topic\n/suggestions off now\n1\n", "--explore");
-        assertTrue(text.contains("Use /suggestions on or off."));
-        assertTrue(text.contains("Suggestion:"));
-    }
-
-    @Test
     void ordinaryLookupFinishesAfterOneSelection() throws IOException
     {
         Files.writeString(directory.resolve("a.md"), "# Topic A\n## Recap\nFirst");
@@ -328,6 +229,116 @@ class RecapConversationTest
         assertTrue(transcript.contains("First"));
         assertFalse(transcript.contains("Second"));
         assertFalse(transcript.contains("/back"));
+    }
+
+    @Nested
+    class Drafts
+    {
+
+        @Test
+        void malformedDiscardLeavesDraftFocusAndHistoryIntact() throws IOException
+        {
+            Files.writeString(directory.resolve("a.md"), "# Strategy\n## Recap\nExample");
+            String text = runSuccessfully("ref:a.md\n/draft Keep me\n/discard-draft now\n/history\n/sessions\n/draft\n", "--explore");
+            assertTrue(text.contains("does not accept arguments"));
+            assertFalse(text.contains("Search:"));
+            assertTrue(text.contains("* 1. Note: Strategy"));
+            assertTrue(text.lines().anyMatch("Keep me"::equals));
+        }
+
+        @Test
+        void draftSurvivesBackAndSwitchWithoutLeakingIntoHistoryOrNotes() throws IOException
+        {
+            String source = "# Strategy\n## Recap\nAlpha";
+            Path note = Files.writeString(directory.resolve("a.md"), source);
+            String text = runSuccessfully("strategy\n1\n/draft First idea\n/back\n/new\n/draft\n"
+                    + "ref:a.md\n/draft Second idea\n/switch 1\n/history\n/sessions\n/draft\n1\n/switch 2\n/draft\n", "--explore");
+
+            assertTrue(text.contains("No draft in this session."));
+            assertEquals(List.of("First idea", "Second idea"),
+                    text.lines().filter(line -> line.endsWith(" idea")).toList());
+            assertEquals(4, text.lines().filter("Alpha"::equals).count());
+            assertEquals(source, Files.readString(note));
+        }
+
+        @Test
+        void draftRequiresANoteAndExplicitDiscardBeforeReplacement() throws IOException
+        {
+            Files.writeString(directory.resolve("one.md"), "# One");
+            String text = runSuccessfully("one\n/draft invalid\n1\n/draft Original\n/draft Replacement\n/draft\n"
+                    + "/discard-draft\n/draft\n/draft New explanation\n/draft\n", "--explore");
+
+            assertTrue(text.contains("Open a note before starting a draft."));
+            assertTrue(text.contains("Draft unchanged."));
+            assertTrue(text.contains("Draft discarded."));
+            assertTrue(text.contains("No draft in this session."));
+            assertFalse(text.contains("Replacement"));
+            assertTrue(text.lines().anyMatch("Original"::equals));
+            assertTrue(text.lines().anyMatch("New explanation"::equals));
+        }
+
+        @Test
+        void draftIsUnavailableAfterExit() throws IOException
+        {
+            Files.writeString(directory.resolve("one.md"), "# One");
+            runSuccessfully("ref:one.md\n/draft Temporary\n/done\n", "--explore");
+            String text = runSuccessfully("/draft\n", "--explore");
+            assertTrue(text.contains("No draft in this session."));
+            assertFalse(text.contains("Temporary"));
+        }
+    }
+
+    @Nested
+    class Suggestions
+    {
+
+        @Test
+        void suggestionExplainsTheChoiceAndNeverCreatesOrRetargetsADraft() throws IOException
+        {
+            Files.writeString(directory.resolve("a.md"), "# Alpha\n## Recap\nFirst");
+            Files.writeString(directory.resolve("b.md"), "# Beta\n## Recap\nSecond");
+            String text = runSuccessfully("ref:a.md\n/draft\nref:b.md\n/draft My explanation\n/draft\n"
+                    + "ref:a.md\n/history\n", "--explore");
+            assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
+            assertTrue(text.contains("compare your explanation with the authored recap"));
+            assertTrue(text.contains("No draft in this session."));
+            assertTrue(text.contains("Draft for Beta [ref:b.md]"));
+            assertTrue(text.contains(String.join(System.lineSeparator(),
+                    "Visit history:", "  Note: Alpha", "  Note: Beta", "  Note: Alpha")));
+        }
+
+        @Test
+        void dismissalSurvivesSwitchAndRestartUntilExplicitlyEnabledOrTheRunEnds() throws IOException
+        {
+            Files.writeString(directory.resolve("a.md"), "# Topic\n## Recap\nFirst");
+            String text = runSuccessfully("ref:a.md\n/suggestions off\n/new\nref:a.md\n/switch 1\n"
+                    + "/restart confirm\nref:a.md\n/suggestions\n/suggestions on\nref:a.md\n", "--explore");
+            assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
+            assertEquals(2, text.lines().filter(line -> line.contains("Suggestions are off")).count());
+            assertFalse(text.substring(text.indexOf("Suggestions are off"), text.indexOf("Suggestions are on"))
+                    .contains("Suggestion:"));
+            assertTrue(runSuccessfully("/suggestions off\n/suggestions\n", "--explore").contains("Suggestions are off"));
+            assertTrue(runSuccessfully("ref:a.md\n", "--explore").contains("Suggestion:"));
+            assertFalse(runSuccessfully("ref:a.md\n").contains("Suggestion:"));
+        }
+
+        @Test
+        void suggestionsSkipMissingRecapsAndSnapshotRestoration() throws IOException
+        {
+            Files.writeString(directory.resolve("a.md"), "# Alpha\n## Recap\nFirst");
+            Files.writeString(directory.resolve("b.md"), "# Beta");
+            String text = runSuccessfully("ref:a.md\nref:b.md\n/back\n/new\n/switch 1\n/refresh\n", "--explore");
+            assertEquals(1, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
+        }
+
+        @Test
+        void invalidSuggestionSettingDoesNotReplaceChoices() throws IOException
+        {
+            Files.writeString(directory.resolve("a.md"), "# Topic\n## Recap\nFirst");
+            String text = runSuccessfully("topic\n/suggestions off now\n1\n", "--explore");
+            assertTrue(text.contains("Use /suggestions on or off."));
+            assertTrue(text.contains("Suggestion:"));
+        }
     }
 
     private String runSuccessfully(String commands, String... args)

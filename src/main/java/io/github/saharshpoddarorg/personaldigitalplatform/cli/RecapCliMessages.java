@@ -69,7 +69,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String draftStart(@NotNull RecapCliSession.DraftStart result)
+    String draftStart(@NotNull ExplorationSession.DraftStart result)
     {
         return switch (result) {
             case STARTED -> "Draft kept in this session only.";

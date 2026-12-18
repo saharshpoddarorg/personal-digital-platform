@@ -1,5 +1,27 @@
 # Development checkpoint
 
+## 2026-12-17 · Post-refactoring review
+
+Use `git worktree list` to find `codex/guided-refactoring`. Read its
+`docs/sessions/2026-12-17-post-refactoring-review.md` first. The guided
+build passed 164 cases. Independent checks found a pause consistency issue,
+a relative path failure and a Java record pattern compatibility break.
+Next reproduce the changing reader in a test before changing verification.
+Review only. No publication or implementation in this pass.
+
+## Incremental refactoring · 2026-12-17
+
+[Steps and evidence](../sessions/2026-12-17-refactoring.md) · Local implementation verified. Build and CRLF passed 128 tests each. Twelve CLI comparisons matched main.
+- [x] Continued in sibling worktree `codex/guided-refactoring` at 25f8962. See its `docs/sessions/2026-12-17-guided-refactoring.md`. 164 cases passed twice. No merge.
+- [ ] Review retention and deletion, then decide the publication base. Preserve both local worktrees.
+
+## 2026-12-17 · codex/recap-refactoring-review
+
+- [x] [Review and reproducer](../sessions/2026-12-17-refactoring-review.md). Main #23 passed 126 tests. Guided #24 merged into the parent branch only and passed 155 tests.
+- [x] Reproduced the four-question failure outside the guided suite. Guided code unchanged.
+- [x] Reviewed type placement, names and callers across both trees. See the developer walkthrough in the review above. Review preceded the implementation above.
+- [x] Delegated decision implemented in sibling worktree. Use the first three questions, retaining all for change detection.
+
 ## 2026-12-17 · codex/recap-source-isolation
 
 - [x] Verified #22 and planning #16 merged. [Examples](../sessions/2026-12-17-source-isolation.md).

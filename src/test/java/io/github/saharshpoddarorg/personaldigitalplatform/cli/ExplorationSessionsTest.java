@@ -10,13 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class RecapSessionSwitcherTest
+class ExplorationSessionsTest
 {
 
     @Test
     void invalidSwitchKeepsTheNewSessionAndValidSwitchRestoresTheFirst()
     {
-        var sessions = new RecapSessionSwitcher();
+        var sessions = new ExplorationSessions();
         var first = sessions.active();
         first.navigation().visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
         sessions.startNewSession();

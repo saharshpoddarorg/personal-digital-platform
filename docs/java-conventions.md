@@ -32,7 +32,7 @@ that never change and final classes when subclassing has no intended role.
 
 **Class level.** Group decisions that change together. Ask where a contributor
 would go to change one rule. Startup flags belong in `RecapOptions`, interactive
-syntax in `RecapCommandSyntax`, and snapshot recovery in `RecapExploration`.
+syntax in `RecapCommandSyntax`, and snapshot recovery in `ExplorationCommands`.
 A change to refresh failure handling should leave ordinary lookup exit codes
 alone. Search and lookup share one Markdown source policy, so they can stay
 on the same repository.
@@ -53,7 +53,7 @@ Method count and line count alone are poor reasons to add a class.
 
 | Type | Use it when | Example |
 |---|---|---|
-| Final class | A component coordinates work, holds dependencies or changes over time | `RecapConversation` runs one conversation. `RecapSessionSwitcher` manages the active exploration. |
+| Final class | A component coordinates work, holds dependencies or changes over time | `RecapCommandLoop` runs one conversation. `ExplorationSessions` manages the active exploration. |
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps only a kind and subject. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
@@ -72,7 +72,7 @@ Ask what supplies the behavior and the data.
 - Use an instance method when the operation reads or changes object state,
   uses injected collaborators or implements an instance contract. For example,
   `listMarkdownEntries()` needs the configured directory. `RecapWorkflow.prepare`
-  uses the workflow's handlers. Keep presentation operations on their respective
+  uses the injected search and reader. Keep presentation operations on their respective
   message and formatter objects.
 - Prefer `private static` for a helper that needs no receiver. For example,
   `referenceFor(Path)` derives a reference from its argument. If it later needs
@@ -91,7 +91,7 @@ Use the JDK directly when it already expresses the operation. For example,
 helper when several steps express one rule. Keep its constants with it.
 
 - In `RecapCommandParser`, `parseSwitchSession` checks the argument and
-  converts it to an integer. `RecapSessionSwitcher.switchTo` knows which sessions
+  converts it to an integer. `ExplorationSessions.switchTo` knows which sessions
   exist. Keep those checks separate.
 - Name patterns for their role. A displayed choice accepts `+1`, while
   `/switch +1` is invalid. A shared `isNumeric` would hide that difference.

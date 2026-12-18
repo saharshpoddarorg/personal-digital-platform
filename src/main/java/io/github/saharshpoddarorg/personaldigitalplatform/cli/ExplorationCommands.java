@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
@@ -15,17 +16,17 @@ import java.util.List;
 import java.util.Optional;
 
 /** Coordinates exploration commands. Only a new or changed view adds a visit. */
-final class RecapExploration
+final class ExplorationCommands
 {
 
-    private final RecapSessionSwitcher sessions = new RecapSessionSwitcher();
+    private final ExplorationSessions sessions = new ExplorationSessions();
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
     private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    RecapExploration(@NotNull RecapCliSource source, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    ExplorationCommands(@NotNull RecapCliSource source, @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
         this.source = source;
         this.output = output;
@@ -33,18 +34,40 @@ final class RecapExploration
     }
 
     @NotNull
-    List<@NotNull NoteMatch> choices()
+    List<@NotNull NoteMatch> currentChoices()
     {
-        return sessions.active().navigation().choices();
+        return sessions.active().navigation().currentChoices();
     }
 
-    void setSuggestionsEnabled(boolean enabled)
+    void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
+    {
+        switch (command) {
+            case RecapCommand.SetObjective(var label) -> setObjectiveLabel(label);
+            case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> showSuggestionsSetting();
+            case ExplorationAction.ENABLE_SUGGESTIONS -> setSuggestionsEnabled(true);
+            case ExplorationAction.DISABLE_SUGGESTIONS -> setSuggestionsEnabled(false);
+            case ExplorationAction.SHOW_OBJECTIVE -> showObjective();
+            case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
+            case ExplorationAction.CONFIRM_RESTART -> restartActiveSession();
+            case RecapCommand.StartDraft(var text) -> startDraft(text);
+            case ExplorationAction.SHOW_DRAFT -> showDraft();
+            case ExplorationAction.DISCARD_DRAFT -> discardDraft();
+            case ExplorationAction.NEW -> startSession();
+            case RecapCommand.SwitchSession(int number) -> switchSession(number);
+            case ExplorationAction.BACK -> back();
+            case ExplorationAction.REFRESH -> refresh();
+            case ExplorationAction.HISTORY -> showHistory();
+            case ExplorationAction.SESSIONS -> showSessions();
+        }
+    }
+
+    private void setSuggestionsEnabled(boolean enabled)
     {
         suggestionsEnabled = enabled;
         showSuggestionsSetting();
     }
 
-    void showSuggestionsSetting()
+    private void showSuggestionsSetting()
     {
         output.showSuggestionsSetting(suggestionsEnabled);
     }
@@ -78,19 +101,19 @@ final class RecapExploration
         }
     }
 
-    void startDraft(@NotNull String text)
+    private void startDraft(@NotNull String text)
     {
         output.showDraftStart(sessions.active().startDraft(text));
     }
 
-    void showDraft()
+    private void showDraft()
     {
         var session = sessions.active();
         session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
         session.navigation().current().ifPresent(this::showDraftWarning);
     }
 
-    void discardDraft()
+    private void discardDraft()
     {
         var session = sessions.active();
         if (session.draft().isEmpty()) {
@@ -101,56 +124,56 @@ final class RecapExploration
         output.showDraftDiscarded();
     }
 
-    void setObjectiveLabel(@NotNull String label)
+    private void setObjectiveLabel(@NotNull String label)
     {
         sessions.active().setObjectiveLabel(label);
         showObjective();
     }
 
-    void showObjective()
+    private void showObjective()
     {
         output.showObjective(sessions.active().objectiveLabel());
     }
 
-    void restartActiveSession()
+    private void restartActiveSession()
     {
         sessions.restartActiveSession();
         output.showRestarted(sessions.activeNumber());
         showObjective();
     }
 
-    void startSession()
+    private void startSession()
     {
         sessions.startNewSession();
         output.showActiveSession(sessions);
     }
 
-    void switchSession(int number)
+    private void switchSession(int number)
     {
         if (!sessions.switchTo(number)) {
             output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
             return;
         }
         output.showActiveSession(sessions);
-        restoreSnapshot(sessions.active().navigation().current());
+        displaySnapshot(sessions.active().navigation().current());
     }
 
-    void back()
+    private void back()
     {
-        restoreSnapshot(sessions.active().navigation().back());
+        displaySnapshot(sessions.active().navigation().back());
     }
 
-    void showHistory()
+    private void showHistory()
     {
         output.showHistory(sessions.active().navigation().history());
     }
 
-    void showSessions()
+    private void showSessions()
     {
         output.showSessions(sessions);
     }
 
-    private void restoreSnapshot(@NotNull Optional<RecapView> snapshot)
+    private void displaySnapshot(@NotNull Optional<RecapView> snapshot)
     {
         snapshot.ifPresent(view -> {
             output.showSnapshotNotice();
@@ -158,7 +181,7 @@ final class RecapExploration
         });
     }
 
-    void refresh() throws NoteAccessFailure
+    private void refresh() throws NoteAccessFailure
     {
         var current = sessions.active().navigation().current();
         if (current.isEmpty()) {

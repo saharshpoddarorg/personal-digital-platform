@@ -226,17 +226,17 @@ test dependencies from Maven Central. Gradle also runs the suite during
 
 [RecapOptionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptionsTest.java)
 checks startup defaults, argument order and invalid flags.
-[RecapSelectionTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSelectionTest.java)
+[RecapCommandParserTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParserTest.java)
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
-[RecapConversationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversationTest.java)
+[RecapCommandLoopTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
 uses temporary Markdown files to check selection, changing topics, missing material,
 unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
 [RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
-and [RecapSessionSwitcherTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcherTest.java)
+and [ExplorationSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessionsTest.java)
 check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
@@ -414,15 +414,15 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
 | [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind one workflow to its CLI access check |
-| [RecapConversation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapConversation.java) | Read commands until a request arrives, run ordinary lookups and decide when to finish |
-| [RecapExploration](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapExploration.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read one command, check access, then run a lookup or dispatch an exploration action |
+| [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Handle exploration commands, show snapshots and recover from refresh failures |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [RecapCliSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSession.java) | Keep one exploration’s navigation and optional explanation draft together |
-| [RecapSessionSwitcher](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionSwitcher.java) | Number independent explorations and select the active one |
+| [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
+| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, list and restart numbered explorations |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
-| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent typed submissions and exploration actions |
+| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions and exit |
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
 | [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Share one-based ranges and ASCII labels across notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
@@ -436,7 +436,7 @@ handles file access and lookup. Java callers that previously constructed
 and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by this rename.
 
 Gradle launches `Application`. It supplies one Markdown adapter as both
-`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapConversation` to `RecapWorkflow.prepare`.
+`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapCommandLoop` to `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or
 more matches. `SelectNote` passes an opaque reference to the adapter and yields

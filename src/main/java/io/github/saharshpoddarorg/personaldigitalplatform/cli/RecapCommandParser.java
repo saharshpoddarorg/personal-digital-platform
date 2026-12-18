@@ -2,7 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Submit;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Lookup;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
@@ -32,6 +32,12 @@ final class RecapCommandParser
     {
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+            if (RecapCommandSyntax.DONE.equals(parts[0])) {
+                if (parts.length != 1) {
+                    throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+                }
+                return new RecapCommand.Done();
+            }
             if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
                 return parseSwitchSession(parts);
             }
@@ -44,7 +50,7 @@ final class RecapCommandParser
             }
         }
         // Unknown slash topics and opaque references retain the original input.
-        return new Submit(parseRequest(line, matches));
+        return new Lookup(parseRequest(line, matches));
     }
 
     @NotNull

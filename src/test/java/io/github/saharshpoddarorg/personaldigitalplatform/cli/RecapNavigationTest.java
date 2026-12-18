@@ -32,13 +32,13 @@ class RecapNavigationTest
         var navigation = new RecapNavigation();
         navigation.visit(search);
         navigation.visit(note);
-        assertTrue(navigation.choices().isEmpty());
+        assertTrue(navigation.currentChoices().isEmpty());
 
         var visits = navigation.history();
         assertEquals(Optional.of(search), navigation.back());
-        assertEquals(List.of(match), navigation.choices());
+        assertEquals(List.of(match), navigation.currentChoices());
         assertTrue(navigation.back().isEmpty());
-        assertTrue(navigation.choices().isEmpty());
+        assertTrue(navigation.currentChoices().isEmpty());
         assertEquals(2, visits.size());
         assertEquals(visits, navigation.history());
     }

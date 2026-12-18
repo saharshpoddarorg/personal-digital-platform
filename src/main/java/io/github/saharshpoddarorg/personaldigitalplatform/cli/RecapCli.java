@@ -57,8 +57,8 @@ public final class RecapCli
             return rejectUnsupportedMode(mode);
         }
         try {
-            var conversation = new RecapConversation(source, new RecapInput(input), output, options.get());
-            return switch (conversation.run()) {
+            var commandLoop = new RecapCommandLoop(source, new RecapInput(input), output, options.get());
+            return switch (commandLoop.run()) {
                 case COMPLETE -> SUCCESS;
                 case UNSUPPORTED_MODE -> rejectUnsupportedMode(mode);
             };
