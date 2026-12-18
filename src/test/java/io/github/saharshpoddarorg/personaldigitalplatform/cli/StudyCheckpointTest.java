@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,8 +79,9 @@ class StudyCheckpointTest
         var questions = List.of("First", "Second", "Third", fourth).stream()
                 .map(prompt -> new RevisionQuestion(prompt, "Guidance"))
                 .toList();
-        var note = new RecapNote("Alpha", "a.md", Optional.empty(), questions);
-        var workflow = new RecapWorkflow(topic -> List.of(), reference -> Optional.of(note));
+        var note = new RecapNote("Alpha", "a.md", Optional.empty());
+        StudyReader reader = reference -> Optional.of(new StudyReader.StudyNote(note, questions));
+        var workflow = new RecapWorkflow(topic -> List.of(), reader);
         return new RecapCliSource(workflow, () -> true);
     }
 

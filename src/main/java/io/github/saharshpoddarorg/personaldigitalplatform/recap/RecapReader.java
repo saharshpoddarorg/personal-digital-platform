@@ -4,7 +4,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Optional;
 
 @FunctionalInterface
@@ -16,21 +15,7 @@ public interface RecapReader
     Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure;
 
     /** A note can exist without an authored recap. */
-    record RecapNote(
-        @NotNull String title,
-        @NotNull String source,
-        @NotNull Optional<String> authoredRecap,
-        @NotNull List<@NotNull RevisionQuestion> revisionQuestions)
+    record RecapNote(@NotNull String title, @NotNull String source, @NotNull Optional<String> authoredRecap)
     {
-
-        public RecapNote
-        {
-            revisionQuestions = List.copyOf(revisionQuestions);
-        }
-
-        public RecapNote(@NotNull String title, @NotNull String source, @NotNull Optional<String> authoredRecap)
-        {
-            this(title, source, authoredRecap, List.of());
-        }
     }
 }

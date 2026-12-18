@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.No
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,7 +25,7 @@ class RecapNavigationTest
     private final RecapView.Search search = new RecapView.Search(
             new SearchNotes("example"), new SearchResults(List.of(match)));
     private final RecapView.Note note = new RecapView.Note(new SelectNote(reference),
-            new NoteFound(new RecapNote("Example", "example.md", Optional.empty())));
+            new NoteFound(new RecapNote("Example", "example.md", Optional.empty())), List.of());
 
     @Test
     void backRestoresTheOriginalRequestAndChoicesWithoutRemovingVisits()
@@ -46,7 +47,7 @@ class RecapNavigationTest
     @Test
     void snapshotsRejectMismatchedRequestsAndResults()
     {
-        assertThrows(IllegalArgumentException.class, () -> RecapView.of(search.request(), note.result()));
-        assertThrows(IllegalArgumentException.class, () -> RecapView.of(note.request(), search.result()));
+        assertThrows(IllegalArgumentException.class, () -> RecapView.of(search.request(), new StudyResult(note.result(), List.of())));
+        assertThrows(IllegalArgumentException.class, () -> RecapView.of(note.request(), new StudyResult(search.result(), List.of())));
     }
 }

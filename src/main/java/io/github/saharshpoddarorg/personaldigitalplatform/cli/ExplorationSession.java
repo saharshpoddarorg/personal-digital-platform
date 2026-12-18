@@ -15,10 +15,7 @@ final class ExplorationSession
             if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
                 return false;
             }
-            var before = original.result().note();
-            var after = current.result().note();
-            return !before.title().equals(after.title()) || !before.source().equals(after.source())
-                    || !before.authoredRecap().equals(after.authoredRecap());
+            return !original.result().equals(current.result());
         }
     }
 

@@ -4,7 +4,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BooleanSupplier;
@@ -22,12 +22,12 @@ record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier 
     }
 
     @NotNull
-    RecapResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
+    StudyResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
         // A lookup may block. Recheck before displaying a result or a recoverable diagnostic.
-        RecapResult result;
+        StudyResult result;
         try {
-            result = workflow.prepare(request, mode);
+            result = workflow.prepareForStudy(request, mode);
         }
         catch (NoteAccessFailure failure) {
             requireAccess();

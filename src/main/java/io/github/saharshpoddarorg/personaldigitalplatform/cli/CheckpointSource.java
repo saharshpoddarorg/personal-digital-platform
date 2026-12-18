@@ -132,7 +132,7 @@ final class CheckpointSource
     {
         source.requireAccess();
         var result = source.prepare(request, ExecutionMode.NON_AI);
-        if (result instanceof NoteNotFound) {
+        if (result.result() instanceof NoteNotFound) {
             throw new IOException("Missing saved note");
         }
         return RecapView.of(request, result);

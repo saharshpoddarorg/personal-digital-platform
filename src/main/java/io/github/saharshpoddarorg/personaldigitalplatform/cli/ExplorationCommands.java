@@ -7,7 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendat
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
@@ -287,21 +287,22 @@ final class ExplorationCommands
         }
     }
 
-    private void applyRefresh(@NotNull RecapView view, @NotNull RecapResult result)
+    private void applyRefresh(@NotNull RecapView view, @NotNull StudyResult study)
     {
-        if (view.result().equals(result)) {
-            output.showUnchanged();
-            return;
-        }
-        switch (result) {
+        switch (study.result()) {
             case NoteNotFound _ -> {
                 output.showUnknownReference();
                 output.showRefreshUnavailable();
             }
             case UnsupportedMode _ -> output.showRefreshUnavailable();
             case SearchResults _, NoteFound _ -> {
+                var refreshed = RecapView.of(view.request(), study);
+                if (view.equals(refreshed)) {
+                    output.showUnchanged();
+                    return;
+                }
                 output.showChanged();
-                visit(RecapView.of(view.request(), result));
+                visit(refreshed);
             }
         }
     }

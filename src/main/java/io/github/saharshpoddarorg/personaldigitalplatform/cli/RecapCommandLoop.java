@@ -90,19 +90,20 @@ final class RecapCommandLoop
             }
 
             restoreAllowed = false;
-            switch (source.prepare(request, options.mode())) {
+            var study = source.prepare(request, options.mode());
+            switch (study.result()) {
                 case UnsupportedMode _ -> {
                     return Outcome.UNSUPPORTED_MODE;
                 }
                 case NoteNotFound _ -> output.showUnknownReference();
                 case SearchResults search -> {
-                    present(RecapView.of(request, search));
+                    present(RecapView.of(request, study));
                     if (!options.explore()) {
                         quickChoices = search.matches();
                     }
                 }
-                case NoteFound found -> {
-                    present(RecapView.of(request, found));
+                case NoteFound _ -> {
+                    present(RecapView.of(request, study));
                     if (!options.explore()) {
                         return Outcome.COMPLETE;
                     }

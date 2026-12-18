@@ -49,7 +49,7 @@ final class CheckpointDigests
                 out.writeUTF(note.source());
                 out.writeBoolean(note.authoredRecap().isPresent());
                 out.writeUTF(note.authoredRecap().orElse(""));
-                for (var question : note.revisionQuestions()) {
+                for (var question : selected.questions()) {
                     out.writeUTF(question.prompt());
                     out.writeUTF(question.guidance());
                 }

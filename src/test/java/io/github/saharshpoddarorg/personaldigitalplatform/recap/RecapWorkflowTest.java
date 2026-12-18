@@ -24,6 +24,25 @@ class RecapWorkflowTest
 {
 
     @Test
+    void threeComponentRecordPatternsStillWorkWithAnEnrichedReader() throws NoteAccessFailure
+    {
+        var note = new RecapReader.RecapNote("Title", "Source", Optional.of("Summary"));
+        var questions = List.of(new RevisionQuestion("Prompt", "Answer"));
+        StudyReader reader = reference -> Optional.of(new StudyReader.StudyNote(note, questions));
+        var workflow = new RecapWorkflow(topic -> List.of(), reader);
+        var request = new RecapWorkflow.SelectNote(new NoteReference("one.md"));
+
+        var result = workflow.prepare(request, ExecutionMode.NON_AI);
+        String title = switch (result) {
+            case RecapWorkflow.NoteFound(RecapReader.RecapNote(var name, _, _)) -> name;
+            default -> throw new AssertionError(result);
+        };
+        assertEquals("Title", title);
+        assertEquals(questions, workflow.prepareForStudy(request, ExecutionMode.NON_AI).questions());
+        assertEquals(note, reader.read(request.reference()).orElseThrow());
+    }
+
+    @Test
     void displayedMatchesAreAnImmutableSnapshotOfTheSearchResponse() throws NoteAccessFailure
     {
         var match = new NoteSearch.NoteMatch(new NoteReference("one.md"), "One", "one.md");
