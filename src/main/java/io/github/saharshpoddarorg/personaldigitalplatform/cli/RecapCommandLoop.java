@@ -47,7 +47,11 @@ final class RecapCommandLoop
         List<@NotNull NoteMatch> quickChoices = List.of();
         if (options.explore()) {
             output.showExplorationHelp();
+            if (source.saves().isPresent()) {
+                output.showCheckpointStatus(CheckpointStatus.HELP);
+            }
         }
+        boolean restoreAllowed = true;
         while (true) {
             var choices = options.explore() ? exploration.currentChoices() : quickChoices;
             var command = input.readCommand(output, options.explore(), choices).orElseGet(RecapCommand.Done::new);
@@ -57,16 +61,33 @@ final class RecapCommandLoop
 
             RecapRequest request;
             switch (command) {
+                case RecapCommand.Pause pause -> {
+                    if (exploration.applyCheckpoint(pause)) {
+                        return Outcome.COMPLETE;
+                    }
+                    continue;
+                }
+                case RecapCommand.Restore restore -> {
+                    if (!restoreAllowed) {
+                        output.showCheckpointStatus(CheckpointStatus.RESTORE_TOO_LATE);
+                    }
+                    else if (exploration.applyCheckpoint(restore)) {
+                        restoreAllowed = false;
+                    }
+                    continue;
+                }
                 case RecapCommand.Done _ -> {
                     return Outcome.COMPLETE;
                 }
                 case RecapCommand.Exploration action -> {
+                    restoreAllowed = false;
                     exploration.handle(action);
                     continue;
                 }
                 case RecapCommand.Lookup lookup -> request = lookup.request();
             }
 
+            restoreAllowed = false;
             switch (source.prepare(request, options.mode())) {
                 case UnsupportedMode _ -> {
                     return Outcome.UNSUPPORTED_MODE;

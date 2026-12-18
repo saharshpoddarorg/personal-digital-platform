@@ -1,0 +1,259 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+class StudyCheckpointTest
+{
+    private static final String ALPHA = "# Alpha\n## Recap\nSummary\n## Question 1\nFirst prompt\n"
+            + "## Answer 1\nFirst key\n## Question 2\nSecond prompt\n## Answer 2\nSecond key";
+    private final RecapCliHarness cli = new RecapCliHarness();
+    @TempDir
+    Path directory;
+    private Path notes;
+    private Path saves;
+    private RecapCliSource source;
+
+    @BeforeEach
+    void setup() throws IOException
+    {
+        notes = Files.createDirectory(directory.resolve("notes"));
+        saves = directory.resolve("saves");
+        Files.writeString(notes.resolve("a.md"), ALPHA);
+        Files.writeString(notes.resolve("b.md"), "# Beta\n## Question 1\nNested prompt\n## Answer 1\nNested key");
+        var repository = new MarkdownNoteRepository(notes);
+        source = new RecapCliSource(new RecapWorkflow(repository, repository), () -> true,
+                Optional.of(new StudyCheckpoints(saves, notes)));
+    }
+
+    private String explore(String input)
+    {
+        assertEquals(0, cli.run(source, new Scanner(input), "--explore"));
+        return cli.transcript();
+    }
+
+    @Test
+    void customReaderKeepsAllQuestionsButRestoresOnlyTheFirstThreeForRevision()
+    {
+        source = fourQuestionSource("Fourth");
+        String saved = explore("ref:a.md\n/revise\n/skip\n/skip\n/pause three\n");
+        assertTrue(saved.contains("Question 1 of 3: First"));
+        assertTrue(saved.contains("Question 2 of 3: Second"));
+        assertTrue(saved.contains("Paused."));
+
+        String restored = explore("/restore three\n/skip\n");
+        assertTrue(restored.contains("Question 3 of 3: Third"));
+        assertTrue(restored.contains("Revision ended."));
+        assertFalse(restored.contains("Fourth"));
+
+        source = fourQuestionSource("Edited fourth");
+        assertTrue(explore("/restore three\n").contains("Restore failed"));
+    }
+
+    private RecapCliSource fourQuestionSource(String fourth)
+    {
+        var questions = List.of("First", "Second", "Third", fourth).stream()
+                .map(prompt -> new RevisionQuestion(prompt, "Guidance"))
+                .toList();
+        var note = new RecapNote("Alpha", "a.md", Optional.empty(), questions);
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> Optional.of(note));
+        return new RecapCliSource(workflow, () -> true, source.saves());
+    }
+
+    @Test
+    void coldReturnKeepsNestedChecksChoiceOrderDraftObjectiveAndHistory() throws IOException
+    {
+        String saved = explore("/objective Study patterns\nalpha\n1\n/draft Separate\n/revise\n"
+                + "/answer Discarded\n/next\n/answer My  reasoning\nbeta\n1\n/revise\n"
+                + "/new\nalpha\n/pause lesson\n/done\n");
+        assertTrue(saved.contains("Paused."));
+        String bytes = Files.readString(saves.resolve("lesson.study"), StandardCharsets.ISO_8859_1);
+        assertFalse(bytes.contains("Discarded"));
+        assertFalse(bytes.contains("Second key"));
+        assertFalse(bytes.contains("Nested key"));
+        String text = explore("/restore lesson\n1\n/switch 1\n/reveal\n/next\n/resume\n/objective\n/draft\n/history\n");
+        assertTrue(text.contains("Summary"));
+        assertTrue(text.contains("Nested prompt"));
+        assertTrue(text.contains("Nested key"));
+        assertTrue(text.contains("Your response: My  reasoning"));
+        assertTrue(text.contains("Second key"));
+        assertTrue(text.contains("Study patterns"));
+        assertTrue(text.contains("Separate"));
+        assertFalse(text.contains("First key"));
+    }
+
+    @Test
+    void detachedDraftAndRevealedQuestionWithoutResponseSurvive()
+    {
+        explore("alpha\n1\n/draft Detached\n/back\nbeta\n1\n/revise\n/reveal\n/pause one\n");
+        String text = explore("/restore one\n/draft\n");
+        assertTrue(text.contains("Nested key"));
+        assertTrue(text.contains("Detached"));
+        assertFalse(text.contains("Suggestion:"));
+    }
+
+    @Test
+    void failedRestoreAllowsRetryUntilTheFirstSuccess()
+    {
+        explore("/objective Original\n/pause one\n");
+        String text = explore("/restore absent\n/restore one\n/restore one\n/objective\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Objective: Original"));
+        assertEquals(1, text.lines().filter(line -> line.contains("Restore only")).count());
+    }
+
+    @Test
+    void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
+    {
+        var codec = new StudyCheckpointCodec(new CheckpointSource(source), "sample");
+        var sessions = new ExplorationSessions();
+        for (int i = 0; i < 15; i++) {
+            sessions.active().setObjectiveLabel("a".repeat(65535));
+            sessions.startNewSession();
+        }
+        int limit = 1024 * 1024;
+        int remaining = limit - codec.encode(sessions).length;
+        sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
+        assertEquals(limit - 1, codec.encode(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining));
+        assertEquals(limit, codec.encode(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
+        assertThrows(IOException.class, () -> codec.encode(sessions));
+    }
+
+    @Test
+    void oversizedPauseRetainsLiveObjectiveAndPublishesNothing()
+    {
+        String largeSession = "/objective " + "a".repeat(65535) + "\n/new\n";
+        String text = explore(largeSession.repeat(16) + "/objective Live\n/pause huge\n/objective\n");
+        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.indexOf("Pause failed") < text.lastIndexOf("Objective: Live"));
+        assertFalse(Files.exists(saves.resolve("huge.study")));
+    }
+
+    @Test
+    void invalidPauseNameDoesNotRereadTheSource()
+    {
+        var reads = new AtomicInteger();
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+            reads.incrementAndGet();
+            return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
+        });
+        source = new RecapCliSource(workflow, () -> true, source.saves());
+
+        assertTrue(explore("ref:a.md\n/pause ../invalid\n").contains("Pause failed"));
+        assertEquals(1, reads.get());
+        assertFalse(Files.exists(saves));
+    }
+
+    @Test
+    void noImplicitSaveOrReplacementOfLiveWork()
+    {
+        explore("alpha\n/done\n");
+        assertFalse(Files.exists(saves));
+        explore("/objective Original\n/pause one\n");
+        String text = explore("/objective Live\n/restore one\n/pause one\n/objective\n");
+        assertTrue(text.contains("Restore only"));
+        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.contains("Live"));
+        assertTrue(explore("/restore one\n/objective\n").contains("Original"));
+    }
+
+    @Test
+    void changedGuidanceInInactiveSessionRejectsEntireSave() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/new\nbeta\n1\n/revise\n/pause one\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("Second key", "Updated"));
+        String text = explore("/restore one\n/history\n");
+        assertTrue(text.contains("Restore failed"));
+        assertFalse(text.contains("Nested prompt"));
+        assertFalse(text.contains("Alpha"));
+    }
+
+    @Test
+    void differentSourceWithSameNamesCannotRestore() throws IOException
+    {
+        explore("alpha\n1\n/pause one\n");
+        Path other = Files.createDirectory(directory.resolve("other"));
+        source = new RecapCliSource(source.workflow(), () -> true, Optional.of(new StudyCheckpoints(saves, other)));
+        assertTrue(explore("/restore one\n").contains("Restore failed"));
+    }
+
+    @Test
+    void brokenFileAndTraversalAreRejected() throws IOException
+    {
+        assertTrue(explore("/pause ../escape\n").contains("Pause failed"));
+        assertFalse(Files.exists(directory.resolve("escape.study")));
+        explore("alpha\n1\n/pause one\n");
+        Files.writeString(saves.resolve("one.study"), "truncated");
+        assertTrue(explore("/restore one\n").contains("Restore failed"));
+    }
+
+    @Test
+    void revokedDuringRestoreExitsWithoutDisplayingAnythingSaved()
+    {
+        explore("alpha\n1\n/pause one\n");
+        var checks = new AtomicInteger();
+        var restricted = new RecapCliSource(source.workflow(), () -> checks.incrementAndGet() < 4, source.saves());
+        assertEquals(1, cli.run(restricted, new Scanner("/restore one\n"), "--explore"));
+        assertFalse(cli.transcript().contains("Summary"));
+    }
+
+    @Test
+    void failedPauseRetainsLiveQuestionAndNoFile() throws IOException
+    {
+        var input = RecapCliHarness.twoInputs("alpha\n1\n/revise\n",
+                () -> notes.resolve("a.md").toFile().delete(), "/pause stale\n/reveal\n");
+        assertEquals(0, cli.run(source, input, "--explore"));
+        assertTrue(cli.transcript().contains("Pause failed"));
+        assertTrue(cli.transcript().contains("First key"));
+        assertFalse(Files.exists(saves.resolve("stale.study")));
+    }
+
+    @Test
+    void staleVersionAndSymlinkAreRejected() throws IOException
+    {
+        explore("alpha\n1\n/pause one\n");
+        var file = saves.resolve("one.study");
+        Files.createSymbolicLink(saves.resolve("alias.study"), file);
+        assertTrue(explore("/restore alias\n").contains("Restore failed"));
+        var data = Files.readAllBytes(file);
+        data[32 + 2] ^= 1;
+        var checksum = CheckpointSource.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
+        System.arraycopy(checksum, 0, data, 0, 32);
+        Files.write(file, data);
+        assertTrue(explore("/restore one\n").contains("Restore failed"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"AGENT_LED", "BOUNDED_AI"})
+    void unavailableModeCannotOpenFile(String mode)
+    {
+        explore("alpha\n1\n/pause one\n");
+        var blocked = new RecapCliSource(source.workflow(), () -> fail("Access attempted"), source.saves());
+        assertEquals(2, cli.run(blocked, new Scanner("/restore one\n"), "--explore", "--mode=" + mode));
+        assertFalse(cli.transcript().contains("Summary"));
+    }
+}

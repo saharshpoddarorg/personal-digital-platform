@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,6 +11,13 @@ import java.util.Map;
 final class RecapCommandSyntax
 {
 
+    static final String REVISE = "/revise";
+    static final String REVEAL = "/reveal";
+    static final String NEXT = "/next";
+    static final String SKIP = "/skip";
+    static final String RECAP = "/recap";
+    static final String RESUME = "/resume";
+    static final String ANSWER = "/answer";
     static final String REFERENCE_PREFIX = "ref:";
     static final String SUGGESTIONS = "/suggestions";
     static final String ON = "on";
@@ -25,7 +33,17 @@ final class RecapCommandSyntax
     static final String HISTORY = "/history";
     static final String NEW = "/new";
     static final String SESSIONS = "/sessions";
+    static final String PAUSE = "/pause";
+    static final String RESTORE = "/restore";
     static final String DONE = "/done";
+
+    static final Map<String, RevisionAction> REVISION_ACTIONS = Map.of(
+            REVISE, RevisionAction.REVISE,
+            REVEAL, RevisionAction.REVEAL,
+            NEXT, RevisionAction.NEXT,
+            SKIP, RevisionAction.SKIP,
+            RECAP, RevisionAction.RECAP,
+            RESUME, RevisionAction.RESUME);
 
     static final Map<String, ExplorationAction> ACTIONS = Map.ofEntries(
             Map.entry(SUGGESTIONS, ExplorationAction.SHOW_SUGGESTIONS_SETTING),

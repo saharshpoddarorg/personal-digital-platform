@@ -19,6 +19,12 @@ final class ExplorationSessions
         startNewSession();
     }
 
+    @NotNull
+    List<ExplorationSession> allSessions()
+    {
+        return List.copyOf(sessions);
+    }
+
     void startNewSession()
     {
         sessions.add(new ExplorationSession());

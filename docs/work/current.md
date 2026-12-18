@@ -2,25 +2,24 @@
 
 ## 2026-12-17 · Post-refactoring review
 
-Use `git worktree list` to find `codex/guided-refactoring`. Read its
-`docs/sessions/2026-12-17-post-refactoring-review.md` first. The guided
-build passed 164 cases. Independent checks found a pause consistency issue,
-a relative path failure and a Java record pattern compatibility break.
-Next reproduce the changing reader in a test before changing verification.
-Review only. No publication or implementation in this pass.
+[Findings, examples and proposed fixes](../sessions/2026-12-17-post-refactoring-review.md). The 164-test build passed. A changing reader exposed inconsistent pause verification, and a relative save directory failed. Start with the changing-reader regression. Review the record-pattern compatibility change before publication. Review only, no fixes applied.
 
-## Incremental refactoring · 2026-12-17
+Follow [guided refactoring](../sessions/2026-12-17-guided-refactoring.md) for the current step and tests.
 
-[Steps and evidence](../sessions/2026-12-17-refactoring.md) · Local implementation verified. Build and CRLF passed 128 tests each. Twelve CLI comparisons matched main.
-- [x] Continued in sibling worktree `codex/guided-refactoring` at 25f8962. See its `docs/sessions/2026-12-17-guided-refactoring.md`. 164 cases passed twice. No merge.
-- [ ] Review retention and deletion, then decide the publication base. Preserve both local worktrees.
+- [x] Local guided refactoring passed build and simulated CRLF with 164 tests each. Version 1 save bytes and bidirectional restore matched.
+- [ ] Review the stale-source and deletion walkthrough before selecting a publication base.
 
-## 2026-12-17 · codex/recap-refactoring-review
+## 2026-12-17 · codex/guided-revision
 
-- [x] [Review and reproducer](../sessions/2026-12-17-refactoring-review.md). Main #23 passed 126 tests. Guided #24 merged into the parent branch only and passed 155 tests.
-- [x] Reproduced the four-question failure outside the guided suite. Guided code unchanged.
-- [x] Reviewed type placement, names and callers across both trees. See the developer walkthrough in the review above. Review preceded the implementation above.
-- [x] Delegated decision implemented in sibling worktree. Use the first three questions, retaining all for change detection.
+[Guided revision](../sessions/2026-12-17-guided-revision.md) builds on #23 and planning #17.
+
+- [x] 131 cases passed including authored checks and mode boundaries.
+- [x] Verified nested return, changed source, denial and modes. 144 cases passed twice.
+- [x] Reviewed answer lifetime and navigation. Keep only live question responses.
+- [x] Verified explicit pause and cold restore across sessions and changed sources.
+- [x] 155 cases passed twice and the packaged two-process example passed.
+- [ ] Review stale source behavior, retention and explicit removal of old saves.
+
 
 ## 2026-12-17 · codex/recap-source-isolation
 
@@ -29,7 +28,7 @@ Review only. No publication or implementation in this pass.
 - [x] Fresh start preserved the objective and another session. Both runs passed 121 cases.
 - [x] Reviewed source and session boundaries.
 - [x] Verified the optional suggestion and run-wide dismissal. All 126 tests passed twice.
-- [ ] Review repeat frequency and compare a skippable authored question with the draft exercise.
+- [x] Added a skippable question trial above. Suggestion frequency remains open.
 
 
 ## 2026-12-17 · codex/recap-access-denial

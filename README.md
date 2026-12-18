@@ -61,7 +61,7 @@ identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
 argument and keeps the numbered choices. Commands taking arguments are `/draft`,
-`/switch`, `/objective`, `/suggestions` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
+`/switch`, `/objective`, `/suggestions`, `/answer` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
 EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
@@ -93,7 +93,7 @@ The first `/back` restores the general recap. The second restores the original
 numbered choices. Both notes still appear in `/history`. Selecting 1 reads the
 Java example again. Back displays a snapshot, so edits made since the visit
 appear only on a new lookup. These commands are reserved in exploration only.
-Ending the process discards the path and history. Only NON_AI is available.
+Ending without a pause discards the path and history. Only NON_AI is available.
 
 ### Switch between explorations
 
@@ -117,6 +117,111 @@ restores the displayed choices without a search. Selecting 2 opens the general
 Strategy recap. Only Strategy visits appear in that history. Use `/switch 2`
 before exiting to return to Memory. Each `/new` starts with no choices or visits.
 Session numbers last until `/done` or end of input, when all sessions end.
+
+### Guided revision and nested detours
+
+Java callers upgrading from #24 should import
+`io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion`
+and recompile. The question is authored note data. GuidedRevision owns the
+exercise position and uses the first three questions supplied by the CLI.
+The complete note still participates in source checks.
+
+Run `./gradlew --console=plain run --args='--explore --mode=NON_AI'`.
+Try this sequence one line at a time.
+
+```text
+strategy
+2
+/revise
+/skip
+/answer Add a pricing strategy
+ref:strategy-pattern-java.md
+/revise
+/new
+/switch 1
+/reveal
+/next
+/resume
+/next
+/done
+```
+
+You skip the first Strategy question and compare your response to the second
+with authored guidance. The Java example opens a nested exercise. Switching
+back to session 1 restores that Java question without revealing the answer.
+After the Java check ends, `/resume` restores the outer question, response
+and comparison. The last `/next` returns to the Strategy note.
+
+| Command | Behavior in exploration |
+|---|---|
+| `/revise` | Use the first three available questions in order, one at a time. |
+| `/answer <text>` | Lookup one line and compare with the authored answer. Free text is never graded. |
+| `/reveal` | Show guidance without submitting text. |
+| `/next` or `/skip` | Advance after comparison or skip directly. This drops the current response. |
+| `/recap` | Inspect the original note while keeping the exercise on the return path. |
+| `/resume` | Unwind detours to the nearest check in the active session. No source reread. |
+| `/back` | Return one level. From the exercise itself this leaves that check and drops its answer. |
+
+A normal topic or reference also starts a detour. Use `/switch N` first if the
+check belongs to another session. A changed note can be refreshed separately
+from its captured question. A draft stays separate from a revision response.
+History and session lists omit responses. Terminal scrollback can still contain
+them. Avoid private data in this sample.
+
+**Ordinary exploration stays in memory.** Restarting a session clears its
+checks. Exit or detected access denial ends the run. No learning progress is
+saved. BOUNDED_AI and AGENT_LED are recognized and return status 2 before
+starting a check. Quick lookup keeps treating slash commands as topics.
+
+### Pause and restore across runs
+
+In the sample application run `./gradlew --console=plain run --args='--explore'`.
+Use fictional data. A pause saves **all sessions** in an unencrypted local file.
+
+```text
+ref:strategy-pattern.md
+/draft Explain
+/revise
+/skip
+/answer Add strategy
+ref:strategy-pattern-java.md
+/revise
+/new
+/pause demo
+```
+
+After the confirmation the process exits. Run the same command again from
+the same checkout. Enter these lines starting at the first prompt.
+
+```text
+/restore demo
+/switch 1
+/reveal
+/next
+/resume
+/draft
+/history
+```
+
+Session 2 was active at pause. Session 1 returns to the Java question.
+After finishing it, `/resume` shows the pricing question and your comparison.
+The draft still belongs to the original note. Suggestions reset on launch.
+A normal launch always starts fresh. No automatic save occurs on EOF or crash.
+
+- Each pause needs a new name of 1–48 ASCII letters, digits, underscores or
+  hyphens. Files in `~/.pdp-study/` persist until you manually delete them,
+  including after restore, restart or discarding a draft. Delete `demo.study`
+  there to forget this example. Backups and terminal history may retain copies.
+- Saves include the sample directory, references, searches, history labels,
+  objectives, drafts and each open question's position and current response.
+  Finished answers and authored guidance are omitted. Older saves remain intact.
+- The sample requires a private POSIX directory and hard links. Limits are
+  1 MiB of data, 1,024 entries per list and 65,535 modified UTF-8 bytes per
+  field. Use only your own trusted files. The checksum detects corruption.
+- Restore rechecks the sample location, permissions and visible results for
+  every retained view, including question text and guidance. A changed view,
+  inaccessible source or incompatible save blocks recovery of the whole set.
+  The file stays available. No prior commands are replayed. Only NON_AI runs.
 
 ### Try an optional explanation
 
@@ -159,9 +264,9 @@ ref:java-memory-model.md
 `/objective` shows the active label. Supplying text sets or replaces it.
 `/new` opens an empty, unlabelled session and leaves earlier work available.
 `/restart` previews the effect. **Typing `/restart confirm` immediately discards
-the active session's draft, history, choices and return path**, even without
+the active session's draft, revision checks, history, choices and return path**, even without
 a preview. Its number and objective label remain. Session 2 still displays
-Second. Nothing persists after exit. Previous terminal output remains visible.
+Second. This example creates no save. Previous terminal output remains visible.
 
 ### Compare with a changed source
 
@@ -170,7 +275,7 @@ snapshot is the screen you left. Use `/refresh` to read the selected reference
 or repeat the displayed search. If the result changed, `/back` restores the
 previous view and its numbering. The numbers on each screen resolve the
 references shown there. To see a revised recap body, refresh the open note.
-Search compares only the ordered matches.
+Search compares only the ordered matches. Note refresh includes changes to authored questions.
 
 An unchanged result adds no visit. A missing reference or ordinary read error
 during refresh keeps the snapshot available for retry.
@@ -211,7 +316,7 @@ note snapshot, even after Back. Use `/draft` to inspect it from any view.
 An existing draft blocks replacement until you explicitly discard it.
 When the same reference displays a different title, source or recap, the CLI
 warns and keeps the original text. This compares displayed data only.
-Drafts stay out of history and note files. Exiting loses all drafts.
+Drafts stay out of history and note files. Exiting without a pause loses unsaved drafts.
 Quick lookup treats these commands as regular topics.
 
 ### Check CLI selection and input failures
@@ -403,8 +508,10 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform`:
 |---|---|
 | `text` | [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
+| `storage.study` | [StudyFileStore](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
 | `cli` | Interpret terminal input, retain the displayed choices and present results |
+| `revision` | [GuidedRevision](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/revision/GuidedRevision.java) owns question position, response and comparison state |
 | `recap` | Define the recap reader contract, check execution mode and dispatch requests |
 
 For a CLI change, start with the responsibility you need to change.
@@ -413,16 +520,23 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
-| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind one workflow to its CLI access check |
-| [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read one command, check access, then run a lookup or dispatch an exploration action |
-| [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Handle exploration commands, show snapshots and recover from refresh failures |
+| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check and optional local saves |
+| [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
+| [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Verify the full save can be reopened before publishing it or replacing a live session set |
+| [StudyCheckpointCodec](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java) | Read and write version 1 sessions, frames and visits within the size limit |
+| [CheckpointSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java) | Compare saved results and history against the live source |
+| [CheckpointStatus](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointStatus.java) | Name terminal outcomes rendered by RecapCliMessages |
+| [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
+| [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Route revision actions to the active exercise and navigation |
+| [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionFormatter.java) | Render the visible question or comparison |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
 | [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
 | [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, list and restart numbered explorations |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
-| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions and exit |
+| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
 | [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Share one-based ranges and ASCII labels across notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |

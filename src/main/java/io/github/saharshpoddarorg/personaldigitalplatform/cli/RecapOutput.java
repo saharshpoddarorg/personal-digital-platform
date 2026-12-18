@@ -15,6 +15,7 @@ import java.util.Set;
 final class RecapOutput
 {
 
+    private final RevisionFormatter revisionFormatter = new RevisionFormatter();
     private final RecapCliMessages messages = new RecapCliMessages();
     private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
     private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
@@ -27,9 +28,24 @@ final class RecapOutput
         this.err = err;
     }
 
+    void showCheckpointStatus(@NotNull CheckpointStatus status)
+    {
+        out.println(messages.checkpointStatus(status));
+    }
+
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showRevision(@NotNull StudyFrame.Revision revision)
+    {
+        out.println(revisionFormatter.format(revision));
+    }
+
+    void showRevisionNotice(@NotNull RevisionCommands.RevisionNotice notice)
+    {
+        out.println(revisionFormatter.notice(notice));
     }
 
     void showSuggestion(@NotNull Suggestion suggestion)

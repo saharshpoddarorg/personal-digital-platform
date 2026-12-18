@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RevisionCommands.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
@@ -12,6 +13,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,9 +21,10 @@ import java.util.Optional;
 final class ExplorationCommands
 {
 
-    private final ExplorationSessions sessions = new ExplorationSessions();
+    private ExplorationSessions sessions = new ExplorationSessions();
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
+    private final RevisionCommands revision;
     private final RecapCliSource source;
     private final RecapOutput output;
     private final ExecutionMode mode;
@@ -31,6 +34,7 @@ final class ExplorationCommands
         this.source = source;
         this.output = output;
         this.mode = mode;
+        this.revision = new RevisionCommands(mode, output);
     }
 
     @NotNull
@@ -42,6 +46,7 @@ final class ExplorationCommands
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
     {
         switch (command) {
+            case RecapCommand.Revision action -> revise(action);
             case RecapCommand.SetObjective(var label) -> setObjectiveLabel(label);
             case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> showSuggestionsSetting();
             case ExplorationAction.ENABLE_SUGGESTIONS -> setSuggestionsEnabled(true);
@@ -59,6 +64,52 @@ final class ExplorationCommands
             case ExplorationAction.HISTORY -> showHistory();
             case ExplorationAction.SESSIONS -> showSessions();
         }
+    }
+
+    boolean applyCheckpoint(@NotNull RecapCommand.Checkpoint command) throws NoteAccessFailure
+    {
+        if (mode != ExecutionMode.NON_AI || source.saves().isEmpty()) {
+            output.showCheckpointStatus(command instanceof RecapCommand.Pause
+                    ? CheckpointStatus.PAUSE_FAILED : CheckpointStatus.RESTORE_UNAVAILABLE);
+            return false;
+        }
+        var saves = source.saves().get();
+        try {
+            switch (command) {
+                case RecapCommand.Pause(var name) -> saves.pause(name, source, sessions);
+                case RecapCommand.Restore(var name) -> sessions = saves.restore(name, source);
+            }
+        }
+        catch (NoteAccessFailure failure) {
+            reportRecoverableFailure(failure);
+            if (command instanceof RecapCommand.Pause) {
+                output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+            }
+            return false;
+        }
+        catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException failure) {
+            output.showCheckpointStatus(command instanceof RecapCommand.Pause
+                    ? CheckpointStatus.PAUSE_FAILED : CheckpointStatus.RESTORE_FAILED);
+            return false;
+        }
+
+        if (command instanceof RecapCommand.Pause) {
+            output.showCheckpointStatus(CheckpointStatus.PAUSED);
+        }
+        else {
+            output.showActiveSession(sessions);
+            displaySnapshot(sessions.active().navigation().current());
+        }
+        return true;
+    }
+
+    private void reportRecoverableFailure(@NotNull NoteAccessFailure failure) throws NoteAccessFailure
+    {
+        // Denial must end the run before any cached view can be displayed.
+        if (failure.isAccessDenied()) {
+            throw failure;
+        }
+        output.showAccessFailure(failure);
     }
 
     private void setSuggestionsEnabled(boolean enabled)
@@ -82,16 +133,21 @@ final class ExplorationCommands
         }
     }
 
-    private void visit(@NotNull RecapView view)
+    private void visit(@NotNull StudyFrame frame)
     {
-        sessions.active().navigation().visit(view);
-        display(view);
+        sessions.active().navigation().visit(frame);
+        display(frame);
     }
 
-    private void display(@NotNull RecapView view)
+    private void display(@NotNull StudyFrame frame)
     {
-        output.showView(view);
-        showDraftWarning(view);
+        switch (frame) {
+            case StudyFrame.Revision revision -> output.showRevision(revision);
+            case RecapView view -> {
+                output.showView(view);
+                showDraftWarning(view);
+            }
+        }
     }
 
     private void showDraftWarning(@NotNull RecapView view)
@@ -99,6 +155,11 @@ final class ExplorationCommands
         if (sessions.active().draft().filter(draft -> draft.hasChangedRecapForSameNote(view)).isPresent()) {
             output.showDraftWarning();
         }
+    }
+
+    private void revise(@NotNull RecapCommand.Revision command)
+    {
+        revision.handle(command, sessions.active().navigation()).ifPresent(this::display);
     }
 
     private void startDraft(@NotNull String text)
@@ -110,7 +171,9 @@ final class ExplorationCommands
     {
         var session = sessions.active();
         session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
-        session.navigation().current().ifPresent(this::showDraftWarning);
+        if (session.navigation().current().orElse(null) instanceof RecapView view) {
+            showDraftWarning(view);
+        }
     }
 
     private void discardDraft()
@@ -173,10 +236,12 @@ final class ExplorationCommands
         output.showSessions(sessions);
     }
 
-    private void displaySnapshot(@NotNull Optional<RecapView> snapshot)
+    private void displaySnapshot(@NotNull Optional<StudyFrame> snapshot)
     {
         snapshot.ifPresent(view -> {
-            output.showSnapshotNotice();
+            if (view instanceof RecapView) {
+                output.showSnapshotNotice();
+            }
             display(view);
         });
     }
@@ -193,16 +258,15 @@ final class ExplorationCommands
             output.showRefreshUnavailable();
             return;
         }
-        var view = current.get();
+        if (!(current.get() instanceof RecapView view)) {
+            output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
+            return;
+        }
         try {
             applyRefresh(view, source.prepare(view.request(), mode));
         }
         catch (NoteAccessFailure failure) {
-            // All sessions share this source. A denied refresh must not return to cached views.
-            if (failure.isAccessDenied()) {
-                throw failure;
-            }
-            output.showAccessFailure(failure);
+            reportRecoverableFailure(failure);
             output.showRefreshUnavailable();
         }
     }

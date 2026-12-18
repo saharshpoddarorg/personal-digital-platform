@@ -6,6 +6,18 @@ import org.jetbrains.annotations.NotNull;
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
 {
+    sealed interface Checkpoint extends RecapCommand
+    {
+    }
+
+    record Pause(@NotNull String name) implements Checkpoint
+    {
+    }
+
+    record Restore(@NotNull String name) implements Checkpoint
+    {
+    }
+
     record Lookup(@NotNull RecapRequest request) implements RecapCommand
     {
     }
@@ -28,6 +40,24 @@ sealed interface RecapCommand
 
     record SetObjective(@NotNull String label) implements Exploration
     {
+    }
+
+    sealed interface Revision extends Exploration
+    {
+    }
+
+    record Answer(@NotNull String text) implements Revision
+    {
+    }
+
+    enum RevisionAction implements Revision
+    {
+        REVISE,
+        REVEAL,
+        NEXT,
+        SKIP,
+        RECAP,
+        RESUME
     }
 
     enum ExplorationAction implements Exploration

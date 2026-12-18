@@ -1,0 +1,101 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermissions;
+
+/** Explicit, immutable local saves. Require owner-only POSIX storage and atomic no-clobber links. */
+public final class StudyFileStore
+{
+
+    @FunctionalInterface
+    public interface PublicationCheck
+    {
+        void verify() throws NoteAccessFailure;
+    }
+
+    private final Path directory;
+    private final int maxFileBytes;
+
+    public StudyFileStore(@NotNull Path directory, int maxFileBytes)
+    {
+        if (maxFileBytes <= 0 || maxFileBytes == Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Invalid file size limit");
+        }
+        this.directory = directory;
+        this.maxFileBytes = maxFileBytes;
+    }
+
+    public static void validateName(@NotNull String name) throws IOException
+    {
+        if (!name.matches("[a-zA-Z0-9_-]{1,48}")) {
+            throw new IOException("Invalid save name");
+        }
+    }
+
+    @NotNull
+    private Path target(@NotNull String name, boolean create) throws IOException
+    {
+        validateName(name);
+        var permissions = PosixFilePermissions.fromString("rwx------");
+        if (create && Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
+            Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(permissions));
+        }
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)
+                || !Files.getPosixFilePermissions(directory).equals(permissions)
+                || !Files.getOwner(directory).equals(Files.getOwner(directory.getParent()))) {
+            throw new IOException("Private directory required");
+        }
+        return directory.resolve(name + ".study");
+    }
+
+    public void save(@NotNull String name, byte @NotNull [] contents, @NotNull PublicationCheck beforePublish)
+            throws IOException, NoteAccessFailure
+    {
+        if (contents.length > maxFileBytes) {
+            throw new IOException("Save too large");
+        }
+        var file = target(name, true);
+        var temp = Files.createTempFile(directory, ".saving-", ".tmp",
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        try {
+            try (var channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+                var data = ByteBuffer.wrap(contents);
+                while (data.hasRemaining()) {
+                    channel.write(data);
+                }
+                channel.force(true);
+            }
+            beforePublish.verify();
+            Files.createLink(file, temp);
+        }
+        finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    public byte @NotNull [] read(@NotNull String name) throws IOException
+    {
+        var file = target(name, false);
+        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
+                || !Files.getOwner(file).equals(Files.getOwner(directory))
+                || !Files.getPosixFilePermissions(file).equals(PosixFilePermissions.fromString("rw-------"))) {
+            throw new IOException("Private save required");
+        }
+        try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+            var contents = input.readNBytes(maxFileBytes + 1);
+            if (contents.length > maxFileBytes) {
+                throw new IOException("Save too large");
+            }
+            return contents;
+        }
+    }
+}

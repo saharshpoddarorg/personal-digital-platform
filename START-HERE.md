@@ -24,7 +24,11 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
+[Try guided revision and nested detours](README.md#guided-revision-and-nested-detours) in a single run.
+
 Try [restarting under the same objective](README.md#restart-under-the-same-objective) and [keeping an explanation across a switch](README.md#keep-an-explanation-during-a-detour).
+
+Try [cold recovery](README.md#pause-and-restore-across-runs) with fictional samples.
 
 Try [exploration](README.md#explore-related-notes) to return from a detour. For quick lookup, run `strategy` → `2` to see an authored recap and source. Try a different topic
 or a displayed reference instead of a number. The application flow is

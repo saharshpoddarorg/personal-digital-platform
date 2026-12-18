@@ -53,6 +53,7 @@ final class RecapSessionFormatter
     {
         return switch (visit.kind()) {
             case SEARCH -> "Search: " + visit.subject();
+            case REVISION -> "Revision: " + visit.subject();
             case NOTE -> "Note: " + visit.subject();
         };
     }

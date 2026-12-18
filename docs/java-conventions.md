@@ -54,7 +54,7 @@ Method count and line count alone are poor reasons to add a class.
 | Type | Use it when | Example |
 |---|---|---|
 | Final class | A component coordinates work, holds dependencies or changes over time | `RecapCommandLoop` runs one conversation. `ExplorationSessions` manages the active exploration. |
-| Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps only a kind and subject. |
+| Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps the kind, subject and originating request. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
 | Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
