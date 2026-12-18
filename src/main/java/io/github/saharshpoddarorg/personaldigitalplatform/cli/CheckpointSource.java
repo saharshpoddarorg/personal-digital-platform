@@ -2,13 +2,12 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -94,7 +93,7 @@ final class CheckpointSource
     {
         var request = saved.request();
         var view = resolve(request);
-        if (!MessageDigest.isEqual(saved.version(), CheckpointDigests.version(view))) {
+        if (!saved.matches(CheckpointDigests.version(view))) {
             throw new IOException("Changed source");
         }
         retained.add(request);
@@ -131,10 +130,10 @@ final class CheckpointSource
     private RecapView read(RecapRequest request) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var result = source.prepare(request, ExecutionMode.NON_AI);
-        if (result.result() instanceof NoteNotFound) {
+        var study = source.prepare(request, ExecutionMode.NON_AI);
+        if (study.result() instanceof NoteNotFound) {
             throw new IOException("Missing saved note");
         }
-        return RecapView.of(request, result);
+        return RecapView.of(request, study);
     }
 }

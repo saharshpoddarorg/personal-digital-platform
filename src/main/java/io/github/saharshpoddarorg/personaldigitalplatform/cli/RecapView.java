@@ -6,9 +6,9 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -13,11 +13,11 @@ import java.security.NoSuchAlgorithmException;
 final class CheckpointDigests
 {
 
+    static final int VIEW_VERSION_BYTES = 32;
+
     private CheckpointDigests()
     {
     }
-
-    static final int VIEW_VERSION_BYTES = 32;
 
     @NotNull
     static MessageDigest digest()

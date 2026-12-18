@@ -202,6 +202,35 @@ class StudyCheckpointTest
     }
 
     @Test
+    void denialDuringTheFinalReadCannotPublishOrRedisplayCachedText()
+    {
+        var reads = new AtomicInteger();
+        var workflow = changingSource(reads, Integer.MAX_VALUE).workflow();
+        var restricted = new RecapCliSource(workflow, () -> reads.get() < 3);
+        var input = new Scanner("ref:a.md\n/draft Private\n/pause denied\n/draft\n");
+        assertEquals(1, cli.run(restricted, checkpoints, input, "--explore"));
+        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.transcript().contains("Private"));
+        assertFalse(Files.exists(saves.resolve("denied.study")));
+    }
+
+    @Test
+    void unexpectedReaderBugIsNotReportedAsBadSaveData()
+    {
+        var reads = new AtomicInteger();
+        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+            if (reads.incrementAndGet() > 1) {
+                throw new IllegalArgumentException("reader failure");
+            }
+            return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
+        });
+        source = new RecapCliSource(workflow, () -> true);
+        var failure = assertThrows(IllegalArgumentException.class, () -> explore("ref:a.md\n/pause one\n"));
+        assertEquals("reader failure", failure.getMessage());
+        assertFalse(Files.exists(saves.resolve("one.study")));
+    }
+
+    @Test
     void invalidPauseNameDoesNotRereadTheSource()
     {
         var reads = new AtomicInteger();

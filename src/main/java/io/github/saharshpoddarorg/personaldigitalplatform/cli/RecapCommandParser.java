@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Lookup;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;

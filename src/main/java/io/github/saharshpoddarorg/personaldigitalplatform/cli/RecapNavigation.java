@@ -27,7 +27,8 @@ final class RecapNavigation
         private static Visit from(@NotNull StudyFrame frame)
         {
             return switch (frame) {
-                case StudyFrame.Revision revision -> new Visit(Kind.REVISION, revision.origin().result().note().title(), revision.origin().request());
+                case StudyFrame.Revision revision -> new Visit(Kind.REVISION,
+                        revision.origin().result().note().title(), revision.origin().request());
                 case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic(), search.request());
                 case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title(), note.request());
             };
@@ -37,6 +38,7 @@ final class RecapNavigation
     private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
     private final List<Visit> visits = new ArrayList<>();
 
+    /** Version 1 persists the current frame first, then successive Back destinations. */
     @NotNull
     List<StudyFrame> framesFromCurrent()
     {
