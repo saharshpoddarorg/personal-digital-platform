@@ -38,7 +38,7 @@ final class RecapNavigation
     private final List<Visit> visits = new ArrayList<>();
 
     @NotNull
-    List<StudyFrame> frames()
+    List<StudyFrame> framesFromCurrent()
     {
         return List.copyOf(path);
     }

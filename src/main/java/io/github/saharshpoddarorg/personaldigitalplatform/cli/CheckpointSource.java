@@ -4,14 +4,12 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.security.DigestOutputStream;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -30,6 +28,57 @@ final class CheckpointSource
         this.source = source;
     }
 
+    @NotNull
+    ExplorationSessions restore(SavedStudy study) throws IOException, NoteAccessFailure
+    {
+        var sessions = new ExplorationSessions();
+        for (int index = 0; index < study.sessions().size(); index++) {
+            if (index > 0) {
+                sessions.startNewSession();
+            }
+            restoreSession(study.sessions().get(index), sessions.active());
+        }
+        sessions.switchTo(study.activeNumber());
+        return sessions;
+    }
+
+    private void restoreSession(SavedStudy.Session saved, ExplorationSession session)
+            throws IOException, NoteAccessFailure
+    {
+        saved.objective().ifPresent(session::setObjectiveLabel);
+        if (saved.draft().isPresent()) {
+            var draft = saved.draft().get();
+            session.restoreDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text()));
+        }
+        var frames = new ArrayList<StudyFrame>();
+        for (var frame : saved.frames()) {
+            if (frame.position().isEmpty()) {
+                frames.add(verifiedView(frame.view()));
+                continue;
+            }
+            var note = verifiedNote(frame.view());
+            var position = frame.position().get();
+            var questions = note.exerciseQuestions();
+            if (position.number() > questions.size()) {
+                throw new IOException("Missing saved question");
+            }
+            frames.add(new StudyFrame.Revision(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
+        }
+        for (var visit : saved.history()) {
+            verifyVisit(visit);
+        }
+        session.navigation().restore(frames, saved.history());
+    }
+
+    @NotNull
+    private RecapView.Note verifiedNote(SavedStudy.View view) throws IOException, NoteAccessFailure
+    {
+        if (verifiedView(view) instanceof RecapView.Note note) {
+            return note;
+        }
+        throw new IOException("Expected note");
+    }
+
     void recheckRetained() throws IOException, NoteAccessFailure
     {
         for (var request : retained) {
@@ -41,31 +90,30 @@ final class CheckpointSource
     }
 
     @NotNull
-    RecapView verifiedView(RecapRequest request, byte[] expectedVersion) throws IOException, NoteAccessFailure
+    private RecapView verifiedView(SavedStudy.View saved) throws IOException, NoteAccessFailure
     {
+        var request = saved.request();
         var view = resolve(request);
-        if (!MessageDigest.isEqual(expectedVersion, version(view))) {
+        if (!MessageDigest.isEqual(saved.version(), CheckpointDigests.version(view))) {
             throw new IOException("Changed source");
         }
         retained.add(request);
         return view;
     }
 
-    @NotNull
-    RecapNavigation.Visit verifiedVisit(RecapNavigation.Visit.Kind kind, RecapRequest request, String subject)
+    private void verifyVisit(RecapNavigation.Visit visit)
             throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
-        boolean valid = switch (resolve(request)) {
-            case RecapView.Search search -> kind == RecapNavigation.Visit.Kind.SEARCH
-                    && subject.equals(search.request().topic());
-            case RecapView.Note note -> kind != RecapNavigation.Visit.Kind.SEARCH
-                    && subject.equals(note.result().note().title());
+        boolean valid = switch (resolve(visit.request())) {
+            case RecapView.Search search -> visit.kind() == RecapNavigation.Visit.Kind.SEARCH
+                    && visit.subject().equals(search.request().topic());
+            case RecapView.Note note -> visit.kind() != RecapNavigation.Visit.Kind.SEARCH
+                    && visit.subject().equals(note.result().note().title());
         };
         if (!valid) {
             throw new IOException("Changed visit");
         }
-        return new RecapNavigation.Visit(kind, subject, request);
     }
 
     @NotNull
@@ -88,44 +136,5 @@ final class CheckpointSource
             throw new IOException("Missing saved note");
         }
         return RecapView.of(request, result);
-    }
-
-    @NotNull
-    static MessageDigest digest()
-    {
-        try {
-            return MessageDigest.getInstance("SHA-256");
-        }
-        catch (NoSuchAlgorithmException unavailable) {
-            throw new IllegalStateException(unavailable);
-        }
-    }
-
-    /** Hash length-delimited visible fields, including unrevealed guidance and result ordering. */
-    static byte[] version(RecapView view) throws IOException
-    {
-        var digest = digest();
-        var out = new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest));
-        switch (view) {
-            case RecapView.Search search -> {
-                for (var match : search.result().matches()) {
-                    out.writeUTF(match.reference().value());
-                    out.writeUTF(match.title());
-                    out.writeUTF(match.sourceDescription());
-                }
-            }
-            case RecapView.Note selected -> {
-                var note = selected.result().note();
-                out.writeUTF(note.title());
-                out.writeUTF(note.source());
-                out.writeBoolean(note.authoredRecap().isPresent());
-                out.writeUTF(note.authoredRecap().orElse(""));
-                for (var question : note.revisionQuestions()) {
-                    out.writeUTF(question.prompt());
-                    out.writeUTF(question.guidance());
-                }
-            }
-        }
-        return digest.digest();
     }
 }

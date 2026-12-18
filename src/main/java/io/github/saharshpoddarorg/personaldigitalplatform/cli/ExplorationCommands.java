@@ -93,7 +93,7 @@ final class ExplorationCommands
             }
             return false;
         }
-        catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException failure) {
+        catch (IOException | UnsupportedOperationException | SecurityException failure) {
             output.showCheckpointStatus(command instanceof RecapCommand.Pause
                     ? CheckpointStatus.PAUSE_FAILED : CheckpointStatus.RESTORE_FAILED);
             return false;

@@ -30,14 +30,15 @@ final class StudyCheckpoints
     {
         source.requireAccess();
         StudyFileStore.validateName(name);
-        var codec = codec(source);
+        var codec = codec();
+        var verifier = new CheckpointSource(source);
         var bytes = codec.encode(sessions);
         // A pinned exercise or detached draft may already be stale.
-        codec.decode(bytes);
+        verifier.restore(codec.decode(bytes));
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + bytes.length);
-        contents.put(CheckpointSource.digest().digest(bytes)).put(bytes);
-        return files.save(name, contents.array(), codec.source()::recheckRetained);
+        contents.put(CheckpointDigests.digest().digest(bytes)).put(bytes);
+        return files.save(name, contents.array(), verifier::recheckRetained);
     }
 
     @NotNull
@@ -51,18 +52,19 @@ final class StudyCheckpoints
         }
         var checksum = Arrays.copyOf(contents, CHECKSUM_BYTES);
         var bytes = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
-        if (!MessageDigest.isEqual(checksum, CheckpointSource.digest().digest(bytes))) {
+        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(bytes))) {
             throw new IOException("Invalid save");
         }
-        var codec = codec(source);
-        var restored = codec.decode(bytes);
-        codec.source().recheckRetained();
+        var codec = codec();
+        var verifier = new CheckpointSource(source);
+        var restored = verifier.restore(codec.decode(bytes));
+        verifier.recheckRetained();
         return restored;
     }
 
     @NotNull
-    private StudyCheckpointCodec codec(@NotNull RecapCliSource source) throws IOException
+    private StudyCheckpointCodec codec() throws IOException
     {
-        return new StudyCheckpointCodec(new CheckpointSource(source), sampleRoot.toRealPath().toString());
+        return new StudyCheckpointCodec(sampleRoot.toRealPath().toString());
     }
 }

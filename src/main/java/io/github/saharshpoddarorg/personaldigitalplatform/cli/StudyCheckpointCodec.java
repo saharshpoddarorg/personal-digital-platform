@@ -1,8 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
@@ -16,10 +14,11 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /** Version one is restricted to deterministic sample reads. Never execute saved commands. */
-record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String scope)
+record StudyCheckpointCodec(@NotNull String scope)
 {
     static final int MAX_BYTES = 1024 * 1024;
     private static final String FORMAT = "sample-study/1/NON_AI";
@@ -68,25 +67,33 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
     }
 
     @NotNull
-    ExplorationSessions decode(byte[] bytes) throws IOException, NoteAccessFailure
+    SavedStudy decode(byte[] bytes) throws IOException
     {
+        if (bytes.length > MAX_BYTES) {
+            throw new IOException("Save too large");
+        }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
         if (!FORMAT.equals(in.readUTF()) || !scope.equals(in.readUTF())) {
             throw new IOException("Incompatible checkpoint");
         }
         int active = in.readInt();
         int size = count(in.readInt());
-        var restored = new ExplorationSessions();
-        for (int index = 0; index < size; index++) {
-            if (index > 0) {
-                restored.startNewSession();
+        if (active < 1 || active > size) {
+            throw new IOException("Invalid active session");
+        }
+        var sessions = new ArrayList<SavedStudy.Session>();
+        try {
+            for (int index = 0; index < size; index++) {
+                sessions.add(readSession(in));
             }
-            readSession(in, restored.active());
         }
-        if (size == 0 || !restored.switchTo(active) || in.available() != 0) {
-            throw new IOException("Invalid session list");
+        catch (IllegalArgumentException invalidField) {
+            throw new IOException("Invalid saved field", invalidField);
         }
-        return restored;
+        if (in.available() != 0) {
+            throw new IOException("Trailing checkpoint data");
+        }
+        return new SavedStudy(active, List.copyOf(sessions));
     }
 
     private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException
@@ -99,7 +106,7 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
             out.writeUTF(draft.text());
         }
         var navigation = session.navigation();
-        var frames = navigation.frames();
+        var frames = navigation.framesFromCurrent();
         out.writeInt(count(frames.size()));
         for (var frame : frames) {
             writeFrame(out, frame);
@@ -111,13 +118,14 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
         }
     }
 
-    private void readSession(DataInputStream in, ExplorationSession session) throws IOException, NoteAccessFailure
+    private static SavedStudy.Session readSession(DataInputStream in) throws IOException
     {
-        optional(in).ifPresent(session::setObjectiveLabel);
+        var objective = optional(in);
+        Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
-            session.restoreDraft(new ExplorationSession.Draft(readNote(in), in.readUTF()));
+            draft = Optional.of(new SavedStudy.Draft(readView(in), in.readUTF()));
         }
-        var frames = new ArrayList<StudyFrame>();
+        var frames = new ArrayList<SavedStudy.Frame>();
         for (int left = count(in.readInt()); left > 0; left--) {
             frames.add(readFrame(in));
         }
@@ -125,7 +133,10 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
         for (int left = count(in.readInt()); left > 0; left--) {
             history.add(readVisit(in));
         }
-        session.navigation().restore(frames, history);
+        if (frames.size() > history.size()) {
+            throw new IOException("Invalid navigation state");
+        }
+        return new SavedStudy.Session(objective, draft, List.copyOf(frames), List.copyOf(history));
     }
 
     private static void writeFrame(DataOutputStream out, StudyFrame frame) throws IOException
@@ -147,31 +158,40 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
     }
 
     @NotNull
-    private StudyFrame readFrame(DataInputStream in) throws IOException, NoteAccessFailure
+    private static SavedStudy.Frame readFrame(DataInputStream in) throws IOException
     {
-        if (!in.readBoolean()) {
-            return readView(in);
+        boolean revision = in.readBoolean();
+        var view = readView(in);
+        if (!revision) {
+            return new SavedStudy.Frame(view, Optional.empty());
         }
-        var origin = readNote(in);
         var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), optional(in));
-        var exercise = GuidedRevision.restore(ExecutionMode.NON_AI, origin.exerciseQuestions(), position);
-        return new StudyFrame.Revision(origin, exercise);
+        return new SavedStudy.Frame(view, Optional.of(position));
     }
 
     private static void writeVisit(DataOutputStream out, RecapNavigation.Visit visit) throws IOException
     {
-        out.writeUTF(visit.kind().name());
+        out.writeUTF(switch (visit.kind()) {
+            case SEARCH -> "SEARCH";
+            case NOTE -> "NOTE";
+            case REVISION -> "REVISION";
+        });
         writeRequest(out, visit.request());
         out.writeUTF(visit.subject());
     }
 
     @NotNull
-    private RecapNavigation.Visit readVisit(DataInputStream in) throws IOException, NoteAccessFailure
+    private static RecapNavigation.Visit readVisit(DataInputStream in) throws IOException
     {
-        var kind = RecapNavigation.Visit.Kind.valueOf(in.readUTF());
+        var kind = switch (in.readUTF()) {
+            case "SEARCH" -> RecapNavigation.Visit.Kind.SEARCH;
+            case "NOTE" -> RecapNavigation.Visit.Kind.NOTE;
+            case "REVISION" -> RecapNavigation.Visit.Kind.REVISION;
+            default -> throw new IOException("Unknown visit kind");
+        };
         var request = readRequest(in);
         String subject = in.readUTF();
-        return source.verifiedVisit(kind, request, subject);
+        return new RecapNavigation.Visit(kind, subject, request);
     }
 
     private static int count(int size) throws IOException
@@ -211,21 +231,15 @@ record StudyCheckpointCodec(@NotNull CheckpointSource source, @NotNull String sc
     private static void writeView(DataOutputStream out, RecapView view) throws IOException
     {
         writeRequest(out, view.request());
-        out.write(CheckpointSource.version(view));
+        out.write(CheckpointDigests.version(view));
     }
 
     @NotNull
-    private RecapView readView(DataInputStream in) throws IOException, NoteAccessFailure
+    private static SavedStudy.View readView(DataInputStream in) throws IOException
     {
-        return source.verifiedView(readRequest(in), in.readNBytes(32));
-    }
-
-    @NotNull
-    private RecapView.Note readNote(DataInputStream in) throws IOException, NoteAccessFailure
-    {
-        if (readView(in) instanceof RecapView.Note note) {
-            return note;
-        }
-        throw new IOException("Expected note");
+        var request = readRequest(in);
+        var version = new byte[CheckpointDigests.VIEW_VERSION_BYTES];
+        in.readFully(version);
+        return new SavedStudy.View(request, version);
     }
 }

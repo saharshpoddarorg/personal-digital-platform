@@ -127,7 +127,7 @@ class StudyCheckpointTest
     @Test
     void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
     {
-        var codec = new StudyCheckpointCodec(new CheckpointSource(source), "sample");
+        var codec = new StudyCheckpointCodec("sample");
         var sessions = new ExplorationSessions();
         for (int i = 0; i < 15; i++) {
             sessions.active().setObjectiveLabel("a".repeat(65535));
@@ -285,7 +285,7 @@ class StudyCheckpointTest
         assertTrue(explore("/restore alias\n").contains("Restore failed"));
         var data = Files.readAllBytes(file);
         data[32 + 2] ^= 1;
-        var checksum = CheckpointSource.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
+        var checksum = CheckpointDigests.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
         System.arraycopy(checksum, 0, data, 0, 32);
         Files.write(file, data);
         assertTrue(explore("/restore one\n").contains("Restore failed"));
