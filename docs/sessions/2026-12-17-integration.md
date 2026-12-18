@@ -52,4 +52,7 @@ compiled graph are RecapView and its StudyFrame hierarchy. No package cycles.
 Reviewed the [first pass](2026-12-17-refactoring-review.md) and
 [guided findings](2026-12-17-post-refactoring-review.md) against the result.
 
-Next publish one PR to main. Personal trial and retention policy remain open.
+Published a8c159a on codex/recap-refactoring-review. The connector returned
+403, so the CLI checked for duplicates and opened [PR #25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25) against main.
+Verified open. The next step is PR review and a personal trial of stale
+recovery and manual deletion. Retention policy remains open.

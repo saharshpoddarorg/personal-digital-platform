@@ -2,13 +2,13 @@
 
 ## 2026-12-18 · Integrated review
 
-Publication pending on `codex/recap-refactoring-review` against main.
+[PR #25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25) is open from `codex/recap-refactoring-review` against main.
 Includes #24 via its parent branch. Main remains at 6fc3e30.
 [Integration record](../sessions/2026-12-17-integration.md) covers the two review passes,
 conflict resolution, compatibility and tests. All 175 passed in each of the
 clean build and simulated CRLF run.
 
-Next publish and verify the PR. Merge requires separate approval.
+Next review the PR and try the sample walkthrough. Merge requires separate approval.
 Personal walkthrough of stale recovery and manual deletion, retention policy,
 suggestion frequency and IDE review remain open.
 Resume interrupted authorized work before starting new work.
