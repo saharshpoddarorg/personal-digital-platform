@@ -59,6 +59,7 @@ final class RecapCliMessages
                     + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
             case PAUSED -> "Paused. Saved all sessions.";
+            case PAUSED_WITH_CLEANUP_WARNING -> "Paused. Saved all sessions. A temporary copy may remain in ~/.pdp-study.";
             case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-48 letters, digits, _ or -).";
             case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources.";
             case RESTORE_UNAVAILABLE -> "Restore unavailable for this source or mode.";

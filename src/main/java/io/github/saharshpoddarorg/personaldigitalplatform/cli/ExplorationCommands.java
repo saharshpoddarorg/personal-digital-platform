@@ -76,7 +76,13 @@ final class ExplorationCommands
         var saves = source.saves().get();
         try {
             switch (command) {
-                case RecapCommand.Pause(var name) -> saves.pause(name, source, sessions);
+                case RecapCommand.Pause(var name) -> {
+                    var result = saves.pause(name, source, sessions);
+                    output.showCheckpointStatus(switch (result) {
+                        case PUBLISHED -> CheckpointStatus.PAUSED;
+                        case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointStatus.PAUSED_WITH_CLEANUP_WARNING;
+                    });
+                }
                 case RecapCommand.Restore(var name) -> sessions = saves.restore(name, source);
             }
         }
@@ -93,10 +99,7 @@ final class ExplorationCommands
             return false;
         }
 
-        if (command instanceof RecapCommand.Pause) {
-            output.showCheckpointStatus(CheckpointStatus.PAUSED);
-        }
-        else {
+        if (command instanceof RecapCommand.Restore) {
             output.showActiveSession(sessions);
             displaySnapshot(sessions.active().navigation().current());
         }

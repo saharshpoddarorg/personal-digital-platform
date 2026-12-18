@@ -22,15 +22,37 @@ public final class StudyFileStore
         void verify() throws IOException, NoteAccessFailure;
     }
 
+    public enum SaveResult
+    {
+        PUBLISHED,
+        PUBLISHED_WITH_CLEANUP_WARNING
+    }
+
+    @FunctionalInterface
+    interface TemporaryFileCleanup
+    {
+        void delete(Path file) throws IOException;
+    }
+
+    private final TemporaryFileCleanup cleanup;
     private final Path directory;
     private final int maxFileBytes;
 
     public StudyFileStore(@NotNull Path directory, int maxFileBytes)
     {
+        this(directory, maxFileBytes, Files::deleteIfExists);
+    }
+
+    StudyFileStore(Path directory, int maxFileBytes, TemporaryFileCleanup cleanup)
+    {
+        this.directory = directory.toAbsolutePath();
+        if (this.directory.getParent() == null) {
+            throw new IllegalArgumentException("A save directory must have a parent");
+        }
         if (maxFileBytes <= 0 || maxFileBytes == Integer.MAX_VALUE) {
             throw new IllegalArgumentException("Invalid file size limit");
         }
-        this.directory = directory;
+        this.cleanup = cleanup;
         this.maxFileBytes = maxFileBytes;
     }
 
@@ -57,7 +79,8 @@ public final class StudyFileStore
         return directory.resolve(name + ".study");
     }
 
-    public void save(@NotNull String name, byte @NotNull [] contents, @NotNull PublicationCheck beforePublish)
+    @NotNull
+    public SaveResult save(@NotNull String name, byte @NotNull [] contents, @NotNull PublicationCheck beforePublish)
             throws IOException, NoteAccessFailure
     {
         if (contents.length > maxFileBytes) {
@@ -77,8 +100,23 @@ public final class StudyFileStore
             beforePublish.verify();
             Files.createLink(file, temp);
         }
-        finally {
-            Files.deleteIfExists(temp);
+        catch (IOException | NoteAccessFailure | RuntimeException | Error failure) {
+            try {
+                cleanup.delete(temp);
+            }
+            catch (IOException | RuntimeException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+
+        // The named link already exists. A cleanup error cannot undo publication.
+        try {
+            cleanup.delete(temp);
+            return SaveResult.PUBLISHED;
+        }
+        catch (IOException | RuntimeException cleanupFailure) {
+            return SaveResult.PUBLISHED_WITH_CLEANUP_WARNING;
         }
     }
 

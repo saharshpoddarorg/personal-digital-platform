@@ -24,7 +24,8 @@ final class StudyCheckpoints
         this.sampleRoot = sampleRoot;
     }
 
-    void pause(@NotNull String name, @NotNull RecapCliSource source, @NotNull ExplorationSessions sessions)
+    @NotNull
+    StudyFileStore.SaveResult pause(@NotNull String name, @NotNull RecapCliSource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
@@ -36,7 +37,7 @@ final class StudyCheckpoints
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + bytes.length);
         contents.put(CheckpointSource.digest().digest(bytes)).put(bytes);
-        files.save(name, contents.array(), codec.source()::recheckRetained);
+        return files.save(name, contents.array(), codec.source()::recheckRetained);
     }
 
     @NotNull
