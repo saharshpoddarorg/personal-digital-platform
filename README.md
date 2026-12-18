@@ -120,11 +120,17 @@ Session numbers last until `/done` or end of input, when all sessions end.
 
 ### Guided revision and nested detours
 
-Java callers upgrading from #24 should import
-`io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion`
-and recompile. The question is authored note data. GuidedRevision owns the
-exercise position and uses the first three questions supplied by the CLI.
-The complete note still participates in source checks.
+Existing readers keep the three-component `RecapReader.RecapNote`.
+To supply questions, implement `StudyReader.readForStudy` and return a
+`StudyReader.StudyNote` containing the recap and questions from one read.
+`GuidedRevision` uses the first three questions even when a custom reader
+supplies more. All questions participate in retained view checks.
+
+Callers upgrading from the #24 trial should import
+`io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion`,
+use `RecapWorkflow.prepareForStudy` for questions and recompile.
+`RecapCli.runSamples(Path root, String[] args)` derives both the repository
+and the save scope from the same sample root.
 
 Run `./gradlew --console=plain run --args='--explore --mode=NON_AI'`.
 Try this sequence one line at a time.
@@ -155,7 +161,7 @@ and comparison. The last `/next` returns to the Strategy note.
 | Command | Behavior in exploration |
 |---|---|
 | `/revise` | Use the first three available questions in order, one at a time. |
-| `/answer <text>` | Lookup one line and compare with the authored answer. Free text is never graded. |
+| `/answer <text>` | Enter one line and compare it with the authored answer. Free text is never graded. |
 | `/reveal` | Show guidance without submitting text. |
 | `/next` or `/skip` | Advance after comparison or skip directly. This drops the current response. |
 | `/recap` | Inspect the original note while keeping the exercise on the return path. |
@@ -218,6 +224,10 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 - The sample requires a private POSIX directory and hard links. Limits are
   1 MiB of data, 1,024 entries per list and 65,535 modified UTF-8 bytes per
   field. Use only your own trusted files. The checksum detects corruption.
+- If cleanup fails after publication, the named save is usable. Check the
+  private directory for a temporary copy when deleting sensitive material.
+- Pause and restore recheck distinct retained views before completing.
+  External edits can still occur after the last read.
 - Restore rechecks the sample location, permissions and visible results for
   every retained view, including question text and guidance. A changed view,
   inaccessible source or incompatible save blocks recovery of the whole set.
@@ -520,11 +530,13 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
-| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check and optional local saves |
+| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check |
 | [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
 | [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Verify the full save can be reopened before publishing it or replacing a live session set |
 | [StudyCheckpointCodec](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java) | Read and write version 1 sessions, frames and visits within the size limit |
+| `SavedStudy` | Represent decoded version 1 data before consulting the live source |
+| `CheckpointDigests` | Encode and compare version and integrity digests |
 | [CheckpointSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java) | Compare saved results and history against the live source |
 | [CheckpointStatus](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointStatus.java) | Name terminal outcomes rendered by RecapCliMessages |
 | [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
@@ -549,8 +561,9 @@ handles file access and lookup. Java callers that previously constructed
 `MarkdownNoteSearch` should update the class name in imports and constructors
 and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by this rename.
 
-Gradle launches `Application`. It supplies one Markdown adapter as both
-`NoteSearch` and `RecapReader`. Follow `RecapCli` through `RecapCommandLoop` to `RecapWorkflow.prepare`.
+Gradle launches `Application`. Follow `RecapCli.runSamples` to the Markdown
+adapter implementing `NoteSearch` and `StudyReader`. The command loop uses
+`RecapWorkflow.prepareForStudy`. For recap-only callers, use `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or
 more matches. `SelectNote` passes an opaque reference to the adapter and yields

@@ -1,5 +1,7 @@
 # Returning after a break? Start here
 
+See the [integrated review checkpoint](docs/work/current.md) for current status and verification.
+
 In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
 
 This is the five-minute orientation. Read [RESUME.md](RESUME.md) next for dated state and the next action.

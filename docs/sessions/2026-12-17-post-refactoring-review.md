@@ -1,5 +1,7 @@
 # Java architecture review after guided refactoring · 2026-12-17
 
+> Historical snapshot. See the [integrated changes and verification](2026-12-17-integration.md) for current outcomes.
+
 **Recommendation — fix checkpoint consistency before relying on pause to end a run.**
 The single command loop and typed session state improved navigation. Recovery still
 mixes byte decoding, live reads and user-visible decisions. The next useful change

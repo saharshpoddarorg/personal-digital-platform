@@ -102,3 +102,11 @@ When changing a rule, check its other callers across production code, tests
 and tooling. Give repeated decisions a focused owner. Preserve intentional
 differences with examples and tests. Record meaningful extractions, exceptions
 and verification in the active session record.
+
+## Interrupted requests
+
+On the next turn after a limit reset or interruption, recover outstanding
+requests from the conversation and current checkpoint. Verify prior side
+effects before retrying. Finish pending authorized work before beginning
+new work unless the user changes priorities. Record any remaining blocker
+and the first unfinished step. A reset grants no new permissions.

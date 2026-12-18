@@ -1,5 +1,7 @@
 # Refactoring review · 2026-12-17
 
+> Historical snapshot. See the [integrated changes and verification](2026-12-17-integration.md) for current outcomes.
+
 For subsequent implementation see [incremental refactoring](2026-12-17-refactoring.md).
 
 The request was to make the code easier to follow, with particular attention to

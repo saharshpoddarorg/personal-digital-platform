@@ -1,12 +1,19 @@
 # Resume Personal Digital Platform
 
-## 2026-12-17 · Post-refactoring review
+## 2026-12-18 · Integrated review
 
-[Findings, examples and proposed fixes](docs/sessions/2026-12-17-post-refactoring-review.md). The 164-test build passed. A changing reader exposed inconsistent pause verification, and a relative save directory failed. Start with the changing-reader regression. Review the record-pattern compatibility change before publication. Review only, no fixes applied.
+Publication pending on `codex/recap-refactoring-review` against main.
+Includes #24 via its parent branch. Main remains at 6fc3e30.
+[Integration record](docs/sessions/2026-12-17-integration.md) covers the two review passes,
+conflict resolution, compatibility and tests. All 175 passed in each of the
+clean build and simulated CRLF run.
 
-Local codex/guided-refactoring from 25f8962, uncommitted with untracked additions. Build and simulated CRLF passed 164 cases each. [Steps, decisions and next action](docs/sessions/2026-12-17-guided-refactoring.md). No publication.
+Next publish and verify the PR. Merge requires separate approval.
+Personal walkthrough of stale recovery and manual deletion, retention policy,
+suggestion frequency and IDE review remain open.
+Resume interrupted authorized work before starting new work.
 
-In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+## Earlier checkpoints (historical)
 
 ## 2026-12-17 · Guided revision
 

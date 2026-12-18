@@ -1,13 +1,19 @@
 # Development checkpoint
 
-## 2026-12-17 · Post-refactoring review
+## 2026-12-18 · Integrated review
 
-[Findings, examples and proposed fixes](../sessions/2026-12-17-post-refactoring-review.md). The 164-test build passed. A changing reader exposed inconsistent pause verification, and a relative save directory failed. Start with the changing-reader regression. Review the record-pattern compatibility change before publication. Review only, no fixes applied.
+Publication pending on `codex/recap-refactoring-review` against main.
+Includes #24 via its parent branch. Main remains at 6fc3e30.
+[Integration record](../sessions/2026-12-17-integration.md) covers the two review passes,
+conflict resolution, compatibility and tests. All 175 passed in each of the
+clean build and simulated CRLF run.
 
-Follow [guided refactoring](../sessions/2026-12-17-guided-refactoring.md) for the current step and tests.
+Next publish and verify the PR. Merge requires separate approval.
+Personal walkthrough of stale recovery and manual deletion, retention policy,
+suggestion frequency and IDE review remain open.
+Resume interrupted authorized work before starting new work.
 
-- [x] Local guided refactoring passed build and simulated CRLF with 164 tests each. Version 1 save bytes and bidirectional restore matched.
-- [ ] Review the stale-source and deletion walkthrough before selecting a publication base.
+## Earlier checkpoints (historical)
 
 ## 2026-12-17 · codex/guided-revision
 

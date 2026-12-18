@@ -1,5 +1,7 @@
 # Guided refactoring · 2026-12-17
 
+> Historical snapshot. See the [integrated changes and verification](2026-12-17-integration.md) for current outcomes.
+
 Local codex/guided-refactoring based on #24 at 25f8962, same tree as 8059ba2.
 Neither #24 nor planning #18 reached main. No open PRs. Preserve the original
 review checkout and its staged additions. No merge, commit or push authorized.

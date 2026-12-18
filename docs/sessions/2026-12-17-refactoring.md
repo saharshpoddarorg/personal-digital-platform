@@ -1,5 +1,7 @@
 # Incremental refactoring · 2026-12-17
 
+> Historical snapshot. See the [integrated changes and verification](2026-12-17-integration.md) for current outcomes.
+
 Authorized locally, one small change with explanation and tests at a time.
 No publication. Branch `codex/recap-refactoring-review` from main 6fc3e30.
 Live tips unchanged, no open PRs. See the [review](2026-12-17-refactoring-review.md)
