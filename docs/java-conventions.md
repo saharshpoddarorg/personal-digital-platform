@@ -45,7 +45,7 @@ is needed, test a fixed payload and both directions of compatibility.
 
 **Class level.** Group decisions that change together. Ask where a contributor
 would go to change one rule. Startup flags belong in `RecapOptions`, interactive
-syntax in `RecapCommandSyntax`, and snapshot recovery in `ExplorationCommands`.
+syntax in `RecapCommandSyntax`, and checkpoint recovery in `StudyCheckpoints`.
 A change to refresh failure handling should leave ordinary lookup exit codes
 alone. Search and lookup share one Markdown source policy, so they can stay
 on the same repository.
@@ -54,8 +54,8 @@ on the same repository.
 can call several steps at the same level. Extract a helper when a step has its
 own decision or failure policy. For example, `RecapInput.readCommand` retries
 invalid input and `readOnce` interprets a single prompt exchange. In exploration,
-`refresh` handles eligibility and access failures, while `applyRefresh` decides
-whether the returned result should add a visit.
+`ExplorationSession.refresh` decides eligibility and adds a visit only for a
+changed view. `ExplorationCommands` maps each outcome to terminal output.
 
 **Review check.** Follow one example through the code. Keep a single owner for
 each decision and test through the entry point callers use. Keep small related
@@ -117,10 +117,26 @@ helper when several steps express one rule. Keep its constants with it.
   Avoid catch-all containers such as `RegexUtils`, `StringUtils` and
   `MarkdownFileUtils`. Similar syntax alone does not imply shared behavior.
 
+## Package boundaries
+
+Keep command grammar and presentation inside `cli`. A study operation should
+be usable from a Java test with no terminal or command parser. Return typed
+results and immutable views. Keep mutable navigation and checkpoint internals
+inside `study`. Keep file operations under `storage` and example wiring in
+`sample`. Mirror the owning package for tests and keep transcript tests in
+`cli`. Java subpackages do not inherit package access.
+
 ## Constants and contracts
 
+- Keep a rule with its owner. `StudyFileStore` defines the save name limit
+  and exposes it for help text. `RecapCommandSyntax` owns confirmation tokens.
+  `StudyCheckpoints.Entry` owns the retention reminder threshold.
+- Separate rules can share a number. The Markdown heading limit and exercise
+  length evolve independently. Keep fixed checkpoint expectations independent
+  from the serializer constants so an accidental format change fails a test.
+
 - Name stable rules with `static final` and uppercase words separated by
-  underscores. Keep `MARKDOWN_SUFFIX` private to the repository. The CLI and
+  underscores. Keep `MARKDOWN_FILE_EXTENSION` private to the repository. The CLI and
   search contracts treat references as opaque. Avoid a constants-only interface.
 - Share a grammar token such as `REFERENCE_PREFIX` between parsing and display.
   Keep one-off wording in the class that presents it.

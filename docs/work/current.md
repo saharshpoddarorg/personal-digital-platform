@@ -1,16 +1,17 @@
 # Development checkpoint
 
-## 2026-12-19 · Checkpoint and naming review
+## 2026-12-19 · Study package and constant ownership
 
-[Implementation #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28)
-merged at f31dafd. Planning #20 merged at 48b4f9a.
-The [naming pass](../sessions/2026-12-19-naming.md) on
-`codex/intent-revealing-names` preserves public signatures and both
-checkpoint layouts. Clean and simulated CRLF builds passed 195 tests each.
-[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29) is open against main. Review before merging.
+[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
+on `codex/intent-revealing-names` targets main after #28 (f31dafd).
+Planning main contains #20 (48b4f9a). The [naming pass](../sessions/2026-12-19-naming.md)
+and [package implementation](../sessions/2026-12-19-package-review.md#implementation-on-pr-29)
+are together on this branch. Review the PR before merging.
 
-[Package review](../sessions/2026-12-19-package-review.md) and
-[constant ownership](../sessions/2026-12-19-package-review.md#constant-ownership) are approved on PR #29. Implementation starts with recovery and inspection.
+Clean Java 25 and simulated CRLF builds passed 201 tests each at 681d54c.
+Existing public signatures and v1/v2 saves remain compatible. No package
+cycles or dependency from study to cli. The new study API allows direct
+recovery without a terminal. Invalid save names now get ASCII guidance.
 
 Next try the [session lifecycle walkthrough](../../README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder

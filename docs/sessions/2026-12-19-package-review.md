@@ -1,6 +1,10 @@
 # Package review · 2026-12-19
 
-**Proposed, review only.** Reviewed [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
+**Implemented on [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29).**
+See [implementation and verification](#implementation-on-pr-29) for the
+final result. The original review below describes the starting point.
+
+Reviewed [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
 at b7f8636 against main f31dafd. Planning main was 48b4f9a. No package
 moves or public API changes in this review.
 
@@ -228,5 +232,7 @@ and no study imports of cli. The mutually referring sealed view and frame
 types are confined to study. Compared with f31dafd using javap and
 separate JVMs. All existing public signatures remain available. Sample
 v1/v2 transcripts and bytes matched and both applications restored each
-other’s saves. The invalid-name diagnostic now specifies ASCII. Update
-the developer guide and publish the integrated PR.
+other’s saves. The invalid-name diagnostic now specifies ASCII. The developer
+guide now distinguishes study operations from terminal commands.
+[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
+is the publication target. Next review the combined branch before merging.
