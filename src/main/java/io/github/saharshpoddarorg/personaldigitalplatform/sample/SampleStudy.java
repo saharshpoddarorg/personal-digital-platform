@@ -30,8 +30,8 @@ public final class SampleStudy
     }
 
     @NotNull
-    public static String saveDirectoryLabel()
+    public static String saveDirectoryName()
     {
-        return "~/" + SAVE_DIRECTORY_NAME;
+        return SAVE_DIRECTORY_NAME;
     }
 }

@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.Reca
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
@@ -53,6 +54,18 @@ class StudyCheckpointTest
         sampleWorkflow = new RecapWorkflow(repository, repository);
         source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+    }
+
+    @Test
+    void checkpointNoticesAbbreviateTheDefaultSaveDirectory()
+    {
+        assertEquals(Path.of(System.getProperty("user.home"), ".pdp-study"), SampleStudy.saveDirectory());
+        var messages = new RecapCliMessages();
+        String help = messages.checkpointNotice(CheckpointNotice.HELP);
+        String warning = messages.checkpointNotice(CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING);
+
+        assertTrue(help.contains("unencrypted in ~/.pdp-study until manually deleted"));
+        assertTrue(warning.contains("temporary copy may remain in ~/.pdp-study."));
     }
 
     private String explore(String input)
