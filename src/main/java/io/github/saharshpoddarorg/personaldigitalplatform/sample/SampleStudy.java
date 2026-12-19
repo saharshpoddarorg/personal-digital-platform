@@ -10,7 +10,7 @@ import java.nio.file.Path;
 public final class SampleStudy
 {
 
-    private static final String SAVE_DIRECTORY = ".pdp-study";
+    private static final String SAVE_DIRECTORY_NAME = ".pdp-study";
 
     private SampleStudy()
     {
@@ -26,12 +26,12 @@ public final class SampleStudy
     @NotNull
     public static Path saveDirectory()
     {
-        return Path.of(System.getProperty("user.home"), SAVE_DIRECTORY);
+        return Path.of(System.getProperty("user.home"), SAVE_DIRECTORY_NAME);
     }
 
     @NotNull
     public static String saveDirectoryLabel()
     {
-        return "~/" + SAVE_DIRECTORY;
+        return "~/" + SAVE_DIRECTORY_NAME;
     }
 }
