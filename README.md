@@ -599,8 +599,8 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
 | [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
 | [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Verify the full save can be reopened before publishing it or replacing a live session set |
-| [StudyCheckpointCodec](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java) | Read and write version 1 sessions, frames and visits within the size limit |
-| `SavedStudy` | Represent decoded version 1 data before consulting the live source |
+| [StudyCheckpointFormat](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointFormat.java) | Read and write version 1 sessions and version 2 session outcomes within the size limit |
+| `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
 | [CheckpointSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java) | Compare saved results and history against the live source |
 | [CheckpointStatus](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointStatus.java) | Name terminal outcomes rendered by RecapCliMessages |
