@@ -703,7 +703,11 @@ A client displaying cached content must check
 ### Sample wiring and note lookup
 
 Use `SampleStudy.saveDirectory()` for filesystem operations. It resolves
-the save directory under the user’s home directory (`user.home`).
+the save directory under the current JVM user's home directory
+(`user.home`). The value must be an absolute path. If it is missing,
+relative or invalid, `saveDirectory()` throws `IllegalStateException`.
+The sample CLI keeps in-memory exploration available and disables saves
+and recovery for that run. It never falls back to the working directory.
 The CLI displays `~/.pdp-study` in help and cleanup warnings without
 printing the user's absolute path.
 
@@ -711,6 +715,11 @@ printing the user's absolute path.
 must recompile after switching to `SampleStudy.saveDirectoryName()` for
 the name alone (`.pdp-study`) or `saveDirectory()` for the resolved path.
 Apply any display convention in the calling interface.
+
+Search topics must be non-null. Blank topics still raise
+`IllegalArgumentException`. Callers passing null to the sample repository
+or `SearchNotes` can now receive `NullPointerException` instead of
+`IllegalArgumentException`.
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
 handles file access and lookup. Java callers that previously constructed

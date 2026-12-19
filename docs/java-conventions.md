@@ -47,8 +47,9 @@ Read a name alongside the value it returns. For example,
 A formatter produces display text. A file store handles disk access.
 
 Use one constant when construction and display must stay consistent.
-For example, `SampleStudy` owns the save directory name and resolves
-the path at runtime. `RecapCliMessages` combines the name with its
+For example, `SampleStudy` owns the save directory name and
+`USER_HOME_PROPERTY`. The constant names the JVM key used for lookup
+and diagnostics. Resolve the path at runtime so the value stays current. `RecapCliMessages` combines the name with its
 private `HOME_DIRECTORY_PREFIX` for help and cleanup warnings. Keep
 display strings out of filesystem operations.
 
@@ -170,8 +171,9 @@ inside `study`. Keep file operations under `storage` and example wiring in
 - Use `TextChecks.requireNonBlank` for required text. It rejects null with
   `NullPointerException`, rejects empty or whitespace-only input with
   `IllegalArgumentException` and returns the original text unchanged.
-  Keep `NoteSearch.validateTopic` for searches, where null and blank both
-  mean an invalid argument. Preserve absent optional values. Check their
+  `NoteSearch.validateTopic` applies this rule to requests and direct
+  searches. Keep `@NotNull` and avoid a second null check before
+  `String.isBlank()`. Preserve absent optional values. Check their
   contents only when present and when the field requires nonblank text.
 - Skip a separate null check when the first operation already rejects
   null as required, as `List.copyOf` does for search results. Keep

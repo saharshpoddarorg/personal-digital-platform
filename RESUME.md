@@ -6,10 +6,10 @@
 merged at 66259ad and planning #21 at a2074e6. The post-merge clean
 build passed 222 tests. The [display label review](docs/sessions/2026-12-20-display-labels.md)
 on [PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
-passed 223 tests on Java 25 and
-simulated CRLF. Java clients using the old sample label helper must
-switch to the name or path accessor. Sample saves and CLI output matched
-main. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29).
+passed all 230 tests on Java 25 and simulated CRLF. Invalid JVM
+home paths leave the sample in memory only. Java callers should use
+the name or path accessor in place of the old display helper and supply
+non-null search topics. Sample files and CLI output matched 66259ad. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29).
 
 **Next** — review the [lifecycle examples and Java follow-up](docs/sessions/2026-12-20-return-to-lifecycle.md).
 Compare a pause followed by completion with abandonment. Decide whether
