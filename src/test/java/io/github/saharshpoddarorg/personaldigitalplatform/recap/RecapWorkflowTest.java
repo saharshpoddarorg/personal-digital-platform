@@ -24,6 +24,13 @@ class RecapWorkflowTest
 {
 
     @Test
+    void bothMissingAndBlankSearchTopicsAreInvalidArguments()
+    {
+        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes(null));
+        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes("\u2003"));
+    }
+
+    @Test
     void threeComponentRecordPatternsStillWorkWithAnEnrichedReader() throws NoteAccessFailure
     {
         var note = new RecapReader.RecapNote("Title", "Source", Optional.of("Summary"));

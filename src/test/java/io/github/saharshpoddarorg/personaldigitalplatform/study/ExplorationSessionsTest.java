@@ -9,6 +9,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,10 +19,53 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExplorationSessionsTest
 {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "\t\u2003"})
+    void rejectsBlankObjectivesWithoutReplacingExistingText(String invalid)
+    {
+        var session = new ExplorationSessions().active();
+        session.setObjectiveLabel("  keep  ");
+        assertThrows(IllegalArgumentException.class, () -> session.setObjectiveLabel(invalid));
+        assertEquals(Optional.of("  keep  "), session.objectiveLabel());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "\t\u2003"})
+    void rejectsBlankDraftsBeforeTheyEnterTheSession(String invalid)
+    {
+        var session = new ExplorationSessions().active();
+        var note = new RecapNote("One", "sample", Optional.empty());
+        var view = new RecapView.Note(new SelectNote(new NoteReference("one")), new NoteFound(note), List.of());
+        session.visit(view);
+        assertThrows(IllegalArgumentException.class, () -> session.startDraft(invalid));
+        assertTrue(session.draft().isEmpty());
+        session.startDraft("  keep  ");
+        assertEquals("  keep  ", session.draft().orElseThrow().text());
+    }
+
+    @Test
+    void missingClosureOutcomeCannotDiscardLiveWork()
+    {
+        var sessions = new ExplorationSessions();
+        var original = sessions.active();
+        original.setObjectiveLabel("Keep");
+        assertThrows(NullPointerException.class, () -> sessions.closeActiveSession(null));
+        assertSame(original, sessions.active());
+        assertEquals(1, sessions.count());
+        assertTrue(sessions.closedOutcome(1).isEmpty());
+    }
+
+    @Test
+    void rejectsADraftWithNoOrigin()
+    {
+        assertThrows(NullPointerException.class, () -> new ExplorationSession.Draft(null, "Text"));
+    }
 
     @Test
     void answeringUpdatesTheCurrentViewWithoutChangingTheEarlierSnapshot()

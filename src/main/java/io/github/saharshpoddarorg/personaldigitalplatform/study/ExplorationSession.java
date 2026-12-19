@@ -7,9 +7,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.No
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** State of one in-memory exploration. A draft survives removal of its source view. */
@@ -22,6 +24,12 @@ public final class ExplorationSession
 
     public record Draft(@NotNull RecapView.Note original, @NotNull String text)
     {
+        public Draft
+        {
+            Objects.requireNonNull(original, "original");
+            TextChecks.requireNonBlank(text, "Draft text cannot be blank");
+        }
+
         public boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
             if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
@@ -56,7 +64,7 @@ public final class ExplorationSession
 
     public void setObjectiveLabel(@NotNull String label)
     {
-        objectiveLabel = Optional.of(label);
+        objectiveLabel = Optional.of(TextChecks.requireNonBlank(label, "Objective cannot be blank"));
     }
 
     @NotNull

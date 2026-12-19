@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,6 +25,27 @@ class GuidedRevisionTest
     {
         assertFalse(GuidedRevision.supports(mode));
         assertThrows(IllegalArgumentException.class, () -> new GuidedRevision(mode, List.of(question)));
+    }
+
+    @Test
+    void rejectsMissingQuestionFieldsAndPreservesAuthoredSpacing()
+    {
+        assertThrows(IllegalArgumentException.class, () -> new RevisionQuestion(" ", "Answer"));
+        assertThrows(IllegalArgumentException.class, () -> new RevisionQuestion("Prompt", "\u2003"));
+        assertThrows(NullPointerException.class, () -> new RevisionQuestion("Prompt", null));
+        assertEquals("  Why?  ", new RevisionQuestion("  Why?  ", "Answer").prompt());
+    }
+
+    @Test
+    void liveAndRestoredResponsesRequireContent()
+    {
+        var revision = new GuidedRevision(ExecutionMode.NON_AI, List.of(question));
+        assertThrows(IllegalArgumentException.class, () -> revision.answer(" \t"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new GuidedRevision.Position(1, true, Optional.of(" \t")));
+        assertTrue(revision.response().isEmpty());
+        revision.answer("  keep  ");
+        assertEquals(Optional.of("  keep  "), revision.position().response());
     }
 
     @Test

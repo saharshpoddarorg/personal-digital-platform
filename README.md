@@ -606,7 +606,7 @@ For example, `/recover demo 2` travels through three packages.
 
 | Package | Responsibility |
 |---|---|
-| `text` | [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
+| `text` | [TextChecks](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/TextChecks.java) checks required text without trimming it. [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
 | `storage.study` | [StudyFileStore](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
 | `storage.markdown` | Read sample Markdown files and implement the search contract |
@@ -645,7 +645,11 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 Start with `ExplorationSessions` for live work and `StudyCheckpoints` for
 saved work. Clients use `active().currentView()` to observe a session.
 The navigation stack, mutable exercise frame, serialized data and restorer
-stay package-private. A client displaying cached content must check
+stay package-private. The Java API rejects blank objectives and draft text. A missing objective
+is represented by an empty optional. A checkpoint with a whitespace-only
+objective or a blank draft fails validation before recovery.
+
+A client displaying cached content must check
 `StudySource.requireAccess()` before each action, just as the command loop does.
 
 | Class | Responsibility |

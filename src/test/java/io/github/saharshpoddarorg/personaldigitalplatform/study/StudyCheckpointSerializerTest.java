@@ -108,6 +108,31 @@ class StudyCheckpointSerializerTest
         assertEquals("Checkpoint belongs to another sample directory", failure.getMessage());
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void blankSavedTextFailsDuringParsing(boolean hasDraft) throws IOException
+    {
+        var bytes = new ByteArrayOutputStream();
+        var out = new DataOutputStream(bytes);
+        out.writeUTF("sample-study/1/NON_AI");
+        out.writeUTF("sample");
+        out.writeInt(1); // Active session
+        out.writeInt(1); // Session count
+        out.writeUTF(hasDraft ? "" : " ");
+        out.writeBoolean(hasDraft);
+        if (hasDraft) {
+            out.writeBoolean(false); // Note selection
+            out.writeUTF("one");
+            out.write(new byte[32]);
+            out.writeUTF(" ");
+        }
+        out.writeInt(0); // Frames
+        out.writeInt(0); // Visits
+
+        var failure = assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
+        assertEquals("Invalid saved field", failure.getMessage());
+    }
+
     @Test
     void rejectsUnknownOutcome()
     {

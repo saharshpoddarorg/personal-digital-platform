@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.revision;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -57,8 +58,8 @@ public final class GuidedRevision
     {
         public Position
         {
-            if (number < 1 || number > MAX_QUESTIONS || response.filter(String::isBlank).isPresent()
-                    || (!revealed && response.isPresent())) {
+            response.ifPresent(GuidedRevision::validateResponse);
+            if (number < 1 || number > MAX_QUESTIONS || (!revealed && response.isPresent())) {
                 throw new IllegalArgumentException("Invalid revision position");
             }
         }
@@ -117,15 +118,18 @@ public final class GuidedRevision
         return revealed ? Optional.of(questions.get(index).guidance()) : Optional.empty();
     }
 
+    private static void validateResponse(@NotNull String text)
+    {
+        TextChecks.requireNonBlank(text, "A response cannot be blank");
+    }
+
     @NotNull
     public Step answer(@NotNull String text)
     {
         if (finished) {
             return Step.FINISHED;
         }
-        if (text.isBlank()) {
-            throw new IllegalArgumentException("A response cannot be blank");
-        }
+        validateResponse(text);
         if (revealed) {
             return Step.ALREADY_REVEALED;
         }

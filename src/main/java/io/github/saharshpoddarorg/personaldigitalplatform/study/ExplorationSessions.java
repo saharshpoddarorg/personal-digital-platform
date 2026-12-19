@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /** A set of explorations with stable session numbers. */
@@ -30,7 +31,7 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closedSessions.put(activeNumber, outcome);
+        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
@@ -43,7 +44,7 @@ public final class ExplorationSessions
         closedSessions.putAll(outcomes);
     }
 
-    boolean isClosed(int number)
+    private boolean isClosed(int number)
     {
         return closedSessions.containsKey(number);
     }

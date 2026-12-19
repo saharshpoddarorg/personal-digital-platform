@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayInputStream;
@@ -175,9 +176,12 @@ final class StudyCheckpointSerializer
     private static SavedStudy.Session readSession(DataInputStream in) throws IOException
     {
         var objective = readOptionalString(in);
+        objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
         Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
-            draft = Optional.of(new SavedStudy.Draft(readView(in), in.readUTF()));
+            var origin = readView(in);
+            var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
+            draft = Optional.of(new SavedStudy.Draft(origin, text));
         }
         var frames = new ArrayList<SavedStudy.Frame>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
