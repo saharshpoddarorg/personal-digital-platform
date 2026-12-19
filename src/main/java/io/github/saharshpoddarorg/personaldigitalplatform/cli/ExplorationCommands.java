@@ -288,7 +288,7 @@ final class ExplorationCommands
     {
         var outcome = sessions.closedOutcome(number);
         if (outcome.isPresent()) {
-            output.showClosedSession(number, outcome.get().name());
+            output.showClosedSession(number, outcome.get());
             return;
         }
         if (!sessions.switchTo(number)) {

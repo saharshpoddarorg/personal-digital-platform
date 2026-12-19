@@ -45,13 +45,7 @@ final class RecapOutput
     void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
     {
         for (var status : statuses) {
-            String description = switch (status.verification()) {
-                case VERIFIED -> "verified";
-                case CHANGED_OR_MISSING -> "changed or missing";
-                case COMPLETED -> "COMPLETED";
-                case ABANDONED -> "ABANDONED";
-            };
-            out.println("Session " + status.number() + (status.active() ? " (active)" : "") + " | " + description);
+            out.println(sessionFormatter.formatInspection(status));
         }
     }
 
@@ -138,7 +132,7 @@ final class RecapOutput
     void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
     {
         if (confirmed) {
-            showClosedSession(number, outcome.name());
+            showClosedSession(number, outcome);
             return;
         }
         String command = outcome == ExplorationSessions.Outcome.COMPLETED ?
@@ -147,9 +141,9 @@ final class RecapOutput
                 + " " + RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
 
-    void showClosedSession(int number, String status)
+    void showClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
     {
-        out.println("Session " + number + " is closed (" + status + ").");
+        out.println(sessionFormatter.formatClosedSession(number, outcome));
     }
 
     void showSessions(@NotNull ExplorationSessions sessions)

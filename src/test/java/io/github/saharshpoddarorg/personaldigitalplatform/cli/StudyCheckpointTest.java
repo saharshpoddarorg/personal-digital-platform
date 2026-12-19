@@ -489,8 +489,10 @@ class StudyCheckpointTest
         assertTrue(restored.contains("Session 2 | COMPLETED"));
         assertTrue(restored.contains("Session 3 | ABANDONED"));
         assertTrue(restored.contains("Restore failed"));
-        assertTrue(restored.contains("Session 2 is closed"));
-        assertTrue(restored.contains("Session 3 is closed"));
+        assertTrue(restored.contains("2. COMPLETED"));
+        assertTrue(restored.contains("3. ABANDONED"));
+        assertTrue(restored.contains("Session 2 is closed (COMPLETED)."));
+        assertTrue(restored.contains("Session 3 is closed (ABANDONED)."));
         assertTrue(restored.contains("Your response: Kept"));
     }
 
