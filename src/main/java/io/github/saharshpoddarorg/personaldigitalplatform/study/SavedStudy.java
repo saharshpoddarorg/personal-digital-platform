@@ -4,6 +4,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,13 @@ import java.util.Optional;
 record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
                   @NotNull Map<Integer, ExplorationSessions.Outcome> outcomes)
 {
-    SavedStudy(int activeNumber, List<Session> sessions)
+    @NotNull
+    Session openSession(int number) throws IOException
     {
-        this(activeNumber, sessions, Map.of());
+        if (outcomes.containsKey(number) || !ExplorationSessions.containsSessionNumber(number, sessions.size())) {
+            throw new IOException("Invalid session");
+        }
+        return sessions.get(number - 1);
     }
 
     record Session(

@@ -44,6 +44,14 @@ final class CheckpointRestorer
         return sessions;
     }
 
+    @NotNull
+    ExplorationSessions restoreSingleSession(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    {
+        var sessions = new ExplorationSessions();
+        restoreSession(saved, sessions.active());
+        return sessions;
+    }
+
     private void restoreSession(SavedStudy.Session saved, ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
@@ -60,16 +68,16 @@ final class CheckpointRestorer
     @NotNull
     ExplorationSessions reopenFocus(SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
-        if (saved.frames()
-                .isEmpty()) {
+        var frames = saved.frames();
+        if (frames.isEmpty()) {
             throw new IOException("No focus to reopen");
         }
         var sessions = new ExplorationSessions();
-        sessions.active()
-                .visit(currentView(saved.frames()
-                .getFirst()
+        var focus = frames.getFirst()
                 .view()
-                .request()));
+                .request();
+        sessions.active()
+                .visit(currentView(focus));
         return sessions;
     }
 
@@ -85,9 +93,10 @@ final class CheckpointRestorer
                 var branch = new ExplorationSessions();
                 restoreContext(saved, branch.active());
                 var frames = restoreFrames(path.subList(index, path.size()));
+                var navigation = branch.active()
+                        .navigation();
                 frames.reversed()
-                        .forEach(branch.active()
-                        .navigation()::visit);
+                        .forEach(navigation::visit);
                 return branch;
             }
         }

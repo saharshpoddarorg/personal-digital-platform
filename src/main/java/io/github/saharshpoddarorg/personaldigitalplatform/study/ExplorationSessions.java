@@ -111,8 +111,8 @@ public final class ExplorationSessions
     public List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
         return sessions.stream()
-                .map(session -> session.navigation()
-                .currentVisit())
+                .map(ExplorationSession::navigation)
+                .map(RecapNavigation::currentVisit)
                 .toList();
     }
 

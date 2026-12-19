@@ -55,7 +55,11 @@ public final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        return restoreVerifiedSessions(readCheckpoint(files.read(name)), source);
+        var study = readCheckpoint(files.read(name));
+        var restorer = new CheckpointRestorer(source);
+        var restored = restorer.restore(study);
+        restorer.recheckRetainedViews();
+        return restored;
     }
 
     public record Entry(@NotNull String name, long ageDays)
@@ -125,7 +129,7 @@ public final class StudyCheckpoints
                 continue;
             }
             try {
-                restoreVerifiedSessions(selectSavedSession(study, number), source);
+                recoverSession(study, number, RecoveryMode.EXACT, source);
                 statuses.add(new SessionStatus(number, number == study.activeNumber(), VerificationStatus.VERIFIED));
             }
             catch (IOException changed) {
@@ -142,28 +146,24 @@ public final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var selected = selectSavedSession(readCheckpoint(files.read(name)), number);
-        var restorer = new CheckpointRestorer(source);
-        var recovered = switch (mode) {
-            case EXACT -> restorer.restore(selected);
-            case OUTER -> restorer.restoreOuterRevision(selected.sessions()
-                    .getFirst());
-            case FRESH -> restorer.reopenFocus(selected.sessions()
-                    .getFirst());
-        };
-        restorer.recheckRetainedViews();
-        return recovered;
+        var study = readCheckpoint(files.read(name));
+        return recoverSession(study, number, mode, source);
     }
 
     @NotNull
-    private SavedStudy selectSavedSession(SavedStudy study, int number) throws IOException
+    private ExplorationSessions recoverSession(
+            SavedStudy study, int number, RecoveryMode mode, StudySource source)
+            throws IOException, NoteAccessFailure
     {
-        var sessions = study.sessions();
-        var outcomes = study.outcomes();
-        if (outcomes.containsKey(number) || !ExplorationSessions.containsSessionNumber(number, sessions.size())) {
-            throw new IOException("Invalid session");
-        }
-        return new SavedStudy(1, List.of(sessions.get(number - 1)));
+        var selected = study.openSession(number);
+        var restorer = new CheckpointRestorer(source);
+        var recovered = switch (mode) {
+            case EXACT -> restorer.restoreSingleSession(selected);
+            case OUTER -> restorer.restoreOuterRevision(selected);
+            case FRESH -> restorer.reopenFocus(selected);
+        };
+        restorer.recheckRetainedViews();
+        return recovered;
     }
 
     @NotNull
@@ -181,15 +181,6 @@ public final class StudyCheckpoints
         }
         return checkpointSerializer()
                 .deserialize(payload);
-    }
-
-    @NotNull
-    private ExplorationSessions restoreVerifiedSessions(SavedStudy study, StudySource source) throws IOException, NoteAccessFailure
-    {
-        var restorer = new CheckpointRestorer(source);
-        var restored = restorer.restore(study);
-        restorer.recheckRetainedViews();
-        return restored;
     }
 
     @NotNull
