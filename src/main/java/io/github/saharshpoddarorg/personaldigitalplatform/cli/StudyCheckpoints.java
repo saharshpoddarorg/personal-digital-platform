@@ -24,7 +24,7 @@ final class StudyCheckpoints
 
     StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
     {
-        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointCodec.MAX_BYTES);
+        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointFormat.MAX_BYTES);
         this.sampleRoot = sampleRoot;
     }
 
@@ -34,11 +34,11 @@ final class StudyCheckpoints
     {
         source.requireAccess();
         StudyFileStore.validateName(name);
-        var codec = codec();
+        var format = checkpointFormat();
         var verifier = new CheckpointSource(source);
-        var bytes = codec.encode(sessions);
+        var bytes = format.write(sessions);
         // A pinned exercise or detached draft may already be stale.
-        verifier.restore(codec.decode(bytes));
+        verifier.restore(format.read(bytes));
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + bytes.length);
         contents.put(CheckpointDigests.digest().digest(bytes)).put(bytes);
@@ -50,7 +50,7 @@ final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        return verified(decode(files.read(name)), source);
+        return verified(readCheckpoint(files.read(name)), source);
     }
 
     record Entry(@NotNull String name, long ageDays)
@@ -68,7 +68,7 @@ final class StudyCheckpoints
         var entries = new ArrayList<Entry>();
         for (String name : files.candidates()) {
             try {
-                decode(files.read(name));
+                readCheckpoint(files.read(name));
                 long days = Duration.between(files.modified(name), now).toDays();
                 entries.add(new Entry(name, Math.max(0, days)));
             }
@@ -84,7 +84,7 @@ final class StudyCheckpoints
     {
         source.requireAccess();
         var contents = files.read(name);
-        decode(contents);
+        readCheckpoint(contents);
         files.delete(name, contents, source::requireAccess);
     }
 
@@ -96,7 +96,7 @@ final class StudyCheckpoints
     List<SessionStatus> inspect(String name, RecapCliSource source) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var study = decode(files.read(name));
+        var study = readCheckpoint(files.read(name));
         var statuses = new ArrayList<SessionStatus>();
         for (int number = 1; number <= study.sessions().size(); number++) {
             if (study.outcomes().containsKey(number)) {
@@ -120,7 +120,7 @@ final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var selected = single(decode(files.read(command.name())), command.number());
+        var selected = single(readCheckpoint(files.read(command.name())), command.number());
         if (command.kind() == RecapCommand.RecoveryKind.OUTER) {
             var verifier = new CheckpointSource(source);
             var branch = verifier.outerRevision(selected.sessions().getFirst());
@@ -152,7 +152,7 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    private SavedStudy decode(byte[] contents) throws IOException
+    private SavedStudy readCheckpoint(byte[] contents) throws IOException
     {
         if (contents.length < CHECKSUM_BYTES) {
             throw new IOException("Incomplete checkpoint");
@@ -162,7 +162,7 @@ final class StudyCheckpoints
         if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(bytes))) {
             throw new IOException("Invalid save");
         }
-        return codec().decode(bytes);
+        return checkpointFormat().read(bytes);
     }
 
     @NotNull
@@ -175,8 +175,8 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    private StudyCheckpointCodec codec() throws IOException
+    private StudyCheckpointFormat checkpointFormat() throws IOException
     {
-        return new StudyCheckpointCodec(sampleRoot.toRealPath().toString());
+        return new StudyCheckpointFormat(sampleRoot.toRealPath().toString());
     }
 }

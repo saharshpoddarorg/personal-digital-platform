@@ -132,20 +132,20 @@ class StudyCheckpointTest
     @Test
     void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
     {
-        var codec = new StudyCheckpointCodec("sample");
+        var format = new StudyCheckpointFormat("sample");
         var sessions = new ExplorationSessions();
         for (int i = 0; i < 15; i++) {
             sessions.active().setObjectiveLabel("a".repeat(65535));
             sessions.startNewSession();
         }
         int limit = 1024 * 1024;
-        int remaining = limit - codec.encode(sessions).length;
+        int remaining = limit - format.write(sessions).length;
         sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
-        assertEquals(limit - 1, codec.encode(sessions).length);
+        assertEquals(limit - 1, format.write(sessions).length);
         sessions.active().setObjectiveLabel("b".repeat(remaining));
-        assertEquals(limit, codec.encode(sessions).length);
+        assertEquals(limit, format.write(sessions).length);
         sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
-        assertThrows(IOException.class, () -> codec.encode(sessions));
+        assertThrows(IOException.class, () -> format.write(sessions));
     }
 
     @Test

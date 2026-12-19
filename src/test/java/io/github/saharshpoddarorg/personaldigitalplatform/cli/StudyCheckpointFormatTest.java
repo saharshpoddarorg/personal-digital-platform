@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class StudyCheckpointCodecTest
+class StudyCheckpointFormatTest
 {
 
     // Version 1 payload, one session with one empty search for "topic". No file checksum.
@@ -23,25 +23,25 @@ class StudyCheckpointCodecTest
             + "0000010000000000000100010005746f706963e3b0c44298fc1c149afbf4c8996fb92427"
             + "ae41e4649b934ca495991b7852b855000000010006534541524348010005746f70696300"
             + "05746f706963");
-    private final StudyCheckpointCodec codec = new StudyCheckpointCodec("sample");
+    private final StudyCheckpointFormat format = new StudyCheckpointFormat("sample");
 
     @Test
     void readsAndWritesFrozenVersionOneBytes() throws IOException
     {
         var request = new SearchNotes("topic");
-        var saved = codec.decode(V1_SEARCH).sessions().getFirst();
+        var saved = format.read(V1_SEARCH).sessions().getFirst();
         assertEquals(request, saved.frames().getFirst().view().request());
         assertEquals(RecapNavigation.Visit.Kind.SEARCH, saved.history().getFirst().kind());
 
         var sessions = new ExplorationSessions();
         sessions.active().navigation().visit(new RecapView.Search(request, new SearchResults(List.of())));
-        assertArrayEquals(V1_SEARCH, codec.encode(sessions));
+        assertArrayEquals(V1_SEARCH, format.write(sessions));
     }
 
     @Test
     void truncatedViewDigestFailsDuringParsing()
     {
-        assertThrows(EOFException.class, () -> codec.decode(Arrays.copyOf(V1_SEARCH, 86)));
+        assertThrows(EOFException.class, () -> format.read(Arrays.copyOf(V1_SEARCH, 86)));
     }
 
     @Test
@@ -49,6 +49,6 @@ class StudyCheckpointCodecTest
     {
         var bytes = V1_SEARCH.clone();
         bytes[93] = 'X';
-        assertThrows(IOException.class, () -> codec.decode(bytes));
+        assertThrows(IOException.class, () -> format.read(bytes));
     }
 }

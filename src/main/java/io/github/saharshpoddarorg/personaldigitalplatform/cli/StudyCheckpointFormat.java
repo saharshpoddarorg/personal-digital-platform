@@ -19,8 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Checkpoint recovery is restricted to deterministic sample reads. Never execute saved commands. */
-record StudyCheckpointCodec(@NotNull String scope)
+/** Reads and writes the sample checkpoint payload, excluding the file checksum. */
+record StudyCheckpointFormat(@NotNull String scope)
 {
     static final int MAX_BYTES = 1024 * 1024;
     private static final String FORMAT = "sample-study/1/NON_AI";
@@ -55,7 +55,7 @@ record StudyCheckpointCodec(@NotNull String scope)
     }
 
     @NotNull
-    byte[] encode(@NotNull ExplorationSessions sessions) throws IOException
+    byte[] write(@NotNull ExplorationSessions sessions) throws IOException
     {
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
@@ -80,7 +80,7 @@ record StudyCheckpointCodec(@NotNull String scope)
     }
 
     @NotNull
-    SavedStudy decode(byte[] bytes) throws IOException
+    SavedStudy read(byte[] bytes) throws IOException
     {
         if (bytes.length > MAX_BYTES) {
             throw new IOException("Save too large");
