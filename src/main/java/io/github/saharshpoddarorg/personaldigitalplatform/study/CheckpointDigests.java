@@ -13,6 +13,8 @@ import java.security.NoSuchAlgorithmException;
 final class CheckpointDigests
 {
 
+    // Both persisted layouts use this algorithm for file and view digests.
+    private static final String DIGEST_ALGORITHM = "SHA-256";
     static final int VIEW_VERSION_BYTES = 32;
 
     private CheckpointDigests()
@@ -23,7 +25,7 @@ final class CheckpointDigests
     static MessageDigest digest()
     {
         try {
-            return MessageDigest.getInstance("SHA-256");
+            return MessageDigest.getInstance(DIGEST_ALGORITHM);
         }
         catch (NoSuchAlgorithmException unavailable) {
             throw new IllegalStateException(unavailable);
