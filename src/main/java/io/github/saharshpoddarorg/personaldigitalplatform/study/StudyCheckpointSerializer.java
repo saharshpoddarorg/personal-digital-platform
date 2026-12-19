@@ -286,7 +286,10 @@ final class StudyCheckpointSerializer
     @NotNull
     private static RecapRequest readRequest(DataInputStream in) throws IOException
     {
-        return in.readBoolean() ? new SearchNotes(in.readUTF()) : new SelectNote(new NoteReference(in.readUTF()));
+        if (in.readBoolean()) {
+            return new SearchNotes(in.readUTF());
+        }
+        return new SelectNote(new NoteReference(in.readUTF()));
     }
 
     private static void writeView(DataOutputStream out, RecapView view) throws IOException

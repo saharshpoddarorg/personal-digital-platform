@@ -50,8 +50,10 @@ public final class SessionRevision
     @NotNull
     public Result resume()
     {
-        return navigation.resumeRevision()
-                .isPresent() ? Result.UPDATED : Result.NO_REVISION;
+        if (navigation.resumeRevision().isPresent()) {
+            return Result.UPDATED;
+        }
+        return Result.NO_REVISION;
     }
 
     @NotNull

@@ -71,6 +71,10 @@ final class RecapInput
         if (failure != null) {
             throw failure;
         }
-        return hasLine ? Optional.of(input.nextLine()) : Optional.empty();
+
+        if (!hasLine) {
+            return Optional.empty();
+        }
+        return Optional.of(input.nextLine());
     }
 }

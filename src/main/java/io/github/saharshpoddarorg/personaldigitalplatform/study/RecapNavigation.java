@@ -66,8 +66,10 @@ final class RecapNavigation
     @NotNull
     List<@NotNull NoteMatch> currentChoices()
     {
-        return path.peek() instanceof RecapView.Search search ? search.result()
-                .matches() : List.of();
+        if (path.peek() instanceof RecapView.Search search) {
+            return search.result().matches();
+        }
+        return List.of();
     }
 
     @NotNull

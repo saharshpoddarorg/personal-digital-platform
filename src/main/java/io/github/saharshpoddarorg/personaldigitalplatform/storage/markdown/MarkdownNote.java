@@ -87,6 +87,10 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         while (end > start && lines.get(end - 1).isBlank()) {
             end--;
         }
-        return start == end ? Optional.empty() : Optional.of(LineEndings.LF.join(lines.subList(start, end)));
+
+        if (start == end) {
+            return Optional.empty();
+        }
+        return Optional.of(LineEndings.LF.join(lines.subList(start, end)));
     }
 }
