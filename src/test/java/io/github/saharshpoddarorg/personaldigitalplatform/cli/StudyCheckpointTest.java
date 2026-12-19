@@ -53,6 +53,13 @@ class StudyCheckpointTest
         assertEquals(Optional.of("Practice"), recovered.active().objectiveLabel());
     }
 
+    @Test
+    void retentionReviewStartsOnDayThirty()
+    {
+        assertFalse(new StudyCheckpoints.Entry("lesson", 29).reviewDue());
+        assertTrue(new StudyCheckpoints.Entry("lesson", 30).reviewDue());
+    }
+
     @BeforeEach
     void setup() throws IOException
     {

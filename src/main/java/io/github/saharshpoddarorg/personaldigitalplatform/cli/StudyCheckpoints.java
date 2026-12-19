@@ -56,9 +56,11 @@ final class StudyCheckpoints
 
     record Entry(@NotNull String name, long ageDays)
     {
+        private static final int RETENTION_REVIEW_AFTER_DAYS = 30;
+
         boolean reviewDue()
         {
-            return ageDays >= 30;
+            return ageDays >= RETENTION_REVIEW_AFTER_DAYS;
         }
     }
 

@@ -28,6 +28,12 @@ final class StudyCheckpointSerializer
     // Keep writing v1 for open sessions so older readers can still restore them.
     private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
     private static final String SESSION_STATUS_HEADER = "sample-study/2/NON_AI";
+    private static final String SESSION_OPEN = "OPEN";
+    private static final String SESSION_COMPLETED = "COMPLETED";
+    private static final String SESSION_ABANDONED = "ABANDONED";
+    private static final String VISIT_SEARCH = "SEARCH";
+    private static final String VISIT_NOTE = "NOTE";
+    private static final String VISIT_REVISION = "REVISION";
     private static final int MAX_ITEMS = 1024;
 
     private final String sampleRootPath;
@@ -81,9 +87,9 @@ final class StudyCheckpointSerializer
             if (includesSessionStatus) {
                 var outcome = outcomes.get(number);
                 out.writeUTF(switch (outcome) {
-                    case null -> "OPEN";
-                    case COMPLETED -> "COMPLETED";
-                    case ABANDONED -> "ABANDONED";
+                    case null -> SESSION_OPEN;
+                    case COMPLETED -> SESSION_COMPLETED;
+                    case ABANDONED -> SESSION_ABANDONED;
                 });
                 if (outcome != null) {
                     continue;
@@ -118,8 +124,8 @@ final class StudyCheckpointSerializer
         var sessions = new ArrayList<SavedStudy.Session>();
         try {
             for (int index = 0; index < size; index++) {
-                String state = includesSessionStatus ? in.readUTF() : "OPEN";
-                if ("OPEN".equals(state)) {
+                String state = includesSessionStatus ? in.readUTF() : SESSION_OPEN;
+                if (SESSION_OPEN.equals(state)) {
                     sessions.add(readSession(in));
                 }
                 else {
@@ -127,8 +133,8 @@ final class StudyCheckpointSerializer
                         throw new IOException("Closed active session");
                     }
                     outcomes.put(index + 1, switch (state) {
-                        case "COMPLETED" -> Outcome.COMPLETED;
-                        case "ABANDONED" -> Outcome.ABANDONED;
+                        case SESSION_COMPLETED -> Outcome.COMPLETED;
+                        case SESSION_ABANDONED -> Outcome.ABANDONED;
                         default -> throw new IOException("Unknown session outcome");
                     });
                     sessions.add(new SavedStudy.Session(Optional.empty(), Optional.empty(), List.of(), List.of()));
@@ -220,9 +226,9 @@ final class StudyCheckpointSerializer
     private static void writeVisit(DataOutputStream out, RecapNavigation.Visit visit) throws IOException
     {
         out.writeUTF(switch (visit.kind()) {
-            case SEARCH -> "SEARCH";
-            case NOTE -> "NOTE";
-            case REVISION -> "REVISION";
+            case SEARCH -> VISIT_SEARCH;
+            case NOTE -> VISIT_NOTE;
+            case REVISION -> VISIT_REVISION;
         });
         writeRequest(out, visit.request());
         out.writeUTF(visit.subject());
@@ -232,9 +238,9 @@ final class StudyCheckpointSerializer
     private static RecapNavigation.Visit readVisit(DataInputStream in) throws IOException
     {
         var kind = switch (in.readUTF()) {
-            case "SEARCH" -> RecapNavigation.Visit.Kind.SEARCH;
-            case "NOTE" -> RecapNavigation.Visit.Kind.NOTE;
-            case "REVISION" -> RecapNavigation.Visit.Kind.REVISION;
+            case VISIT_SEARCH -> RecapNavigation.Visit.Kind.SEARCH;
+            case VISIT_NOTE -> RecapNavigation.Visit.Kind.NOTE;
+            case VISIT_REVISION -> RecapNavigation.Visit.Kind.REVISION;
             default -> throw new IOException("Unknown visit kind");
         };
         var request = readRequest(in);

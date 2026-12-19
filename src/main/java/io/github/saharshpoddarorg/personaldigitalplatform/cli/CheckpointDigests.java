@@ -9,7 +9,7 @@ import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/** Version 1 hashes the encoded payload and each retained view separately. */
+/** Both checkpoint versions hash the encoded payload and each retained view separately. */
 final class CheckpointDigests
 {
 

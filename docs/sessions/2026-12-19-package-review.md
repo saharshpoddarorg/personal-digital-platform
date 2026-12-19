@@ -170,3 +170,8 @@ Keep existing CLI paths under test as the implementation moves.
 196 passed including direct Java recovery. Next give each persisted label a
 single private owner, distinguish the checksum and view digest lengths,
 and pin the retention boundary with tests.
+
+198 passed with explicit labels, digest length and day 29/30 checks.
+Next share sample workflow construction at the sample boundary, keep the
+default save location there and share validation limits with help. Keep
+command lookup tables private and render confirmation via the grammar.

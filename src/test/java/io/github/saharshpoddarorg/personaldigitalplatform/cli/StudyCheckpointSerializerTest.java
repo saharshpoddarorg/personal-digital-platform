@@ -23,6 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class StudyCheckpointSerializerTest
 {
 
+    @Test
+    void viewVersionMatchesThePersistedDigestWidth()
+    {
+        assertEquals(32, CheckpointDigests.VIEW_VERSION_BYTES);
+        assertEquals(CheckpointDigests.VIEW_VERSION_BYTES, CheckpointDigests.digest().digest().length);
+    }
+
     // Version 1 payload, one session with one empty search for "topic". No file checksum.
     private static final byte[] V1_SEARCH = HexFormat.of().parseHex(
             "001573616d706c652d73747564792f312f4e4f4e5f4149000673616d706c650000000100"
