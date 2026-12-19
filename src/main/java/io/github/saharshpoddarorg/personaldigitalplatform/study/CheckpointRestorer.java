@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -16,14 +16,14 @@ import java.util.Map;
 import java.util.Set;
 
 /** Recheck retained views and history against the current source before exposing any session. */
-final class CheckpointSource
+final class CheckpointRestorer
 {
 
-    private final RecapCliSource source;
-    private final Map<RecapRequest, RecapView> observed = new LinkedHashMap<>();
-    private final Set<RecapRequest> retained = new LinkedHashSet<>();
+    private final StudySource source;
+    private final Map<RecapRequest, RecapView> observedViews = new LinkedHashMap<>();
+    private final Set<RecapRequest> retainedRequests = new LinkedHashSet<>();
 
-    CheckpointSource(@NotNull RecapCliSource source)
+    CheckpointRestorer(@NotNull StudySource source)
     {
         this.source = source;
     }
@@ -54,8 +54,20 @@ final class CheckpointSource
         session.navigation().restore(frames, saved.history());
     }
 
+    /** Repeat only the lookup. No saved draft, response, objective or history is transplanted. */
     @NotNull
-    ExplorationSessions outerRevision(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    ExplorationSessions reopenFocus(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    {
+        if (saved.frames().isEmpty()) {
+            throw new IOException("No focus to reopen");
+        }
+        var sessions = new ExplorationSessions();
+        sessions.active().visit(currentView(saved.frames().getFirst().view().request()));
+        return sessions;
+    }
+
+    @NotNull
+    ExplorationSessions restoreOuterRevision(SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
         var path = saved.frames();
         // Skip the focus. Never silently jump past a changed enclosing exercise.
@@ -111,10 +123,10 @@ final class CheckpointSource
         throw new IOException("Expected note");
     }
 
-    void recheckRetained() throws IOException, NoteAccessFailure
+    void recheckRetainedViews() throws IOException, NoteAccessFailure
     {
-        for (var request : retained) {
-            if (!observed.get(request).equals(read(request))) {
+        for (var request : retainedRequests) {
+            if (!observedViews.get(request).equals(readView(request))) {
                 throw new IOException("Source changed during verification");
             }
         }
@@ -122,10 +134,10 @@ final class CheckpointSource
     }
 
     @NotNull
-    RecapView currentView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView currentView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
     {
-        var view = resolve(request);
-        retained.add(request);
+        var view = resolveView(request);
+        retainedRequests.add(request);
         return view;
     }
 
@@ -139,14 +151,14 @@ final class CheckpointSource
         return view;
     }
 
-    private void verifyVisit(RecapNavigation.Visit visit)
+    private void verifyVisit(Visit visit)
             throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
-        boolean valid = switch (resolve(visit.request())) {
-            case RecapView.Search search -> visit.kind() == RecapNavigation.Visit.Kind.SEARCH
+        boolean valid = switch (resolveView(visit.request())) {
+            case RecapView.Search search -> visit.kind() == Visit.Kind.SEARCH
                     && visit.subject().equals(search.request().topic());
-            case RecapView.Note note -> visit.kind() != RecapNavigation.Visit.Kind.SEARCH
+            case RecapView.Note note -> visit.kind() != Visit.Kind.SEARCH
                     && visit.subject().equals(note.result().note().title());
         };
         if (!valid) {
@@ -155,21 +167,20 @@ final class CheckpointSource
     }
 
     @NotNull
-    private RecapView resolve(RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView resolveView(RecapRequest request) throws IOException, NoteAccessFailure
     {
-        var view = observed.get(request);
+        var view = observedViews.get(request);
         if (view == null) {
-            view = read(request);
-            observed.put(request, view);
+            view = readView(request);
+            observedViews.put(request, view);
         }
         return view;
     }
 
     @NotNull
-    private RecapView read(RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView readView(RecapRequest request) throws IOException, NoteAccessFailure
     {
-        source.requireAccess();
-        var study = source.prepare(request, ExecutionMode.NON_AI);
+        var study = source.prepareForStudy(request, ExecutionMode.NON_AI);
         if (study.result() instanceof NoteNotFound) {
             throw new IOException("Missing saved note");
         }

@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
 /** Typed input for the conversation, independent of command spellings. */
@@ -14,25 +16,23 @@ sealed interface RecapCommand
     {
     }
 
-    enum RecoveryKind { EXACT, FRESH, OUTER }
-
-    record Recover(@NotNull String name, int number, @NotNull RecoveryKind kind) implements Recovery
+    record Recover(@NotNull String name, int number, @NotNull StudyCheckpoints.RecoveryMode kind) implements Recovery
     {
     }
 
-    sealed interface Management extends RecapCommand
+    sealed interface CheckpointManagement extends RecapCommand
     {
     }
 
-    record ListSaves() implements Management
+    record ListSaves() implements CheckpointManagement
     {
     }
 
-    record Inspect(@NotNull String name) implements Management
+    record Inspect(@NotNull String name) implements CheckpointManagement
     {
     }
 
-    record Delete(@NotNull String name, boolean confirmed) implements Management
+    record Delete(@NotNull String name, boolean confirmed) implements CheckpointManagement
     {
     }
 
@@ -52,7 +52,7 @@ sealed interface RecapCommand
     {
     }
 
-    record Finish(@NotNull ExplorationSessions.Outcome outcome, boolean confirmed) implements Exploration
+    record CloseSession(@NotNull ExplorationSessions.Outcome outcome, boolean confirmed) implements Exploration
     {
     }
 

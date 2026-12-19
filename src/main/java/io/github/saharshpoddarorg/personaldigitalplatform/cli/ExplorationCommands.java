@@ -5,11 +5,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -24,12 +24,12 @@ final class ExplorationCommands
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
     private final RevisionCommands revision;
-    private final RecapCliSource source;
+    private final StudySource source;
     private final Optional<StudyCheckpoints> saves;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    ExplorationCommands(@NotNull RecapCliSource source, @NotNull Optional<StudyCheckpoints> saves,
+    ExplorationCommands(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
                         @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
         this.source = source;
@@ -42,16 +42,16 @@ final class ExplorationCommands
     @NotNull
     List<@NotNull NoteMatch> currentChoices()
     {
-        return sessions.active().navigation().currentChoices();
+        return sessions.active().currentChoices();
     }
 
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
     {
         switch (command) {
-            case RecapCommand.Finish(var outcome, var confirmed) -> {
-                output.showFinish(sessions.activeNumber(), outcome, confirmed);
+            case RecapCommand.CloseSession(var outcome, var confirmed) -> {
+                output.showSessionClosure(sessions.activeNumber(), outcome, confirmed);
                 if (confirmed) {
-                    sessions.finish(outcome);
+                    sessions.closeActiveSession(outcome);
                     output.showActiveSession(sessions);
                 }
             }
@@ -83,14 +83,14 @@ final class ExplorationCommands
     boolean pause(@NotNull String name) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
             return false;
         }
         try {
             var result = saves.get().pause(name, source, sessions);
-            output.showCheckpointStatus(switch (result) {
-                case PUBLISHED -> CheckpointStatus.PAUSED;
-                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointStatus.PAUSED_WITH_CLEANUP_WARNING;
+            output.showCheckpointNotice(switch (result) {
+                case PUBLISHED -> CheckpointNotice.PAUSED;
+                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
             });
             return true;
         }
@@ -100,14 +100,14 @@ final class ExplorationCommands
         catch (IOException | UnsupportedOperationException | SecurityException failure) {
             // File paths and saved data stay out of terminal diagnostics.
         }
-        output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+        output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
         return false;
     }
 
-    void manage(@NotNull RecapCommand.Management command) throws NoteAccessFailure
+    void manageCheckpoint(@NotNull RecapCommand.CheckpointManagement command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
             return;
         }
         var checkpoints = saves.get();
@@ -117,11 +117,11 @@ final class ExplorationCommands
                 case RecapCommand.Inspect(var name) -> output.showInspection(checkpoints.inspect(name, source));
                 case RecapCommand.Delete(var name, var confirmed) -> {
                     if (!confirmed) {
-                        output.showCheckpointStatus(CheckpointStatus.DELETE_PREVIEW);
+                        output.showCheckpointNotice(CheckpointNotice.DELETE_PREVIEW);
                         return;
                     }
                     checkpoints.delete(name, source);
-                    output.showCheckpointStatus(CheckpointStatus.DELETED);
+                    output.showCheckpointNotice(CheckpointNotice.DELETED);
                 }
             }
         }
@@ -129,20 +129,21 @@ final class ExplorationCommands
             reportRecoverableFailure(failure);
         }
         catch (IOException | java.io.UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointStatus(CheckpointStatus.MANAGEMENT_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.MANAGEMENT_FAILED);
         }
     }
 
     boolean restore(@NotNull RecapCommand.Recovery command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
             return false;
         }
         try {
             sessions = switch (command) {
                 case RecapCommand.Restore(var name) -> saves.get().restore(name, source);
-                case RecapCommand.Recover recovery -> saves.get().recover(recovery, source);
+                case RecapCommand.Recover recovery -> saves.get().recover(
+                        recovery.name(), recovery.number(), recovery.kind(), source);
             };
         }
         catch (NoteAccessFailure failure) {
@@ -150,19 +151,19 @@ final class ExplorationCommands
             return false;
         }
         catch (IOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_FAILED);
             return false;
         }
         if (command instanceof RecapCommand.Recover recovery) {
-            output.showCheckpointStatus(switch (recovery.kind()) {
-                case EXACT -> CheckpointStatus.RECOVERED;
-                case FRESH -> CheckpointStatus.REOPENED;
-                case OUTER -> CheckpointStatus.OUTER_RECOVERED;
+            output.showCheckpointNotice(switch (recovery.kind()) {
+                case EXACT -> CheckpointNotice.RECOVERED;
+                case FRESH -> CheckpointNotice.REOPENED;
+                case OUTER -> CheckpointNotice.OUTER_RECOVERED;
             });
         }
         output.showActiveSession(sessions);
-        var current = sessions.active().navigation().current();
-        if (command instanceof RecapCommand.Recover recovery && recovery.kind() == RecapCommand.RecoveryKind.FRESH) {
+        var current = sessions.active().currentView();
+        if (command instanceof RecapCommand.Recover recovery && recovery.kind() == StudyCheckpoints.RecoveryMode.FRESH) {
             current.ifPresent(this::display);
         }
         else {
@@ -194,23 +195,18 @@ final class ExplorationCommands
     /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
     void presentLookup(@NotNull RecapView view)
     {
-        visit(view);
+        sessions.active().visit(view);
+        display(view);
         if (suggestionsEnabled && view instanceof RecapView.Note note) {
             recommendations.recommend(note.result().note(), sessions.active().draft().isPresent())
                     .ifPresent(output::showSuggestion);
         }
     }
 
-    private void visit(@NotNull StudyFrame frame)
-    {
-        sessions.active().navigation().visit(frame);
-        display(frame);
-    }
-
-    private void display(@NotNull StudyFrame frame)
+    private void display(@NotNull StudyView frame)
     {
         switch (frame) {
-            case StudyFrame.Revision revision -> output.showRevision(revision);
+            case StudyView.Question revision -> output.showRevision(revision);
             case RecapView view -> {
                 output.showView(view);
                 showDraftWarning(view);
@@ -227,7 +223,7 @@ final class ExplorationCommands
 
     private void revise(@NotNull RecapCommand.Revision command)
     {
-        revision.handle(command, sessions.active().navigation()).ifPresent(this::display);
+        revision.handle(command, sessions.active()).ifPresent(this::display);
     }
 
     private void startDraft(@NotNull String text)
@@ -239,7 +235,7 @@ final class ExplorationCommands
     {
         var session = sessions.active();
         session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
-        if (session.navigation().current().orElse(null) instanceof RecapView view) {
+        if (session.currentView().orElse(null) instanceof RecapView view) {
             showDraftWarning(view);
         }
     }
@@ -281,8 +277,9 @@ final class ExplorationCommands
 
     private void switchSession(int number)
     {
-        if (sessions.isClosed(number)) {
-            output.showClosed(number, sessions.status(number));
+        var outcome = sessions.closedOutcome(number);
+        if (outcome.isPresent()) {
+            output.showClosedSession(number, outcome.get().name());
             return;
         }
         if (!sessions.switchTo(number)) {
@@ -290,17 +287,17 @@ final class ExplorationCommands
             return;
         }
         output.showActiveSession(sessions);
-        showReturningFrame(sessions.active().navigation().current());
+        showReturningFrame(sessions.active().currentView());
     }
 
     private void back()
     {
-        showReturningFrame(sessions.active().navigation().back());
+        showReturningFrame(sessions.active().back());
     }
 
     private void showHistory()
     {
-        output.showHistory(sessions.active().navigation().history());
+        output.showHistory(sessions.active().history());
     }
 
     private void showSessions()
@@ -308,7 +305,7 @@ final class ExplorationCommands
         output.showSessions(sessions);
     }
 
-    private void showReturningFrame(@NotNull Optional<StudyFrame> returningFrame)
+    private void showReturningFrame(@NotNull Optional<StudyView> returningFrame)
     {
         returningFrame.ifPresent(frame -> {
             if (frame instanceof RecapView) {
@@ -320,46 +317,26 @@ final class ExplorationCommands
 
     private void refresh() throws NoteAccessFailure
     {
-        var current = sessions.active().navigation().current();
-        if (current.isEmpty()) {
-            output.showNothingToRefresh();
-            return;
-        }
-        // Only repeat deterministic, read-only operations in this experiment.
-        if (mode != ExecutionMode.NON_AI) {
-            output.showRefreshUnavailable();
-            return;
-        }
-        if (!(current.get() instanceof RecapView view)) {
-            output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
-            return;
-        }
+        var session = sessions.active();
         try {
-            applyRefresh(view, source.prepare(view.request(), mode));
+            switch (session.refresh(source, mode)) {
+                case NOTHING_TO_REFRESH -> output.showNothingToRefresh();
+                case UNAVAILABLE -> output.showRefreshUnavailable();
+                case PINNED_QUESTION -> output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
+                case MISSING -> {
+                    output.showUnknownReference();
+                    output.showRefreshUnavailable();
+                }
+                case UNCHANGED -> output.showUnchanged();
+                case UPDATED -> {
+                    output.showChanged();
+                    session.currentView().ifPresent(this::display);
+                }
+            }
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
             output.showRefreshUnavailable();
-        }
-    }
-
-    private void applyRefresh(@NotNull RecapView view, @NotNull StudyResult study)
-    {
-        switch (study.result()) {
-            case NoteNotFound _ -> {
-                output.showUnknownReference();
-                output.showRefreshUnavailable();
-            }
-            case UnsupportedMode _ -> output.showRefreshUnavailable();
-            case SearchResults _, NoteFound _ -> {
-                var refreshed = RecapView.of(view.request(), study);
-                if (view.equals(refreshed)) {
-                    output.showUnchanged();
-                    return;
-                }
-                output.showChanged();
-                visit(refreshed);
-            }
         }
     }
 }

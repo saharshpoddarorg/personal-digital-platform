@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -7,13 +7,31 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.St
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /** One invocation's workflow and its independent permission to use cached source content. */
-record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
+public final class StudySource
 {
 
-    void requireAccess() throws NoteAccessFailure
+    private final RecapWorkflow workflow;
+    private final BooleanSupplier accessAllowed;
+
+    public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
+    {
+        this.workflow = Objects.requireNonNull(workflow, "workflow");
+        this.accessAllowed = Objects.requireNonNull(accessAllowed, "accessAllowed");
+    }
+
+    @NotNull
+    public Set<@NotNull ExecutionMode> availableModes()
+    {
+        return workflow.availableModes();
+    }
+
+    /** Check before using cached data even when no new lookup is needed. */
+    public void requireAccess() throws NoteAccessFailure
     {
         if (!accessAllowed.getAsBoolean()) {
             throw new NoteAccessFailure(NoteAccessFailure.Operation.CHECK_ACCESS, "recap source",
@@ -22,8 +40,9 @@ record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier 
     }
 
     @NotNull
-    StudyResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
+    public StudyResult prepareForStudy(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
+        requireAccess();
         // A lookup may block. Recheck before displaying a result or a recoverable diagnostic.
         StudyResult result;
         try {

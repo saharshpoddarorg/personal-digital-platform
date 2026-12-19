@@ -31,7 +31,7 @@ public final class GuidedRevision
     public GuidedRevision(@NotNull ExecutionMode mode, @NotNull List<@NotNull RevisionQuestion> questions)
     {
         if (!supports(mode) || questions.isEmpty() || questions.size() > MAX_QUESTIONS) {
-            throw new IllegalArgumentException("Expected a supported mode and one to three authored questions");
+            throw new IllegalArgumentException("Expected a supported mode and one to " + MAX_QUESTIONS + " authored questions");
         }
         this.questions = List.copyOf(questions);
     }

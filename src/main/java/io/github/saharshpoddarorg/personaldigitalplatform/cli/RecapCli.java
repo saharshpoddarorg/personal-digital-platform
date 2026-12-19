@@ -3,7 +3,9 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -19,12 +21,12 @@ public final class RecapCli
     private static final int IO_FAILURE = 1;
     private static final int USAGE_ERROR = 2;
 
-    private final RecapCliSource source;
+    private final StudySource source;
     private final Optional<StudyCheckpoints> saves;
     private final Scanner input;
     private final RecapOutput output;
 
-    RecapCli(@NotNull RecapCliSource source, @NotNull Optional<StudyCheckpoints> saves,
+    RecapCli(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
              @NotNull Scanner input, @NotNull RecapOutput output)
     {
         this.source = source;
@@ -45,18 +47,17 @@ public final class RecapCli
         @NotNull BooleanSupplier accessAllowed,
         @NotNull String @NotNull [] args)
     {
-        return launch(new RecapCliSource(workflow, accessAllowed), Optional.empty(), args);
+        return launch(new StudySource(workflow, accessAllowed), Optional.empty(), args);
     }
 
     public static int runSamples(@NotNull Path root, @NotNull String @NotNull [] args)
     {
-        var notes = new MarkdownNoteRepository(root);
-        var workflow = new RecapWorkflow(notes, notes);
-        var saves = new StudyCheckpoints(Path.of(System.getProperty("user.home"), ".pdp-study"), root);
-        return launch(new RecapCliSource(workflow, () -> true), Optional.of(saves), args);
+        var workflow = SampleStudy.workflow(root);
+        var saves = new StudyCheckpoints(SampleStudy.saveDirectory(), root);
+        return launch(new StudySource(workflow, () -> true), Optional.of(saves), args);
     }
 
-    private static int launch(@NotNull RecapCliSource source, @NotNull Optional<StudyCheckpoints> saves,
+    private static int launch(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
                               @NotNull String @NotNull [] args)
     {
         var cli = new RecapCli(source, saves, new Scanner(System.in), new RecapOutput(System.out, System.err));
@@ -72,7 +73,7 @@ public final class RecapCli
         }
         ExecutionMode mode = options.get().mode();
         output.showExecutionMode(mode);
-        if (!source.workflow().supports(mode)) {
+        if (!source.availableModes().contains(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {
@@ -94,7 +95,7 @@ public final class RecapCli
 
     private int rejectUnsupportedMode(@NotNull ExecutionMode mode)
     {
-        output.showUnsupportedMode(mode, source.workflow().availableModes());
+        output.showUnsupportedMode(mode, source.availableModes());
         return USAGE_ERROR;
     }
 }

@@ -1,0 +1,60 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ExplorationSessionsTest
+{
+
+    @Test
+    void answeringUpdatesTheCurrentViewWithoutChangingTheEarlierSnapshot()
+    {
+        var session = new ExplorationSessions().active();
+        var request = new SelectNote(new NoteReference("one"));
+        var note = new RecapNote("One", "sample", Optional.empty());
+        session.visit(new RecapView.Note(request, new NoteFound(note), List.of(new RevisionQuestion("Q", "A"))));
+
+        var revision = session.revision();
+        assertEquals(SessionRevision.Result.UPDATED, revision.start(ExecutionMode.NON_AI));
+        var question = assertInstanceOf(StudyView.Question.class, session.currentView().orElseThrow());
+        revision.answer("My answer");
+        var comparison = assertInstanceOf(StudyView.Question.class, session.currentView().orElseThrow());
+        assertTrue(question.visibleGuidance().isEmpty());
+        assertEquals(Optional.of("A"), comparison.visibleGuidance());
+        assertEquals(SessionRevision.Result.FINISHED, revision.next());
+        assertInstanceOf(RecapView.Note.class, session.currentView().orElseThrow());
+    }
+
+    @Test
+    void invalidSwitchKeepsTheNewSessionAndValidSwitchRestoresTheFirst()
+    {
+        var sessions = new ExplorationSessions();
+        var first = sessions.active();
+        first.navigation().visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
+        sessions.startNewSession();
+        var second = sessions.active();
+
+        assertFalse(sessions.switchTo(3));
+        assertSame(second, sessions.active());
+        assertTrue(second.navigation().history().isEmpty());
+        assertTrue(sessions.switchTo(1));
+        assertSame(first, sessions.active());
+        assertTrue(first.navigation().current().isPresent());
+    }
+}

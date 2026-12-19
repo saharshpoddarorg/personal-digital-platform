@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -17,15 +19,15 @@ final class RecapCliHarness
 
     int run(RecapWorkflow workflow, Scanner input, String... args)
     {
-        return run(new RecapCliSource(workflow, () -> true), input, args);
+        return run(new StudySource(workflow, () -> true), input, args);
     }
 
-    int run(RecapCliSource source, Scanner input, String... args)
+    int run(StudySource source, Scanner input, String... args)
     {
         return run(source, Optional.empty(), input, args);
     }
 
-    int run(RecapCliSource source, Optional<StudyCheckpoints> saves, Scanner input, String... args)
+    int run(StudySource source, Optional<StudyCheckpoints> saves, Scanner input, String... args)
     {
         output.reset();
         errors.reset();
@@ -44,7 +46,7 @@ final class RecapCliHarness
         return errors.toString();
     }
 
-    static Scanner twoInputs(String before, Runnable between, String after)
+    static Scanner inputWithActionBetweenReads(String before, Runnable between, String after)
     {
         var step = new AtomicInteger();
         return new Scanner(buffer -> switch (step.getAndIncrement()) {

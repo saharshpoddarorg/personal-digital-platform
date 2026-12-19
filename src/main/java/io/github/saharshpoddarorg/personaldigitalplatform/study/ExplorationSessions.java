@@ -1,23 +1,22 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-/** One CLI invocation. Session numbers are stable until the process exits. */
-final class ExplorationSessions
+/** A set of explorations with stable session numbers. */
+public final class ExplorationSessions
 {
 
     private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
-    private final Map<Integer, Outcome> closed = new HashMap<>();
+    private final Map<Integer, Outcome> closedSessions = new HashMap<>();
 
-    enum Outcome
+    public enum Outcome
     {
         COMPLETED,
         ABANDONED
@@ -26,12 +25,12 @@ final class ExplorationSessions
     @NotNull
     Map<Integer, Outcome> outcomes()
     {
-        return Map.copyOf(closed);
+        return Map.copyOf(closedSessions);
     }
 
-    void finish(@NotNull Outcome outcome)
+    public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closed.put(activeNumber, outcome);
+        closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
@@ -41,24 +40,21 @@ final class ExplorationSessions
         if (outcomes.containsKey(activeNumber)) {
             throw new IllegalArgumentException("Closed active session");
         }
-        closed.putAll(outcomes);
+        closedSessions.putAll(outcomes);
     }
 
     boolean isClosed(int number)
     {
-        return closed.containsKey(number);
+        return closedSessions.containsKey(number);
     }
 
     @NotNull
-    String status(int number)
+    public Optional<Outcome> closedOutcome(int number)
     {
-        if (isClosed(number)) {
-            return closed.get(number).name();
-        }
-        return number == activeNumber ? "ACTIVE" : "SUSPENDED";
+        return Optional.ofNullable(closedSessions.get(number));
     }
 
-    ExplorationSessions()
+    public ExplorationSessions()
     {
         startNewSession();
     }
@@ -69,23 +65,28 @@ final class ExplorationSessions
         return List.copyOf(sessions);
     }
 
-    void startNewSession()
+    public void startNewSession()
     {
         sessions.add(new ExplorationSession());
         activeNumber = sessions.size();
     }
 
     /** Replace the whole session so new forms of retained state also start empty by default. */
-    void restartActiveSession()
+    public void restartActiveSession()
     {
         var fresh = new ExplorationSession();
         active().objectiveLabel().ifPresent(fresh::setObjectiveLabel);
         sessions.set(activeNumber - 1, fresh);
     }
 
-    boolean switchTo(int number)
+    static boolean containsSessionNumber(int number, int count)
     {
-        if (isClosed(number) || !NumberedChoices.contains(number, sessions.size())) {
+        return number >= 1 && number <= count;
+    }
+
+    public boolean switchTo(int number)
+    {
+        if (isClosed(number) || !containsSessionNumber(number, sessions.size())) {
             return false;
         }
         activeNumber = number;
@@ -93,23 +94,23 @@ final class ExplorationSessions
     }
 
     @NotNull
-    ExplorationSession active()
+    public ExplorationSession active()
     {
         return sessions.get(activeNumber - 1);
     }
 
-    int activeNumber()
+    public int activeNumber()
     {
         return activeNumber;
     }
 
     @NotNull
-    List<@NotNull Optional<Visit>> currentVisitsBySession()
+    public List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
         return sessions.stream().map(session -> session.navigation().currentVisit()).toList();
     }
 
-    int count()
+    public int count()
     {
         return sessions.size();
     }

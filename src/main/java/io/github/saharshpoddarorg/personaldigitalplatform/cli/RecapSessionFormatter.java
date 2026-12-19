@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +44,7 @@ final class RecapSessionFormatter
         for (var visit : sessions.currentVisitsBySession()) {
             String marker = number == sessions.activeNumber() ? "* " : "  ";
             String title = visit.map(RecapSessionFormatter::label).orElse("Topic prompt");
-            lines.add(marker + NumberedChoices.label(number, sessions.isClosed(number) ? sessions.status(number) : title));
+            lines.add(marker + NumberedChoices.label(number, sessions.closedOutcome(number).map(Enum::name).orElse(title)));
             number++;
         }
         lines.add("* ACTIVE. Other open sessions are SUSPENDED.");
