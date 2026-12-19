@@ -29,7 +29,8 @@ public final class StudyCheckpoints
     }
 
     @NotNull
-    public StudyFileStore.SaveResult pause(@NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
+    public StudyFileStore.SaveResult pause(
+        @NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
@@ -95,12 +96,13 @@ public final class StudyCheckpoints
 
     public enum VerificationStatus { VERIFIED, CHANGED_OR_MISSING, COMPLETED, ABANDONED }
 
-    public record SessionStatus(int number, boolean active, VerificationStatus verification)
+    public record SessionStatus(int number, boolean active, @NotNull VerificationStatus verification)
     {
     }
 
     @NotNull
-    public List<SessionStatus> inspect(String name, StudySource source) throws IOException, NoteAccessFailure
+    public List<SessionStatus> inspect(@NotNull String name, @NotNull StudySource source)
+            throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
@@ -133,25 +135,14 @@ public final class StudyCheckpoints
     {
         source.requireAccess();
         var selected = selectSavedSession(readCheckpoint(files.read(name)), number);
-        if (mode == RecoveryMode.OUTER) {
-            var restorer = new CheckpointRestorer(source);
-            var branch = restorer.restoreOuterRevision(selected.sessions().getFirst());
-            restorer.recheckRetainedViews();
-            return branch;
-        }
-        if (mode == RecoveryMode.EXACT) {
-            return restoreVerifiedSessions(selected, source);
-        }
-        // Use just the read request. No old response, choice, objective or history is transplanted.
-        var frames = selected.sessions().getFirst().frames();
-        if (frames.isEmpty()) {
-            throw new IOException("No focus to reopen");
-        }
         var restorer = new CheckpointRestorer(source);
-        var sessions = new ExplorationSessions();
-        sessions.active().navigation().visit(restorer.currentView(frames.getFirst().view().request()));
+        var recovered = switch (mode) {
+            case EXACT -> restorer.restore(selected);
+            case OUTER -> restorer.restoreOuterRevision(selected.sessions().getFirst());
+            case FRESH -> restorer.reopenFocus(selected.sessions().getFirst());
+        };
         restorer.recheckRetainedViews();
-        return sessions;
+        return recovered;
     }
 
     @NotNull

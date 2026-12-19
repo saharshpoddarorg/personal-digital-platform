@@ -216,3 +216,17 @@ permission before and after each read. The loop guards commands that
 can show cached state. The direct denial test fails on any reader call.
 Next compare command transcripts and v1/v2 payloads with the branch
 baseline, verify the API surface and update documentation.
+
+The first compatibility comparison retained previous public signatures,
+v1/v2 bytes and both restore transcripts. The public recovery method still
+used fresh lookup as a catch-all. Use an exhaustive switch and a shared
+final verification so adding a mode cannot silently reopen a note.
+
+Final Java 25 clean build and simulated CRLF run each passed 201 tests
+with none skipped. A compiled dependency check found no package cycles
+and no study imports of cli. The mutually referring sealed view and frame
+types are confined to study. Compared with f31dafd using javap and
+separate JVMs. All existing public signatures remain available. Sample
+v1/v2 transcripts and bytes matched and both applications restored each
+other’s saves. The invalid-name diagnostic now specifies ASCII. Update
+the developer guide and publish the integrated PR.

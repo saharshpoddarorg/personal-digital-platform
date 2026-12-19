@@ -54,6 +54,18 @@ final class CheckpointRestorer
         session.navigation().restore(frames, saved.history());
     }
 
+    /** Repeat only the lookup. No saved draft, response, objective or history is transplanted. */
+    @NotNull
+    ExplorationSessions reopenFocus(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    {
+        if (saved.frames().isEmpty()) {
+            throw new IOException("No focus to reopen");
+        }
+        var sessions = new ExplorationSessions();
+        sessions.active().visit(currentView(saved.frames().getFirst().view().request()));
+        return sessions;
+    }
+
     @NotNull
     ExplorationSessions restoreOuterRevision(SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
@@ -122,7 +134,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    RecapView currentView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView currentView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
     {
         var view = resolveView(request);
         retainedRequests.add(request);
