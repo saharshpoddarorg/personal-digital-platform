@@ -118,8 +118,8 @@ and verification in the active session record.
 
 ## Java changes
 
-Follow [Java conventions](docs/java-conventions.md). Put chained calls
-after the first on separate lines as in `RecapWorkflow.prepare`. Run
+Follow [Java conventions](docs/java-conventions.md). Keep readable method
+chains on one line through column 121. Wrap longer chains with leading dots. Run
 tests after each logical change and separate formatting from behavior.
 
 ## Interrupted requests

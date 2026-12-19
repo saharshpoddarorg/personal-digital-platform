@@ -19,6 +19,7 @@ public final class RecapWorkflow
     /** Recognized execution modes. Availability depends on the workflow's implementations. */
     public enum ExecutionMode
     {
+
         NON_AI,
         BOUNDED_AI,
         AGENT_LED
@@ -133,9 +134,10 @@ public final class RecapWorkflow
         }
         return switch (request) {
             case SearchNotes query -> new StudyResult(new SearchResults(search.find(query.topic())));
-            case SelectNote selection -> reader.readForStudy(selection.reference())
-                    .map(study -> new StudyResult(new NoteFound(study.note()), study.questions()))
-                    .orElseGet(() -> new StudyResult(new NoteNotFound(selection.reference())));
+            case SelectNote selection ->
+                    reader.readForStudy(selection.reference())
+                            .map(study -> new StudyResult(new NoteFound(study.note()), study.questions()))
+                            .orElseGet(() -> new StudyResult(new NoteNotFound(selection.reference())));
         };
     }
 }

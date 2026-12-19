@@ -6,6 +6,13 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Review after #29
+
+The [lifecycle walkthrough](../sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review)
+is the next personal review. The initial in-memory scope below has since
+expanded to explicit local saves. An archive and durable learning evidence
+remain undecided.
+
 ## Study operations outside the terminal
 
 [Package decisions and checks](../sessions/2026-12-19-package-review.md#implementation-on-pr-29)
@@ -59,7 +66,7 @@ Review this alongside switching before deciding how to store interrupted work.
 
 [Switch sessions](../../README.md#switch-between-explorations) and compare the
 numbered choices and histories. [Evidence and rationale](../sessions/2026-12-16-switching.md).
-Multiple in-process sessions extend the original trial below. Durable resume remains open.
+Multiple in-process sessions extend the original trial below. Named local saves now work across runs.
 
 ## Original demonstration
 
@@ -68,7 +75,7 @@ Run the [CLI walkthrough](../../README.md#explore-related-notes). Search for Str
 the same numbered results. Visit history should still include the Java note.
 Choose 1 to check the original numbering. Finish and start a fresh process.
 
-## Decisions to evaluate together
+## Original trial boundaries and questions (historical)
 
 - A stack preserves the return path. Visit history survives backtracking.
   Back restores the displayed snapshot without running the original request again.

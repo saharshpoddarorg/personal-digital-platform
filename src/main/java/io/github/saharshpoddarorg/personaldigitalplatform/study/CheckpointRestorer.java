@@ -60,8 +60,7 @@ final class CheckpointRestorer
         for (var visit : saved.history()) {
             verifyVisit(visit);
         }
-        session.navigation()
-                .restore(frames, saved.history());
+        session.navigation().restore(frames, saved.history());
     }
 
     /** Repeat only the lookup. No saved draft, response, objective or history is transplanted. */
@@ -73,11 +72,11 @@ final class CheckpointRestorer
             throw new IOException("No focus to reopen");
         }
         var sessions = new ExplorationSessions();
-        var focus = frames.getFirst()
-                .view()
-                .request();
-        sessions.active()
-                .visit(currentView(focus));
+        var focus =
+                frames.getFirst()
+                        .view()
+                        .request();
+        sessions.active().visit(currentView(focus));
         return sessions;
     }
 
@@ -87,16 +86,12 @@ final class CheckpointRestorer
         var path = saved.frames();
         // Skip the focus. Never silently jump past a changed enclosing exercise.
         for (int index = 1; index < path.size(); index++) {
-            if (path.get(index)
-                    .position()
-                    .isPresent()) {
+            if (path.get(index).position().isPresent()) {
                 var branch = new ExplorationSessions();
                 restoreContext(saved, branch.active());
                 var frames = restoreFrames(path.subList(index, path.size()));
-                var navigation = branch.active()
-                        .navigation();
-                frames.reversed()
-                        .forEach(navigation::visit);
+                var navigation = branch.active().navigation();
+                frames.reversed().forEach(navigation::visit);
                 return branch;
             }
         }
@@ -106,12 +101,9 @@ final class CheckpointRestorer
     private void restoreContext(SavedStudy.Session saved, ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
-        saved.objective()
-                .ifPresent(session::setObjectiveLabel);
-        if (saved.draft()
-                .isPresent()) {
-            var draft = saved.draft()
-                    .get();
+        saved.objective().ifPresent(session::setObjectiveLabel);
+        if (saved.draft().isPresent()) {
+            var draft = saved.draft().get();
             session.restoreDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text()));
         }
     }
@@ -122,14 +114,12 @@ final class CheckpointRestorer
     {
         var frames = new ArrayList<StudyFrame>();
         for (var frame : path) {
-            if (frame.position()
-                    .isEmpty()) {
+            if (frame.position().isEmpty()) {
                 frames.add(verifiedView(frame.view()));
                 continue;
             }
             var note = verifiedNote(frame.view());
-            var position = frame.position()
-                    .get();
+            var position = frame.position().get();
             var questions = note.exerciseQuestions();
             if (position.number() > questions.size()) {
                 throw new IOException("Missing saved question");
@@ -151,8 +141,7 @@ final class CheckpointRestorer
     void recheckRetainedViews() throws IOException, NoteAccessFailure
     {
         for (var request : retainedRequests) {
-            if (!observedViews.get(request)
-                    .equals(readView(request))) {
+            if (!observedViews.get(request).equals(readView(request))) {
                 throw new IOException("Source changed during verification");
             }
         }
@@ -177,13 +166,11 @@ final class CheckpointRestorer
         return view;
     }
 
-    private void verifyVisit(Visit visit)
-            throws IOException, NoteAccessFailure
+    private void verifyVisit(Visit visit) throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
         var view = resolveView(visit.request());
-        if (view instanceof RecapView.Note note && !note.title()
-                .equals(visit.subject())) {
+        if (view instanceof RecapView.Note note && !note.title().equals(visit.subject())) {
             throw new IOException("Changed visit");
         }
     }

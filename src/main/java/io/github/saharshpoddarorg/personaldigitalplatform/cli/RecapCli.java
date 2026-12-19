@@ -26,8 +26,11 @@ public final class RecapCli
     private final Scanner input;
     private final RecapOutput output;
 
-    RecapCli(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
-             @NotNull Scanner input, @NotNull RecapOutput output)
+    RecapCli(
+            @NotNull StudySource source,
+            @NotNull Optional<StudyCheckpoints> saves,
+            @NotNull Scanner input,
+            @NotNull RecapOutput output)
     {
         this.source = source;
         this.saves = saves;
@@ -54,7 +57,10 @@ public final class RecapCli
     {
         var workflow = SampleStudy.workflow(root);
         var saves = new StudyCheckpoints(SampleStudy.saveDirectory(), root);
-        return launch(new StudySource(workflow, () -> true), Optional.of(saves), args);
+        return launch(
+                new StudySource(workflow, () -> true),
+                Optional.of(saves),
+                args);
     }
 
     private static int launch(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
@@ -71,15 +77,14 @@ public final class RecapCli
             output.showUsage();
             return USAGE_ERROR;
         }
-        ExecutionMode mode = options.get()
-                .mode();
+        ExecutionMode mode = options.get().mode();
         output.showExecutionMode(mode);
-        if (!source.availableModes()
-                .contains(mode)) {
+        if (!source.availableModes().contains(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {
-            var commandLoop = new RecapCommandLoop(source, saves, new RecapInput(input), output, options.get());
+            var commandLoop =
+                    new RecapCommandLoop(source, saves, new RecapInput(input), output, options.get());
             return switch (commandLoop.run()) {
                 case COMPLETE -> SUCCESS;
                 case UNSUPPORTED_MODE -> rejectUnsupportedMode(mode);

@@ -34,12 +34,22 @@ Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
+Keep an enum with the type that gives its values meaning, for example
+`StudyCheckpoints.RecoveryMode`. Prefer a top-level enum when the
+concept stands alone across collaborators, as `CheckpointNotice` does
+in the CLI. Moving a public nested enum changes its Java and binary name.
+
 ## Choosing names at the call site
 
 Read a name alongside the value it returns. For example,
 `serializer.deserialize(payload)` yields a `SavedStudy`. Then
 `restorer.restore(savedStudy)` checks the live source and rebuilds sessions.
 A formatter produces display text. A file store handles disk access.
+
+Use one constant when construction and display must stay consistent.
+For example, `SampleStudy.SAVE_DIRECTORY_NAME` supplies the directory
+name for both the resolved path and the user-facing label. Resolve the
+home directory at runtime.
 
 Name constants after the choice they control. `SESSION_STATUS_HEADER`
 tells the reader to expect a status before each session. Keep the exact
@@ -169,14 +179,14 @@ line. Leave a blank line after the top-level opening brace. Keep control-flow
 opening braces on the statement line and start `else`, `catch` and `finally`
 on separate lines. Keep formatting-only changes in their own commit.
 
-For chained method calls, keep the first call with its receiver and
-start each subsequent call on a new line with a leading dot. Indent
-continuations eight spaces from the statement. Use a local variable
-when wrapping makes arguments hard to follow.
+Keep a readable method chain on one line when it fits through column
+121, including indentation and punctuation. For longer expressions,
+keep the receiver with its first call and start each subsequent call
+on a new line with a leading dot. Indent continuations eight spaces.
+Name intermediate values if nested arguments obscure the flow.
 
 ```java
-return prepareForStudy(request, mode)
-        .result();
+return prepareForStudy(request, mode).result();
 ```
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture

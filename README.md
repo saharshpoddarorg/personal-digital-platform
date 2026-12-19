@@ -248,6 +248,31 @@ to preserve the work. Closing does not record learning progress. Saves
 containing closed slots use version 2 and require this newer reader.
 Open-only saves still use version 1.
 
+#### Compare completion and abandonment
+
+Use fictional text and a fresh save name. In a new `--explore` run, enter:
+
+```text
+ref:strategy-pattern.md
+/draft Compare two pricing rules
+/revise
+/answer Swap the pricing implementation
+/pause lifecycle
+```
+
+A successful pause saves all sessions and exits. Start a new run for
+each row below, entering the commands in order, one per line.
+
+| Run | Commands | What to look for |
+|---|---|---|
+| Complete | `/restore lifecycle` → `/complete` → `/complete confirm` → `/sessions` | Preview first. Session 1 is completed and session 2 is active. |
+| Abandon | `/restore lifecycle` → `/abandon` → `/abandon confirm` → `/sessions` | Session 1 is abandoned and session 2 is active. |
+| Check the save | `/restore lifecycle` → `/draft` | The original response and draft are still available. Neither closure rewrote the save. |
+
+Use `/done` to end each run. Without a prior save, closing releases the
+work and leaves only the outcome in that run. When finished, remove
+the example with `/delete lifecycle confirm` in a fresh exploration.
+
 #### How a checkpoint identifies its layout
 
 After the checksum, the first field identifies the data type, layout

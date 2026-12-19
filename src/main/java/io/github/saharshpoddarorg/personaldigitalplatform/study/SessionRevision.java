@@ -11,8 +11,16 @@ public final class SessionRevision
 {
     public enum Result
     {
-        UPDATED, FINISHED, NOTE_REQUIRED, MODE_UNAVAILABLE, NO_QUESTIONS,
-        NO_REVISION, NOT_IN_REVISION, ALREADY_REVEALED, ANSWER_OR_SKIP_FIRST
+
+        UPDATED,
+        FINISHED,
+        NOTE_REQUIRED,
+        MODE_UNAVAILABLE,
+        NO_QUESTIONS,
+        NO_REVISION,
+        NOT_IN_REVISION,
+        ALREADY_REVEALED,
+        ANSWER_OR_SKIP_FIRST
     }
 
     private final RecapNavigation navigation;
@@ -25,8 +33,7 @@ public final class SessionRevision
     @NotNull
     public Result start(@NotNull ExecutionMode mode)
     {
-        if (!(navigation.current()
-                .orElse(null) instanceof RecapView.Note note)) {
+        if (!(navigation.current().orElse(null) instanceof RecapView.Note note)) {
             return Result.NOTE_REQUIRED;
         }
         if (!GuidedRevision.supports(mode)) {
@@ -43,15 +50,16 @@ public final class SessionRevision
     @NotNull
     public Result resume()
     {
-        return navigation.resumeRevision()
-                .isPresent() ? Result.UPDATED : Result.NO_REVISION;
+        if (navigation.resumeRevision().isPresent()) {
+            return Result.UPDATED;
+        }
+        return Result.NO_REVISION;
     }
 
     @NotNull
     public Result revisitNote()
     {
-        if (!(navigation.current()
-                .orElse(null) instanceof StudyFrame.Revision revision)) {
+        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;
         }
         navigation.visit(revision.origin());
@@ -85,8 +93,7 @@ public final class SessionRevision
     @NotNull
     private Result advance(Function<GuidedRevision, GuidedRevision.Step> action)
     {
-        if (!(navigation.current()
-                .orElse(null) instanceof StudyFrame.Revision revision)) {
+        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;
         }
         return switch (action.apply(revision.exercise())) {

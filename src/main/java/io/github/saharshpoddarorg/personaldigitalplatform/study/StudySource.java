@@ -34,8 +34,11 @@ public final class StudySource
     public void requireAccess() throws NoteAccessFailure
     {
         if (!accessAllowed.getAsBoolean()) {
-            throw new NoteAccessFailure(NoteAccessFailure.Operation.CHECK_ACCESS, "recap source",
-                    NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
+            throw new NoteAccessFailure(
+                    NoteAccessFailure.Operation.CHECK_ACCESS,
+                    "recap source",
+                    NoteAccessFailure.Reason.ACCESS_DENIED,
+                    new SecurityException());
         }
     }
 

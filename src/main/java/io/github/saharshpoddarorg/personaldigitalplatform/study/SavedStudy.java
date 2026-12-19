@@ -43,14 +43,12 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
     {
         View(RecapRequest request, byte[] digest)
         {
-            this(request, HexFormat.of()
-                    .formatHex(digest));
+            this(request, HexFormat.of().formatHex(digest));
         }
 
         boolean matches(byte[] digest)
         {
-            return version.equals(HexFormat.of()
-                    .formatHex(digest));
+            return version.equals(HexFormat.of().formatHex(digest));
         }
     }
 }

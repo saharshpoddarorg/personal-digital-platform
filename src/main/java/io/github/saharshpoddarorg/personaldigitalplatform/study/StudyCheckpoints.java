@@ -43,8 +43,7 @@ public final class StudyCheckpoints
         restorer.restore(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
-        var checksum = CheckpointDigests.digest()
-                .digest(payload);
+        var checksum = CheckpointDigests.digest().digest(payload);
         contents.put(checksum)
                 .put(payload);
         return files.save(name, contents.array(), restorer::recheckRetainedViews);
@@ -64,6 +63,7 @@ public final class StudyCheckpoints
 
     public record Entry(@NotNull String name, long ageDays)
     {
+
         private static final int RETENTION_REVIEW_AFTER_DAYS = 30;
 
         public boolean reviewDue()
@@ -80,8 +80,9 @@ public final class StudyCheckpoints
         for (String name : files.candidates()) {
             try {
                 readCheckpoint(files.read(name));
-                long days = Duration.between(files.modified(name), now)
-                        .toDays();
+                long days =
+                        Duration.between(files.modified(name), now)
+                                .toDays();
                 entries.add(new Entry(name, Math.max(0, days)));
             }
             catch (IOException unavailable) {
@@ -100,9 +101,22 @@ public final class StudyCheckpoints
         files.delete(name, contents, source::requireAccess);
     }
 
-    public enum RecoveryMode { EXACT, FRESH, OUTER }
+    public enum RecoveryMode
+    {
 
-    public enum VerificationStatus { VERIFIED, CHANGED_OR_MISSING, COMPLETED, ABANDONED }
+        EXACT,
+        FRESH,
+        OUTER
+    }
+
+    public enum VerificationStatus
+    {
+
+        VERIFIED,
+        CHANGED_OR_MISSING,
+        COMPLETED,
+        ABANDONED
+    }
 
     public record SessionStatus(int number, boolean active, @NotNull VerificationStatus verification)
     {
@@ -115,11 +129,9 @@ public final class StudyCheckpoints
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
         var statuses = new ArrayList<SessionStatus>();
-        int sessionCount = study.sessions()
-                .size();
+        int sessionCount = study.sessions().size();
         for (int number = 1; number <= sessionCount; number++) {
-            var outcome = study.outcomes()
-                    .get(number);
+            var outcome = study.outcomes().get(number);
             if (outcome != null) {
                 var status = switch (outcome) {
                     case COMPLETED -> VerificationStatus.COMPLETED;
@@ -174,8 +186,7 @@ public final class StudyCheckpoints
         }
         var checksum = Arrays.copyOf(contents, CHECKSUM_BYTES);
         var payload = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
-        var actualChecksum = CheckpointDigests.digest()
-                .digest(payload);
+        var actualChecksum = CheckpointDigests.digest().digest(payload);
         if (!MessageDigest.isEqual(checksum, actualChecksum)) {
             throw new IOException("Invalid save");
         }
@@ -186,7 +197,7 @@ public final class StudyCheckpoints
     @NotNull
     private StudyCheckpointSerializer checkpointSerializer() throws IOException
     {
-        return new StudyCheckpointSerializer(sampleRoot.toRealPath()
-                .toString());
+        return new StudyCheckpointSerializer(
+                sampleRoot.toRealPath().toString());
     }
 }

@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -10,10 +11,12 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Explicit, immutable local saves. Require owner-only POSIX storage and atomic no-clobber links. */
@@ -23,11 +26,13 @@ public final class StudyFileStore
     @FunctionalInterface
     public interface PublicationCheck
     {
+
         void verify() throws IOException, NoteAccessFailure;
     }
 
     public enum SaveResult
     {
+
         PUBLISHED,
         PUBLISHED_WITH_CLEANUP_WARNING
     }
@@ -35,9 +40,14 @@ public final class StudyFileStore
     @FunctionalInterface
     interface TemporaryFileCleanup
     {
+
         void delete(Path file) throws IOException;
     }
 
+    private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
+            Set.copyOf(PosixFilePermissions.fromString("rwx------"));
+    private static final Set<PosixFilePermission> FILE_PERMISSIONS =
+            Set.copyOf(PosixFilePermissions.fromString("rw-------"));
     private static final int MAX_SAVE_NAME_LENGTH = 48;
     private static final Pattern SAVE_NAME_PATTERN =
             Pattern.compile("[a-zA-Z0-9_-]{1," + MAX_SAVE_NAME_LENGTH + "}");
@@ -72,8 +82,7 @@ public final class StudyFileStore
 
     public static void validateName(@NotNull String name) throws IOException
     {
-        if (!SAVE_NAME_PATTERN.matcher(name)
-                .matches()) {
+        if (!SAVE_NAME_PATTERN.matcher(name).matches()) {
             throw new IOException("Invalid save name");
         }
     }
@@ -88,15 +97,12 @@ public final class StudyFileStore
 
     private void requirePrivateDirectory(boolean createDirectoryIfMissing) throws IOException
     {
-        var permissions = PosixFilePermissions.fromString("rwx------");
         if (createDirectoryIfMissing && Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
-            Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(permissions));
+            Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS));
         }
-        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)
-                || !Files.getPosixFilePermissions(directory)
-                        .equals(permissions)
-                || !Files.getOwner(directory)
-                        .equals(Files.getOwner(directory.getParent()))) {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) ||
+                !Files.getPosixFilePermissions(directory).equals(DIRECTORY_PERMISSIONS) ||
+                !Files.getOwner(directory).equals(Files.getOwner(directory.getParent()))) {
             throw new IOException("Private directory required");
         }
     }
@@ -109,8 +115,7 @@ public final class StudyFileStore
         }
         requirePrivateDirectory(false);
         try (var entries = Files.list(directory)) {
-            return entries.map(path -> path.getFileName()
-                    .toString())
+            return entries.map(path -> path.getFileName().toString())
                     .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
                     .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
                     .filter(SAVE_NAME_PATTERN.asMatchPredicate())
@@ -131,7 +136,7 @@ public final class StudyFileStore
             throws IOException, NoteAccessFailure
     {
         var file = resolveSavePath(name, false);
-        if (!Arrays.equals(expectedContents, read(name))) {
+        if (!Arrays.equals(expectedContents, readPrivateFile(file))) {
             throw new IOException("Save changed");
         }
         beforeDelete.verify();
@@ -142,58 +147,61 @@ public final class StudyFileStore
     public SaveResult save(@NotNull String name, byte @NotNull [] contents, @NotNull PublicationCheck beforePublish)
             throws IOException, NoteAccessFailure
     {
-        if (contents.length > maxFileBytes) {
-            throw new IOException("Save too large");
-        }
+        checkSize(contents);
         var file = resolveSavePath(name, true);
         var temporaryFile = Files.createTempFile(directory, ".saving-", ".tmp",
-                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-        try {
-            try (var channel = FileChannel.open(temporaryFile, StandardOpenOption.WRITE)) {
-                var data = ByteBuffer.wrap(contents);
-                while (data.hasRemaining()) {
-                    channel.write(data);
-                }
-                channel.force(true);
-            }
+                PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
+        Closeable removeTemporaryFile = () -> cleanup.delete(temporaryFile);
+        boolean published = false;
+        try (removeTemporaryFile) {
+            writeContents(temporaryFile, contents);
             beforePublish.verify();
             Files.createLink(file, temporaryFile);
+            published = true;
         }
-        catch (IOException | NoteAccessFailure | RuntimeException | Error failure) {
-            try {
-                cleanup.delete(temporaryFile);
+        catch (IOException | RuntimeException failure) {
+            if (!published) {
+                throw failure;
             }
-            catch (IOException | RuntimeException cleanupFailure) {
-                failure.addSuppressed(cleanupFailure);
-            }
-            throw failure;
-        }
-
-        // The named link already exists. A cleanup error cannot undo publication.
-        try {
-            cleanup.delete(temporaryFile);
-            return SaveResult.PUBLISHED;
-        }
-        catch (IOException | RuntimeException cleanupFailure) {
+            // The named link already exists. Only temporary file cleanup failed.
             return SaveResult.PUBLISHED_WITH_CLEANUP_WARNING;
+        }
+        return SaveResult.PUBLISHED;
+    }
+
+    private static void writeContents(Path file, byte[] contents) throws IOException
+    {
+        try (var channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+            var data = ByteBuffer.wrap(contents);
+            while (data.hasRemaining()) {
+                channel.write(data);
+            }
+            channel.force(true);
+        }
+    }
+
+    private void checkSize(byte[] contents) throws IOException
+    {
+        if (contents.length > maxFileBytes) {
+            throw new IOException("Save too large");
         }
     }
 
     public byte @NotNull [] read(@NotNull String name) throws IOException
     {
-        var file = resolveSavePath(name, false);
-        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
-                || !Files.getOwner(file)
-                        .equals(Files.getOwner(directory))
-                || !Files.getPosixFilePermissions(file)
-                        .equals(PosixFilePermissions.fromString("rw-------"))) {
+        return readPrivateFile(resolveSavePath(name, false));
+    }
+
+    private byte @NotNull [] readPrivateFile(Path file) throws IOException
+    {
+        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) ||
+                !Files.getOwner(file).equals(Files.getOwner(directory)) ||
+                !Files.getPosixFilePermissions(file).equals(FILE_PERMISSIONS)) {
             throw new IOException("Private save required");
         }
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             var contents = input.readNBytes(maxFileBytes + 1);
-            if (contents.length > maxFileBytes) {
-                throw new IOException("Save too large");
-            }
+            checkSize(contents);
             return contents;
         }
     }

@@ -1,24 +1,20 @@
 # Resume Personal Digital Platform
 
-## 2026-12-19 · Study refactoring and validation
+## 2026-12-20 · Return to iteration 002
 
-[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
-brings the [naming pass](docs/sessions/2026-12-19-naming.md),
-[package changes](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
-and [final review](docs/sessions/2026-12-19-validation.md#final-architecture-review)
-together after #28 (f31dafd). Planning baseline remains #20 (48b4f9a).
-Use the PR link for the merge commit. The reviewed Java changes end at
-d9e3f4b. Clean Java 25 and simulated CRLF each passed 220 tests.
-Public signatures and valid sample v1/v2 saves remain compatible.
+[Implementation #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
+merged into main at 6ce579f after #27 and #28. Planning #20 merged at
+48b4f9a. No open PRs or drafts at review. The post-merge Java 25 build
+passed 220 tests. The subsequent storage and formatting review passed
+222 tests on Java 25 and simulated CRLF. The new example verified that
+closing a restored session leaves its prior save intact. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
+and [verification](docs/sessions/2026-12-19-validation.md#final-architecture-review).
 
-Study sessions and recovery work independently of terminal commands.
-The checkpoint reader rejects blank drafts and objectives, search-based
-drafts or exercises, and history inconsistent with its request. Inspection
-uses the same exact recovery path as a single-session restore.
-
-Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
-Review stale drafts, archive versus completion, the retention reminder
-and IDE behavior before expanding the trial.
+**Next** — review the [lifecycle examples and Java follow-up](docs/sessions/2026-12-20-return-to-lifecycle.md).
+Compare a pause followed by completion with abandonment. Decide whether
+the earlier save is enough before proposing an archive. Then review a
+changed nested note and a stale draft. The personal walkthrough is pending.
+Only NON_AI runs. No archive or learning history policy has been adopted.
 
 ## Historical baseline
 

@@ -78,6 +78,7 @@ sealed interface RecapCommand
 
     enum RevisionAction implements Revision
     {
+
         REVISE,
         REVEAL,
         NEXT,

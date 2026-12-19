@@ -32,17 +32,16 @@ public final class ExplorationSession
 
         public boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
-            if (!(view instanceof RecapView.Note current) || !original.request()
-                    .equals(current.request())) {
+            if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
                 return false;
             }
-            return !original.result()
-                    .equals(current.result());
+            return !original.result().equals(current.result());
         }
     }
 
     public enum DraftStart
     {
+
         STARTED,
         ALREADY_EXISTS,
         NOTE_REQUIRED
@@ -50,7 +49,13 @@ public final class ExplorationSession
 
     public enum RefreshResult
     {
-        NOTHING_TO_REFRESH, UNAVAILABLE, PINNED_QUESTION, MISSING, UNCHANGED, UPDATED
+
+        NOTHING_TO_REFRESH,
+        UNAVAILABLE,
+        PINNED_QUESTION,
+        MISSING,
+        UNCHANGED,
+        UPDATED
     }
 
     private final RecapNavigation navigation = new RecapNavigation();
@@ -153,8 +158,7 @@ public final class ExplorationSession
         if (draft.isPresent()) {
             return DraftStart.ALREADY_EXISTS;
         }
-        if (navigation.current()
-                .orElse(null) instanceof RecapView.Note note) {
+        if (navigation.current().orElse(null) instanceof RecapView.Note note) {
             draft = Optional.of(new Draft(note, text));
             return DraftStart.STARTED;
         }

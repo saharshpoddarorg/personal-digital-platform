@@ -47,9 +47,10 @@ final class RecapCliMessages
     String unsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
     {
         String names = formatModes(available, ", ");
-        String details = available.size() == 1
-                ? "Only " + names + " is available."
-                : "Available modes: " + names + ".";
+        String details =
+                available.size() == 1 ?
+                        "Only " + names + " is available." :
+                        "Available modes: " + names + ".";
         return "Unsupported mode: " + mode + ". " + details;
     }
 
@@ -113,9 +114,9 @@ final class RecapCliMessages
     String draftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
         return switch (result) {
-            case STARTED -> canSave
-                    ? "Draft kept in this session. " + RecapCommandSyntax.PAUSE + " also saves it to disk."
-                    : "Draft kept in this session only.";
+            case STARTED -> canSave ?
+                    "Draft kept in this session. " + RecapCommandSyntax.PAUSE + " also saves it to disk." :
+                    "Draft kept in this session only.";
             case NOTE_REQUIRED -> "Open a note before starting a draft.";
             case ALREADY_EXISTS -> "Draft unchanged. Review it with " + RecapCommandSyntax.SHOW_DRAFT +
                     " before using " + RecapCommandSyntax.DISCARD_DRAFT + ".";
@@ -126,8 +127,8 @@ final class RecapCliMessages
     String suggestion(@NotNull Suggestion suggestion)
     {
         String action = switch (suggestion.action()) {
-            case EXPLAIN_IN_OWN_WORDS -> "Explain this in your own words with " +
-                    RecapCommandSyntax.SHOW_DRAFT + " <text>.";
+            case EXPLAIN_IN_OWN_WORDS ->
+                    "Explain this in your own words with " + RecapCommandSyntax.SHOW_DRAFT + " <text>.";
         };
         return "Suggestion: " + action + " " + suggestion.reason() + " Hide for this run with " +
                 RecapCommandSyntax.SUGGESTIONS + " " + RecapCommandSyntax.OFF + ".";
@@ -183,8 +184,7 @@ final class RecapCliMessages
     @NotNull
     String snapshotNotice()
     {
-        return "Restored snapshot. Use " + RecapCommandSyntax.REFRESH
-                + " to check the source.";
+        return "Restored snapshot. Use " + RecapCommandSyntax.REFRESH + " to check the source.";
     }
 
     @NotNull
@@ -202,8 +202,7 @@ final class RecapCliMessages
     @NotNull
     String changed()
     {
-        return "Result changed. Use " + RecapCommandSyntax.BACK
-                + " to compare with the previous view.";
+        return "Result changed. Use " + RecapCommandSyntax.BACK + " to compare with the previous view.";
     }
 
     @NotNull

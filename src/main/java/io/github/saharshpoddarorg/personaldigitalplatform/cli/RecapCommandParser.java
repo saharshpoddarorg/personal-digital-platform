@@ -39,12 +39,17 @@ final class RecapCommandParser
                     if (parts.length == 2 && !parts[1].equals(RecapCommandSyntax.CONFIRM)) {
                         throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
                     }
-                    var outcome = parts[0].equals(RecapCommandSyntax.COMPLETE)
-                            ? ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
+                    var outcome =
+                            parts[0].equals(RecapCommandSyntax.COMPLETE) ?
+                                    ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
                     return new RecapCommand.CloseSession(outcome, parts.length == 2);
                 }
-                case RecapCommandSyntax.OUTER, RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
-                     RecapCommandSyntax.RECOVER, RecapCommandSyntax.REOPEN -> {
+                case RecapCommandSyntax.OUTER,
+                     RecapCommandSyntax.SAVES,
+                     RecapCommandSyntax.INSPECT,
+                     RecapCommandSyntax.DELETE,
+                     RecapCommandSyntax.RECOVER,
+                     RecapCommandSyntax.REOPEN -> {
                     return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
                 }
             }
@@ -97,12 +102,12 @@ final class RecapCommandParser
         if (parts.length == 2 && parts[0].equals(RecapCommandSyntax.INSPECT)) {
             return new RecapCommand.Inspect(parts[1]);
         }
-        if (parts[0].equals(RecapCommandSyntax.DELETE)
-                && (parts.length == 2 || (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
+        if (parts[0].equals(RecapCommandSyntax.DELETE) &&
+                (parts.length == 2 ||
+                        (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
-        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2])
-                .matches()) {
+        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
             var kind = switch (parts[0]) {
                 case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
                 case RecapCommandSyntax.RECOVER -> StudyCheckpoints.RecoveryMode.EXACT;
@@ -139,8 +144,7 @@ final class RecapCommandParser
     @NotNull
     private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1])
-                .matches()) {
+        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
         return new SwitchSession(parseNumber(parts[1], InputProblem.INVALID_SESSION));
@@ -158,6 +162,7 @@ final class RecapCommandParser
 
     enum InputProblem
     {
+
         BLANK_TOPIC,
         BLANK_REFERENCE,
         INVALID_SESSION,
@@ -203,8 +208,7 @@ final class RecapCommandParser
         if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token)
-                .matches()) {
+        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
             return selectionByNumber(token, displayedMatches);
         }
         return new SearchNotes(token);
@@ -229,7 +233,8 @@ final class RecapCommandParser
         if (!NumberedChoices.contains(number, displayedMatches.size())) {
             throw new InvalidInput(InputProblem.INVALID_NUMBER);
         }
-        return new SelectNote(displayedMatches.get(number - 1)
-                .reference());
+        return new SelectNote(
+                displayedMatches.get(number - 1)
+                        .reference());
     }
 }

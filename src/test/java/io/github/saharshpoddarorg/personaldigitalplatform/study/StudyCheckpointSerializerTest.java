@@ -130,11 +130,7 @@ class StudyCheckpointSerializerTest
     void blankSavedTextFailsDuringParsing(boolean hasDraft) throws IOException
     {
         var bytes = new ByteArrayOutputStream();
-        var out = new DataOutputStream(bytes);
-        out.writeUTF("sample-study/1/NON_AI");
-        out.writeUTF("sample");
-        out.writeInt(1); // Active session
-        out.writeInt(1); // Session count
+        var out = startSingleSession(bytes);
         out.writeUTF(hasDraft ? "" : " ");
         out.writeBoolean(hasDraft);
         if (hasDraft) {
@@ -155,11 +151,7 @@ class StudyCheckpointSerializerTest
     void rejectsInconsistentSearchDataBeforeRecovery(String invalidField) throws IOException
     {
         var bytes = new ByteArrayOutputStream();
-        var out = new DataOutputStream(bytes);
-        out.writeUTF("sample-study/1/NON_AI");
-        out.writeUTF("sample");
-        out.writeInt(1); // Active session
-        out.writeInt(1); // Session count
+        var out = startSingleSession(bytes);
         out.writeUTF(""); // No objective
         boolean draft = invalidField.equals("draft");
         out.writeBoolean(draft);
@@ -183,6 +175,16 @@ class StudyCheckpointSerializerTest
         out.writeUTF(invalidField.equals("topic") ? "other" : "topic");
 
         assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
+    }
+
+    private static DataOutputStream startSingleSession(ByteArrayOutputStream bytes) throws IOException
+    {
+        var out = new DataOutputStream(bytes);
+        out.writeUTF("sample-study/1/NON_AI");
+        out.writeUTF("sample");
+        out.writeInt(1); // Active session
+        out.writeInt(1); // Session count
+        return out;
     }
 
     private static void writeSearchView(DataOutputStream out) throws IOException

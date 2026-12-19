@@ -16,6 +16,7 @@ public final class GuidedRevision
 
     public enum Step
     {
+
         SHOW_QUESTION,
         SHOW_COMPARISON,
         ALREADY_REVEALED,
@@ -118,8 +119,12 @@ public final class GuidedRevision
     @NotNull
     public Optional<String> visibleGuidance()
     {
-        return revealed ? Optional.of(questions.get(index)
-                .guidance()) : Optional.empty();
+        if (!revealed) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                questions.get(index)
+                        .guidance());
     }
 
     private static void validateResponse(@NotNull String text)
@@ -157,7 +162,10 @@ public final class GuidedRevision
         if (finished) {
             return Step.FINISHED;
         }
-        return revealed ? advance() : Step.ANSWER_OR_SKIP_FIRST;
+        if (revealed) {
+            return advance();
+        }
+        return Step.ANSWER_OR_SKIP_FIRST;
     }
 
     @NotNull

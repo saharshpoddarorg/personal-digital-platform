@@ -8,8 +8,10 @@ import org.jetbrains.annotations.NotNull;
 /** Retain the subject of each visit without holding the full snapshot after Back. */
 public record Visit(@NotNull Kind kind, @NotNull String subject, @NotNull RecapRequest request)
 {
+
     public enum Kind
     {
+
         SEARCH,
         NOTE,
         REVISION

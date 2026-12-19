@@ -22,6 +22,7 @@ final class RecapCommandLoop
 
     enum Outcome
     {
+
         COMPLETE,
         UNSUPPORTED_MODE
     }

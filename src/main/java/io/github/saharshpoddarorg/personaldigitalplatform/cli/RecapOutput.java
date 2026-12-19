@@ -51,8 +51,7 @@ final class RecapOutput
                 case COMPLETED -> "COMPLETED";
                 case ABANDONED -> "ABANDONED";
             };
-            out.println("Session " + status.number() + (status.active() ? " (active)" : "")
-                    + " | " + description);
+            out.println("Session " + status.number() + (status.active() ? " (active)" : "") + " | " + description);
         }
     }
 
@@ -142,8 +141,8 @@ final class RecapOutput
             showClosedSession(number, outcome.name());
             return;
         }
-        String command = outcome == ExplorationSessions.Outcome.COMPLETED
-                ? RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
+        String command = outcome == ExplorationSessions.Outcome.COMPLETED ?
+                RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
         out.println("To close session " + number + " and discard its live work, type " + command
                 + " " + RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
