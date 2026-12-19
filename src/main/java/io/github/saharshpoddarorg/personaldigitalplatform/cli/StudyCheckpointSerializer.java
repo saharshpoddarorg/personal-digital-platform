@@ -24,8 +24,10 @@ import java.util.Optional;
 final class StudyCheckpointSerializer
 {
     static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
-    private static final String VERSION_1 = "sample-study/1/NON_AI";
-    private static final String VERSION_2 = "sample-study/2/NON_AI";
+    // Persisted identifiers: data type / layout version / execution mode.
+    // Keep writing v1 for open sessions so older readers can still restore them.
+    private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
+    private static final String SESSION_STATUS_HEADER = "sample-study/2/NON_AI";
     private static final int MAX_ITEMS = 1024;
 
     private final String sampleRootPath;
@@ -68,14 +70,15 @@ final class StudyCheckpointSerializer
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        out.writeUTF(outcomes.isEmpty() ? VERSION_1 : VERSION_2);
+        boolean includesSessionStatus = !outcomes.isEmpty();
+        out.writeUTF(includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER);
         out.writeUTF(sampleRootPath);
         out.writeInt(sessions.activeNumber());
         out.writeInt(validateItemCount(sessions.count()));
         int number = 0;
         for (var session : sessions.allSessions()) {
             number++;
-            if (!outcomes.isEmpty()) {
+            if (includesSessionStatus) {
                 var outcome = outcomes.get(number);
                 out.writeUTF(switch (outcome) {
                     case null -> "OPEN";
@@ -98,10 +101,13 @@ final class StudyCheckpointSerializer
             throw new IOException("Save too large");
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
-        String format = in.readUTF();
-        boolean withOutcomes = VERSION_2.equals(format);
-        if ((!withOutcomes && !VERSION_1.equals(format)) || !sampleRootPath.equals(in.readUTF())) {
-            throw new IOException("Incompatible checkpoint");
+        boolean includesSessionStatus = switch (in.readUTF()) {
+            case OPEN_SESSIONS_ONLY_HEADER -> false;
+            case SESSION_STATUS_HEADER -> true;
+            default -> throw new IOException("Unsupported checkpoint header");
+        };
+        if (!sampleRootPath.equals(in.readUTF())) {
+            throw new IOException("Checkpoint belongs to another sample directory");
         }
         int active = in.readInt();
         int size = validateItemCount(in.readInt());
@@ -112,7 +118,7 @@ final class StudyCheckpointSerializer
         var sessions = new ArrayList<SavedStudy.Session>();
         try {
             for (int index = 0; index < size; index++) {
-                String state = withOutcomes ? in.readUTF() : "OPEN";
+                String state = includesSessionStatus ? in.readUTF() : "OPEN";
                 if ("OPEN".equals(state)) {
                     sessions.add(readSession(in));
                 }

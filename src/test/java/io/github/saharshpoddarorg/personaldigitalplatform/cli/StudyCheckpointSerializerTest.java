@@ -4,7 +4,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.ExplorationSession
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.util.Arrays;
@@ -58,6 +62,25 @@ class StudyCheckpointSerializerTest
         sessions.finish(Outcome.COMPLETED);
         sessions.finish(Outcome.ABANDONED);
         assertArrayEquals(V2_OUTCOMES, serializer.serialize(sessions));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"other/1/NON_AI", "sample-study/3/NON_AI", "sample-study/1/BOUNDED_AI"})
+    void rejectsUnsupportedHeadersBeforeReadingSessionData(String header) throws IOException
+    {
+        var bytes = new ByteArrayOutputStream();
+        new DataOutputStream(bytes).writeUTF(header);
+
+        var failure = assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
+        assertEquals("Unsupported checkpoint header", failure.getMessage());
+    }
+
+    @Test
+    void rejectsAnotherSampleDirectoryEvenWithASupportedHeader()
+    {
+        var other = new StudyCheckpointSerializer("other");
+        var failure = assertThrows(IOException.class, () -> other.deserialize(V1_SEARCH));
+        assertEquals("Checkpoint belongs to another sample directory", failure.getMessage());
     }
 
     @Test
