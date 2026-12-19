@@ -661,7 +661,7 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
 | [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Validate note selections and format ASCII labels for notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
-| [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format the session list and chronological history |
+| [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format session lists, history, closed outcomes and checkpoint inspection |
 | [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
 | [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
@@ -701,6 +701,16 @@ A client displaying cached content must check
 | [Visit](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/Visit.java) | Retain the subject and request of a past visit after Back |
 
 ### Sample wiring and note lookup
+
+Use `SampleStudy.saveDirectory()` for filesystem operations. It resolves
+the save directory under the user’s home directory (`user.home`).
+The CLI displays `~/.pdp-study` in help and cleanup warnings without
+printing the user's absolute path.
+
+**Java migration** — callers of the former `SampleStudy.saveDirectoryLabel()`
+must recompile after switching to `SampleStudy.saveDirectoryName()` for
+the name alone (`.pdp-study`) or `saveDirectory()` for the resolved path.
+Apply any display convention in the calling interface.
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
 handles file access and lookup. Java callers that previously constructed

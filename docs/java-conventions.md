@@ -47,9 +47,15 @@ Read a name alongside the value it returns. For example,
 A formatter produces display text. A file store handles disk access.
 
 Use one constant when construction and display must stay consistent.
-For example, `SampleStudy.SAVE_DIRECTORY_NAME` supplies the directory
-name for both the resolved path and the user-facing label. Resolve the
-home directory at runtime.
+For example, `SampleStudy` owns the save directory name and resolves
+the path at runtime. `RecapCliMessages` combines the name with its
+private `HOME_DIRECTORY_PREFIX` for help and cleanup warnings. Keep
+display strings out of filesystem operations.
+
+Name related grammar tokens together, such as the numbered heading
+prefixes in `MarkdownNote`. Leave ordinary sentence fragments inline.
+Identical text can have independent owners. Changing the session
+formatter's English labels must never change the stored checkpoint tags.
 
 Name constants after the choice they control. `SESSION_STATUS_HEADER`
 tells the reader to expect a status before each session. Keep the exact
