@@ -33,4 +33,4 @@ The review found no further merge blockers. The command loop still owns
 exit and retry, source checks stay local to each recovery attempt, and
 a partial recovery creates a fresh branch of work. Keep distinct session
 and exercise lifetimes. Archive and retention choices remain separate
-product questions. The final PR is authorized for merge after verification.
+product questions. [Follow-up #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28) contains the reviewed changes and tests.

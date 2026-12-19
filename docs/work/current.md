@@ -4,7 +4,7 @@
 
 Implementation [#25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25),
 #26 and #27 reached main, as did planning #19 and #20.
-[Review and verification](../sessions/2026-12-19-checkpoint-review.md)
+[Follow-up #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28) · [Review and verification](../sessions/2026-12-19-checkpoint-review.md)
 covers the StudyCheckpointFormat rename and stable version 2 labels.
 The clean build and simulated CRLF run passed 191 tests each. Both versions
 of the save format worked in both directions against f813003.
