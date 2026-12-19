@@ -3,20 +3,18 @@
 ## 2026-12-19 · Study refactoring and validation
 
 [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
-on `codex/intent-revealing-names` targets main after #28 (f31dafd).
-Planning main contains #20 (48b4f9a). The [naming pass](docs/sessions/2026-12-19-naming.md)
-and [package implementation](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
-are together on this branch. Review the PR before merging.
+brings the [naming pass](docs/sessions/2026-12-19-naming.md),
+[package changes](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
+and [final review](docs/sessions/2026-12-19-validation.md#final-architecture-review)
+together after #28 (f31dafd). Planning baseline remains #20 (48b4f9a).
+Use the PR link for the merge commit. The reviewed Java changes end at
+d9e3f4b. Clean Java 25 and simulated CRLF each passed 220 tests.
+Public signatures and valid sample v1/v2 saves remain compatible.
 
-The [validation and layout pass](docs/sessions/2026-12-19-validation.md)
-through b9ed0c2 covers required text, access, runtime null handling
-and chained calls. Java 25 clean build and simulated CRLF each passed
-216 tests. Public signatures and sample v1/v2 saves remain compatible.
-No package cycles or dependency from study to cli. The Java study API
-supports direct recovery. Invalid save names now get ASCII guidance.
-
-Next review PR #29, including the stricter handling of blank saved
-drafts and objectives. Merge remains pending approval.
+Study sessions and recovery work independently of terminal commands.
+The checkpoint reader rejects blank drafts and objectives, search-based
+drafts or exercises, and history inconsistent with its request. Inspection
+uses the same exact recovery path as a single-session restore.
 
 Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder

@@ -645,9 +645,15 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 Start with `ExplorationSessions` for live work and `StudyCheckpoints` for
 saved work. Clients use `active().currentView()` to observe a session.
 The navigation stack, mutable exercise frame, serialized data and restorer
-stay package-private. The Java API rejects blank objectives and draft text. A missing objective
-is represented by an empty optional. A checkpoint with a whitespace-only
-objective or a blank draft fails validation before recovery.
+stay package-private. The Java API rejects blank objectives and draft
+text. An empty optional represents a missing objective.
+
+The checkpoint reader rejects blank draft text, whitespace-only objectives,
+drafts or exercises attached to searches, and history entries inconsistent
+with their requests. These checks apply before listing or recovering a
+save. Inspection verifies each open session using the same path as exact
+single-session recovery. A changed note is a separate source check, so a
+stale detour can still permit recovery of an unchanged outer exercise.
 
 A client displaying cached content must check
 `StudySource.requireAccess()` before each action, just as the command loop does.

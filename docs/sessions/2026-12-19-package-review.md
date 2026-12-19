@@ -235,4 +235,4 @@ v1/v2 transcripts and bytes matched and both applications restored each
 other’s saves. The invalid-name diagnostic now specifies ASCII. The developer
 guide now distinguishes study operations from terminal commands.
 [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
-is the publication target. Next review the combined branch before merging.
+includes these changes. See the [final architecture review](2026-12-19-validation.md#final-architecture-review) for the subsequent fixes and verification.

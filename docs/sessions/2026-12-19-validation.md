@@ -94,5 +94,45 @@ PR #29 includes required text and session validation (f244092), the
 mode guard and null contract tests (3944e3b), formatting including
 the manual RecapWorkflow and ExplorationCommands changes (3ddcb68)
 and simpler nested expressions (b9ed0c2). The formatting commit was
-also checked for whitespace-only differences. Review the Java API
-and saved input behavior before merging. No merge authorized for #29.
+also checked for whitespace-only differences. At that checkpoint, merge
+authorization was still pending.
+
+## Final architecture review
+
+The user authorized merging #29 after final checks and updating local
+branches from main. The open head was 62fe0de on f31dafd, with no
+outstanding review comments or CI runs. Rechecked dependency direction,
+the public study API, revision snapshots, storage boundaries and
+serializer callers. Keep separate widths for the two persisted digest
+fields and fixed headers for compatibility.
+
+A search cannot own a draft or a revision. History must also pair a
+search with its topic and a note or revision with a selection. Full
+restore checks these relationships after source reads, but listing and
+partial recovery can bypass them. Reject impossible shapes at decode
+time. Defer checks that need current note contents to the restorer so
+a stale detour still permits recovery of a valid outer exercise.
+
+All four new tests failed as expected (216 passed). Require a
+note view for drafts and exercises and make Visit enforce the pairing
+for both parsed and live history. Keep the source lookup for popped
+visits, including searches.
+
+All 220 tests passed with structural checks in place. Next isolate
+the remaining nested lookup and navigation expressions in recovery and
+session listing. Keep exact restore and partial recovery behavior intact.
+
+The clean Java 25 build passed 220 tests. Inspection now exercises
+the exact single-session recovery path. SavedStudy selects an open
+session by its original number, avoiding a synthetic one-session save
+that two modes immediately unpacked. Full restore still preserves all
+session numbers. Next verify CRLF, dependency direction, public APIs
+and v1/v2 interoperability against pre-merge main.
+
+The regression fix is e8af1a4 and the recovery simplification is
+d9e3f4b. Simulated CRLF passed 220 tests with zero skips. Java 25 lint
+was clean. Checked package access, no package cycles, no study dependency
+on cli, original public signatures and identical v1/v2 sample files and
+transcripts. Both generations restored each other's saves. The accepted
+merge scope covers #29 only. The lifecycle walkthrough remains deferred
+to the next product discussion.
