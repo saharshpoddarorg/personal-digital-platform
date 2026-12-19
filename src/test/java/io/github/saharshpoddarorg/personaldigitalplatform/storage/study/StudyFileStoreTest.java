@@ -16,6 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class StudyFileStoreTest
 {
 
+    private final NoteAccessFailure denial = new NoteAccessFailure(
+            NoteAccessFailure.Operation.CHECK_ACCESS, "test",
+            NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
+    private final StudyFileStore.PublicationCheck denyAccess = () -> {
+        throw denial;
+    };
+
     @Test
     void acceptsUpToFortyEightAsciiCharacters() throws IOException
     {
@@ -68,12 +75,8 @@ class StudyFileStoreTest
     {
         Path saves = directory.resolve("saves");
         var store = new StudyFileStore(saves, 4);
-        var denial = new NoteAccessFailure(NoteAccessFailure.Operation.CHECK_ACCESS, "test",
-                NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
 
-        var failure = assertThrows(NoteAccessFailure.class, () -> store.save("one", new byte[4], () -> {
-            throw denial;
-        }));
+        var failure = assertThrows(NoteAccessFailure.class, () -> store.save("one", new byte[4], denyAccess));
 
         assertSame(denial, failure);
         try (var files = Files.list(saves)) {
@@ -100,12 +103,8 @@ class StudyFileStoreTest
         var store = new StudyFileStore(directory.resolve("saves"), 4);
         byte[] contents = {1};
         store.save("one", contents, () -> {});
-        var denial = new NoteAccessFailure(NoteAccessFailure.Operation.CHECK_ACCESS, "test",
-                NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
 
-        var failure = assertThrows(NoteAccessFailure.class, () -> store.delete("one", contents, () -> {
-            throw denial;
-        }));
+        var failure = assertThrows(NoteAccessFailure.class, () -> store.delete("one", contents, denyAccess));
 
         assertSame(denial, failure);
         assertArrayEquals(contents, store.read("one"));
