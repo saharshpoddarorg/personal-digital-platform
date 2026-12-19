@@ -6,6 +6,13 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Checkpoint compatibility
+
+[Final review after #25–27](../sessions/2026-12-19-checkpoint-review.md).
+Open sessions use v1. A completed or abandoned slot selects v2. Keep the
+saved labels stable when renaming Java types or constants. Test both a
+fixed file payload and a full restore across application versions.
+
 ## Guided revision
 
 [Try two nested exercises](../../README.md#guided-revision-and-nested-detours).

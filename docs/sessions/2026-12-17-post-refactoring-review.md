@@ -19,7 +19,7 @@ covers the preceding changes. This pass is review only. All remedies below are p
 ### 1. High · Pause can report success after observing a changed source
 
 [StudyCheckpoints](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java#L27)
-verifies a save by decoding it. The [codec](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java#L114)
+verifies a save by decoding it. The [original codec](https://github.com/saharshpoddarorg/personal-digital-platform/blob/a373a42/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointCodec.java#L114)
 resolves each draft, frame and visit separately. [CheckpointSource](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java#L20)
 compares a full digest for a frame and just a label for history.
 

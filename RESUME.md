@@ -1,5 +1,20 @@
 # Resume Personal Digital Platform
 
+## 2026-12-19 · Final Java review
+
+Implementation [#25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25),
+#26 and #27 reached main, as did planning #19 and #20.
+[Review and verification](docs/sessions/2026-12-19-checkpoint-review.md)
+covers the StudyCheckpointFormat rename and stable version 2 labels.
+The clean build and simulated CRLF run passed 191 tests each. Both versions
+of the save format worked in both directions against f813003.
+
+Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
+Review stale drafts, archive versus completion, the retention reminder
+and IDE behavior before expanding the trial.
+
+## Historical baseline
+
 ## 2026-12-19 · Session lifecycle
 
 [Implementation #27](https://github.com/saharshpoddarorg/personal-digital-platform/pull/27) · [Planning #20](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/20)
@@ -9,8 +24,6 @@
 Closing requires confirmation and discards live state. Only NON_AI runs.
 Next review archive versus completion, stale drafts and lifecycle UX.
 Personal walkthrough, IDE review and the retention reminder remain open.
-
-## Historical baseline
 
 ## 2026-12-18 · Checkpoint management
 
