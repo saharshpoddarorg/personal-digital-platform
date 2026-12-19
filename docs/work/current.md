@@ -2,20 +2,20 @@
 
 ## 2026-12-20 · Return to iteration 002
 
-[Implementation #30](https://github.com/saharshpoddarorg/personal-digital-platform/pull/30)
-merged at 66259ad and planning #21 at a2074e6. The post-merge clean
-build passed 222 tests. The [display label review](../sessions/2026-12-20-display-labels.md)
-on [PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
-passed all 230 tests on Java 25 and simulated CRLF. Invalid JVM
-home paths leave the sample in memory only. Java callers should use
-the name or path accessor in place of the old display helper and supply
-non-null search topics. Sample files and CLI output matched 66259ad. See the [package review](../sessions/2026-12-19-package-review.md#implementation-on-pr-29).
+[Implementation #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
+merged at `f6270b4`. Planning #21 merged at `a2074e6`. The post-merge
+Java 25 clean build passed all 230 tests. See the [merge record](../sessions/2026-12-20-display-labels.md#merged-baseline)
+and [Java migration](../../README.md#sample-wiring-and-note-lookup).
 
-**Next** — review the [lifecycle examples and Java follow-up](../sessions/2026-12-20-return-to-lifecycle.md).
-Compare a pause followed by completion with abandonment. Decide whether
-the earlier save is enough before proposing an archive. Then review a
-changed nested note and a stale draft. The personal walkthrough is pending.
-Only NON_AI runs. No archive or learning history policy has been adopted.
+**Next** — [compare completion and abandonment](../../README.md#compare-completion-and-abandonment)
+after restoring the same named save in separate runs. A successful
+pause exits. If the JVM home setting is unusable, the sample stays in
+memory and cannot pause or restore. Only NON_AI runs.
+
+The [personal walkthrough](../sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review)
+is pending. Decide whether a prior save is enough before discussing an
+archive. Then review a changed nested note and stale draft. Iteration 002
+remains open. No archive or new learning history policy was adopted.
 
 ## Historical baseline
 

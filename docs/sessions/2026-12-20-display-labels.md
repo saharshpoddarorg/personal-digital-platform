@@ -1,5 +1,23 @@
 # Display labels and constants · 2026-12-20
 
+## Merged baseline
+
+[PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
+merged into main at [f6270b4](https://github.com/saharshpoddarorg/personal-digital-platform/commit/f6270b494172514b7647ac6a8c4d95d2fcf47f62).
+The post-merge Java 25 clean build passed all 230 tests with zero
+skips. The review branch was rebased locally. Planning #21 is on
+main at a2074e6. Neither repository had open PRs or drafts at the
+2026-12-20 reconciliation.
+
+The final search API keeps `@NotNull` and shares blank-text validation.
+The temporary nullable validator discussed below was superseded before
+publication. The [Java migration](../../README.md#sample-wiring-and-note-lookup)
+covers search exceptions and the replacement for `saveDirectoryLabel()`.
+The [lifecycle comparison](../../README.md#compare-completion-and-abandonment)
+still needs personal evaluation. This reconciliation covers Markdown only.
+
+## Review history
+
 Implementation #30 merged at 66259ad. Planning #21 merged at a2074e6.
 At the initial review no PR was open. Work began on
 `refactor/cli-display-labels` from main. The primary checkout had an
@@ -134,3 +152,10 @@ public signature. CLI transcripts and v1/v2 samples match 66259ad,
 and the isolated home checks passed again. The user authorized a
 merge of PR #31 after final verification. See the PR for the merge
 receipt. Next product review remains the lifecycle walkthrough.
+
+## Documentation reconciliation
+
+The local `docs/reconcile-pr-31` review checked 162 local links and
+anchors in implementation and 77 in planning. Both Markdown diffs
+passed whitespace checks. No code changed or tests ran during this
+pass. The test totals above refer to the earlier Java verification.
