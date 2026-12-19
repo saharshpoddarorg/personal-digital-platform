@@ -38,6 +38,7 @@ class StudyCheckpointTest
     Path directory;
     private Path notes;
     private Path saves;
+    private RecapWorkflow sampleWorkflow;
     private StudySource source;
     private Optional<StudyCheckpoints> checkpoints;
 
@@ -49,7 +50,8 @@ class StudyCheckpointTest
         Files.writeString(notes.resolve("a.md"), ALPHA);
         Files.writeString(notes.resolve("b.md"), "# Beta\n## Question 1\nNested prompt\n## Answer 1\nNested key");
         var repository = new MarkdownNoteRepository(notes);
-        source = new StudySource(new RecapWorkflow(repository, repository), () -> true);
+        sampleWorkflow = new RecapWorkflow(repository, repository);
+        source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
     }
 
@@ -178,18 +180,22 @@ class StudyCheckpointTest
 
     private StudySource changingSource(AtomicInteger reads, int originalReads)
     {
-        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+        return new StudySource(changingWorkflow(reads, originalReads), () -> true);
+    }
+
+    private RecapWorkflow changingWorkflow(AtomicInteger reads, int originalReads)
+    {
+        return new RecapWorkflow(topic -> List.of(), reference -> {
             String text = reads.incrementAndGet() <= originalReads ? "Original" : "Updated";
             return Optional.of(new RecapNote("Alpha", "a.md", Optional.of(text)));
         });
-        return new StudySource(workflow, () -> true);
     }
 
     @Test
     void denialDuringTheFinalReadCannotPublishOrRedisplayCachedText()
     {
         var reads = new AtomicInteger();
-        var workflow = changingSource(reads, Integer.MAX_VALUE).workflow();
+        var workflow = changingWorkflow(reads, Integer.MAX_VALUE);
         var restricted = new StudySource(workflow, () -> reads.get() < 3);
         var input = new Scanner("ref:a.md\n/draft Private\n/pause denied\n/draft\n");
         assertEquals(1, cli.run(restricted, checkpoints, input, "--explore"));
@@ -279,7 +285,7 @@ class StudyCheckpointTest
     {
         explore("alpha\n1\n/pause one\n");
         var checks = new AtomicInteger();
-        var restricted = new StudySource(source.workflow(), () -> checks.incrementAndGet() < 4);
+        var restricted = new StudySource(sampleWorkflow, () -> checks.incrementAndGet() < 4);
         assertEquals(1, cli.run(restricted, checkpoints, new Scanner("/restore one\n"), "--explore"));
         assertFalse(cli.transcript().contains("Summary"));
     }
@@ -316,7 +322,7 @@ class StudyCheckpointTest
     void unavailableModeCannotOpenFile(String mode)
     {
         explore("alpha\n1\n/pause one\n");
-        var blocked = new StudySource(source.workflow(), () -> fail("Access attempted"));
+        var blocked = new StudySource(sampleWorkflow, () -> fail("Access attempted"));
         assertEquals(2, cli.run(blocked, checkpoints, new Scanner("/restore one\n"), "--explore", "--mode=" + mode));
         assertFalse(cli.transcript().contains("Summary"));
     }
@@ -413,7 +419,7 @@ class StudyCheckpointTest
     {
         explore("/pause lesson\n");
         var calls = new AtomicInteger();
-        var restricted = new StudySource(source.workflow(), () -> calls.incrementAndGet() < 3);
+        var restricted = new StudySource(sampleWorkflow, () -> calls.incrementAndGet() < 3);
         assertEquals(1, cli.run(restricted, checkpoints, new Scanner("/delete lesson confirm\n"), "--explore"));
         assertTrue(Files.exists(saves.resolve("lesson.study")));
     }
@@ -495,7 +501,7 @@ class StudyCheckpointTest
     @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
     void unavailableModesCannotBranchOrClose(String mode)
     {
-        var blocked = new StudySource(source.workflow(), () -> fail("Unexpected read"));
+        var blocked = new StudySource(sampleWorkflow, () -> fail("Unexpected read"));
         var input = new Scanner("/outer saved 1\n/complete confirm\n");
         assertEquals(2, cli.run(blocked, checkpoints, input, "--explore", "--mode=" + mode));
         assertFalse(cli.transcript().contains("is closed"));

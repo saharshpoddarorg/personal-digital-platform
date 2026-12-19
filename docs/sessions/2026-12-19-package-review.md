@@ -210,3 +210,9 @@ cli. Next guard direct access to the newly public study source. Existing
 callers checked before preparing, but a Java caller could omit the check.
 Move that check into the read operation and test denied direct reads.
 Keep cached commands and post-read checks guarded.
+
+201 tests passed. StudySource encapsulates the workflow and checks
+permission before and after each read. The loop guards commands that
+can show cached state. The direct denial test fails on any reader call.
+Next compare command transcripts and v1/v2 payloads with the branch
+baseline, verify the API surface and update documentation.

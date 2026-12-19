@@ -7,12 +7,30 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.St
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /** One invocation's workflow and its independent permission to use cached source content. */
-public record StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
+public final class StudySource
 {
 
+    private final RecapWorkflow workflow;
+    private final BooleanSupplier accessAllowed;
+
+    public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
+    {
+        this.workflow = Objects.requireNonNull(workflow, "workflow");
+        this.accessAllowed = Objects.requireNonNull(accessAllowed, "accessAllowed");
+    }
+
+    @NotNull
+    public Set<@NotNull ExecutionMode> availableModes()
+    {
+        return workflow.availableModes();
+    }
+
+    /** Check before using cached data even when no new lookup is needed. */
     public void requireAccess() throws NoteAccessFailure
     {
         if (!accessAllowed.getAsBoolean()) {
@@ -24,6 +42,7 @@ public record StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSuppl
     @NotNull
     public StudyResult prepareForStudy(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
+        requireAccess();
         // A lookup may block. Recheck before displaying a result or a recoverable diagnostic.
         StudyResult result;
         try {

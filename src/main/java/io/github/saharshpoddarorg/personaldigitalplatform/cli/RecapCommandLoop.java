@@ -60,7 +60,8 @@ final class RecapCommandLoop
         while (true) {
             var choices = options.explore() ? exploration.currentChoices() : quickChoices;
             var command = input.readCommand(output, options.explore(), choices).orElseGet(RecapCommand.Done::new);
-            if (!(command instanceof RecapCommand.Done)) {
+            // New lookups check access inside StudySource. Other commands can display cached state.
+            if (!(command instanceof RecapCommand.Done || command instanceof RecapCommand.Lookup)) {
                 source.requireAccess();
             }
 

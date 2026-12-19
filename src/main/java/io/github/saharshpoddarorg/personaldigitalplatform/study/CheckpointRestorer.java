@@ -168,7 +168,6 @@ final class CheckpointRestorer
     @NotNull
     private RecapView readView(RecapRequest request) throws IOException, NoteAccessFailure
     {
-        source.requireAccess();
         var study = source.prepareForStudy(request, ExecutionMode.NON_AI);
         if (study.result() instanceof NoteNotFound) {
             throw new IOException("Missing saved note");

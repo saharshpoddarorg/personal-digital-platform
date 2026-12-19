@@ -73,7 +73,7 @@ public final class RecapCli
         }
         ExecutionMode mode = options.get().mode();
         output.showExecutionMode(mode);
-        if (!source.workflow().supports(mode)) {
+        if (!source.availableModes().contains(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {
@@ -95,7 +95,7 @@ public final class RecapCli
 
     private int rejectUnsupportedMode(@NotNull ExecutionMode mode)
     {
-        output.showUnsupportedMode(mode, source.workflow().availableModes());
+        output.showUnsupportedMode(mode, source.availableModes());
         return USAGE_ERROR;
     }
 }
