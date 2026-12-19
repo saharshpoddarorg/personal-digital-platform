@@ -26,6 +26,9 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
+Start with the [session lifecycle review](docs/sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review).
+Compare closing a session with saving it and returning to an outer question.
+
 [Try guided revision and nested detours](README.md#guided-revision-and-nested-detours) in a single run.
 
 Try [restarting under the same objective](README.md#restart-under-the-same-objective) and [keeping an explanation across a switch](README.md#keep-an-explanation-during-a-detour).
