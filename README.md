@@ -182,7 +182,11 @@ starting a check. Quick lookup keeps treating slash commands as topics.
 ### Pause and restore across runs
 
 In the sample application run `./gradlew --console=plain run --args='--explore'`.
-Use fictional data. A pause saves **all sessions** in an unencrypted local file.
+Use fictional data. A successful pause saves **all sessions** in an
+unencrypted local file and exits. Check for the `/pause` instructions
+at startup. If the [JVM home setting](#sample-wiring-and-note-lookup)
+is missing, invalid or relative, exploration stays in memory and the
+sample cannot save or restore during that run.
 
 ```text
 ref:strategy-pattern.md

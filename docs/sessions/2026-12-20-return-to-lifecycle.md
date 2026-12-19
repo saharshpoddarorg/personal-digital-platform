@@ -31,6 +31,10 @@ remain open. No archive, learning history or new implementation is approved.
 
 ## Java follow-up
 
+**Update after #31** — the [merged review](2026-12-20-display-labels.md#merged-baseline)
+supersedes the earlier null-topic exception and inline property-key
+decisions below. The lifecycle questions remain open.
+
 **Accepted preference** — keep readable chains on one line through
 column 121. This supersedes mandatory line breaks in #29. See the
 [layout guide](../java-conventions.md#layout-and-tests).

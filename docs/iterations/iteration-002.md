@@ -6,7 +6,12 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
-## Review after #29
+## Review after #31
+
+The [merged sample](../sessions/2026-12-20-display-labels.md#merged-baseline)
+passed 230 tests. The [pause walkthrough](../../README.md#pause-and-restore-across-runs)
+requires an absolute JVM home path. With an unusable setting, the
+sample keeps in-memory history and creates no fallback save directory.
 
 The [lifecycle walkthrough](../sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review)
 is the next personal review. The initial in-memory scope below has since
