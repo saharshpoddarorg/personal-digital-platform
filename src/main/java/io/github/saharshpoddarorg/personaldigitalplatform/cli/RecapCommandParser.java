@@ -101,9 +101,9 @@ final class RecapCommandParser
         }
         if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
             var kind = switch (parts[0]) {
-                case RecapCommandSyntax.REOPEN -> RecapCommand.RecoveryKind.FRESH;
-                case RecapCommandSyntax.RECOVER -> RecapCommand.RecoveryKind.EXACT;
-                case RecapCommandSyntax.OUTER -> RecapCommand.RecoveryKind.OUTER;
+                case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
+                case RecapCommandSyntax.RECOVER -> StudyCheckpoints.RecoveryMode.EXACT;
+                case RecapCommandSyntax.OUTER -> StudyCheckpoints.RecoveryMode.OUTER;
                 default -> throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
             };
             return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), kind);

@@ -39,6 +39,20 @@ class StudyCheckpointTest
     private RecapCliSource source;
     private Optional<StudyCheckpoints> checkpoints;
 
+    @Test
+    void recoversOneSessionWithoutParsingTerminalCommands() throws Exception
+    {
+        var sessions = new ExplorationSessions();
+        sessions.startNewSession();
+        sessions.active().setObjectiveLabel("Practice");
+        var saves = checkpoints.orElseThrow();
+        saves.pause("direct", source, sessions);
+
+        var recovered = saves.recover("direct", 2, StudyCheckpoints.RecoveryMode.EXACT, source);
+        assertEquals(1, recovered.count());
+        assertEquals(Optional.of("Practice"), recovered.active().objectiveLabel());
+    }
+
     @BeforeEach
     void setup() throws IOException
     {

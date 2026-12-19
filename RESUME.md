@@ -9,6 +9,9 @@ The [naming pass](docs/sessions/2026-12-19-naming.md) on
 checkpoint layouts. Clean and simulated CRLF builds passed 195 tests each.
 [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29) is open against main. Review before merging.
 
+[Package review](docs/sessions/2026-12-19-package-review.md) and
+[constant ownership](docs/sessions/2026-12-19-package-review.md#constant-ownership) are approved on PR #29. Implementation starts with recovery and inspection.
+
 Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder
 and IDE behavior before expanding the trial.

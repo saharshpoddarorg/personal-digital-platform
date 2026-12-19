@@ -83,9 +83,14 @@ final class ExplorationSessions
         sessions.set(activeNumber - 1, fresh);
     }
 
+    static boolean containsSessionNumber(int number, int count)
+    {
+        return number >= 1 && number <= count;
+    }
+
     boolean switchTo(int number)
     {
-        if (isClosed(number) || !NumberedChoices.contains(number, sessions.size())) {
+        if (isClosed(number) || !containsSessionNumber(number, sessions.size())) {
             return false;
         }
         activeNumber = number;

@@ -14,9 +14,7 @@ sealed interface RecapCommand
     {
     }
 
-    enum RecoveryKind { EXACT, FRESH, OUTER }
-
-    record Recover(@NotNull String name, int number, @NotNull RecoveryKind kind) implements Recovery
+    record Recover(@NotNull String name, int number, @NotNull StudyCheckpoints.RecoveryMode kind) implements Recovery
     {
     }
 

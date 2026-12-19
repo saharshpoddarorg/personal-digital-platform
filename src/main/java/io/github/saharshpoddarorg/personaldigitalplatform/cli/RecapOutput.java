@@ -40,8 +40,14 @@ final class RecapOutput
     void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
     {
         for (var status : statuses) {
+            String description = switch (status.verification()) {
+                case VERIFIED -> "verified";
+                case CHANGED_OR_MISSING -> "changed or missing";
+                case COMPLETED -> "COMPLETED";
+                case ABANDONED -> "ABANDONED";
+            };
             out.println("Session " + status.number() + (status.active() ? " (active)" : "")
-                    + " | " + status.description());
+                    + " | " + description);
         }
     }
 

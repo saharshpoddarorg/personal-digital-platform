@@ -142,7 +142,8 @@ final class ExplorationCommands
         try {
             sessions = switch (command) {
                 case RecapCommand.Restore(var name) -> saves.get().restore(name, source);
-                case RecapCommand.Recover recovery -> saves.get().recover(recovery, source);
+                case RecapCommand.Recover recovery -> saves.get().recover(
+                        recovery.name(), recovery.number(), recovery.kind(), source);
             };
         }
         catch (NoteAccessFailure failure) {
@@ -162,7 +163,7 @@ final class ExplorationCommands
         }
         output.showActiveSession(sessions);
         var current = sessions.active().navigation().current();
-        if (command instanceof RecapCommand.Recover recovery && recovery.kind() == RecapCommand.RecoveryKind.FRESH) {
+        if (command instanceof RecapCommand.Recover recovery && recovery.kind() == StudyCheckpoints.RecoveryMode.FRESH) {
             current.ifPresent(this::display);
         }
         else {

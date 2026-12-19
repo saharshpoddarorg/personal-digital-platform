@@ -78,7 +78,7 @@ final class StudyCheckpoints
             }
         }
         source.requireAccess();
-        return entries;
+        return List.copyOf(entries);
     }
 
     void delete(@NotNull String name, @NotNull RecapCliSource source) throws IOException, NoteAccessFailure
@@ -89,7 +89,11 @@ final class StudyCheckpoints
         files.delete(name, contents, source::requireAccess);
     }
 
-    record SessionStatus(int number, boolean active, String description)
+    enum RecoveryMode { EXACT, FRESH, OUTER }
+
+    enum VerificationStatus { VERIFIED, CHANGED_OR_MISSING, COMPLETED, ABANDONED }
+
+    record SessionStatus(int number, boolean active, VerificationStatus verification)
     {
     }
 
@@ -101,34 +105,39 @@ final class StudyCheckpoints
         var statuses = new ArrayList<SessionStatus>();
         for (int number = 1; number <= study.sessions().size(); number++) {
             if (study.outcomes().containsKey(number)) {
-                statuses.add(new SessionStatus(number, false, study.outcomes().get(number).name()));
+                var status = switch (study.outcomes().get(number)) {
+                    case COMPLETED -> VerificationStatus.COMPLETED;
+                    case ABANDONED -> VerificationStatus.ABANDONED;
+                };
+                statuses.add(new SessionStatus(number, false, status));
                 continue;
             }
             try {
                 restoreVerifiedSessions(selectSavedSession(study, number), source);
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), "verified"));
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), VerificationStatus.VERIFIED));
             }
             catch (IOException changed) {
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), "changed or missing"));
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), VerificationStatus.CHANGED_OR_MISSING));
             }
         }
         source.requireAccess();
-        return statuses;
+        return List.copyOf(statuses);
     }
 
     @NotNull
-    ExplorationSessions recover(RecapCommand.Recover command, RecapCliSource source)
+    ExplorationSessions recover(
+        @NotNull String name, int number, @NotNull RecoveryMode mode, @NotNull RecapCliSource source)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var selected = selectSavedSession(readCheckpoint(files.read(command.name())), command.number());
-        if (command.kind() == RecapCommand.RecoveryKind.OUTER) {
+        var selected = selectSavedSession(readCheckpoint(files.read(name)), number);
+        if (mode == RecoveryMode.OUTER) {
             var restorer = new CheckpointRestorer(source);
             var branch = restorer.restoreOuterRevision(selected.sessions().getFirst());
             restorer.recheckRetainedViews();
             return branch;
         }
-        if (command.kind() == RecapCommand.RecoveryKind.EXACT) {
+        if (mode == RecoveryMode.EXACT) {
             return restoreVerifiedSessions(selected, source);
         }
         // Use just the read request. No old response, choice, objective or history is transplanted.
@@ -146,7 +155,7 @@ final class StudyCheckpoints
     @NotNull
     private SavedStudy selectSavedSession(SavedStudy study, int number) throws IOException
     {
-        if (study.outcomes().containsKey(number) || !NumberedChoices.contains(number, study.sessions().size())) {
+        if (study.outcomes().containsKey(number) || !ExplorationSessions.containsSessionNumber(number, study.sessions().size())) {
             throw new IOException("Invalid session");
         }
         return new SavedStudy(1, List.of(study.sessions().get(number - 1)));
