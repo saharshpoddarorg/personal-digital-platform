@@ -52,3 +52,7 @@ The sample v1/v2 file bytes and transcripts matched and both versions
 restored each other's saves. Separate processes confirmed matching help,
 session lists, closure and inspection output. The personal lifecycle
 walkthrough remains the next product review.
+
+Published [PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
+for review against main. No merge requested. All 126 local links and
+anchors in the changed Markdown passed verification.

@@ -5,7 +5,8 @@
 [Implementation #30](https://github.com/saharshpoddarorg/personal-digital-platform/pull/30)
 merged at 66259ad and planning #21 at a2074e6. The post-merge clean
 build passed 222 tests. The [display label review](docs/sessions/2026-12-20-display-labels.md)
-on `refactor/cli-display-labels` passed 223 tests on Java 25 and
+on [PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
+passed 223 tests on Java 25 and
 simulated CRLF. Java clients using the old sample label helper must
 switch to the name or path accessor. Sample saves and CLI output matched
 main. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29).
