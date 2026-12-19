@@ -11,6 +11,7 @@ public final class RecapRecommendationProvider
 
     public enum Action
     {
+
         EXPLAIN_IN_OWN_WORDS
     }
 
@@ -21,12 +22,15 @@ public final class RecapRecommendationProvider
     @NotNull
     public Optional<Suggestion> recommend(@NotNull RecapNote note, boolean hasDraft)
     {
-        if (hasDraft || note.authoredRecap()
-                .filter(text -> !text.isBlank())
-                .isEmpty()) {
+        if (hasDraft ||
+                note.authoredRecap()
+                        .filter(text -> !text.isBlank())
+                        .isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new Suggestion(Action.EXPLAIN_IN_OWN_WORDS,
-                "You can compare your explanation with the authored recap."));
+        return Optional.of(
+                new Suggestion(
+                        Action.EXPLAIN_IN_OWN_WORDS,
+                        "You can compare your explanation with the authored recap."));
     }
 }

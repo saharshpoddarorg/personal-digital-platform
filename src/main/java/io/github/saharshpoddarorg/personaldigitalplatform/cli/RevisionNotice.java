@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 enum RevisionNotice
 {
+
     NOTE_REQUIRED,
     NO_QUESTIONS,
     NO_REVISION,

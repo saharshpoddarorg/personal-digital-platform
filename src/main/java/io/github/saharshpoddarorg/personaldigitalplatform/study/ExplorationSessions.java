@@ -19,6 +19,7 @@ public final class ExplorationSessions
 
     public enum Outcome
     {
+
         COMPLETED,
         ABANDONED
     }
@@ -76,8 +77,7 @@ public final class ExplorationSessions
     public void restartActiveSession()
     {
         var fresh = new ExplorationSession();
-        active()
-                .objectiveLabel()
+        active().objectiveLabel()
                 .ifPresent(fresh::setObjectiveLabel);
         sessions.set(activeNumber - 1, fresh);
     }

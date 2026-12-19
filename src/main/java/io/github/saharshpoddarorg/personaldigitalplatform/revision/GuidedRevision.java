@@ -16,6 +16,7 @@ public final class GuidedRevision
 
     public enum Step
     {
+
         SHOW_QUESTION,
         SHOW_COMPARISON,
         ALREADY_REVEALED,

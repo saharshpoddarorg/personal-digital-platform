@@ -15,8 +15,7 @@ public record LineEndings(@NotNull String separator)
 
     public LineEndings
     {
-        if (!LINE_BREAK_PATTERN.matcher(separator)
-                .matches()) {
+        if (!LINE_BREAK_PATTERN.matcher(separator).matches()) {
             throw new IllegalArgumentException("Expected LF, CRLF or CR");
         }
     }

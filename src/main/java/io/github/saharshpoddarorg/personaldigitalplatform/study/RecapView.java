@@ -27,8 +27,9 @@ public sealed interface RecapView extends StudyFrame, StudyView
     {
     }
 
-    record Note(@NotNull SelectNote request, @NotNull NoteFound result,
-                @NotNull List<@NotNull RevisionQuestion> questions) implements RecapView
+    record Note(
+            @NotNull SelectNote request, @NotNull NoteFound result, @NotNull List<@NotNull RevisionQuestion> questions)
+            implements RecapView
     {
         public Note
         {
@@ -38,8 +39,7 @@ public sealed interface RecapView extends StudyFrame, StudyView
         @NotNull
         String title()
         {
-            return result.note()
-                    .title();
+            return result.note().title();
         }
 
         @NotNull
@@ -55,7 +55,8 @@ public sealed interface RecapView extends StudyFrame, StudyView
         var result = study.result();
         return switch (request) {
             case SearchNotes query when result instanceof SearchResults matches -> new Search(query, matches);
-            case SelectNote selection when result instanceof NoteFound found -> new Note(selection, found, study.questions());
+            case SelectNote selection when result instanceof NoteFound found ->
+                    new Note(selection, found, study.questions());
             default -> throw new IllegalArgumentException("Expected a matching search or note snapshot");
         };
     }

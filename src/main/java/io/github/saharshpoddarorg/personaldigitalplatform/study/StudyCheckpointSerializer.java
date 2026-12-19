@@ -24,6 +24,7 @@ import java.util.Optional;
 /** Reads and writes the sample checkpoint payload, excluding the file checksum. */
 final class StudyCheckpointSerializer
 {
+
     static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
     // Persisted identifiers: data type / layout version / execution mode.
     // Keep writing v1 for open sessions so older readers can still restore them.
@@ -153,8 +154,7 @@ final class StudyCheckpointSerializer
 
     private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException
     {
-        out.writeUTF(session.objectiveLabel()
-                .orElse(""));
+        out.writeUTF(session.objectiveLabel().orElse(""));
         var currentDraft = session.draft();
         out.writeBoolean(currentDraft.isPresent());
         if (currentDraft.isPresent()) {
@@ -209,12 +209,10 @@ final class StudyCheckpointSerializer
             case StudyFrame.Revision revision -> {
                 out.writeBoolean(true);
                 writeView(out, revision.origin());
-                var position = revision.exercise()
-                        .position();
+                var position = revision.exercise().position();
                 out.writeInt(position.number());
                 out.writeBoolean(position.revealed());
-                out.writeUTF(position.response()
-                        .orElse(""));
+                out.writeUTF(position.response().orElse(""));
             }
         }
     }
@@ -280,8 +278,7 @@ final class StudyCheckpointSerializer
             }
             case SelectNote selection -> {
                 out.writeBoolean(false);
-                out.writeUTF(selection.reference()
-                        .value());
+                out.writeUTF(selection.reference().value());
             }
         }
     }
