@@ -35,15 +35,15 @@ final class StudyCheckpoints
         source.requireAccess();
         StudyFileStore.validateName(name);
         var serializer = checkpointSerializer();
-        var verifier = new CheckpointSource(source);
+        var restorer = new CheckpointRestorer(source);
         var payload = serializer.serialize(sessions);
         // A pinned exercise or detached draft may already be stale.
         var savedStudy = serializer.deserialize(payload);
-        verifier.restore(savedStudy);
+        restorer.restore(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
         contents.put(CheckpointDigests.digest().digest(payload)).put(payload);
-        return files.save(name, contents.array(), verifier::recheckRetained);
+        return files.save(name, contents.array(), restorer::recheckRetainedViews);
     }
 
     @NotNull
@@ -51,7 +51,7 @@ final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        return verified(readCheckpoint(files.read(name)), source);
+        return restoreVerifiedSessions(readCheckpoint(files.read(name)), source);
     }
 
     record Entry(@NotNull String name, long ageDays)
@@ -105,7 +105,7 @@ final class StudyCheckpoints
                 continue;
             }
             try {
-                verified(single(study, number), source);
+                restoreVerifiedSessions(selectSavedSession(study, number), source);
                 statuses.add(new SessionStatus(number, number == study.activeNumber(), "verified"));
             }
             catch (IOException changed) {
@@ -121,30 +121,30 @@ final class StudyCheckpoints
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var selected = single(readCheckpoint(files.read(command.name())), command.number());
+        var selected = selectSavedSession(readCheckpoint(files.read(command.name())), command.number());
         if (command.kind() == RecapCommand.RecoveryKind.OUTER) {
-            var verifier = new CheckpointSource(source);
-            var branch = verifier.outerRevision(selected.sessions().getFirst());
-            verifier.recheckRetained();
+            var restorer = new CheckpointRestorer(source);
+            var branch = restorer.restoreOuterRevision(selected.sessions().getFirst());
+            restorer.recheckRetainedViews();
             return branch;
         }
         if (command.kind() == RecapCommand.RecoveryKind.EXACT) {
-            return verified(selected, source);
+            return restoreVerifiedSessions(selected, source);
         }
         // Use just the read request. No old response, choice, objective or history is transplanted.
         var frames = selected.sessions().getFirst().frames();
         if (frames.isEmpty()) {
             throw new IOException("No focus to reopen");
         }
-        var verifier = new CheckpointSource(source);
+        var restorer = new CheckpointRestorer(source);
         var sessions = new ExplorationSessions();
-        sessions.active().navigation().visit(verifier.currentView(frames.getFirst().view().request()));
-        verifier.recheckRetained();
+        sessions.active().navigation().visit(restorer.currentView(frames.getFirst().view().request()));
+        restorer.recheckRetainedViews();
         return sessions;
     }
 
     @NotNull
-    private SavedStudy single(SavedStudy study, int number) throws IOException
+    private SavedStudy selectSavedSession(SavedStudy study, int number) throws IOException
     {
         if (study.outcomes().containsKey(number) || !NumberedChoices.contains(number, study.sessions().size())) {
             throw new IOException("Invalid session");
@@ -159,19 +159,19 @@ final class StudyCheckpoints
             throw new IOException("Incomplete checkpoint");
         }
         var checksum = Arrays.copyOf(contents, CHECKSUM_BYTES);
-        var bytes = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
-        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(bytes))) {
+        var payload = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
+        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(payload))) {
             throw new IOException("Invalid save");
         }
-        return checkpointSerializer().deserialize(bytes);
+        return checkpointSerializer().deserialize(payload);
     }
 
     @NotNull
-    private ExplorationSessions verified(SavedStudy study, RecapCliSource source) throws IOException, NoteAccessFailure
+    private ExplorationSessions restoreVerifiedSessions(SavedStudy study, RecapCliSource source) throws IOException, NoteAccessFailure
     {
-        var verifier = new CheckpointSource(source);
-        var restored = verifier.restore(study);
-        verifier.recheckRetained();
+        var restorer = new CheckpointRestorer(source);
+        var restored = restorer.restore(study);
+        restorer.recheckRetainedViews();
         return restored;
     }
 

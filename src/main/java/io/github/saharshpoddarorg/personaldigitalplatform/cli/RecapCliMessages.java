@@ -61,9 +61,9 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String checkpointStatus(@NotNull CheckpointStatus status)
+    String checkpointNotice(@NotNull CheckpointNotice notice)
     {
-        return switch (status) {
+        return switch (notice) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
                     + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
                     + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen. " + checkpointCommands();

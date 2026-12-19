@@ -83,14 +83,14 @@ final class ExplorationCommands
     boolean pause(@NotNull String name) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
             return false;
         }
         try {
             var result = saves.get().pause(name, source, sessions);
-            output.showCheckpointStatus(switch (result) {
-                case PUBLISHED -> CheckpointStatus.PAUSED;
-                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointStatus.PAUSED_WITH_CLEANUP_WARNING;
+            output.showCheckpointNotice(switch (result) {
+                case PUBLISHED -> CheckpointNotice.PAUSED;
+                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
             });
             return true;
         }
@@ -100,14 +100,14 @@ final class ExplorationCommands
         catch (IOException | UnsupportedOperationException | SecurityException failure) {
             // File paths and saved data stay out of terminal diagnostics.
         }
-        output.showCheckpointStatus(CheckpointStatus.PAUSE_FAILED);
+        output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
         return false;
     }
 
     void manage(@NotNull RecapCommand.Management command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
             return;
         }
         var checkpoints = saves.get();
@@ -117,11 +117,11 @@ final class ExplorationCommands
                 case RecapCommand.Inspect(var name) -> output.showInspection(checkpoints.inspect(name, source));
                 case RecapCommand.Delete(var name, var confirmed) -> {
                     if (!confirmed) {
-                        output.showCheckpointStatus(CheckpointStatus.DELETE_PREVIEW);
+                        output.showCheckpointNotice(CheckpointNotice.DELETE_PREVIEW);
                         return;
                     }
                     checkpoints.delete(name, source);
-                    output.showCheckpointStatus(CheckpointStatus.DELETED);
+                    output.showCheckpointNotice(CheckpointNotice.DELETED);
                 }
             }
         }
@@ -129,14 +129,14 @@ final class ExplorationCommands
             reportRecoverableFailure(failure);
         }
         catch (IOException | java.io.UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointStatus(CheckpointStatus.MANAGEMENT_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.MANAGEMENT_FAILED);
         }
     }
 
     boolean restore(@NotNull RecapCommand.Recovery command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_UNAVAILABLE);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
             return false;
         }
         try {
@@ -150,14 +150,14 @@ final class ExplorationCommands
             return false;
         }
         catch (IOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointStatus(CheckpointStatus.RESTORE_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.RESTORE_FAILED);
             return false;
         }
         if (command instanceof RecapCommand.Recover recovery) {
-            output.showCheckpointStatus(switch (recovery.kind()) {
-                case EXACT -> CheckpointStatus.RECOVERED;
-                case FRESH -> CheckpointStatus.REOPENED;
-                case OUTER -> CheckpointStatus.OUTER_RECOVERED;
+            output.showCheckpointNotice(switch (recovery.kind()) {
+                case EXACT -> CheckpointNotice.RECOVERED;
+                case FRESH -> CheckpointNotice.REOPENED;
+                case OUTER -> CheckpointNotice.OUTER_RECOVERED;
             });
         }
         output.showActiveSession(sessions);

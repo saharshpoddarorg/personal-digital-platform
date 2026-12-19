@@ -602,8 +602,8 @@ For a CLI change, start with the responsibility you need to change.
 | [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointSerializer.java) | Read and write version 1 sessions and version 2 session outcomes within the size limit |
 | `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
-| [CheckpointSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointSource.java) | Compare saved results and history against the live source |
-| [CheckpointStatus](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointStatus.java) | Name terminal outcomes rendered by RecapCliMessages |
+| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointRestorer.java) | Compare saved results and history against the live source |
+| [CheckpointNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointNotice.java) | Name terminal outcomes rendered by RecapCliMessages |
 | [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
 | [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Route revision actions to the active exercise and navigation |
 | [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionFormatter.java) | Render the visible question or comparison |

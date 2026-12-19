@@ -50,7 +50,7 @@ final class RecapCommandLoop
         if (options.explore()) {
             output.showExplorationHelp();
             if (exploration.canSave()) {
-                output.showCheckpointStatus(CheckpointStatus.HELP);
+                output.showCheckpointNotice(CheckpointNotice.HELP);
             }
         }
         boolean restoreAllowed = true;
@@ -75,7 +75,7 @@ final class RecapCommandLoop
                 }
                 case RecapCommand.Recovery restore -> {
                     if (!restoreAllowed) {
-                        output.showCheckpointStatus(CheckpointStatus.RESTORE_TOO_LATE);
+                        output.showCheckpointNotice(CheckpointNotice.RESTORE_TOO_LATE);
                     }
                     else if (exploration.restore(restore)) {
                         restoreAllowed = false;

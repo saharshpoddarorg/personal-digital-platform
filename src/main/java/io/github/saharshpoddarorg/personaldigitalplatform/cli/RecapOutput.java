@@ -45,9 +45,9 @@ final class RecapOutput
         }
     }
 
-    void showCheckpointStatus(@NotNull CheckpointStatus status)
+    void showCheckpointNotice(@NotNull CheckpointNotice notice)
     {
-        out.println(messages.checkpointStatus(status));
+        out.println(messages.checkpointNotice(notice));
     }
 
     void showExplorationHelp()
