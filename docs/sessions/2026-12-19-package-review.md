@@ -175,3 +175,8 @@ and pin the retention boundary with tests.
 Next share sample workflow construction at the sample boundary, keep the
 default save location there and share validation limits with help. Keep
 command lookup tables private and render confirmation via the grammar.
+
+199 passed including 48 and 49 character names and non-ASCII rejection.
+The pause error now spells out ASCII. Next extract session refresh and
+revision transitions in place. Return immutable views so a client can show
+a question without obtaining the mutable exercise. Keep CLI labels local.

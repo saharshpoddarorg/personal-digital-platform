@@ -38,7 +38,9 @@ public final class StudyFileStore
         void delete(Path file) throws IOException;
     }
 
-    private static final Pattern SAVE_NAME_PATTERN = Pattern.compile("[a-zA-Z0-9_-]{1,48}");
+    private static final int MAX_SAVE_NAME_LENGTH = 48;
+    private static final Pattern SAVE_NAME_PATTERN =
+            Pattern.compile("[a-zA-Z0-9_-]{1," + MAX_SAVE_NAME_LENGTH + "}");
     private static final String SAVE_FILE_EXTENSION = ".study";
 
     private final TemporaryFileCleanup cleanup;
@@ -61,6 +63,11 @@ public final class StudyFileStore
         }
         this.cleanup = cleanup;
         this.maxFileBytes = maxFileBytes;
+    }
+
+    public static int maximumNameLength()
+    {
+        return MAX_SAVE_NAME_LENGTH;
     }
 
     public static void validateName(@NotNull String name) throws IOException

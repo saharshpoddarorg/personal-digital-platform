@@ -16,6 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class StudyFileStoreTest
 {
 
+    @Test
+    void acceptsUpToFortyEightAsciiCharacters() throws IOException
+    {
+        StudyFileStore.validateName("a".repeat(48));
+        assertThrows(IOException.class, () -> StudyFileStore.validateName("a".repeat(49)));
+        assertThrows(IOException.class, () -> StudyFileStore.validateName("café"));
+    }
+
     @TempDir
     private Path directory;
 

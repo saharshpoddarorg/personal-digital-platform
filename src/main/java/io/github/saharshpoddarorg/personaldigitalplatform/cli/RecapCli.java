@@ -3,7 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -50,9 +50,8 @@ public final class RecapCli
 
     public static int runSamples(@NotNull Path root, @NotNull String @NotNull [] args)
     {
-        var notes = new MarkdownNoteRepository(root);
-        var workflow = new RecapWorkflow(notes, notes);
-        var saves = new StudyCheckpoints(Path.of(System.getProperty("user.home"), ".pdp-study"), root);
+        var workflow = SampleStudy.workflow(root);
+        var saves = new StudyCheckpoints(SampleStudy.saveDirectory(), root);
         return launch(new RecapCliSource(workflow, () -> true), Optional.of(saves), args);
     }
 

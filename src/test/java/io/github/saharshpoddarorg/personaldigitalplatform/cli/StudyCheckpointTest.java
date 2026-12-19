@@ -262,7 +262,9 @@ class StudyCheckpointTest
         });
         source = new RecapCliSource(workflow, () -> true);
 
-        assertTrue(explore("ref:a.md\n/pause ../invalid\n").contains("Pause failed"));
+        String output = explore("ref:a.md\n/pause ../invalid\n");
+        assertTrue(output.contains("Pause failed"));
+        assertTrue(output.contains("1-48 ASCII letters"));
         assertEquals(1, reads.get());
         assertFalse(Files.exists(saves));
     }

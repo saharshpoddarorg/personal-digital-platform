@@ -67,14 +67,14 @@ final class RecapCommandParser
                 }
                 return new RecapCommand.Answer(parts[1]);
             }
-            var revision = RecapCommandSyntax.REVISION_ACTIONS.get(parts[0]);
+            var revision = RecapCommandSyntax.revisionAction(parts[0]);
             if (revision != null) {
                 if (parts.length != 1) {
                     throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
                 }
                 return revision;
             }
-            var action = RecapCommandSyntax.ACTIONS.get(parts[0]);
+            var action = RecapCommandSyntax.explorationAction(parts[0]);
             if (action != null) {
                 if (parts.length == 1) {
                     return action;

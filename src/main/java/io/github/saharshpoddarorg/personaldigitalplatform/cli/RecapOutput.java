@@ -140,7 +140,7 @@ final class RecapOutput
         String command = outcome == ExplorationSessions.Outcome.COMPLETED
                 ? RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
         out.println("To close session " + number + " and discard its live work, type " + command
-                + " confirm. Previous saves remain. A new session will start.");
+                + " " + RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
 
     void showClosedSession(int number, String status)
