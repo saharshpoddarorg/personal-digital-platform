@@ -20,8 +20,8 @@ public final class StudySource
 
     public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
     {
-        this.workflow = Objects.requireNonNull(workflow, "workflow");
-        this.accessAllowed = Objects.requireNonNull(accessAllowed, "accessAllowed");
+        this.workflow = workflow;
+        this.accessAllowed = accessAllowed;
     }
 
     @NotNull
