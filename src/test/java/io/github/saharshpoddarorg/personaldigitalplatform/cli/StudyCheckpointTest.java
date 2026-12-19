@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
@@ -332,5 +333,113 @@ class StudyCheckpointTest
         var blocked = new RecapCliSource(source.workflow(), () -> fail("Access attempted"));
         assertEquals(2, cli.run(blocked, checkpoints, new Scanner("/restore one\n"), "--explore", "--mode=" + mode));
         assertFalse(cli.transcript().contains("Summary"));
+    }
+
+    @Test
+    void listReviewAndDeleteDoNotModifyLiveWork() throws IOException, NoteAccessFailure
+    {
+        assertTrue(explore("/saves\n").contains("No matching saves."));
+        assertFalse(Files.exists(saves));
+        explore("/objective PrivateLabel\n/pause lesson\n");
+        Path file = saves.resolve("lesson.study");
+        var now = java.time.Instant.now();
+        Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.from(now.minus(java.time.Duration.ofDays(30))));
+        assertFalse(checkpoints.get().list(source, now.minusSeconds(60)).getFirst().reviewDue());
+        String listed = explore("/saves\n/delete lesson\n");
+        assertTrue(listed.contains("lesson | 30 days old | review retention"));
+        assertFalse(listed.contains("PrivateLabel"));
+        assertTrue(Files.exists(file));
+        String text = explore("/saves\n/restore lesson\n/delete lesson confirm\n/objective\n/saves\n");
+        assertTrue(text.contains("Deleted the named checkpoint"));
+        assertTrue(text.contains("PrivateLabel"));
+        assertTrue(text.contains("No matching saves."));
+        assertFalse(Files.exists(file));
+    }
+
+    @Test
+    void invalidOrUnrelatedFilesCannotBeListedOrDeleted() throws IOException
+    {
+        explore("/pause original\n");
+        Path file = saves.resolve("original.study");
+        Files.createSymbolicLink(saves.resolve("alias.study"), file);
+        Files.writeString(saves.resolve("broken.study"), "bad");
+        var other = Files.createDirectory(directory.resolve("other"));
+        checkpoints = Optional.of(new StudyCheckpoints(saves, other));
+        assertTrue(explore("/saves\n/delete original confirm\n").contains("No matching saves."));
+        assertTrue(Files.exists(file));
+        checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+        String output = explore("/saves\n/delete alias confirm\n/delete broken confirm\n"
+                + "/delete ../original confirm\n/delete original confirm extra\n");
+        assertFalse(output.contains("alias |"));
+        assertFalse(output.contains("broken |"));
+        assertTrue(Files.isSymbolicLink(saves.resolve("alias.study")));
+        assertTrue(Files.exists(saves.resolve("broken.study")));
+        assertTrue(Files.exists(file));
+    }
+
+    @Test
+    void changedSessionDoesNotStrandOtherNestedWork() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer Sensitive\n/new\nbeta\n1\n/draft Separate\n"
+                + "/revise\n/answer Survives\n/recap\n/pause lesson\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("First prompt", "Replacement"));
+        String text = explore("/restore lesson\n/inspect lesson\n/recover lesson 1\n/recover lesson 2\n/resume\n/draft\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Session 1 | changed or missing"));
+        assertTrue(text.contains("Session 2 (active) | verified"));
+        assertTrue(text.contains("Your response: Survives"));
+        assertTrue(text.contains("Separate"));
+        assertFalse(text.contains("Sensitive"));
+        assertFalse(text.contains("Replacement"));
+        assertTrue(Files.exists(saves.resolve("lesson.study")));
+    }
+
+    @Test
+    void freshLookupUsesUpdatedQuestionWithoutOldAnswerOrDraft() throws IOException
+    {
+        explore("alpha\n1\n/draft OldDraft\n/revise\n/answer OldResponse\n/pause lesson\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("First prompt", "Replacement"));
+        String text = explore("/inspect lesson\n/reopen lesson 1\n/revise\n/draft\n");
+        assertTrue(text.contains("Replacement"));
+        assertFalse(text.contains("OldDraft"));
+        assertFalse(text.contains("OldResponse"));
+        assertFalse(text.contains("First key"));
+        assertFalse(text.contains("Suggestion:"));
+        Files.writeString(notes.resolve("a.md"), ALPHA);
+        assertTrue(explore("/restore lesson\n").contains("OldResponse"));
+    }
+
+    @Test
+    void missingFocusInvalidNumberAndLateRecoveryLeaveLiveStateAlone() throws IOException
+    {
+        explore("alpha\n1\n/pause lesson\n");
+        Files.move(notes.resolve("a.md"), directory.resolve("away.md"));
+        String text = explore("/reopen lesson 1\n/recover lesson 0\n/recover lesson 99\n"
+                + "/objective LiveWork\n/reopen lesson 1\n/recover lesson 1\n/objective\n");
+        assertEquals(3, text.split("Restore failed", -1).length - 1);
+        assertEquals(2, text.split("Restore only", -1).length - 1);
+        assertTrue(text.contains("LiveWork"));
+        assertFalse(text.contains("Summary"));
+    }
+
+    @Test
+    void revokedBeforeDeletionPreservesFile() throws IOException
+    {
+        explore("/pause lesson\n");
+        var calls = new AtomicInteger();
+        var restricted = new RecapCliSource(source.workflow(), () -> calls.incrementAndGet() < 3);
+        assertEquals(1, cli.run(restricted, checkpoints, new Scanner("/delete lesson confirm\n"), "--explore"));
+        assertTrue(Files.exists(saves.resolve("lesson.study")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
+    void unsupportedModeCannotManageSaves(String mode)
+    {
+        explore("/pause lesson\n");
+        var input = new Scanner("/saves\n/delete lesson confirm\n/reopen lesson 1\n");
+        assertEquals(2, cli.run(source, checkpoints, input, "--explore", "--mode=" + mode));
+        assertFalse(cli.transcript().contains("lesson"));
+        assertTrue(Files.exists(saves.resolve("lesson.study")));
     }
 }

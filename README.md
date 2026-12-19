@@ -216,8 +216,8 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 
 - Each pause needs a new name of 1–48 ASCII letters, digits, underscores or
   hyphens. Files in `~/.pdp-study/` persist until you manually delete them,
-  including after restore, restart or discarding a draft. Delete `demo.study`
-  there to forget this example. Backups and terminal history may retain copies.
+  including after restore, restart or discarding a draft. Use `/delete demo confirm`
+  to remove this example. Backups and terminal history may retain copies.
 - Saves include the sample directory, references, searches, history labels,
   objectives, drafts and each open question's position and current response.
   Finished answers and authored guidance are omitted. Older saves remain intact.
@@ -232,6 +232,32 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   every retained view, including question text and guidance. A changed view,
   inaccessible source or incompatible save blocks recovery of the whole set.
   The file stays available. No prior commands are replayed. Only NON_AI runs.
+
+### Manage checkpoints and changed notes
+
+At the start of `--explore`, use these commands with a save such as `demo`.
+Listing, inspection and deletion leave your current position alone. You can
+still restore after listing or inspection. After beginning work, start a
+new run to recover a different save.
+
+| Command | Effect |
+|---|---|
+| `/saves` | List readable saves for this sample root by name and age. A review reminder appears at 30 days since file modification. No automatic expiry. |
+| `/inspect demo` | Check each session and mark the active number. No objectives, answers or drafts are printed. |
+| `/restore demo` | Require all sessions to verify. Restore the active session and every nested return path. |
+| `/recover demo 2` | Verify only saved session 2 and restore it as session 1 in a fresh run. Other sessions remain in the file. |
+| `/reopen demo 1` | Repeat only the focused lookup against today's source. A revision opens the current note. Use `/revise` to start again. No old answers, draft, objective or history are imported. |
+| `/delete demo` | Show removal instructions. Only `/delete demo confirm` removes the named file. |
+
+For example, if the Java question changes during a break, inspect the
+save first. Recover an unaffected session, reopen the changed material
+fresh or restore the original notes and retry full restore. Empty or
+missing focuses cannot be reopened. Version 1 omits the old question text.
+Keep the original save to retry later. Use a different name to pause again.
+Inspection is advisory. Recovery verifies again before showing any work.
+Keep a single writer when managing files. External replacements between
+the last file check and deletion cannot be ruled out. Backups, terminal
+history and any temporary copies remain separate.
 
 ### Try an optional explanation
 

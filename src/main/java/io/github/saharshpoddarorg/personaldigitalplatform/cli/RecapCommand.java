@@ -10,7 +10,31 @@ sealed interface RecapCommand
     {
     }
 
-    record Restore(@NotNull String name) implements RecapCommand
+    sealed interface Recovery extends RecapCommand
+    {
+    }
+
+    record Recover(@NotNull String name, int number, boolean fresh) implements Recovery
+    {
+    }
+
+    sealed interface Management extends RecapCommand
+    {
+    }
+
+    record ListSaves() implements Management
+    {
+    }
+
+    record Inspect(@NotNull String name) implements Management
+    {
+    }
+
+    record Delete(@NotNull String name, boolean confirmed) implements Management
+    {
+    }
+
+    record Restore(@NotNull String name) implements Recovery
     {
     }
 

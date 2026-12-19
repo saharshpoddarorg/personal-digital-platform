@@ -1,6 +1,6 @@
 # Iteration 002 · Return from a detour
 
-See the [integrated review checkpoint](../work/current.md) for current status and verification.
+See the [active checkpoint](../work/current.md) for current status and verification.
 
 Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
@@ -66,3 +66,9 @@ Choose 1 to check the original numbering. Finish and start a fresh process.
 - Review the two detours before adding a new experience. Discuss whether back
   should return to the last screen or jump to a chosen activity, and what should
   be retained when sources change.
+
+## Checkpoint management
+
+[Try listing and selective recovery](../../README.md#manage-checkpoints-and-changed-notes).
+[Evidence](../sessions/2026-12-18-checkpoint-management.md) covers the merged
+baseline, exact return and fresh lookup. Retention is a reminder only.

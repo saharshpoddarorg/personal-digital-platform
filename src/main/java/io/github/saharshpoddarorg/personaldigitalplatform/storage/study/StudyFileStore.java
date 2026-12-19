@@ -11,6 +11,10 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Pattern;
 
 /** Explicit, immutable local saves. Require owner-only POSIX storage and atomic no-clobber links. */
 public final class StudyFileStore
@@ -33,6 +37,9 @@ public final class StudyFileStore
     {
         void delete(Path file) throws IOException;
     }
+
+    private static final Pattern NAME = Pattern.compile("[a-zA-Z0-9_-]{1,48}");
+    private static final String SUFFIX = ".study";
 
     private final TemporaryFileCleanup cleanup;
     private final Path directory;
@@ -58,7 +65,7 @@ public final class StudyFileStore
 
     public static void validateName(@NotNull String name) throws IOException
     {
-        if (!name.matches("[a-zA-Z0-9_-]{1,48}")) {
+        if (!NAME.matcher(name).matches()) {
             throw new IOException("Invalid save name");
         }
     }
@@ -67,6 +74,12 @@ public final class StudyFileStore
     private Path target(@NotNull String name, boolean create) throws IOException
     {
         validateName(name);
+        requireDirectory(create);
+        return directory.resolve(name + SUFFIX);
+    }
+
+    private void requireDirectory(boolean create) throws IOException
+    {
         var permissions = PosixFilePermissions.fromString("rwx------");
         if (create && Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
             Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(permissions));
@@ -76,7 +89,39 @@ public final class StudyFileStore
                 || !Files.getOwner(directory).equals(Files.getOwner(directory.getParent()))) {
             throw new IOException("Private directory required");
         }
-        return directory.resolve(name + ".study");
+    }
+
+    @NotNull
+    public List<String> candidates() throws IOException
+    {
+        if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
+            return List.of();
+        }
+        requireDirectory(false);
+        try (var entries = Files.list(directory)) {
+            return entries.map(path -> path.getFileName().toString())
+                    .filter(file -> file.endsWith(SUFFIX))
+                    .map(file -> file.substring(0, file.length() - SUFFIX.length()))
+                    .filter(NAME.asMatchPredicate()).sorted().toList();
+        }
+    }
+
+    @NotNull
+    public Instant modified(@NotNull String name) throws IOException
+    {
+        return Files.getLastModifiedTime(target(name, false), LinkOption.NOFOLLOW_LINKS).toInstant();
+    }
+
+    /** Recheck the selected file after scope validation. Never follow a replacement symlink. */
+    public void delete(@NotNull String name, byte @NotNull [] expected, @NotNull PublicationCheck check)
+            throws IOException, NoteAccessFailure
+    {
+        var file = target(name, false);
+        if (!Arrays.equals(expected, read(name))) {
+            throw new IOException("Save changed");
+        }
+        check.verify();
+        Files.delete(file);
     }
 
     @NotNull
