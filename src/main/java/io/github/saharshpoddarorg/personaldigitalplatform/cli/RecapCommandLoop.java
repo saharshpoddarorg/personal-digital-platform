@@ -7,6 +7,9 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.No
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -23,14 +26,14 @@ final class RecapCommandLoop
         UNSUPPORTED_MODE
     }
 
-    private final RecapCliSource source;
+    private final StudySource source;
     private final RecapInput input;
     private final RecapOutput output;
     private final RecapOptions options;
     private final ExplorationCommands exploration;
 
     RecapCommandLoop(
-        @NotNull RecapCliSource source,
+        @NotNull StudySource source,
         @NotNull Optional<StudyCheckpoints> saves,
         @NotNull RecapInput input,
         @NotNull RecapOutput output,

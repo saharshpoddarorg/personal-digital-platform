@@ -9,6 +9,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteS
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

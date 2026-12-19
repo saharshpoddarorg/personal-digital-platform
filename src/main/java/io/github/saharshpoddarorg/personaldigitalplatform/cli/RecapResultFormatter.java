@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 

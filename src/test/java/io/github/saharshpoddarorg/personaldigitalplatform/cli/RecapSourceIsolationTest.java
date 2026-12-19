@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -22,7 +23,7 @@ class RecapSourceIsolationTest
     @ValueSource(strings = {"", "/done\n"})
     void exitingDoesNotRequireSourceAccess(String input)
     {
-        var source = new RecapCliSource(workflow("Unused", () -> {}), () -> {
+        var source = new StudySource(workflow("Unused", () -> {}), () -> {
             throw new AssertionError("Exit must not check source access");
         });
         var cli = new RecapCliHarness();
@@ -40,8 +41,8 @@ class RecapSourceIsolationTest
         var second = new RecapCliHarness();
         var allowed = new AtomicBoolean(true);
         var reads = new AtomicInteger();
-        var a = new RecapCliSource(workflow("Alpha", reads::incrementAndGet), allowed::get);
-        var b = new RecapCliSource(workflow("Beta", () -> {}), () -> true);
+        var a = new StudySource(workflow("Alpha", reads::incrementAndGet), allowed::get);
+        var b = new StudySource(workflow("Beta", () -> {}), () -> true);
 
         // Pause B with a draft while A loses permission, then return to B.
         var input = RecapCliHarness.inputWithActionBetweenReads("ref:one.md\n/draft Keep B\n", () -> {
@@ -67,7 +68,7 @@ class RecapSourceIsolationTest
     void revocationDuringReadSuppressesTheResult()
     {
         var allowed = new AtomicBoolean(true);
-        var source = new RecapCliSource(workflow("Private title", () -> allowed.set(false)), allowed::get);
+        var source = new StudySource(workflow("Private title", () -> allowed.set(false)), allowed::get);
         var cli = new RecapCliHarness();
         assertEquals(1, cli.run(source, new Scanner("ref:one.md\n")));
         assertFalse(cli.transcript().contains("Private title"));

@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;

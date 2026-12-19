@@ -1,22 +1,22 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** A set of explorations with stable session numbers. */
-final class ExplorationSessions
+public final class ExplorationSessions
 {
 
     private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
     private final Map<Integer, Outcome> closedSessions = new HashMap<>();
 
-    enum Outcome
+    public enum Outcome
     {
         COMPLETED,
         ABANDONED
@@ -28,7 +28,7 @@ final class ExplorationSessions
         return Map.copyOf(closedSessions);
     }
 
-    void closeActiveSession(@NotNull Outcome outcome)
+    public void closeActiveSession(@NotNull Outcome outcome)
     {
         closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
@@ -49,12 +49,12 @@ final class ExplorationSessions
     }
 
     @NotNull
-    Optional<Outcome> closedOutcome(int number)
+    public Optional<Outcome> closedOutcome(int number)
     {
         return Optional.ofNullable(closedSessions.get(number));
     }
 
-    ExplorationSessions()
+    public ExplorationSessions()
     {
         startNewSession();
     }
@@ -65,14 +65,14 @@ final class ExplorationSessions
         return List.copyOf(sessions);
     }
 
-    void startNewSession()
+    public void startNewSession()
     {
         sessions.add(new ExplorationSession());
         activeNumber = sessions.size();
     }
 
     /** Replace the whole session so new forms of retained state also start empty by default. */
-    void restartActiveSession()
+    public void restartActiveSession()
     {
         var fresh = new ExplorationSession();
         active().objectiveLabel().ifPresent(fresh::setObjectiveLabel);
@@ -84,7 +84,7 @@ final class ExplorationSessions
         return number >= 1 && number <= count;
     }
 
-    boolean switchTo(int number)
+    public boolean switchTo(int number)
     {
         if (isClosed(number) || !containsSessionNumber(number, sessions.size())) {
             return false;
@@ -94,23 +94,23 @@ final class ExplorationSessions
     }
 
     @NotNull
-    ExplorationSession active()
+    public ExplorationSession active()
     {
         return sessions.get(activeNumber - 1);
     }
 
-    int activeNumber()
+    public int activeNumber()
     {
         return activeNumber;
     }
 
     @NotNull
-    List<@NotNull Optional<Visit>> currentVisitsBySession()
+    public List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
         return sessions.stream().map(session -> session.navigation().currentVisit()).toList();
     }
 
-    int count()
+    public int count()
     {
         return sessions.size();
     }

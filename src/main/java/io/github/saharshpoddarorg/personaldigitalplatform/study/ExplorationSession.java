@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
@@ -13,12 +13,16 @@ import java.util.List;
 import java.util.Optional;
 
 /** State of one in-memory exploration. A draft survives removal of its source view. */
-final class ExplorationSession
+public final class ExplorationSession
 {
 
-    record Draft(@NotNull RecapView.Note original, @NotNull String text)
+    ExplorationSession()
     {
-        boolean hasChangedRecapForSameNote(@NotNull RecapView view)
+    }
+
+    public record Draft(@NotNull RecapView.Note original, @NotNull String text)
+    {
+        public boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
             if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
                 return false;
@@ -27,14 +31,14 @@ final class ExplorationSession
         }
     }
 
-    enum DraftStart
+    public enum DraftStart
     {
         STARTED,
         ALREADY_EXISTS,
         NOTE_REQUIRED
     }
 
-    enum RefreshResult
+    public enum RefreshResult
     {
         NOTHING_TO_REFRESH, UNAVAILABLE, PINNED_QUESTION, MISSING, UNCHANGED, UPDATED
     }
@@ -45,12 +49,12 @@ final class ExplorationSession
     private Optional<String> objectiveLabel = Optional.empty();
 
     @NotNull
-    Optional<String> objectiveLabel()
+    public Optional<String> objectiveLabel()
     {
         return objectiveLabel;
     }
 
-    void setObjectiveLabel(@NotNull String label)
+    public void setObjectiveLabel(@NotNull String label)
     {
         objectiveLabel = Optional.of(label);
     }
@@ -62,43 +66,43 @@ final class ExplorationSession
     }
 
     @NotNull
-    SessionRevision revision()
+    public SessionRevision revision()
     {
         return revision;
     }
 
     @NotNull
-    Optional<StudyView> currentView()
+    public Optional<StudyView> currentView()
     {
         return navigation.current().map(StudyFrame::snapshot);
     }
 
     @NotNull
-    Optional<StudyView> back()
+    public Optional<StudyView> back()
     {
         return navigation.back().map(StudyFrame::snapshot);
     }
 
     @NotNull
-    List<Visit> history()
+    public List<Visit> history()
     {
         return navigation.history();
     }
 
     @NotNull
-    List<@NotNull NoteMatch> currentChoices()
+    public List<@NotNull NoteMatch> currentChoices()
     {
         return navigation.currentChoices();
     }
 
-    void visit(@NotNull RecapView view)
+    public void visit(@NotNull RecapView view)
     {
         navigation.visit(view);
     }
 
     /** Repeat only a deterministic lookup. A live exercise stays pinned to its original note. */
     @NotNull
-    RefreshResult refresh(@NotNull RecapCliSource source, @NotNull ExecutionMode mode) throws NoteAccessFailure
+    public RefreshResult refresh(@NotNull StudySource source, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
         var current = navigation.current();
         if (current.isEmpty()) {
@@ -126,13 +130,13 @@ final class ExplorationSession
     }
 
     @NotNull
-    Optional<Draft> draft()
+    public Optional<Draft> draft()
     {
         return draft;
     }
 
     @NotNull
-    DraftStart startDraft(@NotNull String text)
+    public DraftStart startDraft(@NotNull String text)
     {
         if (draft.isPresent()) {
             return DraftStart.ALREADY_EXISTS;
@@ -149,7 +153,7 @@ final class ExplorationSession
         draft = Optional.of(saved);
     }
 
-    void discardDraft()
+    public void discardDraft()
     {
         draft = Optional.empty();
     }

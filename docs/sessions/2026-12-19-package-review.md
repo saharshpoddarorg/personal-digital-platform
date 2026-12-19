@@ -195,3 +195,18 @@ that an earlier question snapshot stays unrevealed after answering.
 the original note. Next move state and persistence into study. Keep
 navigation, serializer, restorer and saved structures package-private.
 Split byte-level tests from CLI recovery transcripts.
+
+All 200 passed after the package move. Access modifier edits were
+checked before compiling. Next remove incidental import changes, fix
+links to moved sources and verify the compiled dependency direction.
+
+The clean rebuild found a split StudyFrame identifier in Visit after
+formatting changed during the move. Correct the token and trailing space,
+retain the surrounding layout, and rebuild from scratch.
+
+Clean build passed all 200 tests. Compiled graph has 17 CLI and 14
+study types at file level, no package cycle and no study dependency on
+cli. Next guard direct access to the newly public study source. Existing
+callers checked before preparing, but a Java caller could omit the check.
+Move that check into the read operation and test denied direct reads.
+Keep cached commands and post-read checks guarded.

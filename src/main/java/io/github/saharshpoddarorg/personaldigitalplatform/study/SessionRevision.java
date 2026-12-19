@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
@@ -7,9 +7,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Function;
 
 /** Applies exercise transitions to one session's return path. */
-final class SessionRevision
+public final class SessionRevision
 {
-    enum Result
+    public enum Result
     {
         UPDATED, FINISHED, NOTE_REQUIRED, MODE_UNAVAILABLE, NO_QUESTIONS,
         NO_REVISION, NOT_IN_REVISION, ALREADY_REVEALED, ANSWER_OR_SKIP_FIRST
@@ -23,7 +23,7 @@ final class SessionRevision
     }
 
     @NotNull
-    Result start(@NotNull ExecutionMode mode)
+    public Result start(@NotNull ExecutionMode mode)
     {
         if (!(navigation.current().orElse(null) instanceof RecapView.Note note)) {
             return Result.NOTE_REQUIRED;
@@ -40,13 +40,13 @@ final class SessionRevision
     }
 
     @NotNull
-    Result resume()
+    public Result resume()
     {
         return navigation.resumeRevision().isPresent() ? Result.UPDATED : Result.NO_REVISION;
     }
 
     @NotNull
-    Result revisitNote()
+    public Result revisitNote()
     {
         if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;
@@ -56,25 +56,25 @@ final class SessionRevision
     }
 
     @NotNull
-    Result answer(@NotNull String text)
+    public Result answer(@NotNull String text)
     {
         return advance(exercise -> exercise.answer(text));
     }
 
     @NotNull
-    Result next()
+    public Result next()
     {
         return advance(GuidedRevision::next);
     }
 
     @NotNull
-    Result skip()
+    public Result skip()
     {
         return advance(GuidedRevision::skip);
     }
 
     @NotNull
-    Result reveal()
+    public Result reveal()
     {
         return advance(GuidedRevision::reveal);
     }

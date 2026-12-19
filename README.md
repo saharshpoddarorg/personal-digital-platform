@@ -433,8 +433,8 @@ uses temporary Markdown files to check selection, changing topics, missing mater
 unknown references and read failures. RecapCliTest and
 [RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
-[RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigationTest.java)
-and [ExplorationSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessionsTest.java)
+[RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/RecapNavigationTest.java)
+and [ExplorationSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/ExplorationSessionsTest.java)
 check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
@@ -613,23 +613,23 @@ For a CLI change, start with the responsibility you need to change.
 |---|---|
 | [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapOptions.java) | Parse startup flags and supply the default execution settings |
-| [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check |
+| [StudySource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudySource.java) | Bind a workflow to its access check |
 | [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
 | [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
-| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
-| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointSerializer.java) | Serialize live sessions to a bounded payload and deserialize it into SavedStudy |
+| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
+| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpointSerializer.java) | Serialize live sessions to a bounded payload and deserialize it into SavedStudy |
 | `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
-| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
+| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
 | [CheckpointNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointNotice.java) | Identify checkpoint help, previews and outcomes rendered by RecapCliMessages |
-| [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
+| [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyFrame.java) | Keep lookups and active checks on one return path |
 | [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Route revision actions to the active exercise and navigation |
 | [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionFormatter.java) | Render the visible question or comparison |
-| [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
+| [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
-| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, close and restart numbered explorations |
-| [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
+| [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
+| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/ExplorationSessions.java) | Create, select, close and restart numbered explorations |
+| [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
 | [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |

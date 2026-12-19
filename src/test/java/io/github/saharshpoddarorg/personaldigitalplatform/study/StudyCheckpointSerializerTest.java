@@ -1,8 +1,8 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.ExplorationSessions.Outcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -69,6 +69,24 @@ class StudyCheckpointSerializerTest
         sessions.closeActiveSession(Outcome.COMPLETED);
         sessions.closeActiveSession(Outcome.ABANDONED);
         assertArrayEquals(V2_OUTCOMES, serializer.serialize(sessions));
+    }
+
+    @Test
+    void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
+    {
+        var sessions = new ExplorationSessions();
+        for (int i = 0; i < 15; i++) {
+            sessions.active().setObjectiveLabel("a".repeat(65535));
+            sessions.startNewSession();
+        }
+        int limit = 1024 * 1024;
+        int remaining = limit - serializer.serialize(sessions).length;
+        sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
+        assertEquals(limit - 1, serializer.serialize(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining));
+        assertEquals(limit, serializer.serialize(sessions).length);
+        sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
+        assertThrows(IOException.class, () -> serializer.serialize(sessions));
     }
 
     @ParameterizedTest

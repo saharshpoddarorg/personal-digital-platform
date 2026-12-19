@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -19,11 +19,11 @@ import java.util.Set;
 final class CheckpointRestorer
 {
 
-    private final RecapCliSource source;
+    private final StudySource source;
     private final Map<RecapRequest, RecapView> observedViews = new LinkedHashMap<>();
     private final Set<RecapRequest> retainedRequests = new LinkedHashSet<>();
 
-    CheckpointRestorer(@NotNull RecapCliSource source)
+    CheckpointRestorer(@NotNull StudySource source)
     {
         this.source = source;
     }

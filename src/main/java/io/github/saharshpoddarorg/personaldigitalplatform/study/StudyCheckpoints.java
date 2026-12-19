@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
@@ -15,21 +15,21 @@ import java.util.Arrays;
 import java.util.List;
 
 /** Verify complete sessions before publishing a save or replacing the live run. */
-final class StudyCheckpoints
+public final class StudyCheckpoints
 {
 
     private static final int CHECKSUM_BYTES = 32;
     private final StudyFileStore files;
     private final Path sampleRoot;
 
-    StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
+    public StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
     {
         files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointSerializer.MAX_PAYLOAD_BYTES);
         this.sampleRoot = sampleRoot;
     }
 
     @NotNull
-    StudyFileStore.SaveResult pause(@NotNull String name, @NotNull RecapCliSource source, @NotNull ExplorationSessions sessions)
+    public StudyFileStore.SaveResult pause(@NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
@@ -47,25 +47,25 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    ExplorationSessions restore(@NotNull String name, @NotNull RecapCliSource source)
+    public ExplorationSessions restore(@NotNull String name, @NotNull StudySource source)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         return restoreVerifiedSessions(readCheckpoint(files.read(name)), source);
     }
 
-    record Entry(@NotNull String name, long ageDays)
+    public record Entry(@NotNull String name, long ageDays)
     {
         private static final int RETENTION_REVIEW_AFTER_DAYS = 30;
 
-        boolean reviewDue()
+        public boolean reviewDue()
         {
             return ageDays >= RETENTION_REVIEW_AFTER_DAYS;
         }
     }
 
     @NotNull
-    List<Entry> list(@NotNull RecapCliSource source, @NotNull Instant now) throws IOException, NoteAccessFailure
+    public List<Entry> list(@NotNull StudySource source, @NotNull Instant now) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var entries = new ArrayList<Entry>();
@@ -83,7 +83,7 @@ final class StudyCheckpoints
         return List.copyOf(entries);
     }
 
-    void delete(@NotNull String name, @NotNull RecapCliSource source) throws IOException, NoteAccessFailure
+    public void delete(@NotNull String name, @NotNull StudySource source) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var contents = files.read(name);
@@ -91,16 +91,16 @@ final class StudyCheckpoints
         files.delete(name, contents, source::requireAccess);
     }
 
-    enum RecoveryMode { EXACT, FRESH, OUTER }
+    public enum RecoveryMode { EXACT, FRESH, OUTER }
 
-    enum VerificationStatus { VERIFIED, CHANGED_OR_MISSING, COMPLETED, ABANDONED }
+    public enum VerificationStatus { VERIFIED, CHANGED_OR_MISSING, COMPLETED, ABANDONED }
 
-    record SessionStatus(int number, boolean active, VerificationStatus verification)
+    public record SessionStatus(int number, boolean active, VerificationStatus verification)
     {
     }
 
     @NotNull
-    List<SessionStatus> inspect(String name, RecapCliSource source) throws IOException, NoteAccessFailure
+    public List<SessionStatus> inspect(String name, StudySource source) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
@@ -127,8 +127,8 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    ExplorationSessions recover(
-        @NotNull String name, int number, @NotNull RecoveryMode mode, @NotNull RecapCliSource source)
+    public ExplorationSessions recover(
+        @NotNull String name, int number, @NotNull RecoveryMode mode, @NotNull StudySource source)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
@@ -178,7 +178,7 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    private ExplorationSessions restoreVerifiedSessions(SavedStudy study, RecapCliSource source) throws IOException, NoteAccessFailure
+    private ExplorationSessions restoreVerifiedSessions(SavedStudy study, StudySource source) throws IOException, NoteAccessFailure
     {
         var restorer = new CheckpointRestorer(source);
         var restored = restorer.restore(study);

@@ -5,6 +5,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -19,12 +24,12 @@ final class ExplorationCommands
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
     private final RevisionCommands revision;
-    private final RecapCliSource source;
+    private final StudySource source;
     private final Optional<StudyCheckpoints> saves;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    ExplorationCommands(@NotNull RecapCliSource source, @NotNull Optional<StudyCheckpoints> saves,
+    ExplorationCommands(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
                         @NotNull RecapOutput output, @NotNull ExecutionMode mode)
     {
         this.source = source;
