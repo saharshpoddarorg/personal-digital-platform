@@ -1,6 +1,5 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 

@@ -2,11 +2,9 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
-import java.util.function.Function;
 
 /** Applies revision commands to the active return path and returns the frame to display, if any. */
 final class RevisionCommands
@@ -22,63 +20,36 @@ final class RevisionCommands
     }
 
     @NotNull
-    Optional<StudyFrame> handle(@NotNull RecapCommand.Revision command, @NotNull RecapNavigation navigation)
+    Optional<StudyView> handle(@NotNull RecapCommand.Revision command, @NotNull ExplorationSession session)
     {
-        return switch (command) {
-            case RevisionAction.RESUME -> navigation.resumeRevision().or(() -> notice(RevisionNotice.NO_REVISION));
-            case RevisionAction.REVISE -> start(navigation);
-            case RevisionAction.RECAP -> {
-                if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
-                    yield notice(RevisionNotice.NOT_IN_REVISION);
-                }
-                navigation.visit(revision.origin());
-                yield navigation.current();
-            }
-            case RecapCommand.Answer(var text) -> advance(navigation, exercise -> exercise.answer(text));
-            case RevisionAction.NEXT -> advance(navigation, GuidedRevision::next);
-            case RevisionAction.SKIP -> advance(navigation, GuidedRevision::skip);
-            case RevisionAction.REVEAL -> advance(navigation, GuidedRevision::reveal);
+        var revision = session.revision();
+        var result = switch (command) {
+            case RevisionAction.RESUME -> revision.resume();
+            case RevisionAction.REVISE -> revision.start(mode);
+            case RevisionAction.RECAP -> revision.revisitNote();
+            case RecapCommand.Answer(var text) -> revision.answer(text);
+            case RevisionAction.NEXT -> revision.next();
+            case RevisionAction.SKIP -> revision.skip();
+            case RevisionAction.REVEAL -> revision.reveal();
         };
-    }
-
-    @NotNull
-    private Optional<StudyFrame> start(@NotNull RecapNavigation navigation)
-    {
-        if (!(navigation.current().orElse(null) instanceof RecapView.Note note)) {
-            return notice(RevisionNotice.NOTE_REQUIRED);
-        }
-        if (!GuidedRevision.supports(mode)) {
-            return notice(RevisionNotice.MODE_UNAVAILABLE);
-        }
-        var questions = note.exerciseQuestions();
-        if (questions.isEmpty()) {
-            return notice(RevisionNotice.NO_QUESTIONS);
-        }
-        navigation.visit(new StudyFrame.Revision(note, new GuidedRevision(mode, questions)));
-        return navigation.current();
-    }
-
-    @NotNull
-    private Optional<StudyFrame> advance(
-        @NotNull RecapNavigation navigation,
-        @NotNull Function<GuidedRevision, GuidedRevision.Step> action)
-    {
-        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
-            return notice(RevisionNotice.NOT_IN_REVISION);
-        }
-        return switch (action.apply(revision.exercise())) {
-            case SHOW_QUESTION, SHOW_COMPARISON -> navigation.current();
-            case ALREADY_REVEALED -> notice(RevisionNotice.ALREADY_REVEALED);
-            case ANSWER_OR_SKIP_FIRST -> notice(RevisionNotice.ANSWER_OR_SKIP_FIRST);
+        return switch (result) {
+            case UPDATED -> session.currentView();
             case FINISHED -> {
                 output.showRevisionNotice(RevisionNotice.FINISHED);
-                yield navigation.back();
+                yield session.currentView();
             }
+            case NOTE_REQUIRED -> notice(RevisionNotice.NOTE_REQUIRED);
+            case MODE_UNAVAILABLE -> notice(RevisionNotice.MODE_UNAVAILABLE);
+            case NO_QUESTIONS -> notice(RevisionNotice.NO_QUESTIONS);
+            case NO_REVISION -> notice(RevisionNotice.NO_REVISION);
+            case NOT_IN_REVISION -> notice(RevisionNotice.NOT_IN_REVISION);
+            case ALREADY_REVEALED -> notice(RevisionNotice.ALREADY_REVEALED);
+            case ANSWER_OR_SKIP_FIRST -> notice(RevisionNotice.ANSWER_OR_SKIP_FIRST);
         };
     }
 
     @NotNull
-    private Optional<StudyFrame> notice(@NotNull RevisionNotice notice)
+    private Optional<StudyView> notice(RevisionNotice notice)
     {
         output.showRevisionNotice(notice);
         return Optional.empty();

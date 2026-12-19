@@ -139,14 +139,14 @@ final class CheckpointRestorer
         return view;
     }
 
-    private void verifyVisit(RecapNavigation.Visit visit)
+    private void verifyVisit(Visit visit)
             throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
         boolean valid = switch (resolveView(visit.request())) {
-            case RecapView.Search search -> visit.kind() == RecapNavigation.Visit.Kind.SEARCH
+            case RecapView.Search search -> visit.kind() == Visit.Kind.SEARCH
                     && visit.subject().equals(search.request().topic());
-            case RecapView.Note note -> visit.kind() != RecapNavigation.Visit.Kind.SEARCH
+            case RecapView.Note note -> visit.kind() != Visit.Kind.SEARCH
                     && visit.subject().equals(note.result().note().title());
         };
         if (!valid) {

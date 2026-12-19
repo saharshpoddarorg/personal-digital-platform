@@ -1,6 +1,5 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -9,7 +8,7 @@ import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
-/** One CLI invocation. Session numbers are stable until the process exits. */
+/** A set of explorations with stable session numbers. */
 final class ExplorationSessions
 {
 
@@ -50,12 +49,9 @@ final class ExplorationSessions
     }
 
     @NotNull
-    String sessionStatus(int number)
+    Optional<Outcome> closedOutcome(int number)
     {
-        if (isClosed(number)) {
-            return closedSessions.get(number).name();
-        }
-        return number == activeNumber ? "ACTIVE" : "SUSPENDED";
+        return Optional.ofNullable(closedSessions.get(number));
     }
 
     ExplorationSessions()

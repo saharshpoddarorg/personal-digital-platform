@@ -51,7 +51,7 @@ class StudyCheckpointSerializerTest
         var request = new SearchNotes("topic");
         var saved = serializer.deserialize(V1_SEARCH).sessions().getFirst();
         assertEquals(request, saved.frames().getFirst().view().request());
-        assertEquals(RecapNavigation.Visit.Kind.SEARCH, saved.history().getFirst().kind());
+        assertEquals(Visit.Kind.SEARCH, saved.history().getFirst().kind());
 
         var sessions = new ExplorationSessions();
         sessions.active().navigation().visit(new RecapView.Search(request, new SearchResults(List.of())));

@@ -180,3 +180,18 @@ command lookup tables private and render confirmation via the grammar.
 The pause error now spells out ASCII. Next extract session refresh and
 revision transitions in place. Return immutable views so a client can show
 a question without obtaining the mutable exercise. Keep CLI labels local.
+
+199 passed after moving refresh eligibility and history updates to
+ExplorationSession. Next make revision actions callable without command
+objects and return a snapshot of visible question fields. Keep the
+exercise and navigation path internal.
+
+199 passed after separating revision actions from terminal display. Next
+return typed closure outcomes and expose a history entry as a value,
+without exposing the path or its mutation methods. Add a direct test
+that an earlier question snapshot stays unrevealed after answering.
+
+200 passed including immutable question snapshots and returning to
+the original note. Next move state and persistence into study. Keep
+navigation, serializer, restorer and saved structures package-private.
+Split byte-level tests from CLI recovery transcripts.

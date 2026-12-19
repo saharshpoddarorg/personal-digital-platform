@@ -1,6 +1,5 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
@@ -61,7 +60,7 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    void showRevision(@NotNull StudyFrame.Revision revision)
+    void showRevision(@NotNull StudyView.Question revision)
     {
         out.println(revisionFormatter.format(revision));
     }

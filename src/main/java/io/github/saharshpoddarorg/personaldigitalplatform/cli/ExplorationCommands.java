@@ -5,11 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -42,7 +37,7 @@ final class ExplorationCommands
     @NotNull
     List<@NotNull NoteMatch> currentChoices()
     {
-        return sessions.active().navigation().currentChoices();
+        return sessions.active().currentChoices();
     }
 
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
@@ -162,7 +157,7 @@ final class ExplorationCommands
             });
         }
         output.showActiveSession(sessions);
-        var current = sessions.active().navigation().current();
+        var current = sessions.active().currentView();
         if (command instanceof RecapCommand.Recover recovery && recovery.kind() == StudyCheckpoints.RecoveryMode.FRESH) {
             current.ifPresent(this::display);
         }
@@ -195,23 +190,18 @@ final class ExplorationCommands
     /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
     void presentLookup(@NotNull RecapView view)
     {
-        visit(view);
+        sessions.active().visit(view);
+        display(view);
         if (suggestionsEnabled && view instanceof RecapView.Note note) {
             recommendations.recommend(note.result().note(), sessions.active().draft().isPresent())
                     .ifPresent(output::showSuggestion);
         }
     }
 
-    private void visit(@NotNull StudyFrame frame)
-    {
-        sessions.active().navigation().visit(frame);
-        display(frame);
-    }
-
-    private void display(@NotNull StudyFrame frame)
+    private void display(@NotNull StudyView frame)
     {
         switch (frame) {
-            case StudyFrame.Revision revision -> output.showRevision(revision);
+            case StudyView.Question revision -> output.showRevision(revision);
             case RecapView view -> {
                 output.showView(view);
                 showDraftWarning(view);
@@ -228,7 +218,7 @@ final class ExplorationCommands
 
     private void revise(@NotNull RecapCommand.Revision command)
     {
-        revision.handle(command, sessions.active().navigation()).ifPresent(this::display);
+        revision.handle(command, sessions.active()).ifPresent(this::display);
     }
 
     private void startDraft(@NotNull String text)
@@ -240,7 +230,7 @@ final class ExplorationCommands
     {
         var session = sessions.active();
         session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
-        if (session.navigation().current().orElse(null) instanceof RecapView view) {
+        if (session.currentView().orElse(null) instanceof RecapView view) {
             showDraftWarning(view);
         }
     }
@@ -282,8 +272,9 @@ final class ExplorationCommands
 
     private void switchSession(int number)
     {
-        if (sessions.isClosed(number)) {
-            output.showClosedSession(number, sessions.sessionStatus(number));
+        var outcome = sessions.closedOutcome(number);
+        if (outcome.isPresent()) {
+            output.showClosedSession(number, outcome.get().name());
             return;
         }
         if (!sessions.switchTo(number)) {
@@ -291,17 +282,17 @@ final class ExplorationCommands
             return;
         }
         output.showActiveSession(sessions);
-        showReturningFrame(sessions.active().navigation().current());
+        showReturningFrame(sessions.active().currentView());
     }
 
     private void back()
     {
-        showReturningFrame(sessions.active().navigation().back());
+        showReturningFrame(sessions.active().back());
     }
 
     private void showHistory()
     {
-        output.showHistory(sessions.active().navigation().history());
+        output.showHistory(sessions.active().history());
     }
 
     private void showSessions()
@@ -309,7 +300,7 @@ final class ExplorationCommands
         output.showSessions(sessions);
     }
 
-    private void showReturningFrame(@NotNull Optional<StudyFrame> returningFrame)
+    private void showReturningFrame(@NotNull Optional<StudyView> returningFrame)
     {
         returningFrame.ifPresent(frame -> {
             if (frame instanceof RecapView) {
@@ -321,46 +312,26 @@ final class ExplorationCommands
 
     private void refresh() throws NoteAccessFailure
     {
-        var current = sessions.active().navigation().current();
-        if (current.isEmpty()) {
-            output.showNothingToRefresh();
-            return;
-        }
-        // Only repeat deterministic, read-only operations in this experiment.
-        if (mode != ExecutionMode.NON_AI) {
-            output.showRefreshUnavailable();
-            return;
-        }
-        if (!(current.get() instanceof RecapView view)) {
-            output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
-            return;
-        }
+        var session = sessions.active();
         try {
-            applyRefresh(view, source.prepareForStudy(view.request(), mode));
+            switch (session.refresh(source, mode)) {
+                case NOTHING_TO_REFRESH -> output.showNothingToRefresh();
+                case UNAVAILABLE -> output.showRefreshUnavailable();
+                case PINNED_QUESTION -> output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
+                case MISSING -> {
+                    output.showUnknownReference();
+                    output.showRefreshUnavailable();
+                }
+                case UNCHANGED -> output.showUnchanged();
+                case UPDATED -> {
+                    output.showChanged();
+                    session.currentView().ifPresent(this::display);
+                }
+            }
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
             output.showRefreshUnavailable();
-        }
-    }
-
-    private void applyRefresh(@NotNull RecapView view, @NotNull StudyResult study)
-    {
-        switch (study.result()) {
-            case NoteNotFound _ -> {
-                output.showUnknownReference();
-                output.showRefreshUnavailable();
-            }
-            case UnsupportedMode _ -> output.showRefreshUnavailable();
-            case SearchResults _, NoteFound _ -> {
-                var refreshed = RecapView.of(view.request(), study);
-                if (view.equals(refreshed)) {
-                    output.showUnchanged();
-                    return;
-                }
-                output.showChanged();
-                visit(refreshed);
-            }
         }
     }
 }

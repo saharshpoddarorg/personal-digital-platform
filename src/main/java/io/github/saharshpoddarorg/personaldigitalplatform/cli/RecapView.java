@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /** A displayable snapshot retains the precise request needed to refresh it. */
-sealed interface RecapView extends StudyFrame
+sealed interface RecapView extends StudyFrame, StudyView
 {
 
     @NotNull

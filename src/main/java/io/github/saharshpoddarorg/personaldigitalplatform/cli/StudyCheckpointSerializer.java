@@ -183,7 +183,7 @@ final class StudyCheckpointSerializer
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             frames.add(readFrame(in));
         }
-        var history = new ArrayList<RecapNavigation.Visit>();
+        var history = new ArrayList<Visit>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             history.add(readVisit(in));
         }
@@ -223,7 +223,7 @@ final class StudyCheckpointSerializer
         return new SavedStudy.Frame(view, Optional.of(position));
     }
 
-    private static void writeVisit(DataOutputStream out, RecapNavigation.Visit visit) throws IOException
+    private static void writeVisit(DataOutputStream out, Visit visit) throws IOException
     {
         out.writeUTF(switch (visit.kind()) {
             case SEARCH -> VISIT_SEARCH;
@@ -235,17 +235,17 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static RecapNavigation.Visit readVisit(DataInputStream in) throws IOException
+    private static Visit readVisit(DataInputStream in) throws IOException
     {
         var kind = switch (in.readUTF()) {
-            case VISIT_SEARCH -> RecapNavigation.Visit.Kind.SEARCH;
-            case VISIT_NOTE -> RecapNavigation.Visit.Kind.NOTE;
-            case VISIT_REVISION -> RecapNavigation.Visit.Kind.REVISION;
+            case VISIT_SEARCH -> Visit.Kind.SEARCH;
+            case VISIT_NOTE -> Visit.Kind.NOTE;
+            case VISIT_REVISION -> Visit.Kind.REVISION;
             default -> throw new IOException("Unknown visit kind");
         };
         var request = readRequest(in);
         String subject = in.readUTF();
-        return new RecapNavigation.Visit(kind, subject, request);
+        return new Visit(kind, subject, request);
     }
 
     private static int validateItemCount(int size) throws IOException
