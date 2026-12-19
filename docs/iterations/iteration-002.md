@@ -72,3 +72,8 @@ Choose 1 to check the original numbering. Finish and start a fresh process.
 [Try listing and selective recovery](../../README.md#manage-checkpoints-and-changed-notes).
 [Evidence](../sessions/2026-12-18-checkpoint-management.md) covers the merged
 baseline, exact return and fresh lookup. Retention is a reminder only.
+
+## Lifecycle trial
+
+[Example](../../README.md#session-lifecycle-and-returning-to-an-outer-question)
+and [verification](../sessions/2026-12-19-session-lifecycle.md). Review closure and archive separately.

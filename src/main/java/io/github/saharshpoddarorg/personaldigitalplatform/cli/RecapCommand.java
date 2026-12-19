@@ -14,7 +14,9 @@ sealed interface RecapCommand
     {
     }
 
-    record Recover(@NotNull String name, int number, boolean fresh) implements Recovery
+    enum RecoveryKind { EXACT, FRESH, OUTER }
+
+    record Recover(@NotNull String name, int number, @NotNull RecoveryKind kind) implements Recovery
     {
     }
 
@@ -47,6 +49,10 @@ sealed interface RecapCommand
     }
 
     sealed interface Exploration extends RecapCommand
+    {
+    }
+
+    record Finish(@NotNull ExplorationSessions.Outcome outcome, boolean confirmed) implements Exploration
     {
     }
 

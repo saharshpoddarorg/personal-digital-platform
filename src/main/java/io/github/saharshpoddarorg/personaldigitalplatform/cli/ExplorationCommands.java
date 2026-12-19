@@ -48,6 +48,13 @@ final class ExplorationCommands
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
     {
         switch (command) {
+            case RecapCommand.Finish(var outcome, var confirmed) -> {
+                output.showFinish(sessions.activeNumber(), outcome, confirmed);
+                if (confirmed) {
+                    sessions.finish(outcome);
+                    output.showActiveSession(sessions);
+                }
+            }
             case RecapCommand.Revision action -> revise(action);
             case RecapCommand.SetObjective(var label) -> setObjectiveLabel(label);
             case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> showSuggestionsSetting();
@@ -147,11 +154,15 @@ final class ExplorationCommands
             return false;
         }
         if (command instanceof RecapCommand.Recover recovery) {
-            output.showCheckpointStatus(recovery.fresh() ? CheckpointStatus.REOPENED : CheckpointStatus.RECOVERED);
+            output.showCheckpointStatus(switch (recovery.kind()) {
+                case EXACT -> CheckpointStatus.RECOVERED;
+                case FRESH -> CheckpointStatus.REOPENED;
+                case OUTER -> CheckpointStatus.OUTER_RECOVERED;
+            });
         }
         output.showActiveSession(sessions);
         var current = sessions.active().navigation().current();
-        if (command instanceof RecapCommand.Recover recovery && recovery.fresh()) {
+        if (command instanceof RecapCommand.Recover recovery && recovery.kind() == RecapCommand.RecoveryKind.FRESH) {
             current.ifPresent(this::display);
         }
         else {
@@ -270,6 +281,10 @@ final class ExplorationCommands
 
     private void switchSession(int number)
     {
+        if (sessions.isClosed(number)) {
+            output.showClosed(number, sessions.status(number));
+            return;
+        }
         if (!sessions.switchTo(number)) {
             output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
             return;

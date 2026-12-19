@@ -41,7 +41,7 @@ final class RecapOutput
     {
         for (var status : statuses) {
             out.println("Session " + status.number() + (status.active() ? " (active)" : "")
-                    + (status.verified() ? " | verified" : " | changed or missing"));
+                    + " | " + status.description());
         }
     }
 
@@ -123,6 +123,23 @@ final class RecapOutput
     void showActiveSession(@NotNull ExplorationSessions sessions)
     {
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
+    }
+
+    void showFinish(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
+    {
+        if (confirmed) {
+            showClosed(number, outcome.name());
+            return;
+        }
+        String command = outcome == ExplorationSessions.Outcome.COMPLETED
+                ? RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
+        out.println("To close session " + number + " and discard its live work, type " + command
+                + " confirm. Previous saves remain. A new session will start.");
+    }
+
+    void showClosed(int number, String status)
+    {
+        out.println("Session " + number + " is closed (" + status + ").");
     }
 
     void showSessions(@NotNull ExplorationSessions sessions)
