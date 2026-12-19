@@ -1,16 +1,13 @@
 # Development checkpoint
 
-## 2026-12-19 · Final Java review
+## 2026-12-19 · Checkpoint and naming review
 
-Implementation [#25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25),
-#26 and #27 reached main, as did planning #19 and #20.
-[Follow-up #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28) · [Review and verification](../sessions/2026-12-19-checkpoint-review.md)
-covers the StudyCheckpointFormat rename and stable version 2 labels.
-The clean build and simulated CRLF run passed 191 tests each. Both versions
-of the save format worked in both directions against f813003.
-
-#28 merged at f31dafd. The [naming pass](../sessions/2026-12-19-naming.md)
-is authorized on codex/intent-revealing-names. Start with serialization.
+[Implementation #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28)
+merged at f31dafd. Planning #20 merged at 48b4f9a.
+The [naming pass](../sessions/2026-12-19-naming.md) on
+`codex/intent-revealing-names` preserves public signatures and both
+checkpoint layouts. Clean and simulated CRLF builds passed 195 tests each.
+Next publish for review. No merge authorized.
 
 Next try the [session lifecycle walkthrough](../../README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder

@@ -9,7 +9,8 @@ of the full application is still pending.
 ## Checkpoint compatibility
 
 [Final review after #25–27](../sessions/2026-12-19-checkpoint-review.md).
-Open sessions use v1. A completed or abandoned slot selects v2. Keep the
+See the [layout examples](../../README.md#how-a-checkpoint-identifies-its-layout) and [naming review](../sessions/2026-12-19-naming.md).
+All-open saves use v1. A completed or abandoned slot selects v2. Keep the
 saved labels stable when renaming Java types or constants. Test both a
 fixed file payload and a full restore across application versions.
 

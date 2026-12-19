@@ -28,6 +28,19 @@ Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
+## Choosing names at the call site
+
+Read a name alongside the value it returns. For example,
+`serializer.deserialize(payload)` yields a `SavedStudy`. Then
+`restorer.restore(savedStudy)` checks the live source and rebuilds sessions.
+A formatter produces display text. A file store handles disk access.
+
+Name constants after the choice they control. `SESSION_STATUS_HEADER`
+tells the reader to expect a status before each session. Keep the exact
+[checkpoint identifiers](../README.md#how-a-checkpoint-identifies-its-layout)
+visible together and independent of Java enum spelling. If a new layout
+is needed, test a fixed payload and both directions of compatibility.
+
 ## Single responsibility
 
 **Class level.** Group decisions that change together. Ask where a contributor
@@ -57,7 +70,7 @@ Method count and line count alone are poor reasons to add a class.
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps the kind, subject and originating request. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
-| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
+| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `RecapCommandLoop.Outcome` reports why the conversation ended. |
 
 Records are shallowly immutable. Copy mutable inputs at the boundary when callers
 must retain a stable snapshot. Use exhaustive switches on closed sets so that

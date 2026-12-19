@@ -248,6 +248,24 @@ to preserve the work. Closing does not record learning progress. Saves
 containing closed slots use version 2 and require this newer reader.
 Open-only saves still use version 1.
 
+#### How a checkpoint identifies its layout
+
+After the checksum, the first field identifies the data type, layout
+version and execution mode. The next field contains the resolved sample
+directory. The reader checks both fields before reading sessions.
+
+| Header | When written | How to read each session |
+|---|---|---|
+| `sample-study/1/NON_AI` | All sessions are open, including suspended sessions | Read the session directly |
+| `sample-study/2/NON_AI` | At least one session was closed | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
+
+For example, `/new` followed by `/pause open` uses v1. In a fresh run,
+`/complete confirm` followed by `/pause closed` uses v2. Older readers
+can still open the first file. Both headers are fixed compatibility
+identifiers. Changing a Java enum name must leave the stored text intact.
+
+#### Try returning to an outer question
+
 Try these lines in a new exploration with a fresh save name.
 
 ```text
@@ -598,19 +616,19 @@ For a CLI change, start with the responsibility you need to change.
 | [RecapCliSource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliSource.java) | Bind a workflow to its access check |
 | [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
 | [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
-| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Verify the full save can be reopened before publishing it or replacing a live session set |
-| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointSerializer.java) | Read and write version 1 sessions and version 2 session outcomes within the size limit |
+| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
+| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyCheckpointSerializer.java) | Serialize live sessions to a bounded payload and deserialize it into SavedStudy |
 | `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
-| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointRestorer.java) | Compare saved results and history against the live source |
-| [CheckpointNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointNotice.java) | Name terminal outcomes rendered by RecapCliMessages |
+| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
+| [CheckpointNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointNotice.java) | Identify checkpoint help, previews and outcomes rendered by RecapCliMessages |
 | [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyFrame.java) | Keep lookups and active checks on one return path |
 | [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Route revision actions to the active exercise and navigation |
 | [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionFormatter.java) | Render the visible question or comparison |
 | [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
 | [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
 | [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
-| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, list and restart numbered explorations |
+| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationSessions.java) | Create, select, close and restart numbered explorations |
 | [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
 | [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
