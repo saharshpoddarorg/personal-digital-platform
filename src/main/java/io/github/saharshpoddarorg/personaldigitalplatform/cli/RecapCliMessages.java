@@ -18,6 +18,9 @@ import java.util.stream.Collectors;
 final class RecapCliMessages
 {
 
+    private static final String HOME_DIRECTORY_PREFIX = "~/";
+    private static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
+    private static final String PAUSE_CONFIRMATION = "Paused. Saved all sessions.";
     private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
 
@@ -69,7 +72,8 @@ final class RecapCliMessages
     {
         return switch (notice) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
-                    + " unencrypted in " + SampleStudy.saveDirectoryLabel() + " until manually deleted, then exits. Use a new name each time."
+                    + " unencrypted in " + SAVE_DIRECTORY_LABEL + " until manually deleted, then exits."
+                    + " Use a new name each time."
                     + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen. " + checkpointCommands();
             case DELETE_PREVIEW -> "Remove one saved file permanently with " + RecapCommandSyntax.DELETE
                     + " NAME " + RecapCommandSyntax.CONFIRM + ". Live sessions and backups remain.";
@@ -79,8 +83,9 @@ final class RecapCliMessages
             case OUTER_RECOVERED -> "Returned to the enclosing revision as session 1. History rebuilt from the retained path.";
             case RECOVERED -> "Recovered the selected session as session 1. Original save unchanged.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
-            case PAUSED -> "Paused. Saved all sessions.";
-            case PAUSED_WITH_CLEANUP_WARNING -> "Paused. Saved all sessions. A temporary copy may remain in " + SampleStudy.saveDirectoryLabel() + ".";
+            case PAUSED -> PAUSE_CONFIRMATION;
+            case PAUSED_WITH_CLEANUP_WARNING ->
+                    PAUSE_CONFIRMATION + " A temporary copy may remain in " + SAVE_DIRECTORY_LABEL + ".";
             case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-"
                     + StudyFileStore.maximumNameLength() + " ASCII letters, digits, _ or -).";
             case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources. Try "

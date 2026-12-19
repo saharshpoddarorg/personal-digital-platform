@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +12,37 @@ import java.util.List;
 /** Formats the return path's current focus separately from chronological visits. */
 final class RecapSessionFormatter
 {
+
+    private static final String ACTIVE_MARKER = "* ";
+    private static final String COMPLETED_LABEL = "COMPLETED";
+    private static final String ABANDONED_LABEL = "ABANDONED";
+
+    @NotNull
+    String formatInspection(@NotNull StudyCheckpoints.SessionStatus status)
+    {
+        String description = switch (status.verification()) {
+            case VERIFIED -> "verified";
+            case CHANGED_OR_MISSING -> "changed or missing";
+            case COMPLETED -> COMPLETED_LABEL;
+            case ABANDONED -> ABANDONED_LABEL;
+        };
+        return "Session " + status.number() + (status.active() ? " (active)" : "") + " | " + description;
+    }
+
+    @NotNull
+    String formatClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
+    {
+        return "Session " + number + " is closed (" + outcomeLabel(outcome) + ").";
+    }
+
+    @NotNull
+    private static String outcomeLabel(ExplorationSessions.Outcome outcome)
+    {
+        return switch (outcome) {
+            case COMPLETED -> COMPLETED_LABEL;
+            case ABANDONED -> ABANDONED_LABEL;
+        };
+    }
 
     @NotNull
     String formatDraft(@NotNull ExplorationSession.Draft draft)
@@ -46,18 +78,18 @@ final class RecapSessionFormatter
         lines.add("Sessions:");
         int number = 1;
         for (var visit : sessions.currentVisitsBySession()) {
-            String marker = number == sessions.activeNumber() ? "* " : "  ";
+            String marker = number == sessions.activeNumber() ? ACTIVE_MARKER : " ".repeat(ACTIVE_MARKER.length());
             String title =
                     visit.map(RecapSessionFormatter::label)
                             .orElse("Topic prompt");
             String description =
                     sessions.closedOutcome(number)
-                            .map(Enum::name)
+                            .map(RecapSessionFormatter::outcomeLabel)
                             .orElse(title);
             lines.add(marker + NumberedChoices.label(number, description));
             number++;
         }
-        lines.add("* ACTIVE. Other open sessions are SUSPENDED.");
+        lines.add(ACTIVE_MARKER + "ACTIVE. Other open sessions are SUSPENDED.");
         return lines.toString();
     }
 

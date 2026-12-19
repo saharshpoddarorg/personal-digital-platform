@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -13,7 +14,7 @@ public interface NoteSearch
      * Returns a non-null list of non-null matches in display order.
      * An empty list means the search succeeded with no matches.
      * Each reference can be passed back to the configured source for lookup.
-     * @throws IllegalArgumentException if the topic is null or blank
+     * @throws IllegalArgumentException if the topic is blank
      * @throws NoteAccessFailure if the source could not be searched
      */
     @NotNull
@@ -22,9 +23,7 @@ public interface NoteSearch
     /** Shared precondition for typed requests and standalone searches. */
     static void validateTopic(@NotNull String topic)
     {
-        if (topic == null || topic.isBlank()) {
-            throw new IllegalArgumentException("Search topic must not be blank.");
-        }
+        TextChecks.requireNonBlank(topic, "Search topic must not be blank.");
     }
 
     // sourceDescription is for display, not a value to parse into a file path.

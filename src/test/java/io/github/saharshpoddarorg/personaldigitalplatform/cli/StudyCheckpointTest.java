@@ -55,6 +55,17 @@ class StudyCheckpointTest
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
     }
 
+    @Test
+    void checkpointNoticesAbbreviateTheDefaultSaveDirectory()
+    {
+        var messages = new RecapCliMessages();
+        String help = messages.checkpointNotice(CheckpointNotice.HELP);
+        String warning = messages.checkpointNotice(CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING);
+
+        assertTrue(help.contains("unencrypted in ~/.pdp-study until manually deleted"));
+        assertTrue(warning.contains("temporary copy may remain in ~/.pdp-study."));
+    }
+
     private String explore(String input)
     {
         assertEquals(0, cli.run(source, checkpoints, new Scanner(input), "--explore"));
@@ -476,8 +487,10 @@ class StudyCheckpointTest
         assertTrue(restored.contains("Session 2 | COMPLETED"));
         assertTrue(restored.contains("Session 3 | ABANDONED"));
         assertTrue(restored.contains("Restore failed"));
-        assertTrue(restored.contains("Session 2 is closed"));
-        assertTrue(restored.contains("Session 3 is closed"));
+        assertTrue(restored.contains("2. COMPLETED"));
+        assertTrue(restored.contains("3. ABANDONED"));
+        assertTrue(restored.contains("Session 2 is closed (COMPLETED)."));
+        assertTrue(restored.contains("Session 3 is closed (ABANDONED)."));
         assertTrue(restored.contains("Your response: Kept"));
     }
 

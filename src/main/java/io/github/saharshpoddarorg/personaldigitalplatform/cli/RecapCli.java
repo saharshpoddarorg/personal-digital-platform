@@ -56,11 +56,21 @@ public final class RecapCli
     public static int runSamples(@NotNull Path root, @NotNull String @NotNull [] args)
     {
         var workflow = SampleStudy.workflow(root);
-        var saves = new StudyCheckpoints(SampleStudy.saveDirectory(), root);
-        return launch(
-                new StudySource(workflow, () -> true),
-                Optional.of(saves),
-                args);
+        return launch(new StudySource(workflow, () -> true), sampleCheckpoints(root), args);
+    }
+
+    @NotNull
+    private static Optional<StudyCheckpoints> sampleCheckpoints(Path root)
+    {
+        Path directory;
+        try {
+            directory = SampleStudy.saveDirectory();
+        }
+        catch (IllegalStateException | SecurityException unavailable) {
+            // Keep study available without writing to an unintended fallback directory.
+            return Optional.empty();
+        }
+        return Optional.of(new StudyCheckpoints(directory, root));
     }
 
     private static int launch(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,

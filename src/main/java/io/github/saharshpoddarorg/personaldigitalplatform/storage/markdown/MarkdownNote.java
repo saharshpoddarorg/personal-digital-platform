@@ -16,6 +16,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
     private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
+    private static final String QUESTION_HEADING_PREFIX = SECTION_PREFIX + "Question ";
+    private static final String ANSWER_HEADING_PREFIX = SECTION_PREFIX + "Answer ";
 
     MarkdownNote
     {
@@ -44,8 +46,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     {
         var questions = new ArrayList<RevisionQuestion>();
         for (int number = 1; number <= LAST_QUESTION_HEADING_NUMBER; number++) {
-            var prompt = sectionText(SECTION_PREFIX + "Question " + number);
-            var guidance = sectionText(SECTION_PREFIX + "Answer " + number);
+            var prompt = sectionText(QUESTION_HEADING_PREFIX + number);
+            var guidance = sectionText(ANSWER_HEADING_PREFIX + number);
             if (prompt.isPresent() && guidance.isPresent()) {
                 questions.add(new RevisionQuestion(prompt.get(), guidance.get()));
             }

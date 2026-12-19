@@ -2,13 +2,14 @@
 
 ## 2026-12-20 · Return to iteration 002
 
-[Implementation #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
-merged into main at 6ce579f after #27 and #28. Planning #20 merged at
-48b4f9a. No open PRs or drafts at review. The post-merge Java 25 build
-passed 220 tests. The subsequent storage and formatting review passed
-222 tests on Java 25 and simulated CRLF. The new example verified that
-closing a restored session leaves its prior save intact. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
-and [verification](docs/sessions/2026-12-19-validation.md#final-architecture-review).
+[Implementation #30](https://github.com/saharshpoddarorg/personal-digital-platform/pull/30)
+merged at 66259ad and planning #21 at a2074e6. The post-merge clean
+build passed 222 tests. The [display label review](docs/sessions/2026-12-20-display-labels.md)
+on [PR #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)
+passed all 230 tests on Java 25 and simulated CRLF. Invalid JVM
+home paths leave the sample in memory only. Java callers should use
+the name or path accessor in place of the old display helper and supply
+non-null search topics. Sample files and CLI output matched 66259ad. See the [package review](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29).
 
 **Next** — review the [lifecycle examples and Java follow-up](docs/sessions/2026-12-20-return-to-lifecycle.md).
 Compare a pause followed by completion with abandonment. Decide whether
