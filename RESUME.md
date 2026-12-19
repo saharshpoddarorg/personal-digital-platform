@@ -7,7 +7,7 @@ merged at f31dafd. Planning #20 merged at 48b4f9a.
 The [naming pass](docs/sessions/2026-12-19-naming.md) on
 `codex/intent-revealing-names` preserves public signatures and both
 checkpoint layouts. Clean and simulated CRLF builds passed 195 tests each.
-Next publish for review. No merge authorized.
+[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29) is open against main. Review before merging.
 
 Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder
