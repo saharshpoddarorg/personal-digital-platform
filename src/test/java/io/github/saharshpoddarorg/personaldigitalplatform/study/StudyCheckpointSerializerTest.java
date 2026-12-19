@@ -150,6 +150,48 @@ class StudyCheckpointSerializerTest
         assertEquals("Invalid saved field", failure.getMessage());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"draft", "revision", "visit", "topic"})
+    void rejectsInconsistentSearchDataBeforeRecovery(String invalidField) throws IOException
+    {
+        var bytes = new ByteArrayOutputStream();
+        var out = new DataOutputStream(bytes);
+        out.writeUTF("sample-study/1/NON_AI");
+        out.writeUTF("sample");
+        out.writeInt(1); // Active session
+        out.writeInt(1); // Session count
+        out.writeUTF(""); // No objective
+        boolean draft = invalidField.equals("draft");
+        out.writeBoolean(draft);
+        if (draft) {
+            writeSearchView(out);
+            out.writeUTF("a draft");
+        }
+        out.writeInt(1); // One frame
+        boolean revision = invalidField.equals("revision");
+        out.writeBoolean(revision);
+        writeSearchView(out);
+        if (revision) {
+            out.writeInt(1);
+            out.writeBoolean(false);
+            out.writeUTF("");
+        }
+        out.writeInt(1); // One visit
+        out.writeUTF(invalidField.equals("visit") ? "NOTE" : "SEARCH");
+        out.writeBoolean(true);
+        out.writeUTF("topic");
+        out.writeUTF(invalidField.equals("topic") ? "other" : "topic");
+
+        assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
+    }
+
+    private static void writeSearchView(DataOutputStream out) throws IOException
+    {
+        out.writeBoolean(true);
+        out.writeUTF("topic");
+        out.write(new byte[32]);
+    }
+
     @Test
     void rejectsUnknownOutcome()
     {

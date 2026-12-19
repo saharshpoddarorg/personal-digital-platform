@@ -181,7 +181,7 @@ final class StudyCheckpointSerializer
         objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
         Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
-            var origin = readView(in);
+            var origin = readNoteView(in);
             var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
             draft = Optional.of(new SavedStudy.Draft(origin, text));
         }
@@ -223,10 +223,10 @@ final class StudyCheckpointSerializer
     private static SavedStudy.Frame readFrame(DataInputStream in) throws IOException
     {
         boolean revision = in.readBoolean();
-        var view = readView(in);
         if (!revision) {
-            return new SavedStudy.Frame(view, Optional.empty());
+            return new SavedStudy.Frame(readView(in), Optional.empty());
         }
+        var view = readNoteView(in);
         var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), readOptionalString(in));
         return new SavedStudy.Frame(view, Optional.of(position));
     }
@@ -296,6 +296,16 @@ final class StudyCheckpointSerializer
     {
         writeRequest(out, view.request());
         out.write(CheckpointDigests.version(view));
+    }
+
+    @NotNull
+    private static SavedStudy.View readNoteView(DataInputStream in) throws IOException
+    {
+        var view = readView(in);
+        if (!(view.request() instanceof SelectNote)) {
+            throw new IOException("Expected a saved note selection");
+        }
+        return view;
     }
 
     @NotNull

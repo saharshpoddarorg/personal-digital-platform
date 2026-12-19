@@ -172,15 +172,9 @@ final class CheckpointRestorer
             throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
-        boolean valid = switch (resolveView(visit.request())) {
-            case RecapView.Search(var request, _) -> visit.kind() == Visit.Kind.SEARCH
-                    && visit.subject()
-                            .equals(request.topic());
-            case RecapView.Note note -> visit.kind() != Visit.Kind.SEARCH
-                    && visit.subject()
-                            .equals(note.title());
-        };
-        if (!valid) {
+        var view = resolveView(visit.request());
+        if (view instanceof RecapView.Note note && !note.title()
+                .equals(visit.subject())) {
             throw new IOException("Changed visit");
         }
     }
