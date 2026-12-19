@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.ExplorationSessions.Outcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
@@ -14,8 +15,8 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,8 +24,8 @@ import java.util.Optional;
 record StudyCheckpointFormat(@NotNull String scope)
 {
     static final int MAX_BYTES = 1024 * 1024;
-    private static final String FORMAT = "sample-study/1/NON_AI";
-    private static final String WITH_OUTCOMES = "sample-study/2/NON_AI";
+    private static final String VERSION_1 = "sample-study/1/NON_AI";
+    private static final String VERSION_2 = "sample-study/2/NON_AI";
     private static final int MAX_ITEMS = 1024;
 
     /** Reject oversized saves before allocating space for the rest of the sessions. */
@@ -60,7 +61,7 @@ record StudyCheckpointFormat(@NotNull String scope)
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        out.writeUTF(outcomes.isEmpty() ? FORMAT : WITH_OUTCOMES);
+        out.writeUTF(outcomes.isEmpty() ? VERSION_1 : VERSION_2);
         out.writeUTF(scope);
         out.writeInt(sessions.activeNumber());
         out.writeInt(count(sessions.count()));
@@ -69,7 +70,11 @@ record StudyCheckpointFormat(@NotNull String scope)
             number++;
             if (!outcomes.isEmpty()) {
                 var outcome = outcomes.get(number);
-                out.writeUTF(outcome == null ? "OPEN" : outcome.name());
+                out.writeUTF(switch (outcome) {
+                    case null -> "OPEN";
+                    case COMPLETED -> "COMPLETED";
+                    case ABANDONED -> "ABANDONED";
+                });
                 if (outcome != null) {
                     continue;
                 }
@@ -87,8 +92,8 @@ record StudyCheckpointFormat(@NotNull String scope)
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
         String format = in.readUTF();
-        boolean withOutcomes = WITH_OUTCOMES.equals(format);
-        if ((!withOutcomes && !FORMAT.equals(format)) || !scope.equals(in.readUTF())) {
+        boolean withOutcomes = VERSION_2.equals(format);
+        if ((!withOutcomes && !VERSION_1.equals(format)) || !scope.equals(in.readUTF())) {
             throw new IOException("Incompatible checkpoint");
         }
         int active = in.readInt();
@@ -96,7 +101,7 @@ record StudyCheckpointFormat(@NotNull String scope)
         if (active < 1 || active > size) {
             throw new IOException("Invalid active session");
         }
-        var outcomes = new HashMap<Integer, ExplorationSessions.Outcome>();
+        var outcomes = new HashMap<Integer, Outcome>();
         var sessions = new ArrayList<SavedStudy.Session>();
         try {
             for (int index = 0; index < size; index++) {
@@ -108,7 +113,11 @@ record StudyCheckpointFormat(@NotNull String scope)
                     if (index + 1 == active) {
                         throw new IOException("Closed active session");
                     }
-                    outcomes.put(index + 1, ExplorationSessions.Outcome.valueOf(state));
+                    outcomes.put(index + 1, switch (state) {
+                        case "COMPLETED" -> Outcome.COMPLETED;
+                        case "ABANDONED" -> Outcome.ABANDONED;
+                        default -> throw new IOException("Unknown session outcome");
+                    });
                     sessions.add(new SavedStudy.Session(Optional.empty(), Optional.empty(), List.of(), List.of()));
                 }
             }
