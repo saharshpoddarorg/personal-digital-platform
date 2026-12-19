@@ -23,6 +23,14 @@ class MarkdownNoteRepositoryTest
 {
 
     @Test
+    void blankTopicFailsBeforeReadingTheDirectory(@TempDir Path directory)
+    {
+        var repository = new MarkdownNoteRepository(directory.resolve("missing"));
+
+        assertThrows(IllegalArgumentException.class, () -> repository.find("  "));
+    }
+
+    @Test
     void searchOrdersTopLevelFilesByPathAndLookupStaysWithinTheListing(@TempDir Path directory)
             throws IOException, NoteAccessFailure
     {

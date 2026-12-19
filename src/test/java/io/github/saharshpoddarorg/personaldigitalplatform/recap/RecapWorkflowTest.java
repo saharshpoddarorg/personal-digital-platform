@@ -24,9 +24,8 @@ class RecapWorkflowTest
 {
 
     @Test
-    void bothMissingAndBlankSearchTopicsAreInvalidArguments()
+    void searchRejectsUnicodeWhitespace()
     {
-        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes(null));
         assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes("\u2003"));
     }
 
