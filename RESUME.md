@@ -2,6 +2,8 @@
 
 ## 2026-12-19 · Session lifecycle
 
+[Implementation #27](https://github.com/saharshpoddarorg/personal-digital-platform/pull/27) · [Planning #20](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/20)
+
 [Lifecycle trial](docs/sessions/2026-12-19-session-lifecycle.md) on codex/session-lifecycle. Implementation #26 and planning #19 merged.
 189 tests passed twice and three JVMs verified exact return and /outer NAME N.
 Closing requires confirmation and discards live state. Only NON_AI runs.
