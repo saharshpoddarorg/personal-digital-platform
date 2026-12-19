@@ -26,7 +26,7 @@ import java.util.Optional;
 public final class MarkdownNoteRepository implements NoteSearch, StudyReader
 {
 
-    private static final String MARKDOWN_SUFFIX = ".md";
+    private static final String MARKDOWN_FILE_EXTENSION = ".md";
 
     private final Path directory;
 
@@ -100,7 +100,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     {
         try (var entries = Files.list(directory)) {
             return entries
-                    .filter(file -> file.getFileName().toString().endsWith(MARKDOWN_SUFFIX))
+                    .filter(file -> file.getFileName().toString().endsWith(MARKDOWN_FILE_EXTENSION))
                     .sorted()
                     .toList();
         }

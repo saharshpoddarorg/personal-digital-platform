@@ -38,8 +38,8 @@ public final class StudyFileStore
         void delete(Path file) throws IOException;
     }
 
-    private static final Pattern NAME = Pattern.compile("[a-zA-Z0-9_-]{1,48}");
-    private static final String SUFFIX = ".study";
+    private static final Pattern SAVE_NAME_PATTERN = Pattern.compile("[a-zA-Z0-9_-]{1,48}");
+    private static final String SAVE_FILE_EXTENSION = ".study";
 
     private final TemporaryFileCleanup cleanup;
     private final Path directory;
@@ -65,23 +65,23 @@ public final class StudyFileStore
 
     public static void validateName(@NotNull String name) throws IOException
     {
-        if (!NAME.matcher(name).matches()) {
+        if (!SAVE_NAME_PATTERN.matcher(name).matches()) {
             throw new IOException("Invalid save name");
         }
     }
 
     @NotNull
-    private Path target(@NotNull String name, boolean create) throws IOException
+    private Path resolveSavePath(@NotNull String name, boolean createDirectoryIfMissing) throws IOException
     {
         validateName(name);
-        requireDirectory(create);
-        return directory.resolve(name + SUFFIX);
+        requirePrivateDirectory(createDirectoryIfMissing);
+        return directory.resolve(name + SAVE_FILE_EXTENSION);
     }
 
-    private void requireDirectory(boolean create) throws IOException
+    private void requirePrivateDirectory(boolean createDirectoryIfMissing) throws IOException
     {
         var permissions = PosixFilePermissions.fromString("rwx------");
-        if (create && Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
+        if (createDirectoryIfMissing && Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
             Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(permissions));
         }
         if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)
@@ -97,30 +97,30 @@ public final class StudyFileStore
         if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) {
             return List.of();
         }
-        requireDirectory(false);
+        requirePrivateDirectory(false);
         try (var entries = Files.list(directory)) {
             return entries.map(path -> path.getFileName().toString())
-                    .filter(file -> file.endsWith(SUFFIX))
-                    .map(file -> file.substring(0, file.length() - SUFFIX.length()))
-                    .filter(NAME.asMatchPredicate()).sorted().toList();
+                    .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
+                    .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
+                    .filter(SAVE_NAME_PATTERN.asMatchPredicate()).sorted().toList();
         }
     }
 
     @NotNull
     public Instant modified(@NotNull String name) throws IOException
     {
-        return Files.getLastModifiedTime(target(name, false), LinkOption.NOFOLLOW_LINKS).toInstant();
+        return Files.getLastModifiedTime(resolveSavePath(name, false), LinkOption.NOFOLLOW_LINKS).toInstant();
     }
 
     /** Recheck the selected file after scope validation. Never follow a replacement symlink. */
-    public void delete(@NotNull String name, byte @NotNull [] expected, @NotNull PublicationCheck check)
+    public void delete(@NotNull String name, byte @NotNull [] expectedContents, @NotNull PublicationCheck beforeDelete)
             throws IOException, NoteAccessFailure
     {
-        var file = target(name, false);
-        if (!Arrays.equals(expected, read(name))) {
+        var file = resolveSavePath(name, false);
+        if (!Arrays.equals(expectedContents, read(name))) {
             throw new IOException("Save changed");
         }
-        check.verify();
+        beforeDelete.verify();
         Files.delete(file);
     }
 
@@ -131,11 +131,11 @@ public final class StudyFileStore
         if (contents.length > maxFileBytes) {
             throw new IOException("Save too large");
         }
-        var file = target(name, true);
-        var temp = Files.createTempFile(directory, ".saving-", ".tmp",
+        var file = resolveSavePath(name, true);
+        var temporaryFile = Files.createTempFile(directory, ".saving-", ".tmp",
                 PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
         try {
-            try (var channel = FileChannel.open(temp, StandardOpenOption.WRITE)) {
+            try (var channel = FileChannel.open(temporaryFile, StandardOpenOption.WRITE)) {
                 var data = ByteBuffer.wrap(contents);
                 while (data.hasRemaining()) {
                     channel.write(data);
@@ -143,11 +143,11 @@ public final class StudyFileStore
                 channel.force(true);
             }
             beforePublish.verify();
-            Files.createLink(file, temp);
+            Files.createLink(file, temporaryFile);
         }
         catch (IOException | NoteAccessFailure | RuntimeException | Error failure) {
             try {
-                cleanup.delete(temp);
+                cleanup.delete(temporaryFile);
             }
             catch (IOException | RuntimeException cleanupFailure) {
                 failure.addSuppressed(cleanupFailure);
@@ -157,7 +157,7 @@ public final class StudyFileStore
 
         // The named link already exists. A cleanup error cannot undo publication.
         try {
-            cleanup.delete(temp);
+            cleanup.delete(temporaryFile);
             return SaveResult.PUBLISHED;
         }
         catch (IOException | RuntimeException cleanupFailure) {
@@ -167,7 +167,7 @@ public final class StudyFileStore
 
     public byte @NotNull [] read(@NotNull String name) throws IOException
     {
-        var file = target(name, false);
+        var file = resolveSavePath(name, false);
         if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
                 || !Files.getOwner(file).equals(Files.getOwner(directory))
                 || !Files.getPosixFilePermissions(file).equals(PosixFilePermissions.fromString("rw-------"))) {
