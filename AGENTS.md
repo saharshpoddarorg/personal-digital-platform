@@ -116,6 +116,12 @@ and tooling. Give repeated decisions a focused owner. Preserve intentional
 differences with examples and tests. Record meaningful extractions, exceptions
 and verification in the active session record.
 
+## Java changes
+
+Follow [Java conventions](docs/java-conventions.md). Put chained calls
+after the first on separate lines as in `RecapWorkflow.prepare`. Run
+tests after each logical change and separate formatting from behavior.
+
 ## Interrupted requests
 
 On the next turn after a limit reset or interruption, recover outstanding

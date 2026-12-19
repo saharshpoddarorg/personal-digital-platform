@@ -23,6 +23,12 @@ Keep `public` on public top-level interfaces, public interfaces declared in
 classes such as `RecapWorkflow.RecapRequest`, and implementing methods in classes.
 
 Java has no package-private keyword. Subpackages are separate packages.
+Check callers before omitting a modifier. A helper such as
+`ExplorationSessions.isClosed` is private because only its owner uses it.
+`ExplorationSession.navigation()` has package access so checkpoint code
+can rebuild the path without giving clients a mutable stack. The CLI
+harness uses the package-access `RecapCli` constructor to supply test streams.
+A canonical record constructor must be at least as accessible as its record.
 
 Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
@@ -143,11 +149,18 @@ inside `study`. Keep file operations under `storage` and example wiring in
 - Put method-level `@NotNull` on a line above the declaration. Annotate
   parameters and type arguments where the contract requires them.
   `List<@NotNull NoteMatch>` describes elements, while the return annotation
-  describes the list. Annotations alone perform no runtime validation.
-- Skip `Objects.requireNonNull` when the first operation already rejects null
-  with the intended exception, as `value.isBlank()` does in `NoteReference`.
-  Use an explicit check when storing a required reference without first
-  dereferencing it or when the caller needs a specific diagnostic.
+  describes the list. The Gradle build uses JetBrains
+  annotations as `compileOnly`. They add no runtime checks.
+- Use `TextChecks.requireNonBlank` for required text. It rejects null with
+  `NullPointerException`, rejects empty or whitespace-only input with
+  `IllegalArgumentException` and returns the original text unchanged.
+  Keep `NoteSearch.validateTopic` for searches, where null and blank both
+  mean an invalid argument. Preserve absent optional values. Check their
+  contents only when present and when the field requires nonblank text.
+- Skip a separate null check when the first operation already rejects
+  null as required, as `List.copyOf` does for search results. Keep
+  `Objects.requireNonNull` if a null would otherwise be stored, captured
+  or silently accepted on an early return. Validate before mutation.
 
 ## Layout and tests
 
@@ -155,6 +168,16 @@ Use four spaces per indentation level. Open type and method bodies on the next
 line. Leave a blank line after the top-level opening brace. Keep control-flow
 opening braces on the statement line and start `else`, `catch` and `finally`
 on separate lines. Keep formatting-only changes in their own commit.
+
+For chained method calls, keep the first call with its receiver and
+start each subsequent call on a new line with a leading dot. Indent
+continuations eight spaces from the statement. Use a local variable
+when wrapping makes arguments hard to follow.
+
+```java
+return prepareForStudy(request, mode)
+        .result();
+```
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.

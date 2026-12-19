@@ -1,6 +1,6 @@
 # Resume Personal Digital Platform
 
-## 2026-12-19 · Study package and constant ownership
+## 2026-12-19 · Study refactoring and validation
 
 [PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
 on `codex/intent-revealing-names` targets main after #28 (f31dafd).
@@ -8,10 +8,15 @@ Planning main contains #20 (48b4f9a). The [naming pass](docs/sessions/2026-12-19
 and [package implementation](docs/sessions/2026-12-19-package-review.md#implementation-on-pr-29)
 are together on this branch. Review the PR before merging.
 
-Clean Java 25 and simulated CRLF builds passed 201 tests each at 681d54c.
-Existing public signatures and v1/v2 saves remain compatible. No package
-cycles or dependency from study to cli. The new study API allows direct
-recovery without a terminal. Invalid save names now get ASCII guidance.
+The [validation and layout pass](docs/sessions/2026-12-19-validation.md)
+through b9ed0c2 covers required text, access, runtime null handling
+and chained calls. Java 25 clean build and simulated CRLF each passed
+216 tests. Public signatures and sample v1/v2 saves remain compatible.
+No package cycles or dependency from study to cli. The Java study API
+supports direct recovery. Invalid save names now get ASCII guidance.
+
+Next review PR #29, including the stricter handling of blank saved
+drafts and objectives. Merge remains pending approval.
 
 Next try the [session lifecycle walkthrough](README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder
