@@ -20,19 +20,19 @@ sealed interface RecapCommand
     {
     }
 
-    sealed interface Management extends RecapCommand
+    sealed interface CheckpointManagement extends RecapCommand
     {
     }
 
-    record ListSaves() implements Management
+    record ListSaves() implements CheckpointManagement
     {
     }
 
-    record Inspect(@NotNull String name) implements Management
+    record Inspect(@NotNull String name) implements CheckpointManagement
     {
     }
 
-    record Delete(@NotNull String name, boolean confirmed) implements Management
+    record Delete(@NotNull String name, boolean confirmed) implements CheckpointManagement
     {
     }
 
@@ -52,7 +52,7 @@ sealed interface RecapCommand
     {
     }
 
-    record Finish(@NotNull ExplorationSessions.Outcome outcome, boolean confirmed) implements Exploration
+    record CloseSession(@NotNull ExplorationSessions.Outcome outcome, boolean confirmed) implements Exploration
     {
     }
 

@@ -48,10 +48,10 @@ final class ExplorationCommands
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
     {
         switch (command) {
-            case RecapCommand.Finish(var outcome, var confirmed) -> {
-                output.showFinish(sessions.activeNumber(), outcome, confirmed);
+            case RecapCommand.CloseSession(var outcome, var confirmed) -> {
+                output.showSessionClosure(sessions.activeNumber(), outcome, confirmed);
                 if (confirmed) {
-                    sessions.finish(outcome);
+                    sessions.closeActiveSession(outcome);
                     output.showActiveSession(sessions);
                 }
             }
@@ -104,7 +104,7 @@ final class ExplorationCommands
         return false;
     }
 
-    void manage(@NotNull RecapCommand.Management command) throws NoteAccessFailure
+    void manageCheckpoint(@NotNull RecapCommand.CheckpointManagement command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
             output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
@@ -282,7 +282,7 @@ final class ExplorationCommands
     private void switchSession(int number)
     {
         if (sessions.isClosed(number)) {
-            output.showClosed(number, sessions.status(number));
+            output.showClosedSession(number, sessions.sessionStatus(number));
             return;
         }
         if (!sessions.switchTo(number)) {
@@ -335,7 +335,7 @@ final class ExplorationCommands
             return;
         }
         try {
-            applyRefresh(view, source.prepare(view.request(), mode));
+            applyRefresh(view, source.prepareForStudy(view.request(), mode));
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);

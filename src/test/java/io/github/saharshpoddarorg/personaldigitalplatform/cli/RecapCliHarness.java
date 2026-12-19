@@ -44,7 +44,7 @@ final class RecapCliHarness
         return errors.toString();
     }
 
-    static Scanner twoInputs(String before, Runnable between, String after)
+    static Scanner inputWithActionBetweenReads(String before, Runnable between, String after)
     {
         var step = new AtomicInteger();
         return new Scanner(buffer -> switch (step.getAndIncrement()) {

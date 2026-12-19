@@ -39,11 +39,11 @@ final class RecapCommandParser
                     }
                     var outcome = parts[0].equals(RecapCommandSyntax.COMPLETE)
                             ? ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
-                    return new RecapCommand.Finish(outcome, parts.length == 2);
+                    return new RecapCommand.CloseSession(outcome, parts.length == 2);
                 }
                 case RecapCommandSyntax.OUTER, RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
                      RecapCommandSyntax.RECOVER, RecapCommandSyntax.REOPEN -> {
-                    return checkpointCommand(COMMAND_SEPARATOR.split(line.strip()));
+                    return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
                 }
             }
             if (RecapCommandSyntax.PAUSE.equals(parts[0])) {
@@ -79,7 +79,7 @@ final class RecapCommandParser
                 if (parts.length == 1) {
                     return action;
                 }
-                return withArgument(action, parts[1]);
+                return parseActionWithArgument(action, parts[1]);
             }
         }
         // Unknown slash topics and opaque references retain the original input.
@@ -87,7 +87,7 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand checkpointCommand(String[] parts) throws InvalidInput
+    private static RecapCommand parseCheckpointCommand(@NotNull String @NotNull [] parts) throws InvalidInput
     {
         if (parts.length == 1 && parts[0].equals(RecapCommandSyntax.SAVES)) {
             return new RecapCommand.ListSaves();
@@ -112,7 +112,7 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand withArgument(@NotNull ExplorationAction action, @NotNull String argument)
+    private static RecapCommand parseActionWithArgument(@NotNull ExplorationAction action, @NotNull String argument)
             throws InvalidInput
     {
         return switch (action) {

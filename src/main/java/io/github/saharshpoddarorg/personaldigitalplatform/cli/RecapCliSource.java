@@ -22,7 +22,7 @@ record RecapCliSource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier 
     }
 
     @NotNull
-    StudyResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
+    StudyResult prepareForStudy(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
         // A lookup may block. Recheck before displaying a result or a recoverable diagnostic.
         StudyResult result;

@@ -59,8 +59,8 @@ class StudyCheckpointSerializerTest
         assertEquals(Map.of(1, Outcome.COMPLETED, 2, Outcome.ABANDONED), saved.outcomes());
 
         var sessions = new ExplorationSessions();
-        sessions.finish(Outcome.COMPLETED);
-        sessions.finish(Outcome.ABANDONED);
+        sessions.closeActiveSession(Outcome.COMPLETED);
+        sessions.closeActiveSession(Outcome.ABANDONED);
         assertArrayEquals(V2_OUTCOMES, serializer.serialize(sessions));
     }
 

@@ -302,7 +302,7 @@ class StudyCheckpointTest
     @Test
     void failedPauseRetainsLiveQuestionAndNoFile() throws IOException
     {
-        var input = RecapCliHarness.twoInputs("alpha\n1\n/revise\n",
+        var input = RecapCliHarness.inputWithActionBetweenReads("alpha\n1\n/revise\n",
                 () -> notes.resolve("a.md").toFile().delete(), "/pause stale\n/reveal\n");
         assertEquals(0, cli.run(source, checkpoints, input, "--explore"));
         assertTrue(cli.transcript().contains("Pause failed"));

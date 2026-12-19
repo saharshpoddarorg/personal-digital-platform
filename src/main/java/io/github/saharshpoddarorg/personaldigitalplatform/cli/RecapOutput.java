@@ -125,10 +125,10 @@ final class RecapOutput
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showFinish(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
+    void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
     {
         if (confirmed) {
-            showClosed(number, outcome.name());
+            showClosedSession(number, outcome.name());
             return;
         }
         String command = outcome == ExplorationSessions.Outcome.COMPLETED
@@ -137,7 +137,7 @@ final class RecapOutput
                 + " confirm. Previous saves remain. A new session will start.");
     }
 
-    void showClosed(int number, String status)
+    void showClosedSession(int number, String status)
     {
         out.println("Session " + number + " is closed (" + status + ").");
     }

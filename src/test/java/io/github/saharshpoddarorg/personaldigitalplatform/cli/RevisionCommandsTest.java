@@ -101,7 +101,7 @@ class RevisionCommandsTest
     void resumeUsesTheOriginalEvenAfterAChangedNoteIsRefreshed() throws IOException
     {
         var source = workflow();
-        var input = RecapCliHarness.twoInputs("ref:a.md\n/draft Separate\n/revise\n/recap\n", () -> {
+        var input = RecapCliHarness.inputWithActionBetweenReads("ref:a.md\n/draft Separate\n/revise\n/recap\n", () -> {
             try {
                 Files.writeString(directory.resolve("a.md"), NOTE.replace("First key", "Updated key"));
             }
@@ -120,7 +120,7 @@ class RevisionCommandsTest
     void denialBeforeResumeSuppressesCachedQuestionAndResponse() throws IOException
     {
         var allowed = new AtomicBoolean(true);
-        var input = RecapCliHarness.twoInputs("ref:a.md\n/revise\n/answer Private\n/recap\n",
+        var input = RecapCliHarness.inputWithActionBetweenReads("ref:a.md\n/revise\n/answer Private\n/recap\n",
                 () -> allowed.set(false), "/resume\n");
         assertEquals(1, cli.run(new RecapCliSource(workflow(), allowed::get), input, "--explore"));
         assertTrue(cli.diagnostics().contains("Access denied"));

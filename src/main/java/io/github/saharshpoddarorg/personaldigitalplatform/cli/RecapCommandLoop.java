@@ -69,8 +69,8 @@ final class RecapCommandLoop
                     }
                     continue;
                 }
-                case RecapCommand.Management management -> {
-                    exploration.manage(management);
+                case RecapCommand.CheckpointManagement management -> {
+                    exploration.manageCheckpoint(management);
                     continue;
                 }
                 case RecapCommand.Recovery restore -> {
@@ -94,7 +94,7 @@ final class RecapCommandLoop
             }
 
             restoreAllowed = false;
-            var study = source.prepare(request, options.mode());
+            var study = source.prepareForStudy(request, options.mode());
             switch (study.result()) {
                 case UnsupportedMode _ -> {
                     return Outcome.UNSUPPORTED_MODE;

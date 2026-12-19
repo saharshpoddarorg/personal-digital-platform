@@ -44,8 +44,8 @@ class RecapSourceIsolationTest
         var b = new RecapCliSource(workflow("Beta", () -> {}), () -> true);
 
         // Pause B with a draft while A loses permission, then return to B.
-        var input = RecapCliHarness.twoInputs("ref:one.md\n/draft Keep B\n", () -> {
-            var commands = RecapCliHarness.twoInputs("ref:one.md\n/draft Secret A\n/objective Goal A\n",
+        var input = RecapCliHarness.inputWithActionBetweenReads("ref:one.md\n/draft Keep B\n", () -> {
+            var commands = RecapCliHarness.inputWithActionBetweenReads("ref:one.md\n/draft Secret A\n/objective Goal A\n",
                     () -> allowed.set(false), action + "\n/draft\n");
             assertEquals(1, first.run(a, commands, "--explore"));
         }, "/draft\n/history\n/done\n");

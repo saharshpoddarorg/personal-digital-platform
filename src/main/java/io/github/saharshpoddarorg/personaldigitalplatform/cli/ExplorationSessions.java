@@ -15,7 +15,7 @@ final class ExplorationSessions
 
     private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
-    private final Map<Integer, Outcome> closed = new HashMap<>();
+    private final Map<Integer, Outcome> closedSessions = new HashMap<>();
 
     enum Outcome
     {
@@ -26,12 +26,12 @@ final class ExplorationSessions
     @NotNull
     Map<Integer, Outcome> outcomes()
     {
-        return Map.copyOf(closed);
+        return Map.copyOf(closedSessions);
     }
 
-    void finish(@NotNull Outcome outcome)
+    void closeActiveSession(@NotNull Outcome outcome)
     {
-        closed.put(activeNumber, outcome);
+        closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
@@ -41,19 +41,19 @@ final class ExplorationSessions
         if (outcomes.containsKey(activeNumber)) {
             throw new IllegalArgumentException("Closed active session");
         }
-        closed.putAll(outcomes);
+        closedSessions.putAll(outcomes);
     }
 
     boolean isClosed(int number)
     {
-        return closed.containsKey(number);
+        return closedSessions.containsKey(number);
     }
 
     @NotNull
-    String status(int number)
+    String sessionStatus(int number)
     {
         if (isClosed(number)) {
-            return closed.get(number).name();
+            return closedSessions.get(number).name();
         }
         return number == activeNumber ? "ACTIVE" : "SUSPENDED";
     }
