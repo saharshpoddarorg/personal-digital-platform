@@ -88,7 +88,7 @@ final class StudyCheckpoints
         files.delete(name, contents, source::requireAccess);
     }
 
-    record SessionStatus(int number, boolean active, boolean verified)
+    record SessionStatus(int number, boolean active, String description)
     {
     }
 
@@ -99,12 +99,16 @@ final class StudyCheckpoints
         var study = decode(files.read(name));
         var statuses = new ArrayList<SessionStatus>();
         for (int number = 1; number <= study.sessions().size(); number++) {
+            if (study.outcomes().containsKey(number)) {
+                statuses.add(new SessionStatus(number, false, study.outcomes().get(number).name()));
+                continue;
+            }
             try {
                 verified(single(study, number), source);
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), true));
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), "verified"));
             }
             catch (IOException changed) {
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), false));
+                statuses.add(new SessionStatus(number, number == study.activeNumber(), "changed or missing"));
             }
         }
         source.requireAccess();
@@ -117,7 +121,13 @@ final class StudyCheckpoints
     {
         source.requireAccess();
         var selected = single(decode(files.read(command.name())), command.number());
-        if (!command.fresh()) {
+        if (command.kind() == RecapCommand.RecoveryKind.OUTER) {
+            var verifier = new CheckpointSource(source);
+            var branch = verifier.outerRevision(selected.sessions().getFirst());
+            verifier.recheckRetained();
+            return branch;
+        }
+        if (command.kind() == RecapCommand.RecoveryKind.EXACT) {
             return verified(selected, source);
         }
         // Use just the read request. No old response, choice, objective or history is transplanted.
@@ -135,7 +145,7 @@ final class StudyCheckpoints
     @NotNull
     private SavedStudy single(SavedStudy study, int number) throws IOException
     {
-        if (!NumberedChoices.contains(number, study.sessions().size())) {
+        if (study.outcomes().containsKey(number) || !NumberedChoices.contains(number, study.sessions().size())) {
             throw new IOException("Invalid session");
         }
         return new SavedStudy(1, List.of(study.sessions().get(number - 1)));

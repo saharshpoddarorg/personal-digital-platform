@@ -442,4 +442,76 @@ class StudyCheckpointTest
         assertFalse(cli.transcript().contains("lesson"));
         assertTrue(Files.exists(saves.resolve("lesson.study")));
     }
+
+    @Test
+    void closurePreservesOtherSessionsAndOnlyPersistsTheOutcome() throws IOException
+    {
+        String preview = explore("alpha\n1\n/revise\n/answer Kept\n/new\n/objective DiscardMe\n"
+                + "/complete\n/objective\n/complete confirm\n/abandon confirm\n/switch 1\n/pause closed\n");
+        assertTrue(preview.contains("Objective: DiscardMe"));
+        String data = Files.readString(saves.resolve("closed.study"), StandardCharsets.ISO_8859_1);
+        assertTrue(data.contains("sample-study/2/NON_AI"));
+        assertFalse(data.contains("DiscardMe"));
+        String restored = explore("/inspect closed\n/recover closed 2\n/restore closed\n/sessions\n"
+                + "/switch 2\n/switch 3\n/reveal\n");
+        assertTrue(restored.contains("Session 2 | COMPLETED"));
+        assertTrue(restored.contains("Session 3 | ABANDONED"));
+        assertTrue(restored.contains("Restore failed"));
+        assertTrue(restored.contains("Session 2 is closed"));
+        assertTrue(restored.contains("Session 3 is closed"));
+        assertTrue(restored.contains("Your response: Kept"));
+    }
+
+    @Test
+    void openSessionsKeepVersionOneAndSuspendedRevision()
+            throws IOException
+    {
+        explore("alpha\n1\n/revise\n/skip\n/answer Pricing\n/new\n/pause open\n");
+        String data = Files.readString(saves.resolve("open.study"), StandardCharsets.ISO_8859_1);
+        assertTrue(data.contains("sample-study/1/NON_AI"));
+        String text = explore("/restore open\n/switch 1\n/next\n/sessions\n");
+        assertTrue(text.contains("Your response: Pricing"));
+        assertTrue(text.contains("Second key"));
+        assertTrue(text.contains("* 1. Note: Alpha"));
+    }
+
+    @Test
+    void branchAtEnclosingRevisionAfterNestedNoteGoesMissing() throws IOException
+    {
+        explore("/objective Practice\nalpha\n1\n/draft Separate\n/revise\n/skip\n/answer OuterAnswer\n"
+                + "beta\n1\n/revise\n/answer NestedAnswer\n/pause nested\n");
+        Files.move(notes.resolve("b.md"), directory.resolve("away.md"));
+        String text = explore("/restore nested\n/outer nested 1\n/draft\n/objective\n/history\n/pause branch\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Your response: OuterAnswer"));
+        assertTrue(text.contains("Second key"));
+        assertTrue(text.contains("Separate"));
+        assertTrue(text.contains("Practice"));
+        assertFalse(text.contains("NestedAnswer"));
+        assertFalse(text.contains("Beta"));
+        assertTrue(explore("/restore branch\n").contains("OuterAnswer"));
+        Files.move(directory.resolve("away.md"), notes.resolve("b.md"));
+        assertTrue(explore("/restore nested\n").contains("NestedAnswer"));
+    }
+
+    @Test
+    void changedParentCannotBeSkippedOrRestored() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer SecretResponse\n/recap\n/pause parent\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("First key", "New key"));
+        String text = explore("/outer parent 1\n");
+        assertTrue(text.contains("Restore failed"));
+        assertFalse(text.contains("SecretResponse"));
+        assertFalse(text.contains("New key"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
+    void unavailableModesCannotBranchOrClose(String mode)
+    {
+        var blocked = new RecapCliSource(source.workflow(), () -> fail("Unexpected read"));
+        var input = new Scanner("/outer saved 1\n/complete confirm\n");
+        assertEquals(2, cli.run(blocked, checkpoints, input, "--explore", "--mode=" + mode));
+        assertFalse(cli.transcript().contains("is closed"));
+    }
 }

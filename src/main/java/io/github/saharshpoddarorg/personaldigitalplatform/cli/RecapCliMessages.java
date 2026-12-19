@@ -55,6 +55,7 @@ final class RecapCliMessages
     {
         return RecapCommandSyntax.SAVES + " lists saves. " + RecapCommandSyntax.INSPECT + " NAME checks sessions. "
                 + RecapCommandSyntax.RECOVER + " NAME N restores one verified session. "
+                + RecapCommandSyntax.OUTER + " NAME N branches at the enclosing revision. "
                 + RecapCommandSyntax.REOPEN + " NAME N starts fresh at the current source without saved answers or drafts. "
                 + RecapCommandSyntax.DELETE + " NAME explains removal.";
     }
@@ -71,6 +72,7 @@ final class RecapCliMessages
             case DELETED -> "Deleted the named checkpoint. Live sessions are unchanged.";
             case MANAGEMENT_FAILED -> "Checkpoint operation failed. Check name, scope and permissions.";
             case REOPENED -> "Opened current material as a fresh lookup. No saved work was imported.";
+            case OUTER_RECOVERED -> "Returned to the enclosing revision as session 1. History rebuilt from the retained path.";
             case RECOVERED -> "Recovered the selected session as session 1. Original save unchanged.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
             case PAUSED -> "Paused. Saved all sessions.";
@@ -91,7 +93,8 @@ final class RecapCliMessages
                 " lists visits, " + RecapCommandSyntax.NEW +
                 " starts fresh, " + RecapCommandSyntax.SESSIONS +
                 " lists sessions, " + RecapCommandSyntax.SWITCH + " N returns to session N, " +
-                RecapCommandSyntax.DONE + " exits.";
+                RecapCommandSyntax.COMPLETE + " or " + RecapCommandSyntax.ABANDON
+                + " previews closing this session, " + RecapCommandSyntax.DONE + " exits.";
         String drafts = RecapCommandSyntax.SHOW_DRAFT + " [text] shows or starts a draft, " +
                 RecapCommandSyntax.DISCARD_DRAFT + " removes it. Unsaved drafts expire on exit." +
                 " Access denial ends all sessions.";

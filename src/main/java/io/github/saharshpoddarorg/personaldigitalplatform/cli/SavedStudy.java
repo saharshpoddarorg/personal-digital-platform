@@ -8,11 +8,17 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-/** Parsed version 1 data. No live sessions or source content are needed to read it. */
-record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions)
+/** Parsed checkpoint data. No live sessions or source content are needed to read it. */
+record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
+                  @NotNull Map<Integer, ExplorationSessions.Outcome> outcomes)
 {
+    SavedStudy(int activeNumber, List<Session> sessions)
+    {
+        this(activeNumber, sessions, Map.of());
+    }
 
     record Session(
         @NotNull Optional<String> objective,

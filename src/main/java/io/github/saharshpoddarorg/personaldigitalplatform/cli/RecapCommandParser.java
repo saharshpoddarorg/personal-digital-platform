@@ -33,7 +33,15 @@ final class RecapCommandParser
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
             switch (parts[0]) {
-                case RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
+                case RecapCommandSyntax.COMPLETE, RecapCommandSyntax.ABANDON -> {
+                    if (parts.length == 2 && !parts[1].equals(RecapCommandSyntax.CONFIRM)) {
+                        throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+                    }
+                    var outcome = parts[0].equals(RecapCommandSyntax.COMPLETE)
+                            ? ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
+                    return new RecapCommand.Finish(outcome, parts.length == 2);
+                }
+                case RecapCommandSyntax.OUTER, RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
                      RecapCommandSyntax.RECOVER, RecapCommandSyntax.REOPEN -> {
                     return checkpointCommand(COMMAND_SEPARATOR.split(line.strip()));
                 }
@@ -91,10 +99,14 @@ final class RecapCommandParser
                 && (parts.length == 2 || (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
-        boolean fresh = parts[0].equals(RecapCommandSyntax.REOPEN);
-        if (parts.length == 3 && (fresh || parts[0].equals(RecapCommandSyntax.RECOVER))
-                && SESSION_NUMBER.matcher(parts[2]).matches()) {
-            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), fresh);
+        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
+            var kind = switch (parts[0]) {
+                case RecapCommandSyntax.REOPEN -> RecapCommand.RecoveryKind.FRESH;
+                case RecapCommandSyntax.RECOVER -> RecapCommand.RecoveryKind.EXACT;
+                case RecapCommandSyntax.OUTER -> RecapCommand.RecoveryKind.OUTER;
+                default -> throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
+            };
+            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), kind);
         }
         throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
     }

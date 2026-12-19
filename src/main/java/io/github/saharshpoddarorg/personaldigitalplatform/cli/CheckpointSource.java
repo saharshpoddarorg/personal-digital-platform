@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,10 +39,39 @@ final class CheckpointSource
             restoreSession(study.sessions().get(index), sessions.active());
         }
         sessions.switchTo(study.activeNumber());
+        sessions.restoreOutcomes(study.outcomes());
         return sessions;
     }
 
     private void restoreSession(SavedStudy.Session saved, ExplorationSession session)
+            throws IOException, NoteAccessFailure
+    {
+        restoreContext(saved, session);
+        var frames = restoreFrames(saved.frames());
+        for (var visit : saved.history()) {
+            verifyVisit(visit);
+        }
+        session.navigation().restore(frames, saved.history());
+    }
+
+    @NotNull
+    ExplorationSessions outerRevision(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    {
+        var path = saved.frames();
+        // Skip the focus. Never silently jump past a changed enclosing exercise.
+        for (int index = 1; index < path.size(); index++) {
+            if (path.get(index).position().isPresent()) {
+                var branch = new ExplorationSessions();
+                restoreContext(saved, branch.active());
+                var frames = restoreFrames(path.subList(index, path.size()));
+                frames.reversed().forEach(branch.active().navigation()::visit);
+                return branch;
+            }
+        }
+        throw new IOException("No enclosing revision");
+    }
+
+    private void restoreContext(SavedStudy.Session saved, ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
         saved.objective().ifPresent(session::setObjectiveLabel);
@@ -49,8 +79,14 @@ final class CheckpointSource
             var draft = saved.draft().get();
             session.restoreDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text()));
         }
+    }
+
+    @NotNull
+    private List<StudyFrame> restoreFrames(List<SavedStudy.Frame> path)
+            throws IOException, NoteAccessFailure
+    {
         var frames = new ArrayList<StudyFrame>();
-        for (var frame : saved.frames()) {
+        for (var frame : path) {
             if (frame.position().isEmpty()) {
                 frames.add(verifiedView(frame.view()));
                 continue;
@@ -63,10 +99,7 @@ final class CheckpointSource
             }
             frames.add(new StudyFrame.Revision(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
         }
-        for (var visit : saved.history()) {
-            verifyVisit(visit);
-        }
-        session.navigation().restore(frames, saved.history());
+        return frames;
     }
 
     @NotNull

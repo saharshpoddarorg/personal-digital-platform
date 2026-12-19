@@ -15,13 +15,16 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
-/** Version one is restricted to deterministic sample reads. Never execute saved commands. */
+/** Checkpoint recovery is restricted to deterministic sample reads. Never execute saved commands. */
 record StudyCheckpointCodec(@NotNull String scope)
 {
     static final int MAX_BYTES = 1024 * 1024;
     private static final String FORMAT = "sample-study/1/NON_AI";
+    private static final String WITH_OUTCOMES = "sample-study/2/NON_AI";
     private static final int MAX_ITEMS = 1024;
 
     /** Reject oversized saves before allocating space for the rest of the sessions. */
@@ -56,11 +59,21 @@ record StudyCheckpointCodec(@NotNull String scope)
     {
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
-        out.writeUTF(FORMAT);
+        var outcomes = sessions.outcomes();
+        out.writeUTF(outcomes.isEmpty() ? FORMAT : WITH_OUTCOMES);
         out.writeUTF(scope);
         out.writeInt(sessions.activeNumber());
         out.writeInt(count(sessions.count()));
+        int number = 0;
         for (var session : sessions.allSessions()) {
+            number++;
+            if (!outcomes.isEmpty()) {
+                var outcome = outcomes.get(number);
+                out.writeUTF(outcome == null ? "OPEN" : outcome.name());
+                if (outcome != null) {
+                    continue;
+                }
+            }
             writeSession(out, session);
         }
         return buffer.bytes.toByteArray();
@@ -73,7 +86,9 @@ record StudyCheckpointCodec(@NotNull String scope)
             throw new IOException("Save too large");
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
-        if (!FORMAT.equals(in.readUTF()) || !scope.equals(in.readUTF())) {
+        String format = in.readUTF();
+        boolean withOutcomes = WITH_OUTCOMES.equals(format);
+        if ((!withOutcomes && !FORMAT.equals(format)) || !scope.equals(in.readUTF())) {
             throw new IOException("Incompatible checkpoint");
         }
         int active = in.readInt();
@@ -81,10 +96,21 @@ record StudyCheckpointCodec(@NotNull String scope)
         if (active < 1 || active > size) {
             throw new IOException("Invalid active session");
         }
+        var outcomes = new HashMap<Integer, ExplorationSessions.Outcome>();
         var sessions = new ArrayList<SavedStudy.Session>();
         try {
             for (int index = 0; index < size; index++) {
-                sessions.add(readSession(in));
+                String state = withOutcomes ? in.readUTF() : "OPEN";
+                if ("OPEN".equals(state)) {
+                    sessions.add(readSession(in));
+                }
+                else {
+                    if (index + 1 == active) {
+                        throw new IOException("Closed active session");
+                    }
+                    outcomes.put(index + 1, ExplorationSessions.Outcome.valueOf(state));
+                    sessions.add(new SavedStudy.Session(Optional.empty(), Optional.empty(), List.of(), List.of()));
+                }
             }
         }
         catch (IllegalArgumentException invalidField) {
@@ -93,7 +119,7 @@ record StudyCheckpointCodec(@NotNull String scope)
         if (in.available() != 0) {
             throw new IOException("Trailing checkpoint data");
         }
-        return new SavedStudy(active, List.copyOf(sessions));
+        return new SavedStudy(active, List.copyOf(sessions), Map.copyOf(outcomes));
     }
 
     private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException

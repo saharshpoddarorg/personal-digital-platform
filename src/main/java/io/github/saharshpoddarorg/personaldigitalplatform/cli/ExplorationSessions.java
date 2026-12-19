@@ -4,6 +4,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Vi
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +15,48 @@ final class ExplorationSessions
 
     private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
+    private final Map<Integer, Outcome> closed = new HashMap<>();
+
+    enum Outcome
+    {
+        COMPLETED,
+        ABANDONED
+    }
+
+    @NotNull
+    Map<Integer, Outcome> outcomes()
+    {
+        return Map.copyOf(closed);
+    }
+
+    void finish(@NotNull Outcome outcome)
+    {
+        closed.put(activeNumber, outcome);
+        sessions.set(activeNumber - 1, new ExplorationSession());
+        startNewSession();
+    }
+
+    void restoreOutcomes(@NotNull Map<Integer, Outcome> outcomes)
+    {
+        if (outcomes.containsKey(activeNumber)) {
+            throw new IllegalArgumentException("Closed active session");
+        }
+        closed.putAll(outcomes);
+    }
+
+    boolean isClosed(int number)
+    {
+        return closed.containsKey(number);
+    }
+
+    @NotNull
+    String status(int number)
+    {
+        if (isClosed(number)) {
+            return closed.get(number).name();
+        }
+        return number == activeNumber ? "ACTIVE" : "SUSPENDED";
+    }
 
     ExplorationSessions()
     {
@@ -41,7 +85,7 @@ final class ExplorationSessions
 
     boolean switchTo(int number)
     {
-        if (!NumberedChoices.contains(number, sessions.size())) {
+        if (isClosed(number) || !NumberedChoices.contains(number, sessions.size())) {
             return false;
         }
         activeNumber = number;

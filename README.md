@@ -233,6 +233,45 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   inaccessible source or incompatible save blocks recovery of the whole set.
   The file stays available. No prior commands are replayed. Only NON_AI runs.
 
+### Session lifecycle and returning to an outer question
+
+In `--explore`, `/new` starts another session. `/switch N` resumes that
+session and suspends the previous one. `/sessions` marks the active session
+with a star. Other open sessions retain their exact position. Finishing
+a revision returns to the note and leaves the session open.
+
+Use `/complete` or `/abandon` for a preview. Adding `confirm` closes the
+active session, discards its live work including drafts and objective, and
+starts a new numbered session. The closed number keeps only its outcome.
+Earlier saves remain available. Use `/pause NAME` before closing if you want
+to preserve the work. Closing does not record learning progress. Saves
+containing closed slots use version 2 and require this newer reader.
+Open-only saves still use version 1.
+
+Try these lines in a new exploration with a fresh save name.
+
+```text
+ref:strategy-pattern.md
+/revise
+/skip
+/answer Try a different pricing implementation
+ref:strategy-pattern-java.md
+/revise
+/new
+/complete confirm
+/switch 1
+/pause nested
+```
+
+Launch again and use `/restore nested` to resume the Java question.
+If that note has changed, strict restore refuses. Use `/outer nested 1`
+at the start of a run to branch from the nearest revision **below** the
+current frame. This opens the pricing comparison as session 1. It verifies
+the remaining path and draft, keeps the objective and rebuilds history only
+from retained frames. It omits the detour and other sessions. The original
+save remains intact. A missing or changed parent, stale draft or invalid
+remaining path blocks this operation. It never searches past a failed parent.
+
 ### Manage checkpoints and changed notes
 
 At the start of `--explore`, use these commands with a save such as `demo`.
