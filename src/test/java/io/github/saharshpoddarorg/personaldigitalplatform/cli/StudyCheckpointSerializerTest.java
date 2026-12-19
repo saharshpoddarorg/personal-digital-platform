@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class StudyCheckpointFormatTest
+class StudyCheckpointSerializerTest
 {
 
     // Version 1 payload, one session with one empty search for "topic". No file checksum.
@@ -32,32 +32,32 @@ class StudyCheckpointFormatTest
             + "0000030009434f4d504c4554454400094142414e444f4e454400044f50454e0000000000"
             + "000000000000");
 
-    private final StudyCheckpointFormat format = new StudyCheckpointFormat("sample");
+    private final StudyCheckpointSerializer serializer = new StudyCheckpointSerializer("sample");
 
     @Test
     void readsAndWritesFrozenVersionOneBytes() throws IOException
     {
         var request = new SearchNotes("topic");
-        var saved = format.read(V1_SEARCH).sessions().getFirst();
+        var saved = serializer.deserialize(V1_SEARCH).sessions().getFirst();
         assertEquals(request, saved.frames().getFirst().view().request());
         assertEquals(RecapNavigation.Visit.Kind.SEARCH, saved.history().getFirst().kind());
 
         var sessions = new ExplorationSessions();
         sessions.active().navigation().visit(new RecapView.Search(request, new SearchResults(List.of())));
-        assertArrayEquals(V1_SEARCH, format.write(sessions));
+        assertArrayEquals(V1_SEARCH, serializer.serialize(sessions));
     }
 
     @Test
     void readsAndWritesFrozenVersionTwoBytes() throws IOException
     {
-        var saved = format.read(V2_OUTCOMES);
+        var saved = serializer.deserialize(V2_OUTCOMES);
         assertEquals(3, saved.activeNumber());
         assertEquals(Map.of(1, Outcome.COMPLETED, 2, Outcome.ABANDONED), saved.outcomes());
 
         var sessions = new ExplorationSessions();
         sessions.finish(Outcome.COMPLETED);
         sessions.finish(Outcome.ABANDONED);
-        assertArrayEquals(V2_OUTCOMES, format.write(sessions));
+        assertArrayEquals(V2_OUTCOMES, serializer.serialize(sessions));
     }
 
     @Test
@@ -65,13 +65,13 @@ class StudyCheckpointFormatTest
     {
         var bytes = V2_OUTCOMES.clone();
         bytes[41] = 'X'; // First byte of COMPLETED.
-        assertThrows(IOException.class, () -> format.read(bytes));
+        assertThrows(IOException.class, () -> serializer.deserialize(bytes));
     }
 
     @Test
     void truncatedViewDigestFailsDuringParsing()
     {
-        assertThrows(EOFException.class, () -> format.read(Arrays.copyOf(V1_SEARCH, 86)));
+        assertThrows(EOFException.class, () -> serializer.deserialize(Arrays.copyOf(V1_SEARCH, 86)));
     }
 
     @Test
@@ -79,6 +79,6 @@ class StudyCheckpointFormatTest
     {
         var bytes = V1_SEARCH.clone();
         bytes[93] = 'X';
-        assertThrows(IOException.class, () -> format.read(bytes));
+        assertThrows(IOException.class, () -> serializer.deserialize(bytes));
     }
 }

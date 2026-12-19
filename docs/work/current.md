@@ -9,6 +9,9 @@ covers the StudyCheckpointFormat rename and stable version 2 labels.
 The clean build and simulated CRLF run passed 191 tests each. Both versions
 of the save format worked in both directions against f813003.
 
+#28 merged at f31dafd. The [naming pass](../sessions/2026-12-19-naming.md)
+is authorized on codex/intent-revealing-names. Start with serialization.
+
 Next try the [session lifecycle walkthrough](../../README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder
 and IDE behavior before expanding the trial.

@@ -24,7 +24,7 @@ final class StudyCheckpoints
 
     StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
     {
-        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointFormat.MAX_BYTES);
+        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointSerializer.MAX_PAYLOAD_BYTES);
         this.sampleRoot = sampleRoot;
     }
 
@@ -34,14 +34,15 @@ final class StudyCheckpoints
     {
         source.requireAccess();
         StudyFileStore.validateName(name);
-        var format = checkpointFormat();
+        var serializer = checkpointSerializer();
         var verifier = new CheckpointSource(source);
-        var bytes = format.write(sessions);
+        var payload = serializer.serialize(sessions);
         // A pinned exercise or detached draft may already be stale.
-        verifier.restore(format.read(bytes));
+        var savedStudy = serializer.deserialize(payload);
+        verifier.restore(savedStudy);
         source.requireAccess();
-        var contents = ByteBuffer.allocate(CHECKSUM_BYTES + bytes.length);
-        contents.put(CheckpointDigests.digest().digest(bytes)).put(bytes);
+        var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
+        contents.put(CheckpointDigests.digest().digest(payload)).put(payload);
         return files.save(name, contents.array(), verifier::recheckRetained);
     }
 
@@ -162,7 +163,7 @@ final class StudyCheckpoints
         if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(bytes))) {
             throw new IOException("Invalid save");
         }
-        return checkpointFormat().read(bytes);
+        return checkpointSerializer().deserialize(bytes);
     }
 
     @NotNull
@@ -175,8 +176,8 @@ final class StudyCheckpoints
     }
 
     @NotNull
-    private StudyCheckpointFormat checkpointFormat() throws IOException
+    private StudyCheckpointSerializer checkpointSerializer() throws IOException
     {
-        return new StudyCheckpointFormat(sampleRoot.toRealPath().toString());
+        return new StudyCheckpointSerializer(sampleRoot.toRealPath().toString());
     }
 }

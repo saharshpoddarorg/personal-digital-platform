@@ -21,12 +21,19 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Reads and writes the sample checkpoint payload, excluding the file checksum. */
-record StudyCheckpointFormat(@NotNull String scope)
+final class StudyCheckpointSerializer
 {
-    static final int MAX_BYTES = 1024 * 1024;
+    static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
     private static final String VERSION_1 = "sample-study/1/NON_AI";
     private static final String VERSION_2 = "sample-study/2/NON_AI";
     private static final int MAX_ITEMS = 1024;
+
+    private final String sampleRootPath;
+
+    StudyCheckpointSerializer(@NotNull String sampleRootPath)
+    {
+        this.sampleRootPath = sampleRootPath;
+    }
 
     /** Reject oversized saves before allocating space for the rest of the sessions. */
     private static final class CheckpointBuffer extends OutputStream
@@ -49,22 +56,22 @@ record StudyCheckpointFormat(@NotNull String scope)
 
         private void requireSpace(int length) throws IOException
         {
-            if (length > MAX_BYTES - bytes.size()) {
+            if (length > MAX_PAYLOAD_BYTES - bytes.size()) {
                 throw new IOException("Save too large");
             }
         }
     }
 
     @NotNull
-    byte[] write(@NotNull ExplorationSessions sessions) throws IOException
+    byte[] serialize(@NotNull ExplorationSessions sessions) throws IOException
     {
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
         out.writeUTF(outcomes.isEmpty() ? VERSION_1 : VERSION_2);
-        out.writeUTF(scope);
+        out.writeUTF(sampleRootPath);
         out.writeInt(sessions.activeNumber());
-        out.writeInt(count(sessions.count()));
+        out.writeInt(validateItemCount(sessions.count()));
         int number = 0;
         for (var session : sessions.allSessions()) {
             number++;
@@ -85,19 +92,19 @@ record StudyCheckpointFormat(@NotNull String scope)
     }
 
     @NotNull
-    SavedStudy read(byte[] bytes) throws IOException
+    SavedStudy deserialize(byte[] bytes) throws IOException
     {
-        if (bytes.length > MAX_BYTES) {
+        if (bytes.length > MAX_PAYLOAD_BYTES) {
             throw new IOException("Save too large");
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
         String format = in.readUTF();
         boolean withOutcomes = VERSION_2.equals(format);
-        if ((!withOutcomes && !VERSION_1.equals(format)) || !scope.equals(in.readUTF())) {
+        if ((!withOutcomes && !VERSION_1.equals(format)) || !sampleRootPath.equals(in.readUTF())) {
             throw new IOException("Incompatible checkpoint");
         }
         int active = in.readInt();
-        int size = count(in.readInt());
+        int size = validateItemCount(in.readInt());
         if (active < 1 || active > size) {
             throw new IOException("Invalid active session");
         }
@@ -142,12 +149,12 @@ record StudyCheckpointFormat(@NotNull String scope)
         }
         var navigation = session.navigation();
         var frames = navigation.framesFromCurrent();
-        out.writeInt(count(frames.size()));
+        out.writeInt(validateItemCount(frames.size()));
         for (var frame : frames) {
             writeFrame(out, frame);
         }
         var history = navigation.history();
-        out.writeInt(count(history.size()));
+        out.writeInt(validateItemCount(history.size()));
         for (var visit : history) {
             writeVisit(out, visit);
         }
@@ -155,17 +162,17 @@ record StudyCheckpointFormat(@NotNull String scope)
 
     private static SavedStudy.Session readSession(DataInputStream in) throws IOException
     {
-        var objective = optional(in);
+        var objective = readOptionalString(in);
         Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
             draft = Optional.of(new SavedStudy.Draft(readView(in), in.readUTF()));
         }
         var frames = new ArrayList<SavedStudy.Frame>();
-        for (int left = count(in.readInt()); left > 0; left--) {
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             frames.add(readFrame(in));
         }
         var history = new ArrayList<RecapNavigation.Visit>();
-        for (int left = count(in.readInt()); left > 0; left--) {
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             history.add(readVisit(in));
         }
         if (frames.size() > history.size()) {
@@ -200,7 +207,7 @@ record StudyCheckpointFormat(@NotNull String scope)
         if (!revision) {
             return new SavedStudy.Frame(view, Optional.empty());
         }
-        var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), optional(in));
+        var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), readOptionalString(in));
         return new SavedStudy.Frame(view, Optional.of(position));
     }
 
@@ -229,7 +236,7 @@ record StudyCheckpointFormat(@NotNull String scope)
         return new RecapNavigation.Visit(kind, subject, request);
     }
 
-    private static int count(int size) throws IOException
+    private static int validateItemCount(int size) throws IOException
     {
         if (size < 0 || size > MAX_ITEMS) {
             throw new IOException("Checkpoint limit exceeded");
@@ -238,7 +245,7 @@ record StudyCheckpointFormat(@NotNull String scope)
     }
 
     @NotNull
-    private static Optional<String> optional(DataInputStream in) throws IOException
+    private static Optional<String> readOptionalString(DataInputStream in) throws IOException
     {
         return Optional.of(in.readUTF()).filter(text -> !text.isEmpty());
     }
