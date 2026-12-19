@@ -31,6 +31,26 @@ class RecapWorkflowTest
     }
 
     @Test
+    void nullRequestOrModeCannotReachTheSourceOrBecomeAnUnsupportedResult()
+    {
+        var search = mock(NoteSearch.class);
+        var reader = mock(RecapReader.class);
+        var workflow = new RecapWorkflow(search, reader);
+        var request = new RecapWorkflow.SearchNotes("topic");
+
+        assertThrows(NullPointerException.class, () -> workflow.prepare(request, null));
+        assertThrows(NullPointerException.class, () -> workflow.prepare(null, ExecutionMode.BOUNDED_AI));
+        verifyNoInteractions(search, reader);
+    }
+
+    @Test
+    void recordsRejectNullValuesBeforeStoringThem()
+    {
+        assertThrows(NullPointerException.class, () -> new RecapWorkflow.SelectNote(null));
+        assertThrows(NullPointerException.class, () -> new RecapWorkflow.StudyResult(null, List.of()));
+    }
+
+    @Test
     void threeComponentRecordPatternsStillWorkWithAnEnrichedReader() throws NoteAccessFailure
     {
         var note = new RecapReader.RecapNote("Title", "Source", Optional.of("Summary"));

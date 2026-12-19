@@ -123,7 +123,6 @@ public final class RecapWorkflow
             throws NoteAccessFailure
     {
         Objects.requireNonNull(request, "request");
-        Objects.requireNonNull(mode, "mode");
         if (!supports(mode)) {
             return new StudyResult(new UnsupportedMode(mode));
         }
