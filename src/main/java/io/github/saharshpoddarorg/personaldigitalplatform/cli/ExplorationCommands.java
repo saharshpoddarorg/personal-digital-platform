@@ -42,7 +42,8 @@ final class ExplorationCommands
     @NotNull
     List<@NotNull NoteMatch> currentChoices()
     {
-        return sessions.active().currentChoices();
+        return sessions.active()
+                .currentChoices();
     }
 
     void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
@@ -87,7 +88,8 @@ final class ExplorationCommands
             return false;
         }
         try {
-            var result = saves.get().pause(name, source, sessions);
+            var result = saves.get()
+                    .pause(name, source, sessions);
             output.showCheckpointNotice(switch (result) {
                 case PUBLISHED -> CheckpointNotice.PAUSED;
                 case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
@@ -141,8 +143,10 @@ final class ExplorationCommands
         }
         try {
             sessions = switch (command) {
-                case RecapCommand.Restore(var name) -> saves.get().restore(name, source);
-                case RecapCommand.Recover recovery -> saves.get().recover(
+                case RecapCommand.Restore(var name) -> saves.get()
+                        .restore(name, source);
+                case RecapCommand.Recover recovery -> saves.get()
+                        .recover(
                         recovery.name(), recovery.number(), recovery.kind(), source);
             };
         }
@@ -162,7 +166,8 @@ final class ExplorationCommands
             });
         }
         output.showActiveSession(sessions);
-        var current = sessions.active().currentView();
+        var current = sessions.active()
+                .currentView();
         if (command instanceof RecapCommand.Recover recovery && recovery.kind() == StudyCheckpoints.RecoveryMode.FRESH) {
             current.ifPresent(this::display);
         }
@@ -195,10 +200,14 @@ final class ExplorationCommands
     /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
     void presentLookup(@NotNull RecapView view)
     {
-        sessions.active().visit(view);
+        sessions.active()
+                .visit(view);
         display(view);
         if (suggestionsEnabled && view instanceof RecapView.Note note) {
-            recommendations.recommend(note.result().note(), sessions.active().draft().isPresent())
+            recommendations.recommend(note.result()
+                    .note(), sessions.active()
+                    .draft()
+                    .isPresent())
                     .ifPresent(output::showSuggestion);
         }
     }
@@ -216,26 +225,33 @@ final class ExplorationCommands
 
     private void showDraftWarning(@NotNull RecapView view)
     {
-        if (sessions.active().draft().filter(draft -> draft.hasChangedRecapForSameNote(view)).isPresent()) {
+        if (sessions.active()
+                .draft()
+                .filter(draft -> draft.hasChangedRecapForSameNote(view))
+                .isPresent()) {
             output.showDraftWarning();
         }
     }
 
     private void revise(@NotNull RecapCommand.Revision command)
     {
-        revision.handle(command, sessions.active()).ifPresent(this::display);
+        revision.handle(command, sessions.active())
+                .ifPresent(this::display);
     }
 
     private void startDraft(@NotNull String text)
     {
-        output.showDraftStart(sessions.active().startDraft(text), canSave());
+        output.showDraftStart(sessions.active()
+                .startDraft(text), canSave());
     }
 
     private void showDraft()
     {
         var session = sessions.active();
-        session.draft().ifPresentOrElse(output::showDraft, output::showNoDraft);
-        if (session.currentView().orElse(null) instanceof RecapView view) {
+        session.draft()
+                .ifPresentOrElse(output::showDraft, output::showNoDraft);
+        if (session.currentView()
+                .orElse(null) instanceof RecapView view) {
             showDraftWarning(view);
         }
     }
@@ -243,7 +259,8 @@ final class ExplorationCommands
     private void discardDraft()
     {
         var session = sessions.active();
-        if (session.draft().isEmpty()) {
+        if (session.draft()
+                .isEmpty()) {
             output.showNoDraft();
             return;
         }
@@ -253,13 +270,15 @@ final class ExplorationCommands
 
     private void setObjectiveLabel(@NotNull String label)
     {
-        sessions.active().setObjectiveLabel(label);
+        sessions.active()
+                .setObjectiveLabel(label);
         showObjective();
     }
 
     private void showObjective()
     {
-        output.showObjective(sessions.active().objectiveLabel());
+        output.showObjective(sessions.active()
+                .objectiveLabel());
     }
 
     private void restartActiveSession()
@@ -279,7 +298,8 @@ final class ExplorationCommands
     {
         var outcome = sessions.closedOutcome(number);
         if (outcome.isPresent()) {
-            output.showClosedSession(number, outcome.get().name());
+            output.showClosedSession(number, outcome.get()
+                    .name());
             return;
         }
         if (!sessions.switchTo(number)) {
@@ -287,17 +307,20 @@ final class ExplorationCommands
             return;
         }
         output.showActiveSession(sessions);
-        showReturningFrame(sessions.active().currentView());
+        showReturningFrame(sessions.active()
+                .currentView());
     }
 
     private void back()
     {
-        showReturningFrame(sessions.active().back());
+        showReturningFrame(sessions.active()
+                .back());
     }
 
     private void showHistory()
     {
-        output.showHistory(sessions.active().history());
+        output.showHistory(sessions.active()
+                .history());
     }
 
     private void showSessions()
@@ -330,7 +353,8 @@ final class ExplorationCommands
                 case UNCHANGED -> output.showUnchanged();
                 case UPDATED -> {
                     output.showChanged();
-                    session.currentView().ifPresent(this::display);
+                    session.currentView()
+                            .ifPresent(this::display);
                 }
             }
         }

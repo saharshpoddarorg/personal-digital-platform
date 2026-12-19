@@ -32,12 +32,14 @@ class RecapOptionsTest
     @ValueSource(strings = {"--mode=", "--mode=UNKNOWN", "/refresh", "--other"})
     void rejectsInvalidOptions(String argument)
     {
-        assertTrue(RecapOptions.parse(new String[]{argument}).isEmpty());
+        assertTrue(RecapOptions.parse(new String[]{argument})
+                .isEmpty());
     }
 
     @Test
     void rejectsRepeatedModeEvenIfIdentical()
     {
-        assertTrue(RecapOptions.parse(new String[]{"--mode=NON_AI", "--mode=NON_AI"}).isEmpty());
+        assertTrue(RecapOptions.parse(new String[]{"--mode=NON_AI", "--mode=NON_AI"})
+                .isEmpty());
     }
 }

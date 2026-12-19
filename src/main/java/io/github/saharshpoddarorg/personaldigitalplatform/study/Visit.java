@@ -18,9 +18,16 @@ public record Visit(@NotNull Kind kind, @NotNull String subject, @NotNull RecapR
     {
         return switch (frame) {
             case StudyFrame.Revision revision ->
-                    new Visit(Kind.REVISION, revision.origin().result().note().title(), revision.origin().request());
-            case RecapView.Search search -> new Visit(Kind.SEARCH, search.request().topic(), search.request());
-            case RecapView.Note note -> new Visit(Kind.NOTE, note.result().note().title(), note.request());
+                    new Visit(Kind.REVISION, revision.origin()
+                            .result()
+                            .note()
+                            .title(), revision.origin()
+                            .request());
+            case RecapView.Search search -> new Visit(Kind.SEARCH, search.request()
+                    .topic(), search.request());
+            case RecapView.Note note -> new Visit(Kind.NOTE, note.result()
+                    .note()
+                    .title(), note.request());
         };
     }
 }

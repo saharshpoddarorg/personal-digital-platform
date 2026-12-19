@@ -65,8 +65,10 @@ class RecapWorkflowTest
             default -> throw new AssertionError(result);
         };
         assertEquals("Title", title);
-        assertEquals(questions, workflow.prepareForStudy(request, ExecutionMode.NON_AI).questions());
-        assertEquals(note, reader.read(request.reference()).orElseThrow());
+        assertEquals(questions, workflow.prepareForStudy(request, ExecutionMode.NON_AI)
+                .questions());
+        assertEquals(note, reader.read(request.reference())
+                .orElseThrow());
     }
 
     @Test
@@ -80,7 +82,8 @@ class RecapWorkflowTest
         var snapshot = assertInstanceOf(RecapWorkflow.SearchResults.class, result);
         response.clear();
         assertEquals(List.of(match), snapshot.matches());
-        assertThrows(UnsupportedOperationException.class, () -> snapshot.matches().clear());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.matches()
+                .clear());
     }
 
     @Test

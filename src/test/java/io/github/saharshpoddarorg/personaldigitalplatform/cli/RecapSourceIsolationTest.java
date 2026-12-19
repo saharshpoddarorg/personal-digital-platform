@@ -53,14 +53,24 @@ class RecapSourceIsolationTest
 
         assertEquals(0, second.run(b, input, "--explore"));
         assertEquals(1, reads.get());
-        assertTrue(first.diagnostics().contains("Access denied"));
-        assertFalse(first.transcript().contains("Secret A"));
-        assertFalse(first.transcript().contains("Restarted session"));
-        assertEquals(1, first.transcript().lines().filter(line -> line.contains("Goal A")).count());
-        assertEquals(1, first.transcript().split("Alpha", -1).length - 1);
-        assertTrue(second.transcript().contains("Keep B"));
-        assertTrue(second.transcript().contains("Note: Beta"));
-        assertFalse(second.transcript().contains("Alpha"));
+        assertTrue(first.diagnostics()
+                .contains("Access denied"));
+        assertFalse(first.transcript()
+                .contains("Secret A"));
+        assertFalse(first.transcript()
+                .contains("Restarted session"));
+        assertEquals(1, first.transcript()
+                .lines()
+                .filter(line -> line.contains("Goal A"))
+                .count());
+        assertEquals(1, first.transcript()
+                .split("Alpha", -1).length - 1);
+        assertTrue(second.transcript()
+                .contains("Keep B"));
+        assertTrue(second.transcript()
+                .contains("Note: Beta"));
+        assertFalse(second.transcript()
+                .contains("Alpha"));
         assertEquals("", second.diagnostics());
     }
 
@@ -71,8 +81,10 @@ class RecapSourceIsolationTest
         var source = new StudySource(workflow("Private title", () -> allowed.set(false)), allowed::get);
         var cli = new RecapCliHarness();
         assertEquals(1, cli.run(source, new Scanner("ref:one.md\n")));
-        assertFalse(cli.transcript().contains("Private title"));
-        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.transcript()
+                .contains("Private title"));
+        assertTrue(cli.diagnostics()
+                .contains("Access denied"));
     }
 
     private static RecapWorkflow workflow(String title, Runnable onRead)

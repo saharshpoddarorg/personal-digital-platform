@@ -27,7 +27,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     {
         return lines.stream()
                 .filter(line -> line.startsWith(TITLE_PREFIX))
-                .map(line -> line.substring(TITLE_PREFIX.length()).strip())
+                .map(line -> line.substring(TITLE_PREFIX.length())
+                        .strip())
                 .findFirst()
                 .orElse(filename);
     }
@@ -80,10 +81,12 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     {
         int start = 0;
         int end = lines.size();
-        while (start < end && lines.get(start).isBlank()) {
+        while (start < end && lines.get(start)
+                .isBlank()) {
             start++;
         }
-        while (end > start && lines.get(end - 1).isBlank()) {
+        while (end > start && lines.get(end - 1)
+                .isBlank()) {
             end--;
         }
         return start == end ? Optional.empty() : Optional.of(LineEndings.LF.join(lines.subList(start, end)));

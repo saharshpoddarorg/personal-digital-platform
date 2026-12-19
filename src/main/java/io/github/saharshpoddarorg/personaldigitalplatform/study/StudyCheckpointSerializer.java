@@ -153,10 +153,14 @@ final class StudyCheckpointSerializer
 
     private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException
     {
-        out.writeUTF(session.objectiveLabel().orElse(""));
-        out.writeBoolean(session.draft().isPresent());
-        if (session.draft().isPresent()) {
-            var draft = session.draft().get();
+        out.writeUTF(session.objectiveLabel()
+                .orElse(""));
+        out.writeBoolean(session.draft()
+                .isPresent());
+        if (session.draft()
+                .isPresent()) {
+            var draft = session.draft()
+                    .get();
             writeView(out, draft.original());
             out.writeUTF(draft.text());
         }
@@ -207,10 +211,12 @@ final class StudyCheckpointSerializer
             case StudyFrame.Revision revision -> {
                 out.writeBoolean(true);
                 writeView(out, revision.origin());
-                var position = revision.exercise().position();
+                var position = revision.exercise()
+                        .position();
                 out.writeInt(position.number());
                 out.writeBoolean(position.revealed());
-                out.writeUTF(position.response().orElse(""));
+                out.writeUTF(position.response()
+                        .orElse(""));
             }
         }
     }
@@ -263,7 +269,8 @@ final class StudyCheckpointSerializer
     @NotNull
     private static Optional<String> readOptionalString(DataInputStream in) throws IOException
     {
-        return Optional.of(in.readUTF()).filter(text -> !text.isEmpty());
+        return Optional.of(in.readUTF())
+                .filter(text -> !text.isEmpty());
     }
 
     private static void writeRequest(DataOutputStream out, RecapRequest request) throws IOException
@@ -275,7 +282,8 @@ final class StudyCheckpointSerializer
             }
             case SelectNote selection -> {
                 out.writeBoolean(false);
-                out.writeUTF(selection.reference().value());
+                out.writeUTF(selection.reference()
+                        .value());
             }
         }
     }

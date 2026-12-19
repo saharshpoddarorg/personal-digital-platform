@@ -59,7 +59,8 @@ final class RecapCommandLoop
         boolean restoreAllowed = true;
         while (true) {
             var choices = options.explore() ? exploration.currentChoices() : quickChoices;
-            var command = input.readCommand(output, options.explore(), choices).orElseGet(RecapCommand.Done::new);
+            var command = input.readCommand(output, options.explore(), choices)
+                    .orElseGet(RecapCommand.Done::new);
             // New lookups check access inside StudySource. Other commands can display cached state.
             if (!(command instanceof RecapCommand.Done || command instanceof RecapCommand.Lookup)) {
                 source.requireAccess();

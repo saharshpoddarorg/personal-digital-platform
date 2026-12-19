@@ -83,7 +83,8 @@ final class RecapCommandSyntax
 
     static boolean requestsAnotherTopic(@NotNull String line)
     {
-        return line.strip().equalsIgnoreCase(OTHER_COMMAND);
+        return line.strip()
+                .equalsIgnoreCase(OTHER_COMMAND);
     }
 
     @NotNull

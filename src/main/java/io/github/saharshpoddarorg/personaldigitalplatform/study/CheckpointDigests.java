@@ -37,18 +37,23 @@ final class CheckpointDigests
         var out = new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest));
         switch (view) {
             case RecapView.Search search -> {
-                for (var match : search.result().matches()) {
-                    out.writeUTF(match.reference().value());
+                for (var match : search.result()
+                        .matches()) {
+                    out.writeUTF(match.reference()
+                            .value());
                     out.writeUTF(match.title());
                     out.writeUTF(match.sourceDescription());
                 }
             }
             case RecapView.Note selected -> {
-                var note = selected.result().note();
+                var note = selected.result()
+                        .note();
                 out.writeUTF(note.title());
                 out.writeUTF(note.source());
-                out.writeBoolean(note.authoredRecap().isPresent());
-                out.writeUTF(note.authoredRecap().orElse(""));
+                out.writeBoolean(note.authoredRecap()
+                        .isPresent());
+                out.writeUTF(note.authoredRecap()
+                        .orElse(""));
                 for (var question : selected.questions()) {
                     out.writeUTF(question.prompt());
                     out.writeUTF(question.guidance());

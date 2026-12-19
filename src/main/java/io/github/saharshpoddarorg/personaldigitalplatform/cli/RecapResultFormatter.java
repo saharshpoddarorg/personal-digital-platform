@@ -16,7 +16,8 @@ final class RecapResultFormatter
     {
         return switch (view) {
             case RecapView.Search search -> formatNumberedChoices(search.result());
-            case RecapView.Note note -> formatRecapWithSource(note.result().note());
+            case RecapView.Note note -> formatRecapWithSource(note.result()
+                    .note());
         };
     }
 

@@ -42,7 +42,9 @@ public final class GuidedRevision
     public static List<@NotNull RevisionQuestion> selectQuestions(
         @NotNull List<@NotNull RevisionQuestion> authored)
     {
-        return authored.stream().limit(MAX_QUESTIONS).toList();
+        return authored.stream()
+                .limit(MAX_QUESTIONS)
+                .toList();
     }
 
     public static boolean supports(@NotNull ExecutionMode mode)
@@ -103,7 +105,8 @@ public final class GuidedRevision
     @NotNull
     public String prompt()
     {
-        return questions.get(index).prompt();
+        return questions.get(index)
+                .prompt();
     }
 
     @NotNull
@@ -115,7 +118,8 @@ public final class GuidedRevision
     @NotNull
     public Optional<String> visibleGuidance()
     {
-        return revealed ? Optional.of(questions.get(index).guidance()) : Optional.empty();
+        return revealed ? Optional.of(questions.get(index)
+                .guidance()) : Optional.empty();
     }
 
     private static void validateResponse(@NotNull String text)

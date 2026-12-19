@@ -76,7 +76,9 @@ public final class ExplorationSessions
     public void restartActiveSession()
     {
         var fresh = new ExplorationSession();
-        active().objectiveLabel().ifPresent(fresh::setObjectiveLabel);
+        active()
+                .objectiveLabel()
+                .ifPresent(fresh::setObjectiveLabel);
         sessions.set(activeNumber - 1, fresh);
     }
 
@@ -108,7 +110,10 @@ public final class ExplorationSessions
     @NotNull
     public List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
-        return sessions.stream().map(session -> session.navigation().currentVisit()).toList();
+        return sessions.stream()
+                .map(session -> session.navigation()
+                .currentVisit())
+                .toList();
     }
 
     public int count()

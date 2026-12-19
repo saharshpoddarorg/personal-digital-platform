@@ -40,14 +40,17 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     public List<@NotNull NoteMatch> find(@NotNull String topic) throws NoteAccessFailure
     {
         NoteSearch.validateTopic(topic);
-        String query = topic.strip().toLowerCase(Locale.ROOT);
+        String query = topic.strip()
+                .toLowerCase(Locale.ROOT);
         var matches = new ArrayList<NoteMatch>();
         for (Path file : listMarkdownEntries()) {
             if (!isRegularNote(file)) {
                 continue;
             }
-            String title = readMarkdownNote(file).title();
-            if (title.toLowerCase(Locale.ROOT).contains(query)) {
+            String title = readMarkdownNote(file)
+                    .title();
+            if (title.toLowerCase(Locale.ROOT)
+                    .contains(query)) {
                 matches.add(new NoteMatch(referenceFor(file), title, file.toString()));
             }
         }
@@ -73,7 +76,8 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     {
         // Compare against current entries. Never resolve user text as a path.
         for (Path file : listMarkdownEntries()) {
-            if (referenceFor(file).equals(reference) && isRegularNote(file)) {
+            if (referenceFor(file)
+                    .equals(reference) && isRegularNote(file)) {
                 return Optional.of(file);
             }
         }
@@ -100,7 +104,9 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     {
         try (var entries = Files.list(directory)) {
             return entries
-                    .filter(file -> file.getFileName().toString().endsWith(MARKDOWN_FILE_EXTENSION))
+                    .filter(file -> file.getFileName()
+                            .toString()
+                            .endsWith(MARKDOWN_FILE_EXTENSION))
                     .sorted()
                     .toList();
         }
@@ -114,7 +120,9 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
-            return new MarkdownNote(file.getFileName().toString(), reader.lines().toList());
+            return new MarkdownNote(file.getFileName()
+                    .toString(), reader.lines()
+                    .toList());
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
             throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);
@@ -138,6 +146,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     @NotNull
     private static NoteReference referenceFor(@NotNull Path file)
     {
-        return new NoteReference(file.getFileName().toString());
+        return new NoteReference(file.getFileName()
+                .toString());
     }
 }

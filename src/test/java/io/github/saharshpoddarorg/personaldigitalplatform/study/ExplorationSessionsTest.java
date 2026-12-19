@@ -29,7 +29,8 @@ class ExplorationSessionsTest
     @ValueSource(strings = {"", "  ", "\t\u2003"})
     void rejectsBlankObjectivesWithoutReplacingExistingText(String invalid)
     {
-        var session = new ExplorationSessions().active();
+        var session = new ExplorationSessions()
+                .active();
         session.setObjectiveLabel("  keep  ");
         assertThrows(IllegalArgumentException.class, () -> session.setObjectiveLabel(invalid));
         assertEquals(Optional.of("  keep  "), session.objectiveLabel());
@@ -39,14 +40,18 @@ class ExplorationSessionsTest
     @ValueSource(strings = {"", "  ", "\t\u2003"})
     void rejectsBlankDraftsBeforeTheyEnterTheSession(String invalid)
     {
-        var session = new ExplorationSessions().active();
+        var session = new ExplorationSessions()
+                .active();
         var note = new RecapNote("One", "sample", Optional.empty());
         var view = new RecapView.Note(new SelectNote(new NoteReference("one")), new NoteFound(note), List.of());
         session.visit(view);
         assertThrows(IllegalArgumentException.class, () -> session.startDraft(invalid));
-        assertTrue(session.draft().isEmpty());
+        assertTrue(session.draft()
+                .isEmpty());
         session.startDraft("  keep  ");
-        assertEquals("  keep  ", session.draft().orElseThrow().text());
+        assertEquals("  keep  ", session.draft()
+                .orElseThrow()
+                .text());
     }
 
     @Test
@@ -58,7 +63,8 @@ class ExplorationSessionsTest
         assertThrows(NullPointerException.class, () -> sessions.closeActiveSession(null));
         assertSame(original, sessions.active());
         assertEquals(1, sessions.count());
-        assertTrue(sessions.closedOutcome(1).isEmpty());
+        assertTrue(sessions.closedOutcome(1)
+                .isEmpty());
     }
 
     @Test
@@ -70,20 +76,25 @@ class ExplorationSessionsTest
     @Test
     void answeringUpdatesTheCurrentViewWithoutChangingTheEarlierSnapshot()
     {
-        var session = new ExplorationSessions().active();
+        var session = new ExplorationSessions()
+                .active();
         var request = new SelectNote(new NoteReference("one"));
         var note = new RecapNote("One", "sample", Optional.empty());
         session.visit(new RecapView.Note(request, new NoteFound(note), List.of(new RevisionQuestion("Q", "A"))));
 
         var revision = session.revision();
         assertEquals(SessionRevision.Result.UPDATED, revision.start(ExecutionMode.NON_AI));
-        var question = assertInstanceOf(StudyView.Question.class, session.currentView().orElseThrow());
+        var question = assertInstanceOf(StudyView.Question.class, session.currentView()
+                .orElseThrow());
         revision.answer("My answer");
-        var comparison = assertInstanceOf(StudyView.Question.class, session.currentView().orElseThrow());
-        assertTrue(question.visibleGuidance().isEmpty());
+        var comparison = assertInstanceOf(StudyView.Question.class, session.currentView()
+                .orElseThrow());
+        assertTrue(question.visibleGuidance()
+                .isEmpty());
         assertEquals(Optional.of("A"), comparison.visibleGuidance());
         assertEquals(SessionRevision.Result.FINISHED, revision.next());
-        assertInstanceOf(RecapView.Note.class, session.currentView().orElseThrow());
+        assertInstanceOf(RecapView.Note.class, session.currentView()
+                .orElseThrow());
     }
 
     @Test
@@ -91,15 +102,20 @@ class ExplorationSessionsTest
     {
         var sessions = new ExplorationSessions();
         var first = sessions.active();
-        first.navigation().visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
+        first.navigation()
+                .visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
         sessions.startNewSession();
         var second = sessions.active();
 
         assertFalse(sessions.switchTo(3));
         assertSame(second, sessions.active());
-        assertTrue(second.navigation().history().isEmpty());
+        assertTrue(second.navigation()
+                .history()
+                .isEmpty());
         assertTrue(sessions.switchTo(1));
         assertSame(first, sessions.active());
-        assertTrue(first.navigation().current().isPresent());
+        assertTrue(first.navigation()
+                .current()
+                .isPresent());
     }
 }

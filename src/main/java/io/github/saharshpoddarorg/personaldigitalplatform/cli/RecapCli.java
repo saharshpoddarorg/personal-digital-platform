@@ -71,9 +71,11 @@ public final class RecapCli
             output.showUsage();
             return USAGE_ERROR;
         }
-        ExecutionMode mode = options.get().mode();
+        ExecutionMode mode = options.get()
+                .mode();
         output.showExecutionMode(mode);
-        if (!source.availableModes().contains(mode)) {
+        if (!source.availableModes()
+                .contains(mode)) {
             return rejectUnsupportedMode(mode);
         }
         try {

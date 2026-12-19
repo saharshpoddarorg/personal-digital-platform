@@ -25,7 +25,8 @@ public final class SessionRevision
     @NotNull
     public Result start(@NotNull ExecutionMode mode)
     {
-        if (!(navigation.current().orElse(null) instanceof RecapView.Note note)) {
+        if (!(navigation.current()
+                .orElse(null) instanceof RecapView.Note note)) {
             return Result.NOTE_REQUIRED;
         }
         if (!GuidedRevision.supports(mode)) {
@@ -42,13 +43,15 @@ public final class SessionRevision
     @NotNull
     public Result resume()
     {
-        return navigation.resumeRevision().isPresent() ? Result.UPDATED : Result.NO_REVISION;
+        return navigation.resumeRevision()
+                .isPresent() ? Result.UPDATED : Result.NO_REVISION;
     }
 
     @NotNull
     public Result revisitNote()
     {
-        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
+        if (!(navigation.current()
+                .orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;
         }
         navigation.visit(revision.origin());
@@ -82,7 +85,8 @@ public final class SessionRevision
     @NotNull
     private Result advance(Function<GuidedRevision, GuidedRevision.Step> action)
     {
-        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
+        if (!(navigation.current()
+                .orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;
         }
         return switch (action.apply(revision.exercise())) {

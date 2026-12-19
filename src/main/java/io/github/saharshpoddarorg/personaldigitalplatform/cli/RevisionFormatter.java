@@ -15,7 +15,8 @@ final class RevisionFormatter
         lines.add("Revision: " + question.title());
         lines.add("Question " + question.number() + " of " + question.count() + ": " +
                 LineEndings.SYSTEM.normalize(question.prompt()));
-        question.response().ifPresent(text -> lines.add("Your response: " + text));
+        question.response()
+                .ifPresent(text -> lines.add("Your response: " + text));
         var guidance = question.visibleGuidance();
         if (guidance.isPresent()) {
             lines.add("Compare with the authored answer:");

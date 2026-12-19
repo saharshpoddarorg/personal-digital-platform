@@ -43,7 +43,9 @@ public final class StudyCheckpoints
         restorer.restore(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
-        contents.put(CheckpointDigests.digest().digest(payload)).put(payload);
+        contents.put(CheckpointDigests.digest()
+                .digest(payload))
+                .put(payload);
         return files.save(name, contents.array(), restorer::recheckRetainedViews);
     }
 
@@ -73,7 +75,8 @@ public final class StudyCheckpoints
         for (String name : files.candidates()) {
             try {
                 readCheckpoint(files.read(name));
-                long days = Duration.between(files.modified(name), now).toDays();
+                long days = Duration.between(files.modified(name), now)
+                        .toDays();
                 entries.add(new Entry(name, Math.max(0, days)));
             }
             catch (IOException unavailable) {
@@ -107,9 +110,12 @@ public final class StudyCheckpoints
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
         var statuses = new ArrayList<SessionStatus>();
-        for (int number = 1; number <= study.sessions().size(); number++) {
-            if (study.outcomes().containsKey(number)) {
-                var status = switch (study.outcomes().get(number)) {
+        for (int number = 1; number <= study.sessions()
+                .size(); number++) {
+            if (study.outcomes()
+                    .containsKey(number)) {
+                var status = switch (study.outcomes()
+                        .get(number)) {
                     case COMPLETED -> VerificationStatus.COMPLETED;
                     case ABANDONED -> VerificationStatus.ABANDONED;
                 };
@@ -138,8 +144,10 @@ public final class StudyCheckpoints
         var restorer = new CheckpointRestorer(source);
         var recovered = switch (mode) {
             case EXACT -> restorer.restore(selected);
-            case OUTER -> restorer.restoreOuterRevision(selected.sessions().getFirst());
-            case FRESH -> restorer.reopenFocus(selected.sessions().getFirst());
+            case OUTER -> restorer.restoreOuterRevision(selected.sessions()
+                    .getFirst());
+            case FRESH -> restorer.reopenFocus(selected.sessions()
+                    .getFirst());
         };
         restorer.recheckRetainedViews();
         return recovered;
@@ -148,10 +156,13 @@ public final class StudyCheckpoints
     @NotNull
     private SavedStudy selectSavedSession(SavedStudy study, int number) throws IOException
     {
-        if (study.outcomes().containsKey(number) || !ExplorationSessions.containsSessionNumber(number, study.sessions().size())) {
+        if (study.outcomes()
+                .containsKey(number) || !ExplorationSessions.containsSessionNumber(number, study.sessions()
+                .size())) {
             throw new IOException("Invalid session");
         }
-        return new SavedStudy(1, List.of(study.sessions().get(number - 1)));
+        return new SavedStudy(1, List.of(study.sessions()
+                .get(number - 1)));
     }
 
     @NotNull
@@ -162,10 +173,12 @@ public final class StudyCheckpoints
         }
         var checksum = Arrays.copyOf(contents, CHECKSUM_BYTES);
         var payload = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
-        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest().digest(payload))) {
+        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest()
+                .digest(payload))) {
             throw new IOException("Invalid save");
         }
-        return checkpointSerializer().deserialize(payload);
+        return checkpointSerializer()
+                .deserialize(payload);
     }
 
     @NotNull
@@ -180,6 +193,7 @@ public final class StudyCheckpoints
     @NotNull
     private StudyCheckpointSerializer checkpointSerializer() throws IOException
     {
-        return new StudyCheckpointSerializer(sampleRoot.toRealPath().toString());
+        return new StudyCheckpointSerializer(sampleRoot.toRealPath()
+                .toString());
     }
 }

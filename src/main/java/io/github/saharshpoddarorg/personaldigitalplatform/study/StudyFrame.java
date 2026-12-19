@@ -12,7 +12,9 @@ sealed interface StudyFrame permits RecapView, StudyFrame.Revision
         return switch (this) {
             case RecapView view -> view;
             case Revision(var note, var exercise) -> new StudyView.Question(
-                    note.result().note().title(), exercise.number(), exercise.count(),
+                    note.result()
+                            .note()
+                            .title(), exercise.number(), exercise.count(),
                     exercise.prompt(), exercise.response(), exercise.visibleGuidance());
         };
     }

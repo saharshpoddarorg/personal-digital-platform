@@ -67,14 +67,18 @@ class RecapCommandLoopTest
                 "strategy\n/new\n/history\nmemory\n1\n/new\n/sessions\n/switch 1\n1\n/history\n"
                         + "/switch 2\n/back\n/sessions\n1\n/switch 3\n/back\n/history\n/done\n", "--explore");
 
-        assertEquals(2, transcript.lines().filter(line -> line.contains("No visits yet.")).count());
+        assertEquals(2, transcript.lines()
+                .filter(line -> line.contains("No visits yet."))
+                .count());
         assertTrue(transcript.contains(String.join(System.lineSeparator(),
                 "1. Search: strategy", "  2. Note: Memory", "* 3. Topic prompt")));
         assertTrue(transcript.contains("* 2. Search: memory"));
         assertTrue(transcript.contains(String.join(System.lineSeparator(),
                 "Visit history:", "  Search: strategy", "  Note: Strategy", "Topic")));
         assertEquals(List.of("Beta", "Alpha", "Beta", "Beta"),
-                transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
+                transcript.lines()
+                        .filter(line -> line.equals("Alpha") || line.equals("Beta"))
+                        .toList());
     }
 
     @ParameterizedTest
@@ -100,7 +104,8 @@ class RecapCommandLoopTest
     void freshConversationHasNoPreviousVisitHistory() throws IOException
     {
         Files.writeString(directory.resolve("saved.md"), "# Earlier topic");
-        assertTrue(runSuccessfully("ref:saved.md\n", "--explore").contains("Earlier topic"));
+        assertTrue(runSuccessfully("ref:saved.md\n", "--explore")
+                .contains("Earlier topic"));
         String fresh = runSuccessfully("/history\n/back\n/done\n", "--explore");
         assertTrue(fresh.contains("No visits yet."));
         assertFalse(fresh.contains("Earlier topic"));
@@ -150,8 +155,10 @@ class RecapCommandLoopTest
     {
         Path invalid = Files.write(directory.resolve("bad.md"), new byte[]{(byte) 0xff});
         assertEquals(1, run("ref:bad.md\n"));
-        assertTrue(cli.diagnostics().contains("Could not read " + invalid));
-        assertFalse(cli.transcript().contains("Unknown sample reference"));
+        assertTrue(cli.diagnostics()
+                .contains("Could not read " + invalid));
+        assertFalse(cli.transcript()
+                .contains("Unknown sample reference"));
     }
 
     @Test
@@ -162,9 +169,13 @@ class RecapCommandLoopTest
         String transcript = runSuccessfully(
                 "topic\n2\nref:a.md\n/back\n/back\n/history\n1\n/done\nref:b.md\n", "--explore");
 
-        assertEquals(2, transcript.lines().filter(line -> line.contains("1. Topic A")).count());
+        assertEquals(2, transcript.lines()
+                .filter(line -> line.contains("1. Topic A"))
+                .count());
         assertEquals(List.of("Beta", "Alpha", "Beta", "Alpha"),
-                transcript.lines().filter(line -> line.equals("Alpha") || line.equals("Beta")).toList());
+                transcript.lines()
+                        .filter(line -> line.equals("Alpha") || line.equals("Beta"))
+                        .toList());
         assertTrue(transcript.contains(String.join(System.lineSeparator(),
                 "Visit history:", "  Search: topic", "  Note: Topic B", "  Note: Topic A")));
     }
@@ -177,7 +188,9 @@ class RecapCommandLoopTest
                 "/back\n/history\ntopic\nref:missing.md\n1\n/back\n1\n", "--mode=NON_AI", "--explore");
         assertTrue(transcript.contains("No visits yet."));
         assertTrue(transcript.contains("Unknown sample reference"));
-        assertEquals(2, transcript.lines().filter("Example"::equals).count());
+        assertEquals(2, transcript.lines()
+                .filter("Example"::equals)
+                .count());
     }
 
     @Test
@@ -194,7 +207,9 @@ class RecapCommandLoopTest
         assertTrue(transcript.contains("No objective in this session."));
         assertTrue(transcript.contains("Restarted session 1."));
         String after = transcript.substring(transcript.indexOf("Restarted session 1."));
-        assertEquals(2, after.lines().filter(line -> line.contains("Objective: Compare  patterns")).count());
+        assertEquals(2, after.lines()
+                .filter(line -> line.contains("Objective: Compare  patterns"))
+                .count());
         assertTrue(after.contains("No draft in this session."));
         assertTrue(after.contains("No visits yet."));
         assertTrue(after.contains("* 1. Topic prompt"));
@@ -215,8 +230,11 @@ class RecapCommandLoopTest
                 "\n/draft\n1\n/history\n", "--explore");
         assertTrue(text.contains("type /restart confirm"));
         assertFalse(text.contains("Restarted session"));
-        assertTrue(text.lines().anyMatch("Keep this"::equals));
-        assertEquals(2, text.lines().filter("Original"::equals).count());
+        assertTrue(text.lines()
+                .anyMatch("Keep this"::equals));
+        assertEquals(2, text.lines()
+                .filter("Original"::equals)
+                .count());
         assertFalse(text.contains("Search: /restart"));
     }
 
@@ -243,7 +261,8 @@ class RecapCommandLoopTest
             assertTrue(text.contains("does not accept arguments"));
             assertFalse(text.contains("Search:"));
             assertTrue(text.contains("* 1. Note: Strategy"));
-            assertTrue(text.lines().anyMatch("Keep me"::equals));
+            assertTrue(text.lines()
+                    .anyMatch("Keep me"::equals));
         }
 
         @Test
@@ -256,8 +275,12 @@ class RecapCommandLoopTest
 
             assertTrue(text.contains("No draft in this session."));
             assertEquals(List.of("First idea", "Second idea"),
-                    text.lines().filter(line -> line.endsWith(" idea")).toList());
-            assertEquals(4, text.lines().filter("Alpha"::equals).count());
+                    text.lines()
+                            .filter(line -> line.endsWith(" idea"))
+                            .toList());
+            assertEquals(4, text.lines()
+                    .filter("Alpha"::equals)
+                    .count());
             assertEquals(source, Files.readString(note));
         }
 
@@ -273,8 +296,10 @@ class RecapCommandLoopTest
             assertTrue(text.contains("Draft discarded."));
             assertTrue(text.contains("No draft in this session."));
             assertFalse(text.contains("Replacement"));
-            assertTrue(text.lines().anyMatch("Original"::equals));
-            assertTrue(text.lines().anyMatch("New explanation"::equals));
+            assertTrue(text.lines()
+                    .anyMatch("Original"::equals));
+            assertTrue(text.lines()
+                    .anyMatch("New explanation"::equals));
         }
 
         @Test
@@ -299,7 +324,9 @@ class RecapCommandLoopTest
             Files.writeString(directory.resolve("b.md"), "# Beta\n## Recap\nSecond");
             String text = runSuccessfully("ref:a.md\n/draft\nref:b.md\n/draft My explanation\n/draft\n"
                     + "ref:a.md\n/history\n", "--explore");
-            assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
+            assertEquals(2, text.lines()
+                    .filter(line -> line.startsWith("Suggestion:"))
+                    .count());
             assertTrue(text.contains("compare your explanation with the authored recap"));
             assertTrue(text.contains("No draft in this session."));
             assertTrue(text.contains("Draft for Beta [ref:b.md]"));
@@ -313,13 +340,20 @@ class RecapCommandLoopTest
             Files.writeString(directory.resolve("a.md"), "# Topic\n## Recap\nFirst");
             String text = runSuccessfully("ref:a.md\n/suggestions off\n/new\nref:a.md\n/switch 1\n"
                     + "/restart confirm\nref:a.md\n/suggestions\n/suggestions on\nref:a.md\n", "--explore");
-            assertEquals(2, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
-            assertEquals(2, text.lines().filter(line -> line.contains("Suggestions are off")).count());
+            assertEquals(2, text.lines()
+                    .filter(line -> line.startsWith("Suggestion:"))
+                    .count());
+            assertEquals(2, text.lines()
+                    .filter(line -> line.contains("Suggestions are off"))
+                    .count());
             assertFalse(text.substring(text.indexOf("Suggestions are off"), text.indexOf("Suggestions are on"))
                     .contains("Suggestion:"));
-            assertTrue(runSuccessfully("/suggestions off\n/suggestions\n", "--explore").contains("Suggestions are off"));
-            assertTrue(runSuccessfully("ref:a.md\n", "--explore").contains("Suggestion:"));
-            assertFalse(runSuccessfully("ref:a.md\n").contains("Suggestion:"));
+            assertTrue(runSuccessfully("/suggestions off\n/suggestions\n", "--explore")
+                    .contains("Suggestions are off"));
+            assertTrue(runSuccessfully("ref:a.md\n", "--explore")
+                    .contains("Suggestion:"));
+            assertFalse(runSuccessfully("ref:a.md\n")
+                    .contains("Suggestion:"));
         }
 
         @Test
@@ -328,7 +362,9 @@ class RecapCommandLoopTest
             Files.writeString(directory.resolve("a.md"), "# Alpha\n## Recap\nFirst");
             Files.writeString(directory.resolve("b.md"), "# Beta");
             String text = runSuccessfully("ref:a.md\nref:b.md\n/back\n/new\n/switch 1\n/refresh\n", "--explore");
-            assertEquals(1, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
+            assertEquals(1, text.lines()
+                    .filter(line -> line.startsWith("Suggestion:"))
+                    .count());
         }
 
         @Test

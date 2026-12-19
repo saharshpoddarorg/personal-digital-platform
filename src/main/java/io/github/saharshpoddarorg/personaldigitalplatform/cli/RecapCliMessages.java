@@ -145,7 +145,8 @@ final class RecapCliMessages
     @NotNull
     String objective(@NotNull Optional<String> label)
     {
-        return label.map(text -> "Objective: " + text).orElse("No objective in this session.");
+        return label.map(text -> "Objective: " + text)
+                .orElse("No objective in this session.");
     }
 
     @NotNull

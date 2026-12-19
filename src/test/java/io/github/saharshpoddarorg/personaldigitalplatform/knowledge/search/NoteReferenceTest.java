@@ -27,6 +27,7 @@ class NoteReferenceTest
     void preservesWhitespaceAroundNonblankText()
     {
         String value = " note.md ";
-        assertEquals(value, new NoteReference(value).value());
+        assertEquals(value, new NoteReference(value)
+                .value());
     }
 }

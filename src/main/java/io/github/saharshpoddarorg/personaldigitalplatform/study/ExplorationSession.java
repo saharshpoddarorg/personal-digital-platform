@@ -32,10 +32,12 @@ public final class ExplorationSession
 
         public boolean hasChangedRecapForSameNote(@NotNull RecapView view)
         {
-            if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
+            if (!(view instanceof RecapView.Note current) || !original.request()
+                    .equals(current.request())) {
                 return false;
             }
-            return !original.result().equals(current.result());
+            return !original.result()
+                    .equals(current.result());
         }
     }
 
@@ -82,13 +84,15 @@ public final class ExplorationSession
     @NotNull
     public Optional<StudyView> currentView()
     {
-        return navigation.current().map(StudyFrame::snapshot);
+        return navigation.current()
+                .map(StudyFrame::snapshot);
     }
 
     @NotNull
     public Optional<StudyView> back()
     {
-        return navigation.back().map(StudyFrame::snapshot);
+        return navigation.back()
+                .map(StudyFrame::snapshot);
     }
 
     @NotNull
@@ -149,7 +153,8 @@ public final class ExplorationSession
         if (draft.isPresent()) {
             return DraftStart.ALREADY_EXISTS;
         }
-        if (navigation.current().orElse(null) instanceof RecapView.Note note) {
+        if (navigation.current()
+                .orElse(null) instanceof RecapView.Note note) {
             draft = Optional.of(new Draft(note, text));
             return DraftStart.STARTED;
         }

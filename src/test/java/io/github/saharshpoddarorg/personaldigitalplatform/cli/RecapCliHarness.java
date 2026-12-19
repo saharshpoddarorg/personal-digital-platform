@@ -32,7 +32,8 @@ final class RecapCliHarness
         output.reset();
         errors.reset();
         try (input; var out = new PrintStream(output); var err = new PrintStream(errors)) {
-            return new RecapCli(source, saves, input, new RecapOutput(out, err)).run(args);
+            return new RecapCli(source, saves, input, new RecapOutput(out, err))
+                    .run(args);
         }
     }
 

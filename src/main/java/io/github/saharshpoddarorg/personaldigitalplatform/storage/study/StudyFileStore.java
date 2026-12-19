@@ -72,7 +72,8 @@ public final class StudyFileStore
 
     public static void validateName(@NotNull String name) throws IOException
     {
-        if (!SAVE_NAME_PATTERN.matcher(name).matches()) {
+        if (!SAVE_NAME_PATTERN.matcher(name)
+                .matches()) {
             throw new IOException("Invalid save name");
         }
     }
@@ -92,8 +93,10 @@ public final class StudyFileStore
             Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(permissions));
         }
         if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)
-                || !Files.getPosixFilePermissions(directory).equals(permissions)
-                || !Files.getOwner(directory).equals(Files.getOwner(directory.getParent()))) {
+                || !Files.getPosixFilePermissions(directory)
+                        .equals(permissions)
+                || !Files.getOwner(directory)
+                        .equals(Files.getOwner(directory.getParent()))) {
             throw new IOException("Private directory required");
         }
     }
@@ -106,17 +109,21 @@ public final class StudyFileStore
         }
         requirePrivateDirectory(false);
         try (var entries = Files.list(directory)) {
-            return entries.map(path -> path.getFileName().toString())
+            return entries.map(path -> path.getFileName()
+                    .toString())
                     .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
                     .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
-                    .filter(SAVE_NAME_PATTERN.asMatchPredicate()).sorted().toList();
+                    .filter(SAVE_NAME_PATTERN.asMatchPredicate())
+                    .sorted()
+                    .toList();
         }
     }
 
     @NotNull
     public Instant modified(@NotNull String name) throws IOException
     {
-        return Files.getLastModifiedTime(resolveSavePath(name, false), LinkOption.NOFOLLOW_LINKS).toInstant();
+        return Files.getLastModifiedTime(resolveSavePath(name, false), LinkOption.NOFOLLOW_LINKS)
+                .toInstant();
     }
 
     /** Recheck the selected file after scope validation. Never follow a replacement symlink. */
@@ -176,8 +183,10 @@ public final class StudyFileStore
     {
         var file = resolveSavePath(name, false);
         if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
-                || !Files.getOwner(file).equals(Files.getOwner(directory))
-                || !Files.getPosixFilePermissions(file).equals(PosixFilePermissions.fromString("rw-------"))) {
+                || !Files.getOwner(file)
+                        .equals(Files.getOwner(directory))
+                || !Files.getPosixFilePermissions(file)
+                        .equals(PosixFilePermissions.fromString("rw-------"))) {
             throw new IOException("Private save required");
         }
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {

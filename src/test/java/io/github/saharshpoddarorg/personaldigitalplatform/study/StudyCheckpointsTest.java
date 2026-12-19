@@ -23,20 +23,24 @@ class StudyCheckpointsTest
     {
         var sessions = new ExplorationSessions();
         sessions.startNewSession();
-        sessions.active().setObjectiveLabel("Practice");
+        sessions.active()
+                .setObjectiveLabel("Practice");
         var source = new StudySource(new RecapWorkflow(topic -> List.of(), ref -> Optional.empty()), () -> true);
         var saves = new StudyCheckpoints(directory.resolve("saves"), directory);
         saves.pause("direct", source, sessions);
 
         var recovered = saves.recover("direct", 2, StudyCheckpoints.RecoveryMode.EXACT, source);
         assertEquals(1, recovered.count());
-        assertEquals(Optional.of("Practice"), recovered.active().objectiveLabel());
+        assertEquals(Optional.of("Practice"), recovered.active()
+                .objectiveLabel());
     }
 
     @Test
     void retentionReviewStartsOnDayThirty()
     {
-        assertFalse(new StudyCheckpoints.Entry("lesson", 29).reviewDue());
-        assertTrue(new StudyCheckpoints.Entry("lesson", 30).reviewDue());
+        assertFalse(new StudyCheckpoints.Entry("lesson", 29)
+                .reviewDue());
+        assertTrue(new StudyCheckpoints.Entry("lesson", 30)
+                .reviewDue());
     }
 }

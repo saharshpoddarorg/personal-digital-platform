@@ -47,10 +47,15 @@ class RecapCliTest
         assertEquals(0, run(new Scanner(commands), "--explore"));
 
         String text = cli.transcript();
-        assertEquals(2, text.lines().filter("Keep this"::equals).count());
-        assertEquals(2, text.lines().filter(line -> line.contains("differs from your draft")).count());
+        assertEquals(2, text.lines()
+                .filter("Keep this"::equals)
+                .count());
+        assertEquals(2, text.lines()
+                .filter(line -> line.contains("differs from your draft"))
+                .count());
         assertTrue(text.indexOf("After") < text.indexOf("differs from your draft"));
-        verify(reader, times(2)).read(reference);
+        verify(reader, times(2))
+                .read(reference);
         verifyNoMoreInteractions(reader, search);
     }
 
@@ -59,15 +64,20 @@ class RecapCliTest
     {
         var first = new NoteReference("one.md");
         var second = new NoteReference("two.md");
-        when(reader.read(first)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())))
+        when(reader.read(first))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())))
                 .thenReturn(Optional.empty());
-        when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
+        when(reader.read(second))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
         assertEquals(0, run(new Scanner("ref:one.md\n/draft Keep this\n/refresh\nref:two.md\n/draft\n"), "--explore"));
         String text = cli.transcript();
         assertTrue(text.contains("Could not refresh"));
         assertTrue(text.contains("Draft for One [ref:one.md]"));
-        assertTrue(text.lines().anyMatch("Keep this"::equals));
-        assertEquals(0, text.lines().filter(line -> line.contains("differs from your draft")).count());
+        assertTrue(text.lines()
+                .anyMatch("Keep this"::equals));
+        assertEquals(0, text.lines()
+                .filter(line -> line.contains("differs from your draft"))
+                .count());
     }
 
     @ParameterizedTest
@@ -76,13 +86,18 @@ class RecapCliTest
     {
         var reference = new NoteReference("one.md");
         var match = new NoteSearch.NoteMatch(reference, "One", "one.md");
-        when(search.find("topic")).thenReturn(List.of(match));
-        when(reader.read(reference)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
+        when(search.find("topic"))
+                .thenReturn(List.of(match));
+        when(reader.read(reference))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
 
         assertEquals(0, run(new Scanner("topic\n" + action + "\t extra\n1\n/done\n"), "--explore"));
-        assertTrue(cli.transcript().contains("does not accept arguments"));
-        verify(search).find("topic");
-        verify(reader).read(reference);
+        assertTrue(cli.transcript()
+                .contains("does not accept arguments"));
+        verify(search)
+                .find("topic");
+        verify(reader)
+                .read(reference);
         verifyNoMoreInteractions(search, reader);
     }
 
@@ -92,7 +107,8 @@ class RecapCliTest
     {
         var input = new Scanner(buffer -> { throw new AssertionError("Unexpected prompt read"); });
         assertEquals(2, run(input, "--mode=" + mode));
-        assertTrue(cli.diagnostics().contains("Unsupported mode: " + mode));
+        assertTrue(cli.diagnostics()
+                .contains("Unsupported mode: " + mode));
         verifyNoInteractions(search, reader);
     }
 
@@ -105,33 +121,46 @@ class RecapCliTest
         var denial = new NoteAccessFailure(
                 lookup.equals("topic") ? NoteAccessFailure.Operation.LIST_NOTES : NoteAccessFailure.Operation.READ_NOTE,
                 "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
-        var reads = when(reader.read(reference)).thenReturn(Optional.of(note));
+        var reads = when(reader.read(reference))
+                .thenReturn(Optional.of(note));
         if (lookup.equals("topic")) {
-            when(search.find("topic")).thenReturn(List.of()).thenThrow(denial);
+            when(search.find("topic"))
+                    .thenReturn(List.of())
+                    .thenThrow(denial);
         }
         else {
-            reads.thenReturn(Optional.of(note)).thenThrow(denial);
+            reads.thenReturn(Optional.of(note))
+                    .thenThrow(denial);
         }
 
         String commands = "ref:one.md\n/draft Private draft\n/new\n" + lookup +
                 "\n/refresh\n/switch 1\n/draft\n/history\n/back\n";
         assertEquals(1, run(new Scanner(commands), "--explore"));
-        assertTrue(cli.diagnostics().contains("Access denied"));
-        assertFalse(cli.diagnostics().contains("private/path"));
-        assertFalse(cli.transcript().contains("Private draft"));
-        assertFalse(cli.transcript().contains("Restored snapshot"));
-        assertFalse(cli.transcript().contains("Visit history:"));
-        assertFalse(cli.transcript().contains("Keeping the previous snapshot"));
+        assertTrue(cli.diagnostics()
+                .contains("Access denied"));
+        assertFalse(cli.diagnostics()
+                .contains("private/path"));
+        assertFalse(cli.transcript()
+                .contains("Private draft"));
+        assertFalse(cli.transcript()
+                .contains("Restored snapshot"));
+        assertFalse(cli.transcript()
+                .contains("Visit history:"));
+        assertFalse(cli.transcript()
+                .contains("Keeping the previous snapshot"));
     }
 
     @Test
     void deniedQuickLookupOmitsTheSourcePath() throws NoteAccessFailure
     {
-        when(search.find("topic")).thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES,
+        when(search.find("topic"))
+                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES,
                 "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException()));
         assertEquals(1, run(new Scanner("topic\n")));
-        assertTrue(cli.diagnostics().contains("Access denied"));
-        assertFalse(cli.diagnostics().contains("private/path"));
+        assertTrue(cli.diagnostics()
+                .contains("Access denied"));
+        assertFalse(cli.diagnostics()
+                .contains("private/path"));
     }
 
     @Test
@@ -139,13 +168,17 @@ class RecapCliTest
     {
         var reference = new NoteReference("one.md");
         var match = new NoteSearch.NoteMatch(reference, "One", "one.md");
-        when(search.find("topic")).thenReturn(List.of(match))
+        when(search.find("topic"))
+                .thenReturn(List.of(match))
                 .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, "notes", new IOException()));
 
         assertEquals(0, run(new Scanner("topic\nOther\n/refresh\n1\n/done\n"), "--explore"));
-        assertTrue(cli.diagnostics().contains("Could not list sample notes"));
-        verify(reader).read(reference);
-        verify(search, times(2)).find("topic");
+        assertTrue(cli.diagnostics()
+                .contains("Could not list sample notes"));
+        verify(reader)
+                .read(reference);
+        verify(search, times(2))
+                .find("topic");
         verifyNoMoreInteractions(search);
     }
 
@@ -158,11 +191,18 @@ class RecapCliTest
 
         String text = cli.transcript();
         assertEquals(List.of("Before", "Before", "After", "Before"),
-                text.lines().filter(line -> line.equals("Before") || line.equals("After")).toList());
+                text.lines()
+                        .filter(line -> line.equals("Before") || line.equals("After"))
+                        .toList());
         assertTrue(text.contains("No change to the displayed result."));
-        assertEquals(1, text.lines().filter(line -> line.startsWith("Suggestion:")).count());
-        assertEquals(2, text.lines().filter("  Note: One"::equals).count());
-        verify(reader, times(3)).read(reference);
+        assertEquals(1, text.lines()
+                .filter(line -> line.startsWith("Suggestion:"))
+                .count());
+        assertEquals(2, text.lines()
+                .filter("  Note: One"::equals)
+                .count());
+        verify(reader, times(3))
+                .read(reference);
     }
 
     @ParameterizedTest
@@ -171,15 +211,23 @@ class RecapCliTest
     {
         var a = new NoteSearch.NoteMatch(new NoteReference("a.md"), "A", "a.md");
         var b = new NoteSearch.NoteMatch(new NoteReference("b.md"), "B", "b.md");
-        when(search.find("topic")).thenReturn(List.of(a, b)).thenReturn(List.of(b, a));
-        when(reader.read(a.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("A", "a.md", Optional.empty())));
-        when(reader.read(b.reference())).thenReturn(Optional.of(new RecapReader.RecapNote("B", "b.md", Optional.empty())));
+        when(search.find("topic"))
+                .thenReturn(List.of(a, b))
+                .thenReturn(List.of(b, a));
+        when(reader.read(a.reference()))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("A", "a.md", Optional.empty())));
+        when(reader.read(b.reference()))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("B", "b.md", Optional.empty())));
 
         assertEquals(0, run(new Scanner("topic\n" + refresh + "\n1\n/back\n/back\n1\n"), "--explore"));
 
         assertEquals(List.of("Source: b.md", "Source: a.md"),
-                cli.transcript().lines().filter(line -> line.startsWith("Source:")).toList());
-        verify(search, times(2)).find("topic");
+                cli.transcript()
+                        .lines()
+                        .filter(line -> line.startsWith("Source:"))
+                        .toList());
+        verify(search, times(2))
+                .find("topic");
     }
 
     @Test
@@ -187,7 +235,9 @@ class RecapCliTest
     {
         var reference = new NoteReference("one.md");
         var original = new RecapReader.RecapNote("One", "one.md", Optional.empty());
-        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.empty())
+        when(reader.read(reference))
+                .thenReturn(Optional.of(original))
+                .thenReturn(Optional.empty())
                 .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, "one.md", new IOException()))
                 .thenReturn(Optional.of(original));
 
@@ -196,10 +246,13 @@ class RecapCliTest
         String text = cli.transcript();
         assertTrue(text.contains("Open a note or search first."));
         assertTrue(text.contains("Unknown sample reference"));
-        assertTrue(cli.diagnostics().contains("Could not read one.md"));
+        assertTrue(cli.diagnostics()
+                .contains("Could not read one.md"));
         assertTrue(text.contains("No change to the displayed result."));
         assertFalse(text.contains("Suggestion:"));
-        assertEquals(1, text.lines().filter("  Note: One"::equals).count());
+        assertEquals(1, text.lines()
+                .filter("  Note: One"::equals)
+                .count());
     }
 
     @Test
@@ -207,12 +260,16 @@ class RecapCliTest
     {
         var first = new NoteReference("one.md");
         var second = new NoteReference("two.md");
-        when(reader.read(first)).thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
-        when(reader.read(second)).thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
+        when(reader.read(first))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("One", "one.md", Optional.empty())));
+        when(reader.read(second))
+                .thenReturn(Optional.of(new RecapReader.RecapNote("Two", "two.md", Optional.empty())));
 
         assertEquals(0, run(new Scanner("ref:one.md\nref:two.md\n/new\n/switch 1\n/back\n/done\n"), "--explore"));
-        verify(reader).read(first);
-        verify(reader).read(second);
+        verify(reader)
+                .read(first);
+        verify(reader)
+                .read(second);
         verifyNoMoreInteractions(reader, search);
     }
 
@@ -256,7 +313,9 @@ class RecapCliTest
         var reference = new NoteReference("one.md");
         var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
         var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
-        when(reader.read(reference)).thenReturn(Optional.of(original)).thenReturn(Optional.of(changed));
+        when(reader.read(reference))
+                .thenReturn(Optional.of(original))
+                .thenReturn(Optional.of(changed));
         return reference;
     }
 

@@ -27,18 +27,21 @@ class StudyCheckpointSerializerTest
     void viewVersionMatchesThePersistedDigestWidth()
     {
         assertEquals(32, CheckpointDigests.VIEW_VERSION_BYTES);
-        assertEquals(CheckpointDigests.VIEW_VERSION_BYTES, CheckpointDigests.digest().digest().length);
+        assertEquals(CheckpointDigests.VIEW_VERSION_BYTES, CheckpointDigests.digest()
+                .digest().length);
     }
 
     // Version 1 payload, one session with one empty search for "topic". No file checksum.
-    private static final byte[] V1_SEARCH = HexFormat.of().parseHex(
+    private static final byte[] V1_SEARCH = HexFormat.of()
+            .parseHex(
             "001573616d706c652d73747564792f312f4e4f4e5f4149000673616d706c650000000100"
             + "0000010000000000000100010005746f706963e3b0c44298fc1c149afbf4c8996fb92427"
             + "ae41e4649b934ca495991b7852b855000000010006534541524348010005746f70696300"
             + "05746f706963");
 
     // Two closed slots followed by an empty active session.
-    private static final byte[] V2_OUTCOMES = HexFormat.of().parseHex(
+    private static final byte[] V2_OUTCOMES = HexFormat.of()
+            .parseHex(
             "001573616d706c652d73747564792f322f4e4f4e5f4149000673616d706c650000000300"
             + "0000030009434f4d504c4554454400094142414e444f4e454400044f50454e0000000000"
             + "000000000000");
@@ -49,12 +52,21 @@ class StudyCheckpointSerializerTest
     void readsAndWritesFrozenVersionOneBytes() throws IOException
     {
         var request = new SearchNotes("topic");
-        var saved = serializer.deserialize(V1_SEARCH).sessions().getFirst();
-        assertEquals(request, saved.frames().getFirst().view().request());
-        assertEquals(Visit.Kind.SEARCH, saved.history().getFirst().kind());
+        var saved = serializer.deserialize(V1_SEARCH)
+                .sessions()
+                .getFirst();
+        assertEquals(request, saved.frames()
+                .getFirst()
+                .view()
+                .request());
+        assertEquals(Visit.Kind.SEARCH, saved.history()
+                .getFirst()
+                .kind());
 
         var sessions = new ExplorationSessions();
-        sessions.active().navigation().visit(new RecapView.Search(request, new SearchResults(List.of())));
+        sessions.active()
+                .navigation()
+                .visit(new RecapView.Search(request, new SearchResults(List.of())));
         assertArrayEquals(V1_SEARCH, serializer.serialize(sessions));
     }
 
@@ -76,16 +88,20 @@ class StudyCheckpointSerializerTest
     {
         var sessions = new ExplorationSessions();
         for (int i = 0; i < 15; i++) {
-            sessions.active().setObjectiveLabel("a".repeat(65535));
+            sessions.active()
+                    .setObjectiveLabel("a".repeat(65535));
             sessions.startNewSession();
         }
         int limit = 1024 * 1024;
         int remaining = limit - serializer.serialize(sessions).length;
-        sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
+        sessions.active()
+                .setObjectiveLabel("b".repeat(remaining - 1));
         assertEquals(limit - 1, serializer.serialize(sessions).length);
-        sessions.active().setObjectiveLabel("b".repeat(remaining));
+        sessions.active()
+                .setObjectiveLabel("b".repeat(remaining));
         assertEquals(limit, serializer.serialize(sessions).length);
-        sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
+        sessions.active()
+                .setObjectiveLabel("b".repeat(remaining + 1));
         assertThrows(IOException.class, () -> serializer.serialize(sessions));
     }
 
@@ -94,7 +110,8 @@ class StudyCheckpointSerializerTest
     void rejectsUnsupportedHeadersBeforeReadingSessionData(String header) throws IOException
     {
         var bytes = new ByteArrayOutputStream();
-        new DataOutputStream(bytes).writeUTF(header);
+        new DataOutputStream(bytes)
+                .writeUTF(header);
 
         var failure = assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
         assertEquals("Unsupported checkpoint header", failure.getMessage());

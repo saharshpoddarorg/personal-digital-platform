@@ -48,7 +48,8 @@ final class RecapNavigation
     @NotNull
     Optional<StudyFrame> resumeRevision()
     {
-        if (path.stream().noneMatch(StudyFrame.Revision.class::isInstance)) {
+        if (path.stream()
+                .noneMatch(StudyFrame.Revision.class::isInstance)) {
             return Optional.empty();
         }
         while (!(path.peek() instanceof StudyFrame.Revision)) {
@@ -66,13 +67,15 @@ final class RecapNavigation
     @NotNull
     List<@NotNull NoteMatch> currentChoices()
     {
-        return path.peek() instanceof RecapView.Search search ? search.result().matches() : List.of();
+        return path.peek() instanceof RecapView.Search search ? search.result()
+                .matches() : List.of();
     }
 
     @NotNull
     Optional<Visit> currentVisit()
     {
-        return current().map(Visit::from);
+        return current()
+                .map(Visit::from);
     }
 
     @NotNull
