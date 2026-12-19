@@ -1,22 +1,23 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
-/** Render only the visible stage of an authored exercise. */
+/** Render only the visible stage of an authored question. */
 final class RevisionFormatter
 {
 
     @NotNull
-    String format(@NotNull StudyFrame.Revision frame)
+    String format(@NotNull StudyView.Question question)
     {
-        var exercise = frame.exercise();
         var lines = LineEndings.SYSTEM.newJoiner();
-        lines.add("Revision: " + frame.origin().result().note().title());
-        lines.add("Question " + exercise.number() + " of " + exercise.count() + ": " +
-                LineEndings.SYSTEM.normalize(exercise.prompt()));
-        exercise.response().ifPresent(text -> lines.add("Your response: " + text));
-        var guidance = exercise.visibleGuidance();
+        lines.add("Revision: " + question.title());
+        lines.add("Question " + question.number() + " of " + question.count() + ": " +
+                LineEndings.SYSTEM.normalize(question.prompt()));
+        question.response()
+                .ifPresent(text -> lines.add("Your response: " + text));
+        var guidance = question.visibleGuidance();
         if (guidance.isPresent()) {
             lines.add("Compare with the authored answer:");
             lines.add(LineEndings.SYSTEM.normalize(guidance.get()));

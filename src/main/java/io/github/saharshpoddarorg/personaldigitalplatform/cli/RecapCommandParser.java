@@ -9,6 +9,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteS
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -39,11 +41,11 @@ final class RecapCommandParser
                     }
                     var outcome = parts[0].equals(RecapCommandSyntax.COMPLETE)
                             ? ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
-                    return new RecapCommand.Finish(outcome, parts.length == 2);
+                    return new RecapCommand.CloseSession(outcome, parts.length == 2);
                 }
                 case RecapCommandSyntax.OUTER, RecapCommandSyntax.SAVES, RecapCommandSyntax.INSPECT, RecapCommandSyntax.DELETE,
                      RecapCommandSyntax.RECOVER, RecapCommandSyntax.REOPEN -> {
-                    return checkpointCommand(COMMAND_SEPARATOR.split(line.strip()));
+                    return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
                 }
             }
             if (RecapCommandSyntax.PAUSE.equals(parts[0])) {
@@ -67,19 +69,19 @@ final class RecapCommandParser
                 }
                 return new RecapCommand.Answer(parts[1]);
             }
-            var revision = RecapCommandSyntax.REVISION_ACTIONS.get(parts[0]);
+            var revision = RecapCommandSyntax.revisionAction(parts[0]);
             if (revision != null) {
                 if (parts.length != 1) {
                     throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
                 }
                 return revision;
             }
-            var action = RecapCommandSyntax.ACTIONS.get(parts[0]);
+            var action = RecapCommandSyntax.explorationAction(parts[0]);
             if (action != null) {
                 if (parts.length == 1) {
                     return action;
                 }
-                return withArgument(action, parts[1]);
+                return parseActionWithArgument(action, parts[1]);
             }
         }
         // Unknown slash topics and opaque references retain the original input.
@@ -87,7 +89,7 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand checkpointCommand(String[] parts) throws InvalidInput
+    private static RecapCommand parseCheckpointCommand(@NotNull String @NotNull [] parts) throws InvalidInput
     {
         if (parts.length == 1 && parts[0].equals(RecapCommandSyntax.SAVES)) {
             return new RecapCommand.ListSaves();
@@ -99,11 +101,12 @@ final class RecapCommandParser
                 && (parts.length == 2 || (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
-        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
+        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2])
+                .matches()) {
             var kind = switch (parts[0]) {
-                case RecapCommandSyntax.REOPEN -> RecapCommand.RecoveryKind.FRESH;
-                case RecapCommandSyntax.RECOVER -> RecapCommand.RecoveryKind.EXACT;
-                case RecapCommandSyntax.OUTER -> RecapCommand.RecoveryKind.OUTER;
+                case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
+                case RecapCommandSyntax.RECOVER -> StudyCheckpoints.RecoveryMode.EXACT;
+                case RecapCommandSyntax.OUTER -> StudyCheckpoints.RecoveryMode.OUTER;
                 default -> throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
             };
             return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), kind);
@@ -112,7 +115,7 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand withArgument(@NotNull ExplorationAction action, @NotNull String argument)
+    private static RecapCommand parseActionWithArgument(@NotNull ExplorationAction action, @NotNull String argument)
             throws InvalidInput
     {
         return switch (action) {
@@ -136,7 +139,8 @@ final class RecapCommandParser
     @NotNull
     private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
+        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1])
+                .matches()) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
         return new SwitchSession(parseNumber(parts[1], InputProblem.INVALID_SESSION));
@@ -199,7 +203,8 @@ final class RecapCommandParser
         if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
+        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token)
+                .matches()) {
             return selectionByNumber(token, displayedMatches);
         }
         return new SearchNotes(token);
@@ -224,6 +229,7 @@ final class RecapCommandParser
         if (!NumberedChoices.contains(number, displayedMatches.size())) {
             throw new InvalidInput(InputProblem.INVALID_NUMBER);
         }
-        return new SelectNote(displayedMatches.get(number - 1).reference());
+        return new SelectNote(displayedMatches.get(number - 1)
+                .reference());
     }
 }

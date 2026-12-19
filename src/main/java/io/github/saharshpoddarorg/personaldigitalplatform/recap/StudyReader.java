@@ -19,7 +19,8 @@ public interface StudyReader extends RecapReader
     @NotNull
     default Optional<RecapNote> read(@NotNull NoteReference reference) throws NoteAccessFailure
     {
-        return readForStudy(reference).map(StudyNote::note);
+        return readForStudy(reference)
+                .map(StudyNote::note);
     }
 
     record StudyNote(@NotNull RecapNote note, @NotNull List<@NotNull RevisionQuestion> questions)

@@ -1,13 +1,20 @@
 # Development checkpoint
 
-## 2026-12-19 · Final Java review
+## 2026-12-19 · Study refactoring and validation
 
-Implementation [#25](https://github.com/saharshpoddarorg/personal-digital-platform/pull/25),
-#26 and #27 reached main, as did planning #19 and #20.
-[Follow-up #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28) · [Review and verification](../sessions/2026-12-19-checkpoint-review.md)
-covers the StudyCheckpointFormat rename and stable version 2 labels.
-The clean build and simulated CRLF run passed 191 tests each. Both versions
-of the save format worked in both directions against f813003.
+[PR #29](https://github.com/saharshpoddarorg/personal-digital-platform/pull/29)
+brings the [naming pass](../sessions/2026-12-19-naming.md),
+[package changes](../sessions/2026-12-19-package-review.md#implementation-on-pr-29)
+and [final review](../sessions/2026-12-19-validation.md#final-architecture-review)
+together after #28 (f31dafd). Planning baseline remains #20 (48b4f9a).
+Use the PR link for the merge commit. The reviewed Java changes end at
+d9e3f4b. Clean Java 25 and simulated CRLF each passed 220 tests.
+Public signatures and valid sample v1/v2 saves remain compatible.
+
+Study sessions and recovery work independently of terminal commands.
+The checkpoint reader rejects blank drafts and objectives, search-based
+drafts or exercises, and history inconsistent with its request. Inspection
+uses the same exact recovery path as a single-session restore.
 
 Next try the [session lifecycle walkthrough](../../README.md#session-lifecycle-and-returning-to-an-outer-question).
 Review stale drafts, archive versus completion, the retention reminder

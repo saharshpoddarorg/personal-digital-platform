@@ -3,6 +3,9 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,11 +64,11 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String checkpointStatus(@NotNull CheckpointStatus status)
+    String checkpointNotice(@NotNull CheckpointNotice notice)
     {
-        return switch (status) {
+        return switch (notice) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
-                    + " unencrypted in ~/.pdp-study until manually deleted, then exits. Use a new name each time."
+                    + " unencrypted in " + SampleStudy.saveDirectoryLabel() + " until manually deleted, then exits. Use a new name each time."
                     + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen. " + checkpointCommands();
             case DELETE_PREVIEW -> "Remove one saved file permanently with " + RecapCommandSyntax.DELETE
                     + " NAME " + RecapCommandSyntax.CONFIRM + ". Live sessions and backups remain.";
@@ -76,8 +79,9 @@ final class RecapCliMessages
             case RECOVERED -> "Recovered the selected session as session 1. Original save unchanged.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
             case PAUSED -> "Paused. Saved all sessions.";
-            case PAUSED_WITH_CLEANUP_WARNING -> "Paused. Saved all sessions. A temporary copy may remain in ~/.pdp-study.";
-            case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-48 letters, digits, _ or -).";
+            case PAUSED_WITH_CLEANUP_WARNING -> "Paused. Saved all sessions. A temporary copy may remain in " + SampleStudy.saveDirectoryLabel() + ".";
+            case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-"
+                    + StudyFileStore.maximumNameLength() + " ASCII letters, digits, _ or -).";
             case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources. Try "
                     + RecapCommandSyntax.INSPECT + " NAME.";
             case RESTORE_UNAVAILABLE -> "Restore unavailable for this source or mode.";
@@ -141,7 +145,8 @@ final class RecapCliMessages
     @NotNull
     String objective(@NotNull Optional<String> label)
     {
-        return label.map(text -> "Objective: " + text).orElse("No objective in this session.");
+        return label.map(text -> "Objective: " + text)
+                .orElse("No objective in this session.");
     }
 
     @NotNull

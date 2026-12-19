@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -9,7 +9,7 @@ import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/** Version 1 hashes the encoded payload and each retained view separately. */
+/** Both checkpoint versions hash the encoded payload and each retained view separately. */
 final class CheckpointDigests
 {
 
@@ -37,18 +37,23 @@ final class CheckpointDigests
         var out = new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest));
         switch (view) {
             case RecapView.Search search -> {
-                for (var match : search.result().matches()) {
-                    out.writeUTF(match.reference().value());
+                for (var match : search.result()
+                        .matches()) {
+                    out.writeUTF(match.reference()
+                            .value());
                     out.writeUTF(match.title());
                     out.writeUTF(match.sourceDescription());
                 }
             }
             case RecapView.Note selected -> {
-                var note = selected.result().note();
+                var note = selected.result()
+                        .note();
                 out.writeUTF(note.title());
                 out.writeUTF(note.source());
-                out.writeBoolean(note.authoredRecap().isPresent());
-                out.writeUTF(note.authoredRecap().orElse(""));
+                out.writeBoolean(note.authoredRecap()
+                        .isPresent());
+                out.writeUTF(note.authoredRecap()
+                        .orElse(""));
                 for (var question : selected.questions()) {
                     out.writeUTF(question.prompt());
                     out.writeUTF(question.guidance());

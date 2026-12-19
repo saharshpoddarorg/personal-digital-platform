@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,8 +16,11 @@ final class RecapSessionFormatter
     String formatDraft(@NotNull ExplorationSession.Draft draft)
     {
         var original = draft.original();
-        String heading = "Draft for " + original.result().note().title() + " [" +
-                RecapCommandSyntax.formatReference(original.request().reference()) + "]";
+        String heading = "Draft for " + original.result()
+                .note()
+                .title() + " [" +
+                RecapCommandSyntax.formatReference(original.request()
+                        .reference()) + "]";
         return LineEndings.SYSTEM.join(heading, draft.text());
     }
 
@@ -41,8 +46,12 @@ final class RecapSessionFormatter
         int number = 1;
         for (var visit : sessions.currentVisitsBySession()) {
             String marker = number == sessions.activeNumber() ? "* " : "  ";
-            String title = visit.map(RecapSessionFormatter::label).orElse("Topic prompt");
-            lines.add(marker + NumberedChoices.label(number, sessions.isClosed(number) ? sessions.status(number) : title));
+            String title = visit.map(RecapSessionFormatter::label)
+                    .orElse("Topic prompt");
+            String description = sessions.closedOutcome(number)
+                    .map(Enum::name)
+                    .orElse(title);
+            lines.add(marker + NumberedChoices.label(number, description));
             number++;
         }
         lines.add("* ACTIVE. Other open sessions are SUSPENDED.");

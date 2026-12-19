@@ -1,9 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapNavigation.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;
@@ -40,14 +45,20 @@ final class RecapOutput
     void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
     {
         for (var status : statuses) {
+            String description = switch (status.verification()) {
+                case VERIFIED -> "verified";
+                case CHANGED_OR_MISSING -> "changed or missing";
+                case COMPLETED -> "COMPLETED";
+                case ABANDONED -> "ABANDONED";
+            };
             out.println("Session " + status.number() + (status.active() ? " (active)" : "")
-                    + " | " + status.description());
+                    + " | " + description);
         }
     }
 
-    void showCheckpointStatus(@NotNull CheckpointStatus status)
+    void showCheckpointNotice(@NotNull CheckpointNotice notice)
     {
-        out.println(messages.checkpointStatus(status));
+        out.println(messages.checkpointNotice(notice));
     }
 
     void showExplorationHelp()
@@ -55,7 +66,7 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    void showRevision(@NotNull StudyFrame.Revision revision)
+    void showRevision(@NotNull StudyView.Question revision)
     {
         out.println(revisionFormatter.format(revision));
     }
@@ -125,19 +136,19 @@ final class RecapOutput
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showFinish(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
+    void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
     {
         if (confirmed) {
-            showClosed(number, outcome.name());
+            showClosedSession(number, outcome.name());
             return;
         }
         String command = outcome == ExplorationSessions.Outcome.COMPLETED
                 ? RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
         out.println("To close session " + number + " and discard its live work, type " + command
-                + " confirm. Previous saves remain. A new session will start.");
+                + " " + RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
 
-    void showClosed(int number, String status)
+    void showClosedSession(int number, String status)
     {
         out.println("Session " + number + " is closed (" + status + ").");
     }

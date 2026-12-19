@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
@@ -33,13 +33,16 @@ class RecapNavigationTest
         var navigation = new RecapNavigation();
         navigation.visit(search);
         navigation.visit(note);
-        assertTrue(navigation.currentChoices().isEmpty());
+        assertTrue(navigation.currentChoices()
+                .isEmpty());
 
         var visits = navigation.history();
         assertEquals(Optional.of(search), navigation.back());
         assertEquals(List.of(match), navigation.currentChoices());
-        assertTrue(navigation.back().isEmpty());
-        assertTrue(navigation.currentChoices().isEmpty());
+        assertTrue(navigation.back()
+                .isEmpty());
+        assertTrue(navigation.currentChoices()
+                .isEmpty());
         assertEquals(2, visits.size());
         assertEquals(visits, navigation.history());
     }

@@ -9,13 +9,14 @@ import java.util.regex.Pattern;
 public record LineEndings(@NotNull String separator)
 {
 
-    private static final Pattern BREAK = Pattern.compile("\r\n|[\r\n]");
+    private static final Pattern LINE_BREAK_PATTERN = Pattern.compile("\r\n|[\r\n]");
     public static final LineEndings SYSTEM = new LineEndings(System.lineSeparator());
     public static final LineEndings LF = new LineEndings("\n");
 
     public LineEndings
     {
-        if (!BREAK.matcher(separator).matches()) {
+        if (!LINE_BREAK_PATTERN.matcher(separator)
+                .matches()) {
             throw new IllegalArgumentException("Expected LF, CRLF or CR");
         }
     }
@@ -24,7 +25,8 @@ public record LineEndings(@NotNull String separator)
     @NotNull
     public String normalize(@NotNull String text)
     {
-        return BREAK.matcher(text).replaceAll(separator);
+        return LINE_BREAK_PATTERN.matcher(text)
+                .replaceAll(separator);
     }
 
     @NotNull

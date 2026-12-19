@@ -1,0 +1,123 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+/** A set of explorations with stable session numbers. */
+public final class ExplorationSessions
+{
+
+    private final List<ExplorationSession> sessions = new ArrayList<>();
+    private int activeNumber;
+    private final Map<Integer, Outcome> closedSessions = new HashMap<>();
+
+    public enum Outcome
+    {
+        COMPLETED,
+        ABANDONED
+    }
+
+    @NotNull
+    Map<Integer, Outcome> outcomes()
+    {
+        return Map.copyOf(closedSessions);
+    }
+
+    public void closeActiveSession(@NotNull Outcome outcome)
+    {
+        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
+        sessions.set(activeNumber - 1, new ExplorationSession());
+        startNewSession();
+    }
+
+    void restoreOutcomes(@NotNull Map<Integer, Outcome> outcomes)
+    {
+        if (outcomes.containsKey(activeNumber)) {
+            throw new IllegalArgumentException("Closed active session");
+        }
+        closedSessions.putAll(outcomes);
+    }
+
+    private boolean isClosed(int number)
+    {
+        return closedSessions.containsKey(number);
+    }
+
+    @NotNull
+    public Optional<Outcome> closedOutcome(int number)
+    {
+        return Optional.ofNullable(closedSessions.get(number));
+    }
+
+    public ExplorationSessions()
+    {
+        startNewSession();
+    }
+
+    @NotNull
+    List<ExplorationSession> allSessions()
+    {
+        return List.copyOf(sessions);
+    }
+
+    public void startNewSession()
+    {
+        sessions.add(new ExplorationSession());
+        activeNumber = sessions.size();
+    }
+
+    /** Replace the whole session so new forms of retained state also start empty by default. */
+    public void restartActiveSession()
+    {
+        var fresh = new ExplorationSession();
+        active()
+                .objectiveLabel()
+                .ifPresent(fresh::setObjectiveLabel);
+        sessions.set(activeNumber - 1, fresh);
+    }
+
+    static boolean containsSessionNumber(int number, int count)
+    {
+        return number >= 1 && number <= count;
+    }
+
+    public boolean switchTo(int number)
+    {
+        if (isClosed(number) || !containsSessionNumber(number, sessions.size())) {
+            return false;
+        }
+        activeNumber = number;
+        return true;
+    }
+
+    @NotNull
+    public ExplorationSession active()
+    {
+        return sessions.get(activeNumber - 1);
+    }
+
+    public int activeNumber()
+    {
+        return activeNumber;
+    }
+
+    @NotNull
+    public List<@NotNull Optional<Visit>> currentVisitsBySession()
+    {
+        return sessions.stream()
+                .map(ExplorationSession::navigation)
+                .map(RecapNavigation::currentVisit)
+                .toList();
+    }
+
+    public int count()
+    {
+        return sessions.size();
+    }
+}

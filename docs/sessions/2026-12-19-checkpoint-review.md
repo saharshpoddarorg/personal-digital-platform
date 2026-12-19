@@ -34,3 +34,34 @@ exit and retry, source checks stay local to each recovery attempt, and
 a partial recovery creates a fresh branch of work. Keep distinct session
 and exercise lifetimes. Archive and retention choices remain separate
 product questions. [Follow-up #28](https://github.com/saharshpoddarorg/personal-digital-platform/pull/28) contains the reviewed changes and tests.
+
+## Header naming review
+
+After #28 merged at f31dafd, the version numbers still left the choice
+of layout unclear. Both strings identify the first field after the checksum.
+A suspended session remains open. For example, /new followed by /pause
+writes two open sessions in v1. After /complete confirm the old slot
+contains only COMPLETED and a fresh session is active. Version 2 writes
+a status before each slot so a reader knows whether session data follows.
+
+Proposed only — name the two constants OPEN_SESSIONS_ONLY_HEADER and
+SESSION_STATUS_HEADER. Keep the literal values and use an explicit switch
+to reject unknown headers. A v2-only writer would prevent older readers
+from opening ordinary saves. No Java change or new publication. All 40
+format and checkpoint tests passed. Next decide on the naming change.
+
+## Naming the conversion
+
+Review only, proposed after tracing both directions at f31dafd.
+StudyCheckpointFormat names the binary layout. The collaborator actually
+serializes live sessions into bytes and deserializes those bytes into a
+SavedStudy. StudyCheckpointSerializer.serialize and deserialize make that
+boundary visible. Keep both operations together because they share the
+field order. Reserve Formatter for classes that produce display text.
+StudyFileStore owns file operations. StudyCheckpoints handles the checksum.
+
+Other candidates are sampleRootPath for scope, MAX_PAYLOAD_BYTES for
+MAX_BYTES, CheckpointRestorer for CheckpointSource and CheckpointNotice
+for CheckpointStatus (which includes help and previews). Keep SavedStudy
+as a value distinct from live sessions. No Java edits or new verification
+run. Revisit these names together if a refactoring is requested.

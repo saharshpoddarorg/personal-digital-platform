@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -15,8 +16,6 @@ public record NoteReference(@NotNull String value)
      */
     public NoteReference
     {
-        if (value.isBlank()) {
-            throw new IllegalArgumentException("NoteReference requires a non-blank value.");
-        }
+        TextChecks.requireNonBlank(value, "NoteReference requires a non-blank value.");
     }
 }

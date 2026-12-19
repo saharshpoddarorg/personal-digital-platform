@@ -1,11 +1,12 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.cli;
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.ExplorationSessions.Outcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayInputStream;
@@ -21,12 +22,27 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Reads and writes the sample checkpoint payload, excluding the file checksum. */
-record StudyCheckpointFormat(@NotNull String scope)
+final class StudyCheckpointSerializer
 {
-    static final int MAX_BYTES = 1024 * 1024;
-    private static final String VERSION_1 = "sample-study/1/NON_AI";
-    private static final String VERSION_2 = "sample-study/2/NON_AI";
+    static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
+    // Persisted identifiers: data type / layout version / execution mode.
+    // Keep writing v1 for open sessions so older readers can still restore them.
+    private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
+    private static final String SESSION_STATUS_HEADER = "sample-study/2/NON_AI";
+    private static final String SESSION_OPEN = "OPEN";
+    private static final String SESSION_COMPLETED = "COMPLETED";
+    private static final String SESSION_ABANDONED = "ABANDONED";
+    private static final String VISIT_SEARCH = "SEARCH";
+    private static final String VISIT_NOTE = "NOTE";
+    private static final String VISIT_REVISION = "REVISION";
     private static final int MAX_ITEMS = 1024;
+
+    private final String sampleRootPath;
+
+    StudyCheckpointSerializer(@NotNull String sampleRootPath)
+    {
+        this.sampleRootPath = sampleRootPath;
+    }
 
     /** Reject oversized saves before allocating space for the rest of the sessions. */
     private static final class CheckpointBuffer extends OutputStream
@@ -49,31 +65,32 @@ record StudyCheckpointFormat(@NotNull String scope)
 
         private void requireSpace(int length) throws IOException
         {
-            if (length > MAX_BYTES - bytes.size()) {
+            if (length > MAX_PAYLOAD_BYTES - bytes.size()) {
                 throw new IOException("Save too large");
             }
         }
     }
 
     @NotNull
-    byte[] write(@NotNull ExplorationSessions sessions) throws IOException
+    byte[] serialize(@NotNull ExplorationSessions sessions) throws IOException
     {
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        out.writeUTF(outcomes.isEmpty() ? VERSION_1 : VERSION_2);
-        out.writeUTF(scope);
+        boolean includesSessionStatus = !outcomes.isEmpty();
+        out.writeUTF(includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER);
+        out.writeUTF(sampleRootPath);
         out.writeInt(sessions.activeNumber());
-        out.writeInt(count(sessions.count()));
+        out.writeInt(validateItemCount(sessions.count()));
         int number = 0;
         for (var session : sessions.allSessions()) {
             number++;
-            if (!outcomes.isEmpty()) {
+            if (includesSessionStatus) {
                 var outcome = outcomes.get(number);
                 out.writeUTF(switch (outcome) {
-                    case null -> "OPEN";
-                    case COMPLETED -> "COMPLETED";
-                    case ABANDONED -> "ABANDONED";
+                    case null -> SESSION_OPEN;
+                    case COMPLETED -> SESSION_COMPLETED;
+                    case ABANDONED -> SESSION_ABANDONED;
                 });
                 if (outcome != null) {
                     continue;
@@ -85,19 +102,22 @@ record StudyCheckpointFormat(@NotNull String scope)
     }
 
     @NotNull
-    SavedStudy read(byte[] bytes) throws IOException
+    SavedStudy deserialize(byte[] bytes) throws IOException
     {
-        if (bytes.length > MAX_BYTES) {
+        if (bytes.length > MAX_PAYLOAD_BYTES) {
             throw new IOException("Save too large");
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
-        String format = in.readUTF();
-        boolean withOutcomes = VERSION_2.equals(format);
-        if ((!withOutcomes && !VERSION_1.equals(format)) || !scope.equals(in.readUTF())) {
-            throw new IOException("Incompatible checkpoint");
+        boolean includesSessionStatus = switch (in.readUTF()) {
+            case OPEN_SESSIONS_ONLY_HEADER -> false;
+            case SESSION_STATUS_HEADER -> true;
+            default -> throw new IOException("Unsupported checkpoint header");
+        };
+        if (!sampleRootPath.equals(in.readUTF())) {
+            throw new IOException("Checkpoint belongs to another sample directory");
         }
         int active = in.readInt();
-        int size = count(in.readInt());
+        int size = validateItemCount(in.readInt());
         if (active < 1 || active > size) {
             throw new IOException("Invalid active session");
         }
@@ -105,8 +125,8 @@ record StudyCheckpointFormat(@NotNull String scope)
         var sessions = new ArrayList<SavedStudy.Session>();
         try {
             for (int index = 0; index < size; index++) {
-                String state = withOutcomes ? in.readUTF() : "OPEN";
-                if ("OPEN".equals(state)) {
+                String state = includesSessionStatus ? in.readUTF() : SESSION_OPEN;
+                if (SESSION_OPEN.equals(state)) {
                     sessions.add(readSession(in));
                 }
                 else {
@@ -114,8 +134,8 @@ record StudyCheckpointFormat(@NotNull String scope)
                         throw new IOException("Closed active session");
                     }
                     outcomes.put(index + 1, switch (state) {
-                        case "COMPLETED" -> Outcome.COMPLETED;
-                        case "ABANDONED" -> Outcome.ABANDONED;
+                        case SESSION_COMPLETED -> Outcome.COMPLETED;
+                        case SESSION_ABANDONED -> Outcome.ABANDONED;
                         default -> throw new IOException("Unknown session outcome");
                     });
                     sessions.add(new SavedStudy.Session(Optional.empty(), Optional.empty(), List.of(), List.of()));
@@ -133,21 +153,23 @@ record StudyCheckpointFormat(@NotNull String scope)
 
     private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException
     {
-        out.writeUTF(session.objectiveLabel().orElse(""));
-        out.writeBoolean(session.draft().isPresent());
-        if (session.draft().isPresent()) {
-            var draft = session.draft().get();
+        out.writeUTF(session.objectiveLabel()
+                .orElse(""));
+        var currentDraft = session.draft();
+        out.writeBoolean(currentDraft.isPresent());
+        if (currentDraft.isPresent()) {
+            var draft = currentDraft.get();
             writeView(out, draft.original());
             out.writeUTF(draft.text());
         }
         var navigation = session.navigation();
         var frames = navigation.framesFromCurrent();
-        out.writeInt(count(frames.size()));
+        out.writeInt(validateItemCount(frames.size()));
         for (var frame : frames) {
             writeFrame(out, frame);
         }
         var history = navigation.history();
-        out.writeInt(count(history.size()));
+        out.writeInt(validateItemCount(history.size()));
         for (var visit : history) {
             writeVisit(out, visit);
         }
@@ -155,17 +177,20 @@ record StudyCheckpointFormat(@NotNull String scope)
 
     private static SavedStudy.Session readSession(DataInputStream in) throws IOException
     {
-        var objective = optional(in);
+        var objective = readOptionalString(in);
+        objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
         Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
-            draft = Optional.of(new SavedStudy.Draft(readView(in), in.readUTF()));
+            var origin = readNoteView(in);
+            var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
+            draft = Optional.of(new SavedStudy.Draft(origin, text));
         }
         var frames = new ArrayList<SavedStudy.Frame>();
-        for (int left = count(in.readInt()); left > 0; left--) {
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             frames.add(readFrame(in));
         }
-        var history = new ArrayList<RecapNavigation.Visit>();
-        for (int left = count(in.readInt()); left > 0; left--) {
+        var history = new ArrayList<Visit>();
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             history.add(readVisit(in));
         }
         if (frames.size() > history.size()) {
@@ -184,10 +209,12 @@ record StudyCheckpointFormat(@NotNull String scope)
             case StudyFrame.Revision revision -> {
                 out.writeBoolean(true);
                 writeView(out, revision.origin());
-                var position = revision.exercise().position();
+                var position = revision.exercise()
+                        .position();
                 out.writeInt(position.number());
                 out.writeBoolean(position.revealed());
-                out.writeUTF(position.response().orElse(""));
+                out.writeUTF(position.response()
+                        .orElse(""));
             }
         }
     }
@@ -196,40 +223,40 @@ record StudyCheckpointFormat(@NotNull String scope)
     private static SavedStudy.Frame readFrame(DataInputStream in) throws IOException
     {
         boolean revision = in.readBoolean();
-        var view = readView(in);
         if (!revision) {
-            return new SavedStudy.Frame(view, Optional.empty());
+            return new SavedStudy.Frame(readView(in), Optional.empty());
         }
-        var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), optional(in));
+        var view = readNoteView(in);
+        var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), readOptionalString(in));
         return new SavedStudy.Frame(view, Optional.of(position));
     }
 
-    private static void writeVisit(DataOutputStream out, RecapNavigation.Visit visit) throws IOException
+    private static void writeVisit(DataOutputStream out, Visit visit) throws IOException
     {
         out.writeUTF(switch (visit.kind()) {
-            case SEARCH -> "SEARCH";
-            case NOTE -> "NOTE";
-            case REVISION -> "REVISION";
+            case SEARCH -> VISIT_SEARCH;
+            case NOTE -> VISIT_NOTE;
+            case REVISION -> VISIT_REVISION;
         });
         writeRequest(out, visit.request());
         out.writeUTF(visit.subject());
     }
 
     @NotNull
-    private static RecapNavigation.Visit readVisit(DataInputStream in) throws IOException
+    private static Visit readVisit(DataInputStream in) throws IOException
     {
         var kind = switch (in.readUTF()) {
-            case "SEARCH" -> RecapNavigation.Visit.Kind.SEARCH;
-            case "NOTE" -> RecapNavigation.Visit.Kind.NOTE;
-            case "REVISION" -> RecapNavigation.Visit.Kind.REVISION;
+            case VISIT_SEARCH -> Visit.Kind.SEARCH;
+            case VISIT_NOTE -> Visit.Kind.NOTE;
+            case VISIT_REVISION -> Visit.Kind.REVISION;
             default -> throw new IOException("Unknown visit kind");
         };
         var request = readRequest(in);
         String subject = in.readUTF();
-        return new RecapNavigation.Visit(kind, subject, request);
+        return new Visit(kind, subject, request);
     }
 
-    private static int count(int size) throws IOException
+    private static int validateItemCount(int size) throws IOException
     {
         if (size < 0 || size > MAX_ITEMS) {
             throw new IOException("Checkpoint limit exceeded");
@@ -238,9 +265,10 @@ record StudyCheckpointFormat(@NotNull String scope)
     }
 
     @NotNull
-    private static Optional<String> optional(DataInputStream in) throws IOException
+    private static Optional<String> readOptionalString(DataInputStream in) throws IOException
     {
-        return Optional.of(in.readUTF()).filter(text -> !text.isEmpty());
+        return Optional.of(in.readUTF())
+                .filter(text -> !text.isEmpty());
     }
 
     private static void writeRequest(DataOutputStream out, RecapRequest request) throws IOException
@@ -252,7 +280,8 @@ record StudyCheckpointFormat(@NotNull String scope)
             }
             case SelectNote selection -> {
                 out.writeBoolean(false);
-                out.writeUTF(selection.reference().value());
+                out.writeUTF(selection.reference()
+                        .value());
             }
         }
     }
@@ -267,6 +296,16 @@ record StudyCheckpointFormat(@NotNull String scope)
     {
         writeRequest(out, view.request());
         out.write(CheckpointDigests.version(view));
+    }
+
+    @NotNull
+    private static SavedStudy.View readNoteView(DataInputStream in) throws IOException
+    {
+        var view = readView(in);
+        if (!(view.request() instanceof SelectNote)) {
+            throw new IOException("Expected a saved note selection");
+        }
+        return view;
     }
 
     @NotNull

@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-enum CheckpointStatus
+enum CheckpointNotice
 {
 
     HELP,

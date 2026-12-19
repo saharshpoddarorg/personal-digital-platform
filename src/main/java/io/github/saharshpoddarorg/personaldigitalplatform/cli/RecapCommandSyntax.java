@@ -45,7 +45,7 @@ final class RecapCommandSyntax
     static final String RESTORE = "/restore";
     static final String DONE = "/done";
 
-    static final Map<String, RevisionAction> REVISION_ACTIONS = Map.of(
+    private static final Map<String, RevisionAction> REVISION_ACTIONS = Map.of(
             REVISE, RevisionAction.REVISE,
             REVEAL, RevisionAction.REVEAL,
             NEXT, RevisionAction.NEXT,
@@ -53,7 +53,7 @@ final class RecapCommandSyntax
             RECAP, RevisionAction.RECAP,
             RESUME, RevisionAction.RESUME);
 
-    static final Map<String, ExplorationAction> ACTIONS = Map.ofEntries(
+    private static final Map<String, ExplorationAction> ACTIONS = Map.ofEntries(
             Map.entry(SUGGESTIONS, ExplorationAction.SHOW_SUGGESTIONS_SETTING),
             Map.entry(OBJECTIVE, ExplorationAction.SHOW_OBJECTIVE),
             Map.entry(RESTART, ExplorationAction.PREVIEW_RESTART),
@@ -71,9 +71,20 @@ final class RecapCommandSyntax
     {
     }
 
+    static RevisionAction revisionAction(String token)
+    {
+        return REVISION_ACTIONS.get(token);
+    }
+
+    static ExplorationAction explorationAction(String token)
+    {
+        return ACTIONS.get(token);
+    }
+
     static boolean requestsAnotherTopic(@NotNull String line)
     {
-        return line.strip().equalsIgnoreCase(OTHER_COMMAND);
+        return line.strip()
+                .equalsIgnoreCase(OTHER_COMMAND);
     }
 
     @NotNull

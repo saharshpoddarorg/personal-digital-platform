@@ -78,8 +78,12 @@ public final class RecapWorkflow
     {
         this.search = Objects.requireNonNull(search, "search");
         Objects.requireNonNull(reader, "reader");
-        this.reader = reader instanceof StudyReader studyReader ? studyReader
-                : reference -> reader.read(reference).map(note -> new StudyNote(note, List.of()));
+        this.reader =
+                reader instanceof StudyReader studyReader ?
+                        studyReader :
+                        reference ->
+                                reader.read(reference)
+                                        .map(note -> new StudyNote(note, List.of()));
     }
 
     public boolean supports(@NotNull ExecutionMode mode)
@@ -97,7 +101,8 @@ public final class RecapWorkflow
     @NotNull
     public RecapResult prepare(@NotNull RecapRequest request, @NotNull ExecutionMode mode) throws NoteAccessFailure
     {
-        return prepareForStudy(request, mode).result();
+        return prepareForStudy(request, mode)
+                .result();
     }
 
     /** Keep the original result hierarchy and record patterns stable for recap-only clients. */
@@ -123,7 +128,6 @@ public final class RecapWorkflow
             throws NoteAccessFailure
     {
         Objects.requireNonNull(request, "request");
-        Objects.requireNonNull(mode, "mode");
         if (!supports(mode)) {
             return new StudyResult(new UnsupportedMode(mode));
         }

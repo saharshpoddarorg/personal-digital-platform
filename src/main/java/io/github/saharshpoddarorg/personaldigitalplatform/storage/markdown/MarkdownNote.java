@@ -12,7 +12,7 @@ import java.util.Optional;
 record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
 {
 
-    private static final int LAST_QUESTION_HEADING = 3;
+    private static final int LAST_QUESTION_HEADING_NUMBER = 3;
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
     private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
@@ -27,7 +27,8 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     {
         return lines.stream()
                 .filter(line -> line.startsWith(TITLE_PREFIX))
-                .map(line -> line.substring(TITLE_PREFIX.length()).strip())
+                .map(line -> line.substring(TITLE_PREFIX.length())
+                        .strip())
                 .findFirst()
                 .orElse(filename);
     }
@@ -35,16 +36,16 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     @NotNull
     Optional<String> authoredRecap()
     {
-        return section(RECAP_HEADING);
+        return sectionText(RECAP_HEADING);
     }
 
     @NotNull
     List<@NotNull RevisionQuestion> revisionQuestions()
     {
         var questions = new ArrayList<RevisionQuestion>();
-        for (int number = 1; number <= LAST_QUESTION_HEADING; number++) {
-            var prompt = section(SECTION_PREFIX + "Question " + number);
-            var guidance = section(SECTION_PREFIX + "Answer " + number);
+        for (int number = 1; number <= LAST_QUESTION_HEADING_NUMBER; number++) {
+            var prompt = sectionText(SECTION_PREFIX + "Question " + number);
+            var guidance = sectionText(SECTION_PREFIX + "Answer " + number);
             if (prompt.isPresent() && guidance.isPresent()) {
                 questions.add(new RevisionQuestion(prompt.get(), guidance.get()));
             }
@@ -53,15 +54,15 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    private Optional<String> section(@NotNull String name)
+    private Optional<String> sectionText(@NotNull String headingText)
     {
-        int heading = lines.indexOf(name);
+        int heading = lines.indexOf(headingText);
         if (heading < 0) {
             return Optional.empty();
         }
         int start = heading + 1;
         int end = nextSectionStart(start);
-        return trimBlankLines(lines.subList(start, end));
+        return joinSectionWithoutOuterBlankLines(lines.subList(start, end));
     }
 
     private int nextSectionStart(int start)
@@ -76,14 +77,16 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    private static Optional<String> trimBlankLines(@NotNull List<@NotNull String> lines)
+    private static Optional<String> joinSectionWithoutOuterBlankLines(@NotNull List<@NotNull String> lines)
     {
         int start = 0;
         int end = lines.size();
-        while (start < end && lines.get(start).isBlank()) {
+        while (start < end && lines.get(start)
+                .isBlank()) {
             start++;
         }
-        while (end > start && lines.get(end - 1).isBlank()) {
+        while (end > start && lines.get(end - 1)
+                .isBlank()) {
             end--;
         }
         return start == end ? Optional.empty() : Optional.of(LineEndings.LF.join(lines.subList(start, end)));

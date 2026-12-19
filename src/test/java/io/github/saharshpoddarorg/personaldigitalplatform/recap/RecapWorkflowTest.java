@@ -24,6 +24,33 @@ class RecapWorkflowTest
 {
 
     @Test
+    void bothMissingAndBlankSearchTopicsAreInvalidArguments()
+    {
+        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes(null));
+        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.SearchNotes("\u2003"));
+    }
+
+    @Test
+    void nullRequestOrModeCannotReachTheSourceOrBecomeAnUnsupportedResult()
+    {
+        var search = mock(NoteSearch.class);
+        var reader = mock(RecapReader.class);
+        var workflow = new RecapWorkflow(search, reader);
+        var request = new RecapWorkflow.SearchNotes("topic");
+
+        assertThrows(NullPointerException.class, () -> workflow.prepare(request, null));
+        assertThrows(NullPointerException.class, () -> workflow.prepare(null, ExecutionMode.BOUNDED_AI));
+        verifyNoInteractions(search, reader);
+    }
+
+    @Test
+    void recordsRejectNullValuesBeforeStoringThem()
+    {
+        assertThrows(NullPointerException.class, () -> new RecapWorkflow.SelectNote(null));
+        assertThrows(NullPointerException.class, () -> new RecapWorkflow.StudyResult(null, List.of()));
+    }
+
+    @Test
     void threeComponentRecordPatternsStillWorkWithAnEnrichedReader() throws NoteAccessFailure
     {
         var note = new RecapReader.RecapNote("Title", "Source", Optional.of("Summary"));
@@ -38,8 +65,10 @@ class RecapWorkflowTest
             default -> throw new AssertionError(result);
         };
         assertEquals("Title", title);
-        assertEquals(questions, workflow.prepareForStudy(request, ExecutionMode.NON_AI).questions());
-        assertEquals(note, reader.read(request.reference()).orElseThrow());
+        assertEquals(questions, workflow.prepareForStudy(request, ExecutionMode.NON_AI)
+                .questions());
+        assertEquals(note, reader.read(request.reference())
+                .orElseThrow());
     }
 
     @Test
@@ -53,7 +82,8 @@ class RecapWorkflowTest
         var snapshot = assertInstanceOf(RecapWorkflow.SearchResults.class, result);
         response.clear();
         assertEquals(List.of(match), snapshot.matches());
-        assertThrows(UnsupportedOperationException.class, () -> snapshot.matches().clear());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.matches()
+                .clear());
     }
 
     @Test

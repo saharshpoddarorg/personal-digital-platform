@@ -6,10 +6,18 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Study operations outside the terminal
+
+[Package decisions and checks](../sessions/2026-12-19-package-review.md#implementation-on-pr-29)
+cover direct recovery, access denial and session snapshots. The
+[developer guide](../../README.md#code-organization) traces the command
+path. The personal lifecycle walkthrough remains open.
+
 ## Checkpoint compatibility
 
 [Final review after #25–27](../sessions/2026-12-19-checkpoint-review.md).
-Open sessions use v1. A completed or abandoned slot selects v2. Keep the
+See the [layout examples](../../README.md#how-a-checkpoint-identifies-its-layout) and [naming review](../sessions/2026-12-19-naming.md).
+All-open saves use v1. A completed or abandoned slot selects v2. Keep the
 saved labels stable when renaming Java types or constants. Test both a
 fixed file payload and a full restore across application versions.
 

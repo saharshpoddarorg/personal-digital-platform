@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteS
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
@@ -36,7 +37,8 @@ class RecapCommandParserTest
     @Test
     void selectionAcceptsAnExplicitPlusSign() throws RecapCommandParser.InvalidInput
     {
-        var expected = new SelectNote(matches.getFirst().reference());
+        var expected = new SelectNote(matches.getFirst()
+                .reference());
         assertEquals(new RecapCommand.Lookup(expected),
                 RecapCommandParser.parse("+1", matches, true));
     }
@@ -76,10 +78,12 @@ class RecapCommandParserTest
     @Test
     void copiedReferencePreservesLeadingSpace() throws RecapCommandParser.InvalidInput
     {
-        String row = displayedChoices().getFirst();
+        String row = displayedChoices()
+                .getFirst();
         assertTrue(row.endsWith("ref: note.md"), row);
         String reference = row.substring(row.indexOf("ref:"));
-        assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getFirst().reference())),
+        assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getFirst()
+                .reference())),
                 RecapCommandParser.parse(reference, matches, false));
     }
 
@@ -90,10 +94,12 @@ class RecapCommandParserTest
         Locale previous = Locale.getDefault(Locale.Category.FORMAT);
         try {
             Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("ar-EG"));
-            String row = displayedChoices().getLast();
+            String row = displayedChoices()
+                    .getLast();
             assertTrue(row.startsWith("2. "), row);
             String number = row.substring(0, row.indexOf('.'));
-            assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getLast().reference())),
+            assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getLast()
+                    .reference())),
                     RecapCommandParser.parse(number, matches, false));
         }
         finally {
@@ -114,7 +120,9 @@ class RecapCommandParserTest
     {
         var formatter = new RecapResultFormatter();
         var view = new RecapView.Search(new SearchNotes("note"), new SearchResults(matches));
-        return formatter.format(view).lines().toList();
+        return formatter.format(view)
+                .lines()
+                .toList();
     }
 
     @ParameterizedTest

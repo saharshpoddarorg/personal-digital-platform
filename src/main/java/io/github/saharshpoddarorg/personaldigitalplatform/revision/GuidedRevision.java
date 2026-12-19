@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.revision;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -31,7 +32,7 @@ public final class GuidedRevision
     public GuidedRevision(@NotNull ExecutionMode mode, @NotNull List<@NotNull RevisionQuestion> questions)
     {
         if (!supports(mode) || questions.isEmpty() || questions.size() > MAX_QUESTIONS) {
-            throw new IllegalArgumentException("Expected a supported mode and one to three authored questions");
+            throw new IllegalArgumentException("Expected a supported mode and one to " + MAX_QUESTIONS + " authored questions");
         }
         this.questions = List.copyOf(questions);
     }
@@ -41,7 +42,9 @@ public final class GuidedRevision
     public static List<@NotNull RevisionQuestion> selectQuestions(
         @NotNull List<@NotNull RevisionQuestion> authored)
     {
-        return authored.stream().limit(MAX_QUESTIONS).toList();
+        return authored.stream()
+                .limit(MAX_QUESTIONS)
+                .toList();
     }
 
     public static boolean supports(@NotNull ExecutionMode mode)
@@ -57,8 +60,8 @@ public final class GuidedRevision
     {
         public Position
         {
-            if (number < 1 || number > MAX_QUESTIONS || response.filter(String::isBlank).isPresent()
-                    || (!revealed && response.isPresent())) {
+            response.ifPresent(GuidedRevision::validateResponse);
+            if (number < 1 || number > MAX_QUESTIONS || (!revealed && response.isPresent())) {
                 throw new IllegalArgumentException("Invalid revision position");
             }
         }
@@ -102,7 +105,8 @@ public final class GuidedRevision
     @NotNull
     public String prompt()
     {
-        return questions.get(index).prompt();
+        return questions.get(index)
+                .prompt();
     }
 
     @NotNull
@@ -114,7 +118,13 @@ public final class GuidedRevision
     @NotNull
     public Optional<String> visibleGuidance()
     {
-        return revealed ? Optional.of(questions.get(index).guidance()) : Optional.empty();
+        return revealed ? Optional.of(questions.get(index)
+                .guidance()) : Optional.empty();
+    }
+
+    private static void validateResponse(@NotNull String text)
+    {
+        TextChecks.requireNonBlank(text, "A response cannot be blank");
     }
 
     @NotNull
@@ -123,9 +133,7 @@ public final class GuidedRevision
         if (finished) {
             return Step.FINISHED;
         }
-        if (text.isBlank()) {
-            throw new IllegalArgumentException("A response cannot be blank");
-        }
+        validateResponse(text);
         if (revealed) {
             return Step.ALREADY_REVEALED;
         }

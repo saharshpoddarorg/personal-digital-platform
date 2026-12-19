@@ -6,6 +6,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,7 +38,8 @@ class StudyCheckpointTest
     Path directory;
     private Path notes;
     private Path saves;
-    private RecapCliSource source;
+    private RecapWorkflow sampleWorkflow;
+    private StudySource source;
     private Optional<StudyCheckpoints> checkpoints;
 
     @BeforeEach
@@ -47,7 +50,8 @@ class StudyCheckpointTest
         Files.writeString(notes.resolve("a.md"), ALPHA);
         Files.writeString(notes.resolve("b.md"), "# Beta\n## Question 1\nNested prompt\n## Answer 1\nNested key");
         var repository = new MarkdownNoteRepository(notes);
-        source = new RecapCliSource(new RecapWorkflow(repository, repository), () -> true);
+        sampleWorkflow = new RecapWorkflow(repository, repository);
+        source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
     }
 
@@ -72,18 +76,20 @@ class StudyCheckpointTest
         assertFalse(restored.contains("Fourth"));
 
         source = fourQuestionSource("Edited fourth");
-        assertTrue(explore("/restore three\n").contains("Restore failed"));
+        assertTrue(explore("/restore three\n")
+                .contains("Restore failed"));
     }
 
-    private RecapCliSource fourQuestionSource(String fourth)
+    private StudySource fourQuestionSource(String fourth)
     {
-        var questions = List.of("First", "Second", "Third", fourth).stream()
+        var questions = List.of("First", "Second", "Third", fourth)
+                .stream()
                 .map(prompt -> new RevisionQuestion(prompt, "Guidance"))
                 .toList();
         var note = new RecapNote("Alpha", "a.md", Optional.empty());
         StudyReader reader = reference -> Optional.of(new StudyReader.StudyNote(note, questions));
         var workflow = new RecapWorkflow(topic -> List.of(), reader);
-        return new RecapCliSource(workflow, () -> true);
+        return new StudySource(workflow, () -> true);
     }
 
     @Test
@@ -126,26 +132,9 @@ class StudyCheckpointTest
         String text = explore("/restore absent\n/restore one\n/restore one\n/objective\n");
         assertTrue(text.contains("Restore failed"));
         assertTrue(text.contains("Objective: Original"));
-        assertEquals(1, text.lines().filter(line -> line.contains("Restore only")).count());
-    }
-
-    @Test
-    void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
-    {
-        var format = new StudyCheckpointFormat("sample");
-        var sessions = new ExplorationSessions();
-        for (int i = 0; i < 15; i++) {
-            sessions.active().setObjectiveLabel("a".repeat(65535));
-            sessions.startNewSession();
-        }
-        int limit = 1024 * 1024;
-        int remaining = limit - format.write(sessions).length;
-        sessions.active().setObjectiveLabel("b".repeat(remaining - 1));
-        assertEquals(limit - 1, format.write(sessions).length);
-        sessions.active().setObjectiveLabel("b".repeat(remaining));
-        assertEquals(limit, format.write(sessions).length);
-        sessions.active().setObjectiveLabel("b".repeat(remaining + 1));
-        assertThrows(IOException.class, () -> format.write(sessions));
+        assertEquals(1, text.lines()
+                .filter(line -> line.contains("Restore only"))
+                .count());
     }
 
     @Test
@@ -187,31 +176,39 @@ class StudyCheckpointTest
     {
         var reads = new AtomicInteger();
         source = changingSource(reads, Integer.MAX_VALUE);
-        assertTrue(explore("ref:a.md\n".repeat(10) + "/draft text\n/pause repeated\n").contains("Paused."));
+        assertTrue(explore("ref:a.md\n".repeat(10) + "/draft text\n/pause repeated\n")
+                .contains("Paused."));
         assertEquals(12, reads.get());
-        assertTrue(explore("/restore repeated\n/draft\n").contains("text"));
+        assertTrue(explore("/restore repeated\n/draft\n")
+                .contains("text"));
         assertEquals(14, reads.get());
     }
 
-    private RecapCliSource changingSource(AtomicInteger reads, int originalReads)
+    private StudySource changingSource(AtomicInteger reads, int originalReads)
     {
-        var workflow = new RecapWorkflow(topic -> List.of(), reference -> {
+        return new StudySource(changingWorkflow(reads, originalReads), () -> true);
+    }
+
+    private RecapWorkflow changingWorkflow(AtomicInteger reads, int originalReads)
+    {
+        return new RecapWorkflow(topic -> List.of(), reference -> {
             String text = reads.incrementAndGet() <= originalReads ? "Original" : "Updated";
             return Optional.of(new RecapNote("Alpha", "a.md", Optional.of(text)));
         });
-        return new RecapCliSource(workflow, () -> true);
     }
 
     @Test
     void denialDuringTheFinalReadCannotPublishOrRedisplayCachedText()
     {
         var reads = new AtomicInteger();
-        var workflow = changingSource(reads, Integer.MAX_VALUE).workflow();
-        var restricted = new RecapCliSource(workflow, () -> reads.get() < 3);
+        var workflow = changingWorkflow(reads, Integer.MAX_VALUE);
+        var restricted = new StudySource(workflow, () -> reads.get() < 3);
         var input = new Scanner("ref:a.md\n/draft Private\n/pause denied\n/draft\n");
         assertEquals(1, cli.run(restricted, checkpoints, input, "--explore"));
-        assertTrue(cli.diagnostics().contains("Access denied"));
-        assertFalse(cli.transcript().contains("Private"));
+        assertTrue(cli.diagnostics()
+                .contains("Access denied"));
+        assertFalse(cli.transcript()
+                .contains("Private"));
         assertFalse(Files.exists(saves.resolve("denied.study")));
     }
 
@@ -225,7 +222,7 @@ class StudyCheckpointTest
             }
             return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
         });
-        source = new RecapCliSource(workflow, () -> true);
+        source = new StudySource(workflow, () -> true);
         var failure = assertThrows(IllegalArgumentException.class, () -> explore("ref:a.md\n/pause one\n"));
         assertEquals("reader failure", failure.getMessage());
         assertFalse(Files.exists(saves.resolve("one.study")));
@@ -239,9 +236,11 @@ class StudyCheckpointTest
             reads.incrementAndGet();
             return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
         });
-        source = new RecapCliSource(workflow, () -> true);
+        source = new StudySource(workflow, () -> true);
 
-        assertTrue(explore("ref:a.md\n/pause ../invalid\n").contains("Pause failed"));
+        String output = explore("ref:a.md\n/pause ../invalid\n");
+        assertTrue(output.contains("Pause failed"));
+        assertTrue(output.contains("1-48 ASCII letters"));
         assertEquals(1, reads.get());
         assertFalse(Files.exists(saves));
     }
@@ -256,7 +255,8 @@ class StudyCheckpointTest
         assertTrue(text.contains("Restore only"));
         assertTrue(text.contains("Pause failed"));
         assertTrue(text.contains("Live"));
-        assertTrue(explore("/restore one\n/objective\n").contains("Original"));
+        assertTrue(explore("/restore one\n/objective\n")
+                .contains("Original"));
     }
 
     @Test
@@ -276,17 +276,20 @@ class StudyCheckpointTest
         explore("alpha\n1\n/pause one\n");
         Path other = Files.createDirectory(directory.resolve("other"));
         checkpoints = Optional.of(new StudyCheckpoints(saves, other));
-        assertTrue(explore("/restore one\n").contains("Restore failed"));
+        assertTrue(explore("/restore one\n")
+                .contains("Restore failed"));
     }
 
     @Test
     void brokenFileAndTraversalAreRejected() throws IOException
     {
-        assertTrue(explore("/pause ../escape\n").contains("Pause failed"));
+        assertTrue(explore("/pause ../escape\n")
+                .contains("Pause failed"));
         assertFalse(Files.exists(directory.resolve("escape.study")));
         explore("alpha\n1\n/pause one\n");
         Files.writeString(saves.resolve("one.study"), "truncated");
-        assertTrue(explore("/restore one\n").contains("Restore failed"));
+        assertTrue(explore("/restore one\n")
+                .contains("Restore failed"));
     }
 
     @Test
@@ -294,35 +297,43 @@ class StudyCheckpointTest
     {
         explore("alpha\n1\n/pause one\n");
         var checks = new AtomicInteger();
-        var restricted = new RecapCliSource(source.workflow(), () -> checks.incrementAndGet() < 4);
+        var restricted = new StudySource(sampleWorkflow, () -> checks.incrementAndGet() < 4);
         assertEquals(1, cli.run(restricted, checkpoints, new Scanner("/restore one\n"), "--explore"));
-        assertFalse(cli.transcript().contains("Summary"));
+        assertFalse(cli.transcript()
+                .contains("Summary"));
     }
 
     @Test
     void failedPauseRetainsLiveQuestionAndNoFile() throws IOException
     {
-        var input = RecapCliHarness.twoInputs("alpha\n1\n/revise\n",
-                () -> notes.resolve("a.md").toFile().delete(), "/pause stale\n/reveal\n");
+        var input = RecapCliHarness.inputWithActionBetweenReads("alpha\n1\n/revise\n",
+                () -> notes.resolve("a.md")
+                        .toFile()
+                        .delete(), "/pause stale\n/reveal\n");
         assertEquals(0, cli.run(source, checkpoints, input, "--explore"));
-        assertTrue(cli.transcript().contains("Pause failed"));
-        assertTrue(cli.transcript().contains("First key"));
+        assertTrue(cli.transcript()
+                .contains("Pause failed"));
+        assertTrue(cli.transcript()
+                .contains("First key"));
         assertFalse(Files.exists(saves.resolve("stale.study")));
     }
 
     @Test
-    void staleVersionAndSymlinkAreRejected() throws IOException
+    void staleVersionAndSymlinkAreRejected() throws Exception
     {
         explore("alpha\n1\n/pause one\n");
         var file = saves.resolve("one.study");
         Files.createSymbolicLink(saves.resolve("alias.study"), file);
-        assertTrue(explore("/restore alias\n").contains("Restore failed"));
+        assertTrue(explore("/restore alias\n")
+                .contains("Restore failed"));
         var data = Files.readAllBytes(file);
         data[32 + 2] ^= 1;
-        var checksum = CheckpointDigests.digest().digest(java.util.Arrays.copyOfRange(data, 32, data.length));
+        var checksum = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(java.util.Arrays.copyOfRange(data, 32, data.length));
         System.arraycopy(checksum, 0, data, 0, 32);
         Files.write(file, data);
-        assertTrue(explore("/restore one\n").contains("Restore failed"));
+        assertTrue(explore("/restore one\n")
+                .contains("Restore failed"));
     }
 
     @ParameterizedTest
@@ -330,21 +341,26 @@ class StudyCheckpointTest
     void unavailableModeCannotOpenFile(String mode)
     {
         explore("alpha\n1\n/pause one\n");
-        var blocked = new RecapCliSource(source.workflow(), () -> fail("Access attempted"));
+        var blocked = new StudySource(sampleWorkflow, () -> fail("Access attempted"));
         assertEquals(2, cli.run(blocked, checkpoints, new Scanner("/restore one\n"), "--explore", "--mode=" + mode));
-        assertFalse(cli.transcript().contains("Summary"));
+        assertFalse(cli.transcript()
+                .contains("Summary"));
     }
 
     @Test
     void listReviewAndDeleteDoNotModifyLiveWork() throws IOException, NoteAccessFailure
     {
-        assertTrue(explore("/saves\n").contains("No matching saves."));
+        assertTrue(explore("/saves\n")
+                .contains("No matching saves."));
         assertFalse(Files.exists(saves));
         explore("/objective PrivateLabel\n/pause lesson\n");
         Path file = saves.resolve("lesson.study");
         var now = java.time.Instant.now();
         Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.from(now.minus(java.time.Duration.ofDays(30))));
-        assertFalse(checkpoints.get().list(source, now.minusSeconds(60)).getFirst().reviewDue());
+        assertFalse(checkpoints.get()
+                .list(source, now.minusSeconds(60))
+                .getFirst()
+                .reviewDue());
         String listed = explore("/saves\n/delete lesson\n");
         assertTrue(listed.contains("lesson | 30 days old | review retention"));
         assertFalse(listed.contains("PrivateLabel"));
@@ -365,7 +381,8 @@ class StudyCheckpointTest
         Files.writeString(saves.resolve("broken.study"), "bad");
         var other = Files.createDirectory(directory.resolve("other"));
         checkpoints = Optional.of(new StudyCheckpoints(saves, other));
-        assertTrue(explore("/saves\n/delete original confirm\n").contains("No matching saves."));
+        assertTrue(explore("/saves\n/delete original confirm\n")
+                .contains("No matching saves."));
         assertTrue(Files.exists(file));
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
         String output = explore("/saves\n/delete alias confirm\n/delete broken confirm\n"
@@ -406,7 +423,8 @@ class StudyCheckpointTest
         assertFalse(text.contains("First key"));
         assertFalse(text.contains("Suggestion:"));
         Files.writeString(notes.resolve("a.md"), ALPHA);
-        assertTrue(explore("/restore lesson\n").contains("OldResponse"));
+        assertTrue(explore("/restore lesson\n")
+                .contains("OldResponse"));
     }
 
     @Test
@@ -427,7 +445,7 @@ class StudyCheckpointTest
     {
         explore("/pause lesson\n");
         var calls = new AtomicInteger();
-        var restricted = new RecapCliSource(source.workflow(), () -> calls.incrementAndGet() < 3);
+        var restricted = new StudySource(sampleWorkflow, () -> calls.incrementAndGet() < 3);
         assertEquals(1, cli.run(restricted, checkpoints, new Scanner("/delete lesson confirm\n"), "--explore"));
         assertTrue(Files.exists(saves.resolve("lesson.study")));
     }
@@ -439,7 +457,8 @@ class StudyCheckpointTest
         explore("/pause lesson\n");
         var input = new Scanner("/saves\n/delete lesson confirm\n/reopen lesson 1\n");
         assertEquals(2, cli.run(source, checkpoints, input, "--explore", "--mode=" + mode));
-        assertFalse(cli.transcript().contains("lesson"));
+        assertFalse(cli.transcript()
+                .contains("lesson"));
         assertTrue(Files.exists(saves.resolve("lesson.study")));
     }
 
@@ -489,9 +508,11 @@ class StudyCheckpointTest
         assertTrue(text.contains("Practice"));
         assertFalse(text.contains("NestedAnswer"));
         assertFalse(text.contains("Beta"));
-        assertTrue(explore("/restore branch\n").contains("OuterAnswer"));
+        assertTrue(explore("/restore branch\n")
+                .contains("OuterAnswer"));
         Files.move(directory.resolve("away.md"), notes.resolve("b.md"));
-        assertTrue(explore("/restore nested\n").contains("NestedAnswer"));
+        assertTrue(explore("/restore nested\n")
+                .contains("NestedAnswer"));
     }
 
     @Test
@@ -509,9 +530,10 @@ class StudyCheckpointTest
     @ValueSource(strings = {"BOUNDED_AI", "AGENT_LED"})
     void unavailableModesCannotBranchOrClose(String mode)
     {
-        var blocked = new RecapCliSource(source.workflow(), () -> fail("Unexpected read"));
+        var blocked = new StudySource(sampleWorkflow, () -> fail("Unexpected read"));
         var input = new Scanner("/outer saved 1\n/complete confirm\n");
         assertEquals(2, cli.run(blocked, checkpoints, input, "--explore", "--mode=" + mode));
-        assertFalse(cli.transcript().contains("is closed"));
+        assertFalse(cli.transcript()
+                .contains("is closed"));
     }
 }

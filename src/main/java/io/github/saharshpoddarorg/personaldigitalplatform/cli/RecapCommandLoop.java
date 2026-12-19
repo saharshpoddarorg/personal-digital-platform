@@ -7,6 +7,9 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.No
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -23,14 +26,14 @@ final class RecapCommandLoop
         UNSUPPORTED_MODE
     }
 
-    private final RecapCliSource source;
+    private final StudySource source;
     private final RecapInput input;
     private final RecapOutput output;
     private final RecapOptions options;
     private final ExplorationCommands exploration;
 
     RecapCommandLoop(
-        @NotNull RecapCliSource source,
+        @NotNull StudySource source,
         @NotNull Optional<StudyCheckpoints> saves,
         @NotNull RecapInput input,
         @NotNull RecapOutput output,
@@ -50,14 +53,16 @@ final class RecapCommandLoop
         if (options.explore()) {
             output.showExplorationHelp();
             if (exploration.canSave()) {
-                output.showCheckpointStatus(CheckpointStatus.HELP);
+                output.showCheckpointNotice(CheckpointNotice.HELP);
             }
         }
         boolean restoreAllowed = true;
         while (true) {
             var choices = options.explore() ? exploration.currentChoices() : quickChoices;
-            var command = input.readCommand(output, options.explore(), choices).orElseGet(RecapCommand.Done::new);
-            if (!(command instanceof RecapCommand.Done)) {
+            var command = input.readCommand(output, options.explore(), choices)
+                    .orElseGet(RecapCommand.Done::new);
+            // New lookups check access inside StudySource. Other commands can display cached state.
+            if (!(command instanceof RecapCommand.Done || command instanceof RecapCommand.Lookup)) {
                 source.requireAccess();
             }
 
@@ -69,13 +74,13 @@ final class RecapCommandLoop
                     }
                     continue;
                 }
-                case RecapCommand.Management management -> {
-                    exploration.manage(management);
+                case RecapCommand.CheckpointManagement management -> {
+                    exploration.manageCheckpoint(management);
                     continue;
                 }
                 case RecapCommand.Recovery restore -> {
                     if (!restoreAllowed) {
-                        output.showCheckpointStatus(CheckpointStatus.RESTORE_TOO_LATE);
+                        output.showCheckpointNotice(CheckpointNotice.RESTORE_TOO_LATE);
                     }
                     else if (exploration.restore(restore)) {
                         restoreAllowed = false;
@@ -94,7 +99,7 @@ final class RecapCommandLoop
             }
 
             restoreAllowed = false;
-            var study = source.prepare(request, options.mode());
+            var study = source.prepareForStudy(request, options.mode());
             switch (study.result()) {
                 case UnsupportedMode _ -> {
                     return Outcome.UNSUPPORTED_MODE;

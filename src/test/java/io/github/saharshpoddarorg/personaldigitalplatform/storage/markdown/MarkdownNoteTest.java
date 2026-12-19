@@ -24,8 +24,10 @@ class MarkdownNoteTest
     @ValueSource(strings = {"# Title", "## Recap", "## Recap\n \n\t", "## Recap\n## Next\nExcluded"})
     void absentOrEmptySectionsHaveNoAuthoredRecap(String content)
     {
-        var note = new MarkdownNote("example.md", content.lines().toList());
-        assertTrue(note.authoredRecap().isEmpty());
+        var note = new MarkdownNote("example.md", content.lines()
+                .toList());
+        assertTrue(note.authoredRecap()
+                .isEmpty());
     }
 
     @ParameterizedTest
@@ -48,8 +50,10 @@ class MarkdownNoteTest
         assertEquals(Optional.of("Summary"), note.authoredRecap());
         var questions = note.revisionQuestions();
         assertEquals(1, questions.size());
-        assertEquals("Prompt", questions.getFirst().prompt());
-        assertEquals("One\n\nTwo", questions.getFirst().guidance());
+        assertEquals("Prompt", questions.getFirst()
+                .prompt());
+        assertEquals("One\n\nTwo", questions.getFirst()
+                .guidance());
     }
 
     @Test

@@ -32,7 +32,10 @@ class MarkdownNoteRepositoryTest
         Files.writeString(nested.resolve("nested.md"), "# Topic C");
         var repository = new MarkdownNoteRepository(directory);
 
-        var titles = repository.find(" TOPIC ").stream().map(NoteMatch::title).toList();
+        var titles = repository.find(" TOPIC ")
+                .stream()
+                .map(NoteMatch::title)
+                .toList();
         assertEquals(List.of("Topic B", "Topic A"), titles);
         assertEquals(Optional.empty(), repository.read(new NoteReference("folder.md/nested.md")));
     }
@@ -46,12 +49,14 @@ class MarkdownNoteRepositoryTest
         for (String name : List.of(expected.value(), "upper.MD", "backup.md.txt", "nomd")) {
             Files.writeString(directory.resolve(name), "# Strategy");
             var reference = new NoteReference(name);
-            assertEquals(expected.equals(reference), repository.read(reference).isPresent(), name);
+            assertEquals(expected.equals(reference), repository.read(reference)
+                    .isPresent(), name);
         }
 
         var matches = repository.find("strategy");
         assertEquals(1, matches.size());
-        assertEquals(expected, matches.getFirst().reference());
+        assertEquals(expected, matches.getFirst()
+                .reference());
     }
 
     @Test

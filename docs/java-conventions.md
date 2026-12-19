@@ -23,16 +23,35 @@ Keep `public` on public top-level interfaces, public interfaces declared in
 classes such as `RecapWorkflow.RecapRequest`, and implementing methods in classes.
 
 Java has no package-private keyword. Subpackages are separate packages.
+Check callers before omitting a modifier. A helper such as
+`ExplorationSessions.isClosed` is private because only its owner uses it.
+`ExplorationSession.navigation()` has package access so checkpoint code
+can rebuild the path without giving clients a mutable stack. The CLI
+harness uses the package-access `RecapCli` constructor to supply test streams.
+A canonical record constructor must be at least as accessible as its record.
 
 Keep fields private by default. Share immutable constants at package scope when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
+## Choosing names at the call site
+
+Read a name alongside the value it returns. For example,
+`serializer.deserialize(payload)` yields a `SavedStudy`. Then
+`restorer.restore(savedStudy)` checks the live source and rebuilds sessions.
+A formatter produces display text. A file store handles disk access.
+
+Name constants after the choice they control. `SESSION_STATUS_HEADER`
+tells the reader to expect a status before each session. Keep the exact
+[checkpoint identifiers](../README.md#how-a-checkpoint-identifies-its-layout)
+visible together and independent of Java enum spelling. If a new layout
+is needed, test a fixed payload and both directions of compatibility.
+
 ## Single responsibility
 
 **Class level.** Group decisions that change together. Ask where a contributor
 would go to change one rule. Startup flags belong in `RecapOptions`, interactive
-syntax in `RecapCommandSyntax`, and snapshot recovery in `ExplorationCommands`.
+syntax in `RecapCommandSyntax`, and checkpoint recovery in `StudyCheckpoints`.
 A change to refresh failure handling should leave ordinary lookup exit codes
 alone. Search and lookup share one Markdown source policy, so they can stay
 on the same repository.
@@ -41,8 +60,8 @@ on the same repository.
 can call several steps at the same level. Extract a helper when a step has its
 own decision or failure policy. For example, `RecapInput.readCommand` retries
 invalid input and `readOnce` interprets a single prompt exchange. In exploration,
-`refresh` handles eligibility and access failures, while `applyRefresh` decides
-whether the returned result should add a visit.
+`ExplorationSession.refresh` decides eligibility and adds a visit only for a
+changed view. `ExplorationCommands` maps each outcome to terminal output.
 
 **Review check.** Follow one example through the code. Keep a single owner for
 each decision and test through the entry point callers use. Keep small related
@@ -57,7 +76,7 @@ Method count and line count alone are poor reasons to add a class.
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps the kind, subject and originating request. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
 | Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
-| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `Outcome` reports why the conversation ended. |
+| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `RecapCommandLoop.Outcome` reports why the conversation ended. |
 
 Records are shallowly immutable. Copy mutable inputs at the boundary when callers
 must retain a stable snapshot. Use exhaustive switches on closed sets so that
@@ -104,21 +123,44 @@ helper when several steps express one rule. Keep its constants with it.
   Avoid catch-all containers such as `RegexUtils`, `StringUtils` and
   `MarkdownFileUtils`. Similar syntax alone does not imply shared behavior.
 
+## Package boundaries
+
+Keep command grammar and presentation inside `cli`. A study operation should
+be usable from a Java test with no terminal or command parser. Return typed
+results and immutable views. Keep mutable navigation and checkpoint internals
+inside `study`. Keep file operations under `storage` and example wiring in
+`sample`. Mirror the owning package for tests and keep transcript tests in
+`cli`. Java subpackages do not inherit package access.
+
 ## Constants and contracts
 
+- Keep a rule with its owner. `StudyFileStore` defines the save name limit
+  and exposes it for help text. `RecapCommandSyntax` owns confirmation tokens.
+  `StudyCheckpoints.Entry` owns the retention reminder threshold.
+- Separate rules can share a number. The Markdown heading limit and exercise
+  length evolve independently. Keep fixed checkpoint expectations independent
+  from the serializer constants so an accidental format change fails a test.
+
 - Name stable rules with `static final` and uppercase words separated by
-  underscores. Keep `MARKDOWN_SUFFIX` private to the repository. The CLI and
+  underscores. Keep `MARKDOWN_FILE_EXTENSION` private to the repository. The CLI and
   search contracts treat references as opaque. Avoid a constants-only interface.
 - Share a grammar token such as `REFERENCE_PREFIX` between parsing and display.
   Keep one-off wording in the class that presents it.
 - Put method-level `@NotNull` on a line above the declaration. Annotate
   parameters and type arguments where the contract requires them.
   `List<@NotNull NoteMatch>` describes elements, while the return annotation
-  describes the list. Annotations alone perform no runtime validation.
-- Skip `Objects.requireNonNull` when the first operation already rejects null
-  with the intended exception, as `value.isBlank()` does in `NoteReference`.
-  Use an explicit check when storing a required reference without first
-  dereferencing it or when the caller needs a specific diagnostic.
+  describes the list. The Gradle build uses JetBrains
+  annotations as `compileOnly`. They add no runtime checks.
+- Use `TextChecks.requireNonBlank` for required text. It rejects null with
+  `NullPointerException`, rejects empty or whitespace-only input with
+  `IllegalArgumentException` and returns the original text unchanged.
+  Keep `NoteSearch.validateTopic` for searches, where null and blank both
+  mean an invalid argument. Preserve absent optional values. Check their
+  contents only when present and when the field requires nonblank text.
+- Skip a separate null check when the first operation already rejects
+  null as required, as `List.copyOf` does for search results. Keep
+  `Objects.requireNonNull` if a null would otherwise be stored, captured
+  or silently accepted on an early return. Validate before mutation.
 
 ## Layout and tests
 
@@ -126,6 +168,16 @@ Use four spaces per indentation level. Open type and method bodies on the next
 line. Leave a blank line after the top-level opening brace. Keep control-flow
 opening braces on the statement line and start `else`, `catch` and `finally`
 on separate lines. Keep formatting-only changes in their own commit.
+
+For chained method calls, keep the first call with its receiver and
+start each subsequent call on a new line with a leading dot. Indent
+continuations eight spaces from the statement. Use a local variable
+when wrapping makes arguments hard to follow.
+
+```java
+return prepareForStudy(request, mode)
+        .result();
+```
 
 Use package-private JUnit Jupiter test classes and test methods. Keep fixture
 fields and helpers private. Declare specific checked exceptions when practical.

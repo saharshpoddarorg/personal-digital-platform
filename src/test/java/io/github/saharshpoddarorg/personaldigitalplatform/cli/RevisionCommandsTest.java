@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,14 +51,25 @@ class RevisionCommandsTest
                 + "beta\n1\n/revise\n/new\n/resume\n/switch 1\n/reveal\n/next\n/resume\n"
                 + "/sessions\n/history\n/next\n/draft\n/back\n");
         assertTrue(text.contains("No revision to resume in this session."));
-        assertEquals(3, text.lines().filter(line -> line.contains("Nested prompt")).count());
-        assertEquals(2, text.lines().filter("Your response: My  reasoning"::equals).count());
-        assertEquals(2, text.lines().filter("Second key"::equals).count());
+        assertEquals(3, text.lines()
+                .filter(line -> line.contains("Nested prompt"))
+                .count());
+        assertEquals(2, text.lines()
+                .filter("Your response: My  reasoning"::equals)
+                .count());
+        assertEquals(2, text.lines()
+                .filter("Second key"::equals)
+                .count());
         assertFalse(text.contains("First key"));
         assertTrue(text.contains("* 1. Revision: Alpha"));
-        assertEquals(1, text.lines().filter("  Revision: Alpha"::equals).count());
-        assertTrue(text.lines().anyMatch("Separate"::equals));
-        assertEquals(2, text.lines().filter(line -> line.contains("1. Alpha")).count());
+        assertEquals(1, text.lines()
+                .filter("  Revision: Alpha"::equals)
+                .count());
+        assertTrue(text.lines()
+                .anyMatch("Separate"::equals));
+        assertEquals(2, text.lines()
+                .filter(line -> line.contains("1. Alpha"))
+                .count());
         assertEquals(NOTE, Files.readString(directory.resolve("a.md")));
     }
 
@@ -71,7 +83,9 @@ class RevisionCommandsTest
         assertTrue(text.contains("Use /answer <text> or /reveal"));
         assertTrue(text.contains("Answer already revealed"));
         assertFalse(text.contains("Your response:"));
-        assertEquals(1, text.lines().filter("First key"::equals).count());
+        assertEquals(1, text.lines()
+                .filter("First key"::equals)
+                .count());
         assertFalse(text.contains("Second key"));
         assertTrue(text.contains("No revision to resume"));
     }
@@ -94,14 +108,16 @@ class RevisionCommandsTest
         String text = explore("ref:a.md\n/revise\n/answer Temporary\n/recap\n/restart confirm\n/resume\n/history\n");
         assertTrue(text.contains("No revision to resume"));
         assertTrue(text.contains("No visits yet."));
-        assertEquals(1, text.lines().filter("Your response: Temporary"::equals).count());
+        assertEquals(1, text.lines()
+                .filter("Your response: Temporary"::equals)
+                .count());
     }
 
     @Test
     void resumeUsesTheOriginalEvenAfterAChangedNoteIsRefreshed() throws IOException
     {
         var source = workflow();
-        var input = RecapCliHarness.twoInputs("ref:a.md\n/draft Separate\n/revise\n/recap\n", () -> {
+        var input = RecapCliHarness.inputWithActionBetweenReads("ref:a.md\n/draft Separate\n/revise\n/recap\n", () -> {
             try {
                 Files.writeString(directory.resolve("a.md"), NOTE.replace("First key", "Updated key"));
             }
@@ -110,21 +126,29 @@ class RevisionCommandsTest
             }
         }, "/refresh\n/resume\n/reveal\n");
         assertEquals(0, cli.run(source, input, "--explore"));
-        assertTrue(cli.transcript().contains("Result changed"));
-        assertFalse(cli.transcript().contains("differs from your draft"));
-        assertTrue(cli.transcript().contains("First key"));
-        assertFalse(cli.transcript().contains("Updated key"));
+        assertTrue(cli.transcript()
+                .contains("Result changed"));
+        assertFalse(cli.transcript()
+                .contains("differs from your draft"));
+        assertTrue(cli.transcript()
+                .contains("First key"));
+        assertFalse(cli.transcript()
+                .contains("Updated key"));
     }
 
     @Test
     void denialBeforeResumeSuppressesCachedQuestionAndResponse() throws IOException
     {
         var allowed = new AtomicBoolean(true);
-        var input = RecapCliHarness.twoInputs("ref:a.md\n/revise\n/answer Private\n/recap\n",
+        var input = RecapCliHarness.inputWithActionBetweenReads("ref:a.md\n/revise\n/answer Private\n/recap\n",
                 () -> allowed.set(false), "/resume\n");
-        assertEquals(1, cli.run(new RecapCliSource(workflow(), allowed::get), input, "--explore"));
-        assertTrue(cli.diagnostics().contains("Access denied"));
-        assertEquals(1, cli.transcript().lines().filter("Your response: Private"::equals).count());
+        assertEquals(1, cli.run(new StudySource(workflow(), allowed::get), input, "--explore"));
+        assertTrue(cli.diagnostics()
+                .contains("Access denied"));
+        assertEquals(1, cli.transcript()
+                .lines()
+                .filter("Your response: Private"::equals)
+                .count());
     }
 
     @ParameterizedTest
@@ -132,6 +156,7 @@ class RevisionCommandsTest
     void quickLookupKeepsRevisionCommandsAsTopics(String topic) throws IOException
     {
         assertEquals(0, cli.run(workflow(), new Scanner(topic + "\n")));
-        assertTrue(cli.transcript().contains("No matching sample notes"));
+        assertTrue(cli.transcript()
+                .contains("No matching sample notes"));
     }
 }
