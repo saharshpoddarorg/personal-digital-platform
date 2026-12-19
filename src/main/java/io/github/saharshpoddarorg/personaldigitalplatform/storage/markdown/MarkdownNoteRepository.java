@@ -120,9 +120,11 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     {
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
              var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder()))) {
-            return new MarkdownNote(file.getFileName()
-                    .toString(), reader.lines()
-                    .toList());
+            String filename = file.getFileName()
+                    .toString();
+            var lines = reader.lines()
+                    .toList();
+            return new MarkdownNote(filename, lines);
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
             throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);

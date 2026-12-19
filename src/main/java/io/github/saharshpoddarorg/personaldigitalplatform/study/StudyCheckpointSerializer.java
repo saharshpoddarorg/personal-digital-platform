@@ -155,12 +155,10 @@ final class StudyCheckpointSerializer
     {
         out.writeUTF(session.objectiveLabel()
                 .orElse(""));
-        out.writeBoolean(session.draft()
-                .isPresent());
-        if (session.draft()
-                .isPresent()) {
-            var draft = session.draft()
-                    .get();
+        var currentDraft = session.draft();
+        out.writeBoolean(currentDraft.isPresent());
+        if (currentDraft.isPresent()) {
+            var draft = currentDraft.get();
             writeView(out, draft.original());
             out.writeUTF(draft.text());
         }

@@ -32,13 +32,12 @@ final class CheckpointRestorer
     ExplorationSessions restore(SavedStudy study) throws IOException, NoteAccessFailure
     {
         var sessions = new ExplorationSessions();
-        for (int index = 0; index < study.sessions()
-                .size(); index++) {
+        var savedSessions = study.sessions();
+        for (int index = 0; index < savedSessions.size(); index++) {
             if (index > 0) {
                 sessions.startNewSession();
             }
-            restoreSession(study.sessions()
-                    .get(index), sessions.active());
+            restoreSession(savedSessions.get(index), sessions.active());
         }
         sessions.switchTo(study.activeNumber());
         sessions.restoreOutcomes(study.outcomes());
@@ -174,15 +173,12 @@ final class CheckpointRestorer
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
         boolean valid = switch (resolveView(visit.request())) {
-            case RecapView.Search search -> visit.kind() == Visit.Kind.SEARCH
+            case RecapView.Search(var request, _) -> visit.kind() == Visit.Kind.SEARCH
                     && visit.subject()
-                            .equals(search.request()
-                            .topic());
+                            .equals(request.topic());
             case RecapView.Note note -> visit.kind() != Visit.Kind.SEARCH
                     && visit.subject()
-                            .equals(note.result()
-                            .note()
-                            .title());
+                            .equals(note.title());
         };
         if (!valid) {
             throw new IOException("Changed visit");

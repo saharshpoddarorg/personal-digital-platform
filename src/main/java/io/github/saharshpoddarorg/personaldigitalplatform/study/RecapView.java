@@ -36,6 +36,13 @@ public sealed interface RecapView extends StudyFrame, StudyView
         }
 
         @NotNull
+        String title()
+        {
+            return result.note()
+                    .title();
+        }
+
+        @NotNull
         List<@NotNull RevisionQuestion> exerciseQuestions()
         {
             return GuidedRevision.selectQuestions(questions);

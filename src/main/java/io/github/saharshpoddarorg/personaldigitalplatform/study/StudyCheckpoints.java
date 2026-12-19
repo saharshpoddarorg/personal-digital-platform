@@ -43,8 +43,9 @@ public final class StudyCheckpoints
         restorer.restore(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
-        contents.put(CheckpointDigests.digest()
-                .digest(payload))
+        var checksum = CheckpointDigests.digest()
+                .digest(payload);
+        contents.put(checksum)
                 .put(payload);
         return files.save(name, contents.array(), restorer::recheckRetainedViews);
     }
@@ -110,12 +111,13 @@ public final class StudyCheckpoints
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
         var statuses = new ArrayList<SessionStatus>();
-        for (int number = 1; number <= study.sessions()
-                .size(); number++) {
-            if (study.outcomes()
-                    .containsKey(number)) {
-                var status = switch (study.outcomes()
-                        .get(number)) {
+        int sessionCount = study.sessions()
+                .size();
+        for (int number = 1; number <= sessionCount; number++) {
+            var outcome = study.outcomes()
+                    .get(number);
+            if (outcome != null) {
+                var status = switch (outcome) {
                     case COMPLETED -> VerificationStatus.COMPLETED;
                     case ABANDONED -> VerificationStatus.ABANDONED;
                 };
@@ -156,13 +158,12 @@ public final class StudyCheckpoints
     @NotNull
     private SavedStudy selectSavedSession(SavedStudy study, int number) throws IOException
     {
-        if (study.outcomes()
-                .containsKey(number) || !ExplorationSessions.containsSessionNumber(number, study.sessions()
-                .size())) {
+        var sessions = study.sessions();
+        var outcomes = study.outcomes();
+        if (outcomes.containsKey(number) || !ExplorationSessions.containsSessionNumber(number, sessions.size())) {
             throw new IOException("Invalid session");
         }
-        return new SavedStudy(1, List.of(study.sessions()
-                .get(number - 1)));
+        return new SavedStudy(1, List.of(sessions.get(number - 1)));
     }
 
     @NotNull
@@ -173,8 +174,9 @@ public final class StudyCheckpoints
         }
         var checksum = Arrays.copyOf(contents, CHECKSUM_BYTES);
         var payload = Arrays.copyOfRange(contents, CHECKSUM_BYTES, contents.length);
-        if (!MessageDigest.isEqual(checksum, CheckpointDigests.digest()
-                .digest(payload))) {
+        var actualChecksum = CheckpointDigests.digest()
+                .digest(payload);
+        if (!MessageDigest.isEqual(checksum, actualChecksum)) {
             throw new IOException("Invalid save");
         }
         return checkpointSerializer()

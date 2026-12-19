@@ -48,9 +48,10 @@ final class RecapSessionFormatter
             String marker = number == sessions.activeNumber() ? "* " : "  ";
             String title = visit.map(RecapSessionFormatter::label)
                     .orElse("Topic prompt");
-            lines.add(marker + NumberedChoices.label(number, sessions.closedOutcome(number)
+            String description = sessions.closedOutcome(number)
                     .map(Enum::name)
-                    .orElse(title)));
+                    .orElse(title);
+            lines.add(marker + NumberedChoices.label(number, description));
             number++;
         }
         lines.add("* ACTIVE. Other open sessions are SUSPENDED.");

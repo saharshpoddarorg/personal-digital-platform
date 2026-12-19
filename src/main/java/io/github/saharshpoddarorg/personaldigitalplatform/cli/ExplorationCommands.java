@@ -146,8 +146,7 @@ final class ExplorationCommands
                 case RecapCommand.Restore(var name) -> saves.get()
                         .restore(name, source);
                 case RecapCommand.Recover recovery -> saves.get()
-                        .recover(
-                        recovery.name(), recovery.number(), recovery.kind(), source);
+                        .recover(recovery.name(), recovery.number(), recovery.kind(), source);
             };
         }
         catch (NoteAccessFailure failure) {
@@ -200,14 +199,15 @@ final class ExplorationCommands
     /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
     void presentLookup(@NotNull RecapView view)
     {
-        sessions.active()
-                .visit(view);
+        var session = sessions.active();
+        session.visit(view);
         display(view);
         if (suggestionsEnabled && view instanceof RecapView.Note note) {
-            recommendations.recommend(note.result()
-                    .note(), sessions.active()
-                    .draft()
-                    .isPresent())
+            var recap = note.result()
+                    .note();
+            boolean hasDraft = session.draft()
+                    .isPresent();
+            recommendations.recommend(recap, hasDraft)
                     .ifPresent(output::showSuggestion);
         }
     }
