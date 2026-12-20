@@ -7,6 +7,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -122,5 +124,23 @@ class StudyFileStoreTest
 
         Files.write(saves.resolve("one.study"), new byte[5]);
         assertThrows(IOException.class, () -> store.read("one"));
+    }
+
+    @Test
+    void candidatesExcludeIncorrectlyPermissionedAndLinkedFiles() throws IOException, NoteAccessFailure
+    {
+        Path saves = directory.resolve("saves");
+        var store = new StudyFileStore(saves, 4);
+        store.save("one", new byte[]{1}, () -> {});
+
+        Files.setPosixFilePermissions(saves.resolve("one.study"),
+                PosixFilePermissions.fromString("rwx------"));
+        assertEquals(List.of(), store.candidates());
+
+        Files.setPosixFilePermissions(saves.resolve("one.study"),
+                PosixFilePermissions.fromString("rw-------"));
+        Files.createSymbolicLink(saves.resolve("linked.study"), saves.resolve("one.study"));
+
+        assertEquals(List.of("one"), store.candidates());
     }
 }
