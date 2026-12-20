@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointBuffer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -25,7 +26,7 @@ public final class StudyCheckpoints
 
     public StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
     {
-        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointSerializer.MAX_PAYLOAD_BYTES);
+        files = new StudyFileStore(directory, CHECKSUM_BYTES + CheckpointBuffer.MAX_PAYLOAD_BYTES);
         this.sampleRoot = sampleRoot;
     }
 

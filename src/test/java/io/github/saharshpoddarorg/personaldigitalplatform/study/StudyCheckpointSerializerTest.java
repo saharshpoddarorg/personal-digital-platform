@@ -1,13 +1,19 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -15,6 +21,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,6 +91,37 @@ class StudyCheckpointSerializerTest
     }
 
     @Test
+    void inactiveEnhancementAndReviewSelectTheOldestCompatibleLayout() throws IOException
+    {
+        var sessions = new ExplorationSessions();
+        var first = sessions.active();
+        var request = new SelectNote(new NoteReference("one.md"));
+        var note = new RecapNote("One", "sample", Optional.empty());
+        var origin = new RecapView.Note(request, new NoteFound(note), List.of());
+        first.setDraft(new ExplorationSession.Draft(origin, "Addition"));
+        first.navigation().visit(new StudyFrame.Enhancement(origin));
+        sessions.startNewSession();
+
+        byte[] preview = serializer.serialize(sessions);
+        assertEquals("sample-study/3/NON_AI", new DataInputStream(new ByteArrayInputStream(preview)).readUTF());
+        assertEquals(Optional.empty(), serializer.deserialize(preview).openSession(1).draft().orElseThrow().review());
+
+        var review = Optional.of(EnhancementReview.start("a".repeat(64)));
+        first.setDraft(new ExplorationSession.Draft(origin, "Addition", review));
+        byte[] reviewed = serializer.serialize(sessions);
+        assertEquals("sample-study/4/NON_AI", new DataInputStream(new ByteArrayInputStream(reviewed)).readUTF());
+        assertEquals(review, serializer.deserialize(reviewed).openSession(1).draft().orElseThrow().review());
+    }
+
+    @Test
+    void writerRejectsAppendingAnotherPayload() throws IOException
+    {
+        var writer = new CheckpointWriter(new ExplorationSessions());
+        writer.write("sample");
+        assertThrows(IllegalStateException.class, () -> writer.write("sample"));
+    }
+
+    @Test
     void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
     {
         var sessions = new ExplorationSessions();
@@ -103,6 +141,10 @@ class StudyCheckpointSerializerTest
         sessions.active()
                 .setObjectiveLabel("b".repeat(remaining + 1));
         assertThrows(IOException.class, () -> serializer.serialize(sessions));
+
+        sessions.active().setObjectiveLabel("Recovered");
+        var saved = serializer.deserialize(serializer.serialize(sessions));
+        assertEquals(Optional.of("Recovered"), saved.openSession(saved.activeNumber()).objective());
     }
 
     @ParameterizedTest
