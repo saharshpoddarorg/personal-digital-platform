@@ -66,7 +66,9 @@ can call several steps at the same level. Extract a helper when a step has its
 own decision or failure policy. For example, `RecapInput.readCommand` retries
 invalid input and `readOnce` interprets a single prompt exchange. In exploration,
 `ExplorationSession.refresh` decides eligibility and adds a visit only for a
-changed view. `ExplorationCommands` maps each outcome to terminal output.
+changed view. `StudyTransitionPresenter` maps refresh outcomes to terminal
+output. `ExplorationCommands` handles a failed read and retains the current
+session binding.
 
 **Review check.** Follow one example through the code. Keep a single owner for
 each decision and test through the entry point callers use. Keep small related
