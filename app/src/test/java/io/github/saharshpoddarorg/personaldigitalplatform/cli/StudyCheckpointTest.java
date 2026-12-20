@@ -302,6 +302,20 @@ class StudyCheckpointTest
     }
 
     @Test
+    void answeringAfterRestoreUpdatesTheSessionsUsedByTheNextPause()
+    {
+        explore("ref:a.md\n/revise\n/pause original\n");
+        String resumed = explore("/restore absent\n/restore original\n/answer After restore\n/pause updated\n");
+        assertTrue(resumed.contains("Restore failed"), resumed);
+        assertTrue(resumed.contains("Your response: After restore"), resumed);
+
+        String updated = explore("/restore updated\n");
+        assertTrue(updated.contains("Your response: After restore"), updated);
+        assertTrue(updated.contains("First key"), updated);
+        assertFalse(explore("/restore original\n").contains("After restore"));
+    }
+
+    @Test
     void oversizedPauseRetainsLiveObjectiveAndPublishesNothing()
     {
         String largeSession = "/objective " + "a".repeat(65535) + "\n/new\n";
@@ -573,6 +587,21 @@ class StudyCheckpointTest
         assertFalse(text.contains("Sensitive"));
         assertFalse(text.contains("Replacement"));
         assertTrue(Files.exists(saves.resolve("lesson.study")));
+    }
+
+    @Test
+    void onlyRetainedViewsShowTheSnapshotNoticeAndNeitherRecoveryOffersSuggestions()
+    {
+        explore("ref:a.md\n/pause lesson\n");
+        String restored = explore("/restore lesson\n");
+        String reopened = explore("/reopen lesson 1\n");
+
+        assertTrue(restored.contains("Restored snapshot."), restored);
+        assertFalse(reopened.contains("Restored snapshot."), reopened);
+        for (var text : List.of(restored, reopened)) {
+            assertTrue(text.contains("Summary"), text);
+            assertFalse(text.contains("Suggestion:"), text);
+        }
     }
 
     @Test
