@@ -40,8 +40,12 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
     {
     }
 
-    record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position)
+    record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position, boolean enhancement)
     {
+        Frame(View view, Optional<GuidedRevision.Position> position)
+        {
+            this(view, position, false);
+        }
     }
 
     record View(@NotNull RecapRequest request, @NotNull String version)

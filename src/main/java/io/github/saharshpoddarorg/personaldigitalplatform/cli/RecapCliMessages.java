@@ -115,7 +115,10 @@ final class RecapCliMessages
         String revision = RecapCommandSyntax.REVISE + " starts a check on an open note. " +
                 RecapCommandSyntax.RESUME + " returns to the nearest check after a detour. " +
                 RecapCommandSyntax.RESUME + " N returns directly to the nearest check in session N.";
-        return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision);
+        String enhancement = RecapCommandSyntax.ENHANCE + " <text> previews an addition from a note or question. " +
+                RecapCommandSyntax.ENHANCE + " opens your draft. " + RecapCommandSyntax.EDIT +
+                " <text> replaces the addition. Notes stay unchanged.";
+        return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision, enhancement);
     }
 
     @NotNull
@@ -251,6 +254,7 @@ final class RecapCliMessages
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
                     RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
+            case MISSING_EDIT -> "Use " + RecapCommandSyntax.EDIT + " <replacement text>.";
             case MISSING_ANSWER -> "Use " + RecapCommandSyntax.ANSWER + " <text> or " + RecapCommandSyntax.REVEAL + ".";
             case INVALID_CHECKPOINT -> checkpointCommands();
             case INVALID_RESTART -> restartPreview();

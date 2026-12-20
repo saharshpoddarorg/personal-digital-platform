@@ -26,6 +26,6 @@ public sealed interface StudyTransition
 
     enum Rejected implements StudyTransition
     {
-        MODE_UNAVAILABLE, NOTE_MISSING, NO_REVISION
+        MODE_UNAVAILABLE, NOTE_MISSING, NO_REVISION, NOTE_REQUIRED, DRAFT_EXISTS, DRAFT_REQUIRED, ENHANCEMENT_REQUIRED
     }
 }

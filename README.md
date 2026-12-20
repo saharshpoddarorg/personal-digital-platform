@@ -60,7 +60,7 @@ character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
-argument and keeps the numbered choices. Commands taking arguments are `/draft`,
+argument and keeps the numbered choices. Commands taking arguments include `/draft`, `/enhance`, `/edit`,
 `/switch`, `/objective`, `/suggestions`, `/answer` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
@@ -262,8 +262,26 @@ an interactive client. See the [round-trip test](src/test/java/io/github/saharsh
 Use one source and one session set per engine on a single thread.
 After verified restore, bind a new engine to the returned sessions.
 Never reuse cached sessions with a different source. Checkpoint storage,
-closure confirmation, drafts, refresh and display are separate operations.
+closure confirmation, standalone draft management, refresh and display are separate operations.
 Only NON_AI executes. BOUNDED_AI and AGENT_LED reject before source access.
+
+### Preview a recap addition
+
+In sample exploration, try the following with a fresh save name.
+
+```text
+ref:strategy-pattern.md
+/revise
+/skip
+/answer Try a new pricing algorithm
+/enhance Add a pricing example
+/edit Show fixed and percentage discounts
+/pause preview
+```
+
+Restart exploration and enter `/restore preview`. Compare the original recap with the proposed recap. Use `/resume` to recover the question and answer, then `/enhance` to reopen the latest edit. From the preview, `/recap` opens the pinned note and `/back` returns. Use `/refresh` on that note to check the source.
+
+Each session has one draft. An existing `/draft` can be opened with `/enhance`. Only `/edit TEXT` in the preview replaces its single-line addition. Back keeps the draft. Discarding it removes all preview return points in this session and leaves earlier saves intact. The preview never writes the note. Pause stores the draft unencrypted. Use sample text only.
 
 ### Session lifecycle and returning to an outer question
 
@@ -277,8 +295,7 @@ active session, discards its live work including drafts and objective, and
 starts a new numbered session. The closed number keeps only its outcome.
 Earlier saves remain available. Use `/pause NAME` before closing if you want
 to preserve the work. Closing does not record learning progress. Saves
-containing closed slots use version 2 and require this newer reader.
-Open-only saves still use version 1.
+with enhancement visits require version 3. Otherwise closed slots select version 2 and open-only saves use version 1.
 
 #### Compare completion and abandonment
 
@@ -313,12 +330,13 @@ directory. The reader checks both fields before reading sessions.
 
 | Header | When written | How to read each session |
 |---|---|---|
-| `sample-study/1/NON_AI` | All sessions are open, including suspended sessions | Read the session directly |
-| `sample-study/2/NON_AI` | At least one session was closed | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
+| `sample-study/1/NON_AI` | All sessions open without enhancement history | Read the session directly |
+| `sample-study/2/NON_AI` | Closed slots without enhancement history | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
+| `sample-study/3/NON_AI` | Any retained enhancement visit | Read statuses as in v2. Frame tag 2 references the session draft. History stores the ENHANCEMENT visit even after discard |
 
 For example, `/new` followed by `/pause open` uses v1. In a fresh run,
 `/complete confirm` followed by `/pause closed` uses v2. Older readers
-can still open the first file. Both headers are fixed compatibility
+can still open the first file. All headers are fixed compatibility
 identifiers. Changing a Java enum name must leave the stored text intact.
 
 #### Try returning to an outer question

@@ -5,6 +5,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessi
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
+
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
 {
@@ -61,6 +63,14 @@ sealed interface RecapCommand
     }
 
     record SwitchSession(int number) implements Exploration
+    {
+    }
+
+    record Enhance(@NotNull Optional<String> addition) implements Exploration
+    {
+    }
+
+    record EditEnhancement(@NotNull String addition) implements Exploration
     {
     }
 

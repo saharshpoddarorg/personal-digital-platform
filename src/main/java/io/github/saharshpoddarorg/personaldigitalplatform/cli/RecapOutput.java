@@ -59,6 +59,22 @@ final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
+    void showEnhancement(@NotNull StudyView.Enhancement preview)
+    {
+        out.println(sessionFormatter.formatEnhancement(preview));
+    }
+
+    void showEnhancementRequired()
+    {
+        out.println("Open the draft with " + RecapCommandSyntax.ENHANCE + " before editing.");
+    }
+
+    void showPinnedEnhancement()
+    {
+        out.println("This preview keeps the original recap. Use " + RecapCommandSyntax.RECAP + " then " +
+                RecapCommandSyntax.REFRESH + " to check the source.");
+    }
+
     void showRevision(@NotNull StudyView.Question revision)
     {
         out.println(revisionFormatter.format(revision));

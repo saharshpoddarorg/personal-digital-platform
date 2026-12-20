@@ -6,6 +6,10 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Review the enhancement trial
+
+Follow the [preview walkthrough](../../README.md#preview-a-recap-addition). Check the original answer after returning and reopen the latest edit. See the [decision log](../sessions/2026-12-20-activity-return.md) for version compatibility and deferred writes.
+
 ## Review after #31
 
 The [merged sample](../sessions/2026-12-20-display-labels.md#merged-baseline)
@@ -29,7 +33,7 @@ path. The personal lifecycle walkthrough remains open.
 
 [Final review after #25–27](../sessions/2026-12-19-checkpoint-review.md).
 See the [layout examples](../../README.md#how-a-checkpoint-identifies-its-layout) and [naming review](../sessions/2026-12-19-naming.md).
-All-open saves use v1. A completed or abandoned slot selects v2. Keep the
+Enhancement visits select v3. Otherwise all-open saves use v1 and a closed slot selects v2. Keep the
 saved labels stable when renaming Java types or constants. Test both a
 fixed file payload and a full restore across application versions.
 

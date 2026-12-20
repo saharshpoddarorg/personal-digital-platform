@@ -14,14 +14,15 @@ public record Visit(@NotNull Kind kind, @NotNull String subject, @NotNull RecapR
 
         SEARCH,
         NOTE,
-        REVISION
+        REVISION,
+        ENHANCEMENT
     }
 
     public Visit
     {
         boolean valid = switch (kind) {
             case SEARCH -> request instanceof SearchNotes search && subject.equals(search.topic());
-            case NOTE, REVISION -> request instanceof SelectNote;
+            case NOTE, REVISION, ENHANCEMENT -> request instanceof SelectNote;
         };
         if (!valid) {
             throw new IllegalArgumentException("Visit does not match its request");
@@ -32,6 +33,7 @@ public record Visit(@NotNull Kind kind, @NotNull String subject, @NotNull RecapR
     static Visit from(@NotNull StudyFrame frame)
     {
         return switch (frame) {
+            case StudyFrame.Enhancement(var origin) -> new Visit(Kind.ENHANCEMENT, origin.title(), origin.request());
             case StudyFrame.Revision(var origin, _) -> new Visit(Kind.REVISION, origin.title(), origin.request());
             case RecapView.Search(var request, _) -> new Visit(Kind.SEARCH, request.topic(), request);
             case RecapView.Note note -> new Visit(Kind.NOTE, note.title(), note.request());

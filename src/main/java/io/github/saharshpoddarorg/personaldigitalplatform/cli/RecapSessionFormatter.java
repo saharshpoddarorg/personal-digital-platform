@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +43,19 @@ final class RecapSessionFormatter
             case COMPLETED -> COMPLETED_LABEL;
             case ABANDONED -> ABANDONED_LABEL;
         };
+    }
+
+    @NotNull
+    String formatEnhancement(@NotNull StudyView.Enhancement preview)
+    {
+        String proposed = preview.original()
+                .map(original -> LineEndings.SYSTEM.join(original, preview.addition()))
+                .orElse(preview.addition());
+        return LineEndings.SYSTEM.join(
+                "Enhancement preview for " + preview.title() + " [" +
+                        RecapCommandSyntax.formatReference(preview.request().reference()) + "]",
+                "Original recap", preview.original().orElse("(no recap)"),
+                "Proposed recap", proposed, "Source unchanged. " + RecapCommandSyntax.BACK + " keeps the draft.");
     }
 
     @NotNull
@@ -98,6 +112,7 @@ final class RecapSessionFormatter
     {
         return switch (visit.kind()) {
             case SEARCH -> "Search: " + visit.subject();
+            case ENHANCEMENT -> "Enhancement: " + visit.subject();
             case REVISION -> "Revision: " + visit.subject();
             case NOTE -> "Note: " + visit.subject();
         };

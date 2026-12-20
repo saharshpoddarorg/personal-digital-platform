@@ -51,8 +51,21 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
                     }
                 };
             }
+            case StudyActivity.Enhance(var addition) -> enhance(active, addition);
+            case StudyActivity.EditEnhancement(var text) -> {
+                if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement preview)) {
+                    yield Rejected.ENHANCEMENT_REQUIRED;
+                }
+                active.setDraft(new ExplorationSession.Draft(preview.origin(), text));
+                yield focus();
+            }
             case StudyActivity.Answer(var text) -> revision(active.revision().answer(text));
             case StudyActivity.Revision action -> {
+                if (action == StudyActivity.Revision.REVISIT_NOTE
+                        && active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement preview) {
+                    active.visit(preview.origin());
+                    yield focus();
+                }
                 var exercise = active.revision();
                 yield revision(switch (action) {
                     case START -> exercise.start(mode);
@@ -76,6 +89,33 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
                 yield focus();
             }
         };
+    }
+
+    @NotNull
+    private StudyTransition enhance(ExplorationSession active, Optional<String> addition)
+    {
+        var current = active.navigation().current().orElse(null);
+        if (addition.isPresent()) {
+            if (active.draft().isPresent()) {
+                return Rejected.DRAFT_EXISTS;
+            }
+            var origin = switch (current) {
+                case RecapView.Note note -> note;
+                case StudyFrame.Revision revision -> revision.origin();
+                case null, default -> null;
+            };
+            if (origin == null) {
+                return Rejected.NOTE_REQUIRED;
+            }
+            active.setDraft(new ExplorationSession.Draft(origin, addition.get()));
+        }
+        if (active.draft().isEmpty()) {
+            return Rejected.DRAFT_REQUIRED;
+        }
+        if (!(current instanceof StudyFrame.Enhancement)) {
+            active.navigation().visit(new StudyFrame.Enhancement(active.draft().get().original()));
+        }
+        return focus();
     }
 
     @NotNull

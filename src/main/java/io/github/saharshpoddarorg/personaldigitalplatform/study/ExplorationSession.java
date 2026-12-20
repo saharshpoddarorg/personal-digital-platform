@@ -53,6 +53,7 @@ public final class ExplorationSession
         NOTHING_TO_REFRESH,
         UNAVAILABLE,
         PINNED_QUESTION,
+        PINNED_ENHANCEMENT,
         MISSING,
         UNCHANGED,
         UPDATED
@@ -90,14 +91,14 @@ public final class ExplorationSession
     public Optional<StudyView> currentView()
     {
         return navigation.current()
-                .map(StudyFrame::snapshot);
+                .map(frame -> frame.snapshot(draft));
     }
 
     @NotNull
     public Optional<StudyView> back()
     {
         return navigation.back()
-                .map(StudyFrame::snapshot);
+                .map(frame -> frame.snapshot(draft));
     }
 
     @NotNull
@@ -127,6 +128,9 @@ public final class ExplorationSession
         }
         if (ExecutionMode.NON_AI != mode) {
             return RefreshResult.UNAVAILABLE;
+        }
+        if (current.get() instanceof StudyFrame.Enhancement) {
+            return RefreshResult.PINNED_ENHANCEMENT;
         }
         if (!(current.get() instanceof RecapView view)) {
             return RefreshResult.PINNED_QUESTION;
@@ -165,13 +169,14 @@ public final class ExplorationSession
         return DraftStart.NOTE_REQUIRED;
     }
 
-    void restoreDraft(@NotNull Draft saved)
+    void setDraft(@NotNull Draft saved)
     {
         draft = Optional.of(saved);
     }
 
     public void discardDraft()
     {
+        navigation.removeEnhancements();
         draft = Optional.empty();
     }
 }

@@ -15,6 +15,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -105,7 +106,8 @@ class StudyWorkflowEngineTest
         var guarded = new StudySource(workflow, () -> fail("Unexpected source access"));
         var unavailable = new StudyWorkflowEngine(guarded, mode, sessions);
         for (StudyActivity request : new StudyActivity[] {select("a.md"), StudyActivity.Navigation.NEW_SESSION,
-                StudyActivity.Revision.START, new StudyActivity.ResumeRevision(1)}) {
+                StudyActivity.Revision.START, new StudyActivity.ResumeRevision(1),
+                new StudyActivity.Enhance(Optional.of("Idea")), new StudyActivity.EditEnhancement("Edit")}) {
             assertEquals(StudyTransition.Rejected.MODE_UNAVAILABLE, unavailable.execute(request));
         }
         assertEquals(1, sessions.count());

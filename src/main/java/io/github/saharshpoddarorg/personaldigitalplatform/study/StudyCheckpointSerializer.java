@@ -27,9 +27,12 @@ final class StudyCheckpointSerializer
 
     static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
     // Persisted identifiers: data type / layout version / execution mode.
-    // Keep writing v1 for open sessions so older readers can still restore them.
+    // Use the oldest layout that represents the session history.
     private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
     private static final String SESSION_STATUS_HEADER = "sample-study/2/NON_AI";
+    private static final String ENHANCEMENT_HEADER = "sample-study/3/NON_AI";
+    private static final String VISIT_ENHANCEMENT = "ENHANCEMENT";
+    private static final int ENHANCEMENT_FRAME = 2;
     private static final String SESSION_OPEN = "OPEN";
     private static final String SESSION_COMPLETED = "COMPLETED";
     private static final String SESSION_ABANDONED = "ABANDONED";
@@ -78,8 +81,12 @@ final class StudyCheckpointSerializer
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        boolean includesSessionStatus = !outcomes.isEmpty();
-        out.writeUTF(includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER);
+        boolean enhanced = sessions.allSessions().stream()
+                .flatMap(session -> session.history().stream())
+                .anyMatch(visit -> visit.kind() == Visit.Kind.ENHANCEMENT);
+        boolean includesSessionStatus = enhanced || !outcomes.isEmpty();
+        out.writeUTF(enhanced ? ENHANCEMENT_HEADER :
+                includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER);
         out.writeUTF(sampleRootPath);
         out.writeInt(sessions.activeNumber());
         out.writeInt(validateItemCount(sessions.count()));
@@ -109,9 +116,10 @@ final class StudyCheckpointSerializer
             throw new IOException("Save too large");
         }
         var in = new DataInputStream(new ByteArrayInputStream(bytes));
-        boolean includesSessionStatus = switch (in.readUTF()) {
+        String header = in.readUTF();
+        boolean includesSessionStatus = switch (header) {
             case OPEN_SESSIONS_ONLY_HEADER -> false;
-            case SESSION_STATUS_HEADER -> true;
+            case SESSION_STATUS_HEADER, ENHANCEMENT_HEADER -> true;
             default -> throw new IOException("Unsupported checkpoint header");
         };
         if (!sampleRootPath.equals(in.readUTF())) {
@@ -128,7 +136,7 @@ final class StudyCheckpointSerializer
             for (int index = 0; index < size; index++) {
                 String state = includesSessionStatus ? in.readUTF() : SESSION_OPEN;
                 if (SESSION_OPEN.equals(state)) {
-                    sessions.add(readSession(in));
+                    sessions.add(readSession(in, header.equals(ENHANCEMENT_HEADER)));
                 }
                 else {
                     if (index + 1 == active) {
@@ -175,7 +183,7 @@ final class StudyCheckpointSerializer
         }
     }
 
-    private static SavedStudy.Session readSession(DataInputStream in) throws IOException
+    private static SavedStudy.Session readSession(DataInputStream in, boolean enhanced) throws IOException
     {
         var objective = readOptionalString(in);
         objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
@@ -187,11 +195,11 @@ final class StudyCheckpointSerializer
         }
         var frames = new ArrayList<SavedStudy.Frame>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
-            frames.add(readFrame(in));
+            frames.add(readFrame(in, enhanced, draft));
         }
         var history = new ArrayList<Visit>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
-            history.add(readVisit(in));
+            history.add(readVisit(in, enhanced));
         }
         if (frames.size() > history.size()) {
             throw new IOException("Invalid navigation state");
@@ -206,6 +214,7 @@ final class StudyCheckpointSerializer
                 out.writeBoolean(false);
                 writeView(out, view);
             }
+            case StudyFrame.Enhancement _ -> out.writeByte(ENHANCEMENT_FRAME);
             case StudyFrame.Revision revision -> {
                 out.writeBoolean(true);
                 writeView(out, revision.origin());
@@ -218,10 +227,17 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static SavedStudy.Frame readFrame(DataInputStream in) throws IOException
+    private static SavedStudy.Frame readFrame(DataInputStream in, boolean enhanced,
+                                              Optional<SavedStudy.Draft> draft) throws IOException
     {
-        boolean revision = in.readBoolean();
-        if (!revision) {
+        int tag = in.readUnsignedByte();
+        if (enhanced && tag == ENHANCEMENT_FRAME && draft.isPresent()) {
+            return new SavedStudy.Frame(draft.get().origin(), Optional.empty(), true);
+        }
+        if (tag > 1) {
+            throw new IOException("Invalid frame or missing enhancement draft");
+        }
+        if (tag == 0) {
             return new SavedStudy.Frame(readView(in), Optional.empty());
         }
         var view = readNoteView(in);
@@ -235,18 +251,25 @@ final class StudyCheckpointSerializer
             case SEARCH -> VISIT_SEARCH;
             case NOTE -> VISIT_NOTE;
             case REVISION -> VISIT_REVISION;
+            case ENHANCEMENT -> VISIT_ENHANCEMENT;
         });
         writeRequest(out, visit.request());
         out.writeUTF(visit.subject());
     }
 
     @NotNull
-    private static Visit readVisit(DataInputStream in) throws IOException
+    private static Visit readVisit(DataInputStream in, boolean enhanced) throws IOException
     {
         var kind = switch (in.readUTF()) {
             case VISIT_SEARCH -> Visit.Kind.SEARCH;
             case VISIT_NOTE -> Visit.Kind.NOTE;
             case VISIT_REVISION -> Visit.Kind.REVISION;
+            case VISIT_ENHANCEMENT -> {
+                if (!enhanced) {
+                    throw new IOException("Unexpected enhancement");
+                }
+                yield Visit.Kind.ENHANCEMENT;
+            }
             default -> throw new IOException("Unknown visit kind");
         };
         var request = readRequest(in);

@@ -56,6 +56,64 @@ class StudyCheckpointTest
     }
 
     @Test
+    void enhancementRestoresBothAnEditedPreviewAndTheSuspendedComparison() throws IOException
+    {
+        assertTrue(explore("ref:a.md\n/revise\n/skip\n/answer Outer\n/enhance First idea\n/edit Better idea\n"
+                + "/new\nref:b.md\n/enhance Independent\n/pause edits\n").contains("Paused."));
+        var result = explore("/restore edits\n/switch 1\n/resume\n/enhance\n");
+        assertTrue(result.contains("Independent"), result);
+        assertTrue(result.contains("Second key"), result);
+        assertTrue(result.contains("Outer"), result);
+        assertTrue(result.contains("Summary" + System.lineSeparator() + "Better idea"), result);
+        assertFalse(result.contains("First idea"));
+        assertEquals(ALPHA, Files.readString(notes.resolve("a.md")));
+    }
+
+    @Test
+    void explanationCanBePreviewedAndRevisitedUnderNestedRevision()
+    {
+        explore("ref:b.md\n/draft Idea\n/enhance\n/recap\n/revise\n/pause buried\n");
+        var result = explore("/restore buried\n/back\n/back\n/enhance Replacement\n/edit Revised\n/back\n/enhance\n");
+        assertTrue(result.contains("Nested prompt"), result);
+        assertTrue(result.contains("(no recap)"), result);
+        assertTrue(result.contains("Draft unchanged"), result);
+        assertTrue(result.contains("Revised"), result);
+        assertFalse(result.contains("Replacement"));
+    }
+
+    @Test
+    void discardClearsSuspendedPreviewsAndKeepsHistory()
+    {
+        explore("ref:a.md\n/enhance Private\nref:b.md\n/discard-draft\n/pause discarded\n");
+        var result = explore("/restore discarded\n/back\n/history\n/enhance\n");
+        assertTrue(result.contains("Enhancement: Alpha"), result);
+        assertTrue(result.contains("Summary"), result);
+        assertTrue(result.contains("No draft"), result);
+        assertFalse(result.contains("Private"));
+    }
+
+    @Test
+    void explicitOuterRecoveryCanOmitTheDraftAndItsReturnPoints()
+    {
+        explore("ref:a.md\n/enhance Addition\n/recap\n/revise\nref:b.md\n/pause branch\n");
+        var result = explore("/outer branch 1 without-draft\n/back\n/back\n/enhance\n");
+        assertTrue(result.contains("First prompt"), result);
+        assertTrue(result.contains("No draft"), result);
+        assertFalse(result.contains("Addition"));
+        assertTrue(explore("/restore branch\n/enhance\n").contains("Addition"));
+    }
+
+    @Test
+    void changedOriginBlocksPreviewRestore() throws IOException
+    {
+        assertTrue(explore("ref:a.md\n/enhance Pinned\n/pause original\n").contains("Paused."));
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("Summary", "Changed"));
+        var result = explore("/restore original\n");
+        assertTrue(result.contains("Restore failed"), result);
+        assertFalse(result.contains("Pinned"));
+    }
+
+    @Test
     void checkpointNoticesAbbreviateTheDefaultSaveDirectory()
     {
         var messages = new RecapCliMessages();

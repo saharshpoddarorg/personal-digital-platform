@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
@@ -76,6 +77,8 @@ final class ExplorationCommands
             case ExplorationAction.SHOW_OBJECTIVE -> showObjective();
             case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
             case ExplorationAction.CONFIRM_RESTART -> restartActiveSession();
+            case RecapCommand.Enhance(var addition) -> execute(new StudyActivity.Enhance(addition));
+            case RecapCommand.EditEnhancement(var addition) -> execute(new StudyActivity.EditEnhancement(addition));
             case RecapCommand.StartDraft(var text) -> startDraft(text);
             case ExplorationAction.SHOW_DRAFT -> showDraft();
             case ExplorationAction.DISCARD_DRAFT -> discardDraft();
@@ -225,6 +228,7 @@ final class ExplorationCommands
     private void display(@NotNull StudyView frame)
     {
         switch (frame) {
+            case StudyView.Enhancement preview -> output.showEnhancement(preview);
             case StudyView.Question revision -> output.showRevision(revision);
             case RecapView view -> {
                 output.showView(view);
@@ -255,6 +259,10 @@ final class ExplorationCommands
                 showReturningFrame(focus.view());
             }
             case StudyTransition.UnavailableSession(int number) -> showUnavailableSession(number);
+            case StudyTransition.Rejected.NOTE_REQUIRED -> output.showDraftStart(ExplorationSession.DraftStart.NOTE_REQUIRED, canSave());
+            case StudyTransition.Rejected.DRAFT_EXISTS -> output.showDraftStart(ExplorationSession.DraftStart.ALREADY_EXISTS, canSave());
+            case StudyTransition.Rejected.DRAFT_REQUIRED -> output.showNoDraft();
+            case StudyTransition.Rejected.ENHANCEMENT_REQUIRED -> output.showEnhancementRequired();
             case StudyTransition.Rejected.NOTE_MISSING -> output.showUnknownReference();
             case StudyTransition.Rejected.NO_REVISION -> output.showRevisionNotice(RevisionNotice.NO_REVISION);
             case StudyTransition.Rejected.MODE_UNAVAILABLE -> output.showRevisionNotice(RevisionNotice.MODE_UNAVAILABLE);
@@ -282,8 +290,12 @@ final class ExplorationCommands
             output.showNoDraft();
             return;
         }
+        boolean preview = session.currentView().orElse(null) instanceof StudyView.Enhancement;
         session.discardDraft();
         output.showDraftDiscarded();
+        if (preview) {
+            showReturningFrame(session.currentView());
+        }
     }
 
     private void setObjectiveLabel(@NotNull String label)
@@ -341,6 +353,7 @@ final class ExplorationCommands
             switch (session.refresh(source, mode)) {
                 case NOTHING_TO_REFRESH -> output.showNothingToRefresh();
                 case UNAVAILABLE -> output.showRefreshUnavailable();
+                case PINNED_ENHANCEMENT -> output.showPinnedEnhancement();
                 case PINNED_QUESTION -> output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
                 case MISSING -> {
                     output.showUnknownReference();

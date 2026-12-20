@@ -31,6 +31,11 @@ final class RecapNavigation
         visits.addAll(history);
     }
 
+    void removeEnhancements()
+    {
+        path.removeIf(StudyFrame.Enhancement.class::isInstance);
+    }
+
     void visit(@NotNull StudyFrame frame)
     {
         path.push(frame);

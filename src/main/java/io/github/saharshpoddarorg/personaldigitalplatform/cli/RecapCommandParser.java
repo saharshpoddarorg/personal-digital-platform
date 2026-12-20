@@ -14,6 +14,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** Parses one line against the choices displayed for this prompt. */
@@ -70,6 +71,15 @@ final class RecapCommandParser
             }
             if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
                 return new RecapCommand.ResumeRevision(sessionNumber(parts));
+            }
+            if (RecapCommandSyntax.ENHANCE.equals(parts[0])) {
+                return new RecapCommand.Enhance(parts.length == 1 ? Optional.empty() : Optional.of(parts[1]));
+            }
+            if (RecapCommandSyntax.EDIT.equals(parts[0])) {
+                if (parts.length == 1) {
+                    throw new InvalidInput(InputProblem.MISSING_EDIT);
+                }
+                return new RecapCommand.EditEnhancement(parts[1]);
             }
             if (RecapCommandSyntax.ANSWER.equals(parts[0])) {
                 if (parts.length == 1) {
@@ -175,6 +185,7 @@ final class RecapCommandParser
         INVALID_SESSION,
         INVALID_CHECKPOINT,
         INVALID_RESTART,
+        MISSING_EDIT,
         MISSING_ANSWER,
         INVALID_SUGGESTIONS_SETTING,
         UNEXPECTED_ARGUMENT,
