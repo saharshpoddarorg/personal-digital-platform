@@ -1,9 +1,9 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;

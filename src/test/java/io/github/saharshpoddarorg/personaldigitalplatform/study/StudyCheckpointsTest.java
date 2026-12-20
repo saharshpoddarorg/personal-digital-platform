@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointEntry;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.RecoveryMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,7 +31,7 @@ class StudyCheckpointsTest
         var saves = new StudyCheckpoints(directory.resolve("saves"), directory);
         saves.pause("direct", source, sessions);
 
-        var recovered = saves.recover("direct", 2, StudyCheckpoints.RecoveryMode.EXACT, source);
+        var recovered = saves.recover("direct", 2, RecoveryMode.EXACT, source);
         assertEquals(1, recovered.count());
         assertEquals(Optional.of("Practice"), recovered.active()
                 .objectiveLabel());
@@ -38,9 +40,9 @@ class StudyCheckpointsTest
     @Test
     void retentionReviewStartsOnDayThirty()
     {
-        assertFalse(new StudyCheckpoints.Entry("lesson", 29)
+        assertFalse(new CheckpointEntry("lesson", 29)
                 .reviewDue());
-        assertTrue(new StudyCheckpoints.Entry("lesson", 30)
+        assertTrue(new CheckpointEntry("lesson", 30)
                 .reviewDue());
     }
 }

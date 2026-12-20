@@ -1,6 +1,10 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RevisionFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.StudyFrame;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -35,7 +39,7 @@ public final class RecapNavigation
 
     public void removeEnhancements()
     {
-        path.removeIf(StudyFrame.Enhancement.class::isInstance);
+        path.removeIf(EnhancementFrame.class::isInstance);
     }
 
     public void visit(@NotNull StudyFrame frame)
@@ -55,10 +59,10 @@ public final class RecapNavigation
     @NotNull
     public Optional<StudyFrame> resumeRevision()
     {
-        if (path.stream().noneMatch(StudyFrame.Revision.class::isInstance)) {
+        if (path.stream().noneMatch(RevisionFrame.class::isInstance)) {
             return Optional.empty();
         }
-        while (!(path.peek() instanceof StudyFrame.Revision)) {
+        while (!(path.peek() instanceof RevisionFrame)) {
             path.pop();
         }
         return current();
@@ -73,7 +77,7 @@ public final class RecapNavigation
     @NotNull
     public List<@NotNull NoteMatch> currentChoices()
     {
-        if (path.peek() instanceof RecapView.Search search) {
+        if (path.peek() instanceof SearchView search) {
             return search.result().matches();
         }
         return List.of();

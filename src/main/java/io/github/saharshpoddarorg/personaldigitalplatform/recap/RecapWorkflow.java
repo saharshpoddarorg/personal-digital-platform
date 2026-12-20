@@ -1,11 +1,16 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader.StudyNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.RecapResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.StudyResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -14,56 +19,6 @@ import java.util.Set;
 /** Executes typed recap requests independently of how the caller interpreted the input. */
 public final class RecapWorkflow
 {
-
-    /** Recognized execution modes. Availability depends on the workflow's implementations. */
-    public enum ExecutionMode
-    {
-
-        NON_AI,
-        BOUNDED_AI,
-        AGENT_LED
-    }
-
-    public sealed interface RecapRequest permits SearchNotes, SelectNote
-    {
-    }
-
-    public record SearchNotes(@NotNull String topic) implements RecapRequest
-    {
-        public SearchNotes
-        {
-            NoteSearch.validateTopic(topic);
-        }
-    }
-
-    public record SelectNote(@NotNull NoteReference reference) implements RecapRequest
-    {
-    }
-
-    public sealed interface RecapResult permits SearchResults, NoteFound, NoteNotFound, UnsupportedMode
-    {
-    }
-
-    /** Keep each displayed number tied to its original reference until the next search. */
-    public record SearchResults(@NotNull List<@NotNull NoteMatch> matches) implements RecapResult
-    {
-        public SearchResults
-        {
-            matches = List.copyOf(matches);
-        }
-    }
-
-    public record NoteFound(@NotNull RecapNote note) implements RecapResult
-    {
-    }
-
-    public record NoteNotFound(@NotNull NoteReference reference) implements RecapResult
-    {
-    }
-
-    public record UnsupportedMode(@NotNull ExecutionMode mode) implements RecapResult
-    {
-    }
 
     private static final Set<ExecutionMode> AVAILABLE_MODES = Set.of(ExecutionMode.NON_AI);
 
@@ -98,23 +53,6 @@ public final class RecapWorkflow
     {
         return prepareForStudy(request, mode)
                 .result();
-    }
-
-    /** Keep the original result hierarchy and record patterns stable for recap-only clients. */
-    public record StudyResult(@NotNull RecapResult result, @NotNull List<@NotNull RevisionQuestion> questions)
-    {
-        public StudyResult
-        {
-            questions = List.copyOf(questions);
-            if (!(result instanceof NoteFound) && !questions.isEmpty()) {
-                throw new IllegalArgumentException("Questions require a note");
-            }
-        }
-
-        private StudyResult(RecapResult result)
-        {
-            this(result, List.of());
-        }
     }
 
     @NotNull

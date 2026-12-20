@@ -1,12 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionOutcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointSessionStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +23,7 @@ public final class RecapSessionFormatter
     private static final String ABANDONED_LABEL = "ABANDONED";
 
     @NotNull
-    public String formatInspection(@NotNull StudyCheckpoints.SessionStatus status)
+    public String formatInspection(@NotNull CheckpointSessionStatus status)
     {
         String description = switch (status.verification()) {
             case VERIFIED -> "verified";
@@ -35,13 +37,13 @@ public final class RecapSessionFormatter
     }
 
     @NotNull
-    public String formatClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
+    public String formatClosedSession(int number, @NotNull SessionOutcome outcome)
     {
         return "Session " + number + " is closed (" + outcomeLabel(outcome) + ").";
     }
 
     @NotNull
-    private String outcomeLabel(ExplorationSessions.Outcome outcome)
+    private String outcomeLabel(SessionOutcome outcome)
     {
         return switch (outcome) {
             case COMPLETED -> COMPLETED_LABEL;
@@ -50,7 +52,7 @@ public final class RecapSessionFormatter
     }
 
     @NotNull
-    public String formatEnhancement(@NotNull StudyView.Enhancement preview)
+    public String formatEnhancement(@NotNull EnhancementView preview)
     {
         String proposed =
                 preview.original()
@@ -87,7 +89,7 @@ public final class RecapSessionFormatter
     }
 
     @NotNull
-    public String reviewNotice(StudyTransition.ReviewResult result)
+    public String reviewNotice(ReviewResult result)
     {
         return switch (result) {
             case WRONG_VERSION -> "Review the draft and use its exact ID. No decision changed.";
@@ -101,7 +103,7 @@ public final class RecapSessionFormatter
     }
 
     @NotNull
-    public String formatDraft(@NotNull ExplorationSession.Draft draft)
+    public String formatDraft(@NotNull SessionDraft draft)
     {
         var original = draft.original();
         String heading =

@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.QuestionView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,7 +10,7 @@ public final class RevisionFormatter
 {
 
     @NotNull
-    public String format(@NotNull StudyView.Question question)
+    public String format(@NotNull QuestionView question)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Revision: " + question.title());

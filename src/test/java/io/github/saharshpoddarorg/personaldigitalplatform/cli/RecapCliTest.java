@@ -1,8 +1,12 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import org.junit.jupiter.api.Test;
@@ -13,7 +17,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
-import java.nio.CharBuffer;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -33,11 +36,11 @@ class RecapCliTest
 
     private static final NoteReference FIRST_REFERENCE = new NoteReference("one.md");
     private static final NoteReference SECOND_REFERENCE = new NoteReference("two.md");
-    private static final NoteSearch.NoteMatch FIRST_MATCH = new NoteSearch.NoteMatch(FIRST_REFERENCE, "One", "one.md");
-    private static final RecapReader.RecapNote FIRST_RECAP =
-            new RecapReader.RecapNote("One", "one.md", Optional.empty());
-    private static final RecapReader.RecapNote SECOND_RECAP =
-            new RecapReader.RecapNote("Two", "two.md", Optional.empty());
+    private static final NoteMatch FIRST_MATCH = new NoteMatch(FIRST_REFERENCE, "One", "one.md");
+    private static final RecapNote FIRST_RECAP =
+            new RecapNote("One", "one.md", Optional.empty());
+    private static final RecapNote SECOND_RECAP =
+            new RecapNote("Two", "two.md", Optional.empty());
 
     @Mock
     private NoteSearch search;
@@ -120,10 +123,10 @@ class RecapCliTest
     @ValueSource(strings = {"ref:one.md", "topic"})
     void deniedRefreshEndsAllSessionsBeforeCachedContentCanReturn(String lookup) throws NoteAccessFailure
     {
-        var note = new RecapReader.RecapNote("One", "one.md", Optional.of("Original recap"));
+        var note = new RecapNote("One", "one.md", Optional.of("Original recap"));
         var denial = new NoteAccessFailure(
-                lookup.equals("topic") ? NoteAccessFailure.Operation.LIST_NOTES : NoteAccessFailure.Operation.READ_NOTE,
-                "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
+                lookup.equals("topic") ? NoteAccessOperation.LIST_NOTES : NoteAccessOperation.READ_NOTE,
+                "private/path", NoteAccessReason.ACCESS_DENIED, new SecurityException());
         var reads = when(reader.read(FIRST_REFERENCE))
                 .thenReturn(Optional.of(note));
         if (lookup.equals("topic")) {
@@ -157,8 +160,8 @@ class RecapCliTest
     void deniedQuickLookupOmitsTheSourcePath() throws NoteAccessFailure
     {
         when(search.find("topic"))
-                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES,
-                "private/path", NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException()));
+                .thenThrow(new NoteAccessFailure(NoteAccessOperation.LIST_NOTES,
+                "private/path", NoteAccessReason.ACCESS_DENIED, new SecurityException()));
         assertEquals(1, run(new Scanner("topic\n")));
         assertTrue(cli.diagnostics()
                 .contains("Access denied"));
@@ -171,7 +174,7 @@ class RecapCliTest
     {
         when(search.find("topic"))
                 .thenReturn(List.of(FIRST_MATCH))
-                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.LIST_NOTES, "notes", new IOException()));
+                .thenThrow(new NoteAccessFailure(NoteAccessOperation.LIST_NOTES, "notes", new IOException()));
 
         assertEquals(0, run(new Scanner("topic\nOther\n/refresh\n1\n/done\n"), "--explore"));
         assertTrue(cli.diagnostics()
@@ -210,15 +213,15 @@ class RecapCliTest
     @ValueSource(strings = {"/refresh", "Other\n/refresh"})
     void refreshedNumberingAndPreviousNumberingSelectTheirOwnReferences(String refresh) throws NoteAccessFailure
     {
-        var a = new NoteSearch.NoteMatch(new NoteReference("a.md"), "A", "a.md");
-        var b = new NoteSearch.NoteMatch(new NoteReference("b.md"), "B", "b.md");
+        var a = new NoteMatch(new NoteReference("a.md"), "A", "a.md");
+        var b = new NoteMatch(new NoteReference("b.md"), "B", "b.md");
         when(search.find("topic"))
                 .thenReturn(List.of(a, b))
                 .thenReturn(List.of(b, a));
         when(reader.read(a.reference()))
-                .thenReturn(Optional.of(new RecapReader.RecapNote("A", "a.md", Optional.empty())));
+                .thenReturn(Optional.of(new RecapNote("A", "a.md", Optional.empty())));
         when(reader.read(b.reference()))
-                .thenReturn(Optional.of(new RecapReader.RecapNote("B", "b.md", Optional.empty())));
+                .thenReturn(Optional.of(new RecapNote("B", "b.md", Optional.empty())));
 
         assertEquals(0, run(new Scanner("topic\n" + refresh + "\n1\n/back\n/back\n1\n"), "--explore"));
 
@@ -237,7 +240,7 @@ class RecapCliTest
         when(reader.read(FIRST_REFERENCE))
                 .thenReturn(Optional.of(FIRST_RECAP))
                 .thenReturn(Optional.empty())
-                .thenThrow(new NoteAccessFailure(NoteAccessFailure.Operation.READ_NOTE, "one.md", new IOException()))
+                .thenThrow(new NoteAccessFailure(NoteAccessOperation.READ_NOTE, "one.md", new IOException()))
                 .thenReturn(Optional.of(FIRST_RECAP));
 
         assertEquals(0, run(new Scanner("/refresh\nref:one.md\n/refresh\n/refresh\n/refresh\n/history\n"), "--explore"));
@@ -307,8 +310,8 @@ class RecapCliTest
 
     private NoteReference stubChangedNote() throws NoteAccessFailure
     {
-        var original = new RecapReader.RecapNote("One", "one.md", Optional.of("Before"));
-        var changed = new RecapReader.RecapNote("One", "one.md", Optional.of("After"));
+        var original = new RecapNote("One", "one.md", Optional.of("Before"));
+        var changed = new RecapNote("One", "one.md", Optional.of("After"));
         when(reader.read(FIRST_REFERENCE))
                 .thenReturn(Optional.of(original))
                 .thenReturn(Optional.of(changed));
@@ -318,22 +321,5 @@ class RecapCliTest
     private int run(Scanner input, String... args)
     {
         return cli.run(new RecapWorkflow(search, reader), input, args);
-    }
-
-    private static final class InterruptedLine implements Readable
-    {
-        private boolean started;
-
-        @Override
-        public int read(CharBuffer buffer) throws IOException
-        {
-            if (started) {
-                throw new IOException();
-            }
-            started = true;
-            String partial = "ref:note";
-            buffer.put(partial);
-            return partial.length();
-        }
     }
 }

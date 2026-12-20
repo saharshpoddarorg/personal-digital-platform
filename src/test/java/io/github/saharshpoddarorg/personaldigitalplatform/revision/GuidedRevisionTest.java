@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.revision;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,7 +42,7 @@ class GuidedRevisionTest
         var revision = new GuidedRevision(ExecutionMode.NON_AI, List.of(question));
         assertThrows(IllegalArgumentException.class, () -> revision.answer(" \t"));
         assertThrows(IllegalArgumentException.class,
-                () -> new GuidedRevision.Position(1, true, Optional.of(" \t")));
+                () -> new RevisionPosition(1, true, Optional.of(" \t")));
         assertTrue(revision.response()
                 .isEmpty());
         revision.answer("  keep  ");
@@ -64,24 +64,24 @@ class GuidedRevisionTest
         var activity = new GuidedRevision(ExecutionMode.NON_AI, List.of(question, question, question));
         assertTrue(activity.visibleGuidance()
                 .isEmpty());
-        assertEquals(GuidedRevision.Step.ANSWER_OR_SKIP_FIRST, activity.next());
-        assertEquals(GuidedRevision.Step.SHOW_COMPARISON, activity.answer("My idea"));
-        assertEquals(GuidedRevision.Step.ALREADY_REVEALED, activity.answer("Replacement"));
+        assertEquals(RevisionStep.ANSWER_OR_SKIP_FIRST, activity.next());
+        assertEquals(RevisionStep.SHOW_COMPARISON, activity.answer("My idea"));
+        assertEquals(RevisionStep.ALREADY_REVEALED, activity.answer("Replacement"));
         assertEquals("My idea", activity.response()
                 .orElseThrow());
         assertEquals(question.guidance(), activity.visibleGuidance()
                 .orElseThrow());
-        assertEquals(GuidedRevision.Step.SHOW_QUESTION, activity.next());
+        assertEquals(RevisionStep.SHOW_QUESTION, activity.next());
         assertEquals(2, activity.number());
         assertTrue(activity.response()
                 .isEmpty());
         assertTrue(activity.visibleGuidance()
                 .isEmpty());
-        assertEquals(GuidedRevision.Step.SHOW_QUESTION, activity.skip());
-        assertEquals(GuidedRevision.Step.SHOW_COMPARISON, activity.reveal());
+        assertEquals(RevisionStep.SHOW_QUESTION, activity.skip());
+        assertEquals(RevisionStep.SHOW_COMPARISON, activity.reveal());
         assertTrue(activity.response()
                 .isEmpty());
-        assertEquals(GuidedRevision.Step.FINISHED, activity.next());
-        assertEquals(GuidedRevision.Step.FINISHED, activity.answer("Too late"));
+        assertEquals(RevisionStep.FINISHED, activity.next());
+        assertEquals(RevisionStep.FINISHED, activity.answer("Too late"));
     }
 }

@@ -1,15 +1,20 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapSuggestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionOutcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointEntry;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointSessionStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.QuestionView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;
@@ -34,7 +39,7 @@ public final class RecapOutput
         this.err = err;
     }
 
-    public void showSaves(@NotNull List<StudyCheckpoints.Entry> entries)
+    public void showSaves(@NotNull List<CheckpointEntry> entries)
     {
         out.println(entries.isEmpty() ? "No matching saves." : "Saved checkpoints (kept until deleted):");
         for (var entry : entries) {
@@ -43,7 +48,7 @@ public final class RecapOutput
         }
     }
 
-    public void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
+    public void showInspection(@NotNull List<CheckpointSessionStatus> statuses)
     {
         for (var status : statuses) {
             out.println(sessionFormatter.formatInspection(status));
@@ -60,14 +65,14 @@ public final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    public void showEnhancement(@NotNull StudyView.Enhancement preview)
+    public void showEnhancement(@NotNull EnhancementView preview)
     {
         out.println(sessionFormatter.formatEnhancement(preview));
     }
 
-    public void showReviewResult(@NotNull StudyTransition.ReviewResult result)
+    public void showReviewResult(@NotNull ReviewResult result)
     {
-        if (result != StudyTransition.ReviewResult.UPDATED) {
+        if (result != ReviewResult.UPDATED) {
             out.println(sessionFormatter.reviewNotice(result));
         }
     }
@@ -83,7 +88,7 @@ public final class RecapOutput
                 RecapCommandSyntax.REFRESH + " to check the source.");
     }
 
-    public void showRevision(@NotNull StudyView.Question revision)
+    public void showRevision(@NotNull QuestionView revision)
     {
         out.println(revisionFormatter.format(revision));
     }
@@ -93,7 +98,7 @@ public final class RecapOutput
         out.println(revisionFormatter.notice(notice));
     }
 
-    public void showSuggestion(@NotNull Suggestion suggestion)
+    public void showSuggestion(@NotNull RecapSuggestion suggestion)
     {
         out.println(messages.suggestion(suggestion));
     }
@@ -118,12 +123,12 @@ public final class RecapOutput
         out.println(messages.restarted(number));
     }
 
-    public void showDraftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
+    public void showDraftStart(@NotNull DraftStartResult result, boolean canSave)
     {
         out.println(messages.draftStart(result, canSave));
     }
 
-    public void showDraft(@NotNull ExplorationSession.Draft draft)
+    public void showDraft(@NotNull SessionDraft draft)
     {
         out.println(sessionFormatter.formatDraft(draft));
     }
@@ -153,20 +158,20 @@ public final class RecapOutput
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    public void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
+    public void showSessionClosure(int number, SessionOutcome outcome, boolean confirmed)
     {
         if (confirmed) {
             showClosedSession(number, outcome);
             return;
         }
         String command =
-                outcome == ExplorationSessions.Outcome.COMPLETED ?
+                outcome == SessionOutcome.COMPLETED ?
                         RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
         out.println("To close session " + number + " and discard its live work, type " + command + " " +
                 RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
 
-    public void showClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
+    public void showClosedSession(int number, @NotNull SessionOutcome outcome)
     {
         out.println(sessionFormatter.formatClosedSession(number, outcome));
     }

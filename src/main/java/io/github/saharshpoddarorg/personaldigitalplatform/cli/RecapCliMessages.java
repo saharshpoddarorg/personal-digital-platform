@@ -1,11 +1,12 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapRecommendationProvider.Suggestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapSuggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -123,7 +124,7 @@ public final class RecapCliMessages
     }
 
     @NotNull
-    public String draftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
+    public String draftStart(@NotNull DraftStartResult result, boolean canSave)
     {
         return switch (result) {
             case STARTED -> canSave ?
@@ -136,7 +137,7 @@ public final class RecapCliMessages
     }
 
     @NotNull
-    public String suggestion(@NotNull Suggestion suggestion)
+    public String suggestion(@NotNull RecapSuggestion suggestion)
     {
         String action = switch (suggestion.action()) {
             case EXPLAIN_IN_OWN_WORDS ->

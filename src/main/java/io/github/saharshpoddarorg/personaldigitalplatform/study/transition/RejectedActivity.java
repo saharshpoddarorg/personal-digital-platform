@@ -1,0 +1,13 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study.transition;
+
+public enum RejectedActivity implements StudyTransition
+{
+
+    MODE_UNAVAILABLE,
+    NOTE_MISSING,
+    NO_REVISION,
+    NOTE_REQUIRED,
+    DRAFT_EXISTS,
+    DRAFT_REQUIRED,
+    ENHANCEMENT_REQUIRED
+}

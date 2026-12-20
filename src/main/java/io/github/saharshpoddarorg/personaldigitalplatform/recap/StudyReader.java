@@ -4,7 +4,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Optional;
 
 /** Read the recap and its authored questions from the same snapshot. */
@@ -21,13 +20,5 @@ public interface StudyReader extends RecapReader
     {
         return readForStudy(reference)
                 .map(StudyNote::note);
-    }
-
-    record StudyNote(@NotNull RecapNote note, @NotNull List<@NotNull RevisionQuestion> questions)
-    {
-        public StudyNote
-        {
-            questions = List.copyOf(questions);
-        }
     }
 }

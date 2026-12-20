@@ -1,9 +1,16 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,52 +21,9 @@ import java.util.Optional;
 public final class ExplorationSession
 {
 
-    public record Draft(
-            @NotNull RecapView.Note original, @NotNull String text, @NotNull Optional<EnhancementReview> review)
-    {
-
-        public Draft(@NotNull RecapView.Note original, @NotNull String text)
-        {
-            this(original, text, Optional.empty());
-        }
-
-        public Draft
-        {
-            TextChecks.requireNonBlank(text, "Draft text cannot be blank");
-        }
-
-        public boolean hasChangedRecapForSameNote(@NotNull RecapView view)
-        {
-            if (!(view instanceof RecapView.Note current) || !original.request().equals(current.request())) {
-                return false;
-            }
-            return !original.result().equals(current.result());
-        }
-    }
-
-    public enum DraftStart
-    {
-
-        STARTED,
-        ALREADY_EXISTS,
-        NOTE_REQUIRED
-    }
-
-    public enum RefreshResult
-    {
-
-        NOTHING_TO_REFRESH,
-        UNAVAILABLE,
-        PINNED_QUESTION,
-        PINNED_ENHANCEMENT,
-        MISSING,
-        UNCHANGED,
-        UPDATED
-    }
-
     @NotNull private final RecapNavigation navigation = new RecapNavigation();
     @NotNull private final SessionRevision revision = new SessionRevision(navigation);
-    @NotNull private Optional<Draft> draft = Optional.empty();
+    @NotNull private Optional<SessionDraft> draft = Optional.empty();
     @NotNull private Optional<String> objectiveLabel = Optional.empty();
 
     @NotNull
@@ -127,7 +91,7 @@ public final class ExplorationSession
         if (mode != ExecutionMode.NON_AI) {
             return RefreshResult.UNAVAILABLE;
         }
-        if (current.get() instanceof StudyFrame.Enhancement) {
+        if (current.get() instanceof EnhancementFrame) {
             return RefreshResult.PINNED_ENHANCEMENT;
         }
         if (!(current.get() instanceof RecapView view)) {
@@ -135,9 +99,9 @@ public final class ExplorationSession
         }
         var study = source.prepareForStudy(view.request(), mode);
         return switch (study.result()) {
-            case RecapWorkflow.NoteNotFound _ -> RefreshResult.MISSING;
-            case RecapWorkflow.UnsupportedMode _ -> RefreshResult.UNAVAILABLE;
-            case RecapWorkflow.SearchResults _, RecapWorkflow.NoteFound _ -> {
+            case NoteNotFound _ -> RefreshResult.MISSING;
+            case UnsupportedMode _ -> RefreshResult.UNAVAILABLE;
+            case SearchResults _, NoteFound _ -> {
                 var refreshed = RecapView.of(view.request(), study);
                 if (view.equals(refreshed)) {
                     yield RefreshResult.UNCHANGED;
@@ -149,25 +113,25 @@ public final class ExplorationSession
     }
 
     @NotNull
-    public Optional<Draft> draft()
+    public Optional<SessionDraft> draft()
     {
         return draft;
     }
 
     @NotNull
-    public DraftStart startDraft(@NotNull String text)
+    public DraftStartResult startDraft(@NotNull String text)
     {
         if (draft.isPresent()) {
-            return DraftStart.ALREADY_EXISTS;
+            return DraftStartResult.ALREADY_EXISTS;
         }
-        if (navigation.current().orElse(null) instanceof RecapView.Note note) {
-            draft = Optional.of(new Draft(note, text));
-            return DraftStart.STARTED;
+        if (navigation.current().orElse(null) instanceof NoteView note) {
+            draft = Optional.of(new SessionDraft(note, text));
+            return DraftStartResult.STARTED;
         }
-        return DraftStart.NOTE_REQUIRED;
+        return DraftStartResult.NOTE_REQUIRED;
     }
 
-    void setDraft(@NotNull Draft saved)
+    void setDraft(@NotNull SessionDraft saved)
     {
         draft = Optional.of(saved);
     }

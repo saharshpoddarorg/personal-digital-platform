@@ -1,12 +1,13 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.BeforeEach;
@@ -248,7 +249,7 @@ class StudyCheckpointTest
                 .map(prompt -> new RevisionQuestion(prompt, "Guidance"))
                 .toList();
         var note = new RecapNote("Alpha", "a.md", Optional.empty());
-        StudyReader reader = reference -> Optional.of(new StudyReader.StudyNote(note, questions));
+        StudyReader reader = reference -> Optional.of(new StudyNote(note, questions));
         var workflow = new RecapWorkflow(topic -> List.of(), reader);
         return new StudySource(workflow, () -> true);
     }

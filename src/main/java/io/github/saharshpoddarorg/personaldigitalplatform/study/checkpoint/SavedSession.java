@@ -1,0 +1,21 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.Optional;
+
+public record SavedSession(
+        @NotNull Optional<String> objective,
+        @NotNull Optional<SavedDraft> draft,
+        @NotNull List<@NotNull SavedFrame> frames,
+        @NotNull List<@NotNull Visit> history)
+{
+
+    @NotNull
+    public SavedSession withoutDraft()
+    {
+        return new SavedSession(objective, Optional.empty(), frames, history);
+    }
+}

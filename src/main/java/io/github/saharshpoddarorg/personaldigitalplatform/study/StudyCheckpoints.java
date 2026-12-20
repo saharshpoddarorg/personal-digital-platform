@@ -1,8 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointBuffer;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointEntry;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointSessionStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointVerification;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.RecoveryMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedStudy;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -31,7 +37,7 @@ public final class StudyCheckpoints
     }
 
     @NotNull
-    public StudyFileStore.SaveResult pause(
+    public SaveResult pause(
         @NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure
     {
@@ -63,30 +69,20 @@ public final class StudyCheckpoints
         return restored;
     }
 
-    public record Entry(@NotNull String name, long ageDays)
-    {
-
-        private static final int RETENTION_REVIEW_AFTER_DAYS = 30;
-
-        public boolean reviewDue()
-        {
-            return ageDays >= RETENTION_REVIEW_AFTER_DAYS;
-        }
-    }
-
     @NotNull
     @Unmodifiable
-    public List<Entry> list(@NotNull StudySource source, @NotNull Instant now) throws IOException, NoteAccessFailure
+    public List<CheckpointEntry> list(@NotNull StudySource source, @NotNull Instant now)
+            throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        var entries = new ArrayList<Entry>();
+        var entries = new ArrayList<CheckpointEntry>();
         for (String name : files.candidates()) {
             try {
                 readCheckpoint(files.read(name));
                 long days =
                         Duration.between(files.modified(name), now)
                                 .toDays();
-                entries.add(new Entry(name, Math.max(0, days)));
+                entries.add(new CheckpointEntry(name, Math.max(0, days)));
             }
             catch (IOException unavailable) {
                 // Ignore unrelated roots, unreadable files and invalid data without disclosing names.
@@ -104,53 +100,33 @@ public final class StudyCheckpoints
         files.delete(name, contents, source::requireAccess);
     }
 
-    public enum RecoveryMode
-    {
-
-        EXACT,
-        FRESH,
-        OUTER,
-        OUTER_WITHOUT_DRAFT
-    }
-
-    public enum VerificationStatus
-    {
-
-        VERIFIED,
-        CHANGED_OR_MISSING,
-        COMPLETED,
-        ABANDONED
-    }
-
-    public record SessionStatus(int number, boolean active, @NotNull VerificationStatus verification)
-    {
-    }
-
     @NotNull
     @Unmodifiable
-    public List<SessionStatus> inspect(@NotNull String name, @NotNull StudySource source)
+    public List<CheckpointSessionStatus> inspect(@NotNull String name, @NotNull StudySource source)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
-        var statuses = new ArrayList<SessionStatus>();
+        var statuses = new ArrayList<CheckpointSessionStatus>();
         int sessionCount = study.sessions().size();
         for (int number = 1; number <= sessionCount; number++) {
             var outcome = study.outcomes().get(number);
             if (outcome != null) {
                 var status = switch (outcome) {
-                    case COMPLETED -> VerificationStatus.COMPLETED;
-                    case ABANDONED -> VerificationStatus.ABANDONED;
+                    case COMPLETED -> CheckpointVerification.COMPLETED;
+                    case ABANDONED -> CheckpointVerification.ABANDONED;
                 };
-                statuses.add(new SessionStatus(number, false, status));
+                statuses.add(new CheckpointSessionStatus(number, false, status));
                 continue;
             }
             try {
                 recoverSession(study, number, RecoveryMode.EXACT, source);
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), VerificationStatus.VERIFIED));
+                statuses.add(new CheckpointSessionStatus(
+                        number, number == study.activeNumber(), CheckpointVerification.VERIFIED));
             }
             catch (IOException changed) {
-                statuses.add(new SessionStatus(number, number == study.activeNumber(), VerificationStatus.CHANGED_OR_MISSING));
+                statuses.add(new CheckpointSessionStatus(
+                        number, number == study.activeNumber(), CheckpointVerification.CHANGED_OR_MISSING));
             }
         }
         source.requireAccess();

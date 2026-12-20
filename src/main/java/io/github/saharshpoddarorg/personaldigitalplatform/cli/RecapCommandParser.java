@@ -1,17 +1,30 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Lookup;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.AnswerCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.CloseSessionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.DoneCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.EditEnhancementCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.EnhanceCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ExplorationAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.LookupCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.PauseCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RestoreStudyCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ResumeRevisionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ReviewEnhancementCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.SetObjectiveCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.StartDraftCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.SwitchSessionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionOutcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewDecision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -33,7 +46,7 @@ final class RecapCommandParser
             throws InvalidInput
     {
         if (!explore) {
-            return new Lookup(parseRequest(line, matches));
+            return new LookupCommand(parseRequest(line, matches));
         }
         return parseExplorationCommand(line, matches);
     }
@@ -78,13 +91,13 @@ final class RecapCommandParser
     private static RecapCommand parseLifecycleCommand(@NotNull String @NotNull [] parts) throws InvalidInput
     {
         return switch (parts[0]) {
-            case RecapCommandSyntax.PAUSE -> new RecapCommand.Pause(optionalTextArgument(parts).orElse(""));
-            case RecapCommandSyntax.RESTORE -> new RecapCommand.Restore(optionalTextArgument(parts).orElse(""));
+            case RecapCommandSyntax.PAUSE -> new PauseCommand(optionalTextArgument(parts).orElse(""));
+            case RecapCommandSyntax.RESTORE -> new RestoreStudyCommand(optionalTextArgument(parts).orElse(""));
             case RecapCommandSyntax.DONE -> {
                 requireNoArguments(parts);
-                yield new RecapCommand.Done();
+                yield new DoneCommand();
             }
-            case RecapCommandSyntax.SWITCH -> new SwitchSession(sessionNumber(parts));
+            case RecapCommandSyntax.SWITCH -> new SwitchSessionCommand(sessionNumber(parts));
             default -> throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
         };
     }
@@ -96,17 +109,17 @@ final class RecapCommandParser
             @NotNull String @NotNull [] parts) throws InvalidInput
     {
         if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
-            return new RecapCommand.ResumeRevision(sessionNumber(parts));
+            return new ResumeRevisionCommand(sessionNumber(parts));
         }
         switch (parts[0]) {
             case RecapCommandSyntax.ENHANCE -> {
-                return new RecapCommand.Enhance(optionalTextArgument(parts));
+                return new EnhanceCommand(optionalTextArgument(parts));
             }
             case RecapCommandSyntax.EDIT -> {
-                return new RecapCommand.EditEnhancement(requiredArgument(parts, InputProblem.MISSING_EDIT));
+                return new EditEnhancementCommand(requiredArgument(parts, InputProblem.MISSING_EDIT));
             }
             case RecapCommandSyntax.ANSWER -> {
-                return new RecapCommand.Answer(requiredArgument(parts, InputProblem.MISSING_ANSWER));
+                return new AnswerCommand(requiredArgument(parts, InputProblem.MISSING_ANSWER));
             }
         }
 
@@ -124,7 +137,7 @@ final class RecapCommandParser
             return parseActionWithArgument(action, parts[1]);
         }
         // Unknown slash topics and opaque references retain the original input.
-        return new Lookup(parseRequest(line, matches));
+        return new LookupCommand(parseRequest(line, matches));
     }
 
     @NotNull
@@ -135,8 +148,8 @@ final class RecapCommandParser
         }
         var outcome =
                 RecapCommandSyntax.COMPLETE.equals(parts[0]) ?
-                        ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
-        return new RecapCommand.CloseSession(outcome, parts.length == 2);
+                        SessionOutcome.COMPLETED : SessionOutcome.ABANDONED;
+        return new CloseSessionCommand(outcome, parts.length == 2);
     }
 
     @NotNull
@@ -169,22 +182,22 @@ final class RecapCommandParser
     private static RecapCommand parseReviewCommand(String @NotNull [] parts) throws InvalidInput
     {
         var decision = switch (parts[0]) {
-            case RecapCommandSyntax.REVIEW -> StudyActivity.Decision.REVIEW;
-            case RecapCommandSyntax.APPROVE -> StudyActivity.Decision.APPROVE;
-            case RecapCommandSyntax.REJECT -> StudyActivity.Decision.REJECT;
-            case RecapCommandSyntax.APPLY -> StudyActivity.Decision.APPLY;
+            case RecapCommandSyntax.REVIEW -> ReviewDecision.REVIEW;
+            case RecapCommandSyntax.APPROVE -> ReviewDecision.APPROVE;
+            case RecapCommandSyntax.REJECT -> ReviewDecision.REJECT;
+            case RecapCommandSyntax.APPLY -> ReviewDecision.APPLY;
             default -> throw new InvalidInput(InputProblem.INVALID_REVIEW);
         };
 
-        if (decision == StudyActivity.Decision.REVIEW) {
+        if (decision == ReviewDecision.REVIEW) {
             if (parts.length == 1) {
-                return new RecapCommand.Review(
-                        new StudyActivity.ReviewEnhancement(decision, ""));
+                return new ReviewEnhancementCommand(
+                        new ReviewEnhancement(decision, ""));
             }
         }
         else if (parts.length == 2) {
-            return new RecapCommand.Review(
-                    new StudyActivity.ReviewEnhancement(decision, parts[1]));
+            return new ReviewEnhancementCommand(
+                    new ReviewEnhancement(decision, parts[1]));
         }
         throw new InvalidInput(InputProblem.INVALID_REVIEW);
     }
@@ -199,8 +212,8 @@ final class RecapCommandParser
                 case RecapCommandSyntax.OFF -> ExplorationAction.DISABLE_SUGGESTIONS;
                 default -> throw new InvalidInput(InputProblem.INVALID_SUGGESTIONS_SETTING);
             };
-            case SHOW_DRAFT -> new StartDraft(argument);
-            case SHOW_OBJECTIVE -> new RecapCommand.SetObjective(argument);
+            case SHOW_DRAFT -> new StartDraftCommand(argument);
+            case SHOW_OBJECTIVE -> new SetObjectiveCommand(argument);
             case PREVIEW_RESTART -> {
                 if (!RecapCommandSyntax.CONFIRM.equals(argument)) {
                     throw new InvalidInput(InputProblem.INVALID_RESTART);

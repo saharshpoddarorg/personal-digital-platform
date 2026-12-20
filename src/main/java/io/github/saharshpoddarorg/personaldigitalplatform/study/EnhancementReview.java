@@ -6,7 +6,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /** A user-visible decision bound to one exact source and proposed copy. */
-public record EnhancementReview(@NotNull Status status, @NotNull String id, @NotNull String version)
+public record EnhancementReview(@NotNull ReviewStatus status, @NotNull String id, @NotNull String version)
 {
 
     private static final int REVIEW_ID_LENGTH = 16;
@@ -15,14 +15,6 @@ public record EnhancementReview(@NotNull Status status, @NotNull String id, @Not
     private static final String UUID_SEPARATOR_REPLACEMENT = "";
     private static final Pattern REVIEW_ID_PATTERN = Pattern.compile("[0-9a-f]{" + REVIEW_ID_LENGTH + "}");
     private static final Pattern REVIEW_VERSION_PATTERN = Pattern.compile("[0-9a-f]{" + REVIEW_VERSION_LENGTH + "}");
-
-    public enum Status
-    {
-        REVIEWED,
-        APPROVED,
-        REJECTED,
-        APPLIED
-    }
 
     public EnhancementReview
     {
@@ -38,10 +30,10 @@ public record EnhancementReview(@NotNull Status status, @NotNull String id, @Not
                         .toString()
                         .replace(UUID_SEPARATOR, UUID_SEPARATOR_REPLACEMENT)
                         .substring(0, REVIEW_ID_LENGTH);
-        return new EnhancementReview(Status.REVIEWED, id, version);
+        return new EnhancementReview(ReviewStatus.REVIEWED, id, version);
     }
     @NotNull
-    public EnhancementReview withStatus(@NotNull Status next)
+    public EnhancementReview withStatus(@NotNull ReviewStatus next)
     {
         return new EnhancementReview(next, id, version);
     }

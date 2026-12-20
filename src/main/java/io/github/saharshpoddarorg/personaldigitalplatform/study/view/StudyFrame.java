@@ -1,28 +1,28 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.study;
+package io.github.saharshpoddarorg.personaldigitalplatform.study.view;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionDraft;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
 /** A position on the current return path. Only recap views can be refreshed. */
-public sealed interface StudyFrame permits RecapView, StudyFrame.Enhancement, StudyFrame.Revision
+public sealed interface StudyFrame permits RecapView, EnhancementFrame, RevisionFrame
 {
 
     @NotNull
-    default StudyView snapshot(@NotNull Optional<ExplorationSession.Draft> draft)
+    public default StudyView snapshot(@NotNull Optional<SessionDraft> draft)
     {
         return switch (this) {
             case RecapView view -> view;
-            case Enhancement(var origin) ->
-                    new StudyView.Enhancement(
+            case EnhancementFrame(var origin) ->
+                    new EnhancementView(
                             origin.request(),
                             origin.title(),
                             origin.result().note().authoredRecap(),
                             draft.orElseThrow().text(),
                             draft.orElseThrow().review());
-            case Revision(var note, var exercise) ->
-                    new StudyView.Question(
+            case RevisionFrame(var note, var exercise) ->
+                    new QuestionView(
                             note.title(),
                             exercise.number(),
                             exercise.count(),
@@ -30,13 +30,5 @@ public sealed interface StudyFrame permits RecapView, StudyFrame.Enhancement, St
                             exercise.response(),
                             exercise.visibleGuidance());
         };
-    }
-
-    record Enhancement(@NotNull RecapView.Note origin) implements StudyFrame
-    {
-    }
-
-    record Revision(@NotNull RecapView.Note origin, @NotNull GuidedRevision exercise) implements StudyFrame
-    {
     }
 }

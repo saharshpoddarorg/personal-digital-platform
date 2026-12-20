@@ -9,18 +9,10 @@ import java.io.IOException;
 public interface EnhancementTarget
 {
 
-    enum Result
-    {
-
-        PUBLISHED,
-        CLEANUP_WARNING,
-        CONFLICT
-    }
+    @NotNull
+    String version(@NotNull SessionDraft draft) throws IOException, NoteAccessFailure;
 
     @NotNull
-    String version(@NotNull ExplorationSession.Draft draft) throws IOException, NoteAccessFailure;
-
-    @NotNull
-    Result publish(@NotNull ExplorationSession.Draft draft, @NotNull StudySource source)
+    EnhancementPublicationResult publish(@NotNull SessionDraft draft, @NotNull StudySource source)
             throws IOException, NoteAccessFailure;
 }

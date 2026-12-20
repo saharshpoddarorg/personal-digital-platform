@@ -1,13 +1,16 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.QuestionView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -44,7 +47,7 @@ class ExplorationSessionsTest
         var session = new ExplorationSessions()
                 .active();
         var note = new RecapNote("One", "sample", Optional.empty());
-        var view = new RecapView.Note(new SelectNote(new NoteReference("one")), new NoteFound(note), List.of());
+        var view = new NoteView(new SelectNote(new NoteReference("one")), new NoteFound(note), List.of());
         session.visit(view);
         assertThrows(IllegalArgumentException.class, () -> session.startDraft(invalid));
         assertTrue(session.draft()
@@ -56,8 +59,8 @@ class ExplorationSessionsTest
     }
 
     @ParameterizedTest
-    @EnumSource(ExplorationSessions.Outcome.class)
-    void closingRecordsTheOutcomeAndStartsAFreshSession(ExplorationSessions.Outcome outcome)
+    @EnumSource(SessionOutcome.class)
+    void closingRecordsTheOutcomeAndStartsAFreshSession(SessionOutcome outcome)
     {
         var sessions = new ExplorationSessions();
         sessions.active().setObjectiveLabel("First objective");
@@ -77,20 +80,20 @@ class ExplorationSessionsTest
                 .active();
         var request = new SelectNote(new NoteReference("one"));
         var note = new RecapNote("One", "sample", Optional.empty());
-        session.visit(new RecapView.Note(request, new NoteFound(note), List.of(new RevisionQuestion("Q", "A"))));
+        session.visit(new NoteView(request, new NoteFound(note), List.of(new RevisionQuestion("Q", "A"))));
 
         var revision = session.revision();
-        assertEquals(SessionRevision.Result.UPDATED, revision.start(ExecutionMode.NON_AI));
-        var question = assertInstanceOf(StudyView.Question.class, session.currentView()
+        assertEquals(RevisionResult.UPDATED, revision.start(ExecutionMode.NON_AI));
+        var question = assertInstanceOf(QuestionView.class, session.currentView()
                 .orElseThrow());
         revision.answer("My answer");
-        var comparison = assertInstanceOf(StudyView.Question.class, session.currentView()
+        var comparison = assertInstanceOf(QuestionView.class, session.currentView()
                 .orElseThrow());
         assertTrue(question.visibleGuidance()
                 .isEmpty());
         assertEquals(Optional.of("A"), comparison.visibleGuidance());
-        assertEquals(SessionRevision.Result.FINISHED, revision.next());
-        assertInstanceOf(RecapView.Note.class, session.currentView()
+        assertEquals(RevisionResult.FINISHED, revision.next());
+        assertInstanceOf(NoteView.class, session.currentView()
                 .orElseThrow());
     }
 
@@ -100,7 +103,7 @@ class ExplorationSessionsTest
         var sessions = new ExplorationSessions();
         var first = sessions.active();
         first.navigation()
-                .visit(new RecapView.Search(new SearchNotes("example"), new SearchResults(List.of())));
+                .visit(new SearchView(new SearchNotes("example"), new SearchResults(List.of())));
         sessions.startNewSession();
         var second = sessions.active();
 

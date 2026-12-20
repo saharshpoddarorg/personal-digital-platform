@@ -1,14 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Unmodifiable;
-
 
 /** A set of explorations with stable session numbers. */
 public final class ExplorationSessions
@@ -16,30 +16,23 @@ public final class ExplorationSessions
 
     @NotNull private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
-    @NotNull private final Map<Integer, Outcome> closedSessions = new HashMap<>();
-
-    public enum Outcome
-    {
-
-        COMPLETED,
-        ABANDONED
-    }
+    @NotNull private final Map<Integer, SessionOutcome> closedSessions = new HashMap<>();
 
     @NotNull
     @Unmodifiable
-    public Map<Integer, Outcome> outcomes()
+    public Map<Integer, SessionOutcome> outcomes()
     {
         return Map.copyOf(closedSessions);
     }
 
-    public void closeActiveSession(@NotNull Outcome outcome)
+    public void closeActiveSession(@NotNull SessionOutcome outcome)
     {
         closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
 
-    void restoreOutcomes(@NotNull Map<Integer, Outcome> outcomes)
+    void restoreOutcomes(@NotNull Map<Integer, SessionOutcome> outcomes)
     {
         if (outcomes.containsKey(activeNumber)) {
             throw new IllegalArgumentException("Closed active session");
@@ -53,7 +46,7 @@ public final class ExplorationSessions
     }
 
     @NotNull
-    public Optional<Outcome> closedOutcome(int number)
+    public Optional<SessionOutcome> closedOutcome(int number)
     {
         return Optional.ofNullable(closedSessions.get(number));
     }
@@ -90,26 +83,18 @@ public final class ExplorationSessions
         return number >= 1 && number <= count;
     }
 
-    public enum RevisionReturn
-    {
-
-        RESUMED,
-        UNAVAILABLE_SESSION,
-        NO_REVISION
-    }
-
     /** Leave both sessions untouched if the requested exercise is unavailable. */
     @NotNull
-    public RevisionReturn resumeRevision(int number)
+    public RevisionReturnResult resumeRevision(int number)
     {
         if (!canActivate(number)) {
-            return RevisionReturn.UNAVAILABLE_SESSION;
+            return RevisionReturnResult.UNAVAILABLE_SESSION;
         }
-        if (sessions.get(number - 1).revision().resume() != SessionRevision.Result.UPDATED) {
-            return RevisionReturn.NO_REVISION;
+        if (sessions.get(number - 1).revision().resume() != RevisionResult.UPDATED) {
+            return RevisionReturnResult.NO_REVISION;
         }
         activeNumber = number;
-        return RevisionReturn.RESUMED;
+        return RevisionReturnResult.RESUMED;
     }
 
     private boolean canActivate(int number)
@@ -133,9 +118,9 @@ public final class ExplorationSessions
     }
 
     @NotNull
-    public StudyTransition.Focus focus()
+    public FocusTransition focus()
     {
-        return new StudyTransition.Focus(activeNumber(), active().currentView());
+        return new FocusTransition(activeNumber(), active().currentView());
     }
 
     public int activeNumber()

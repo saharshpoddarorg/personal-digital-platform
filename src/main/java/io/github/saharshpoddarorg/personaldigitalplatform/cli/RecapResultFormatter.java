@@ -1,9 +1,12 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,8 +18,8 @@ public final class RecapResultFormatter
     public String format(@NotNull RecapView view)
     {
         return switch (view) {
-            case RecapView.Search search -> formatNumberedChoices(search.result());
-            case RecapView.Note note -> formatRecapWithSource(note.result().note());
+            case SearchView search -> formatNumberedChoices(search.result());
+            case NoteView note -> formatRecapWithSource(note.result().note());
         };
     }
 

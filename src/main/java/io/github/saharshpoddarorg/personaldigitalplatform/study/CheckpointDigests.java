@@ -1,5 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.DataOutputStream;
@@ -38,14 +41,14 @@ public final class CheckpointDigests
         var digest = digest();
         var out = new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest));
         switch (view) {
-            case RecapView.Search search -> {
+            case SearchView search -> {
                 for (var match : search.result().matches()) {
                     out.writeUTF(match.reference().value());
                     out.writeUTF(match.title());
                     out.writeUTF(match.sourceDescription());
                 }
             }
-            case RecapView.Note selected -> {
+            case NoteView selected -> {
                 var note = selected.result().note();
                 out.writeUTF(note.title());
                 out.writeUTF(note.source());

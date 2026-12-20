@@ -1,13 +1,17 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.revision.RevisionPosition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointBuffer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointLayout;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedStudy;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedView;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,8 +53,8 @@ public final class CheckpointReader
         if (active < 1 || active > size) {
             throw new IOException("Invalid active session");
         }
-        var outcomes = new HashMap<Integer, Outcome>();
-        var sessions = new ArrayList<SavedStudy.Session>();
+        var outcomes = new HashMap<Integer, SessionOutcome>();
+        var sessions = new ArrayList<SavedSession>();
         try {
             for (int index = 0; index < size; index++) {
                 String state = layout.includesSessionStatus() ? in.readUTF() : SESSION_OPEN;
@@ -62,12 +66,12 @@ public final class CheckpointReader
                         throw new IOException("Closed active session");
                     }
                     outcomes.put(index + 1, switch (state) {
-                        case SESSION_COMPLETED -> Outcome.COMPLETED;
-                        case SESSION_ABANDONED -> Outcome.ABANDONED;
+                        case SESSION_COMPLETED -> SessionOutcome.COMPLETED;
+                        case SESSION_ABANDONED -> SessionOutcome.ABANDONED;
                         default -> throw new IOException("Unknown session outcome");
                     });
                     sessions.add(
-                            new SavedStudy.Session(
+                            new SavedSession(
                                     Optional.empty(),
                                     Optional.empty(),
                                     List.of(),
@@ -85,21 +89,21 @@ public final class CheckpointReader
     }
 
     @NotNull
-    private SavedStudy.Session readSession() throws IOException
+    private SavedSession readSession() throws IOException
     {
         var objective = readOptionalString();
         objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
-        Optional<SavedStudy.Draft> draft = readDraft();
+        Optional<SavedDraft> draft = readDraft();
         var frames = readFrames(draft);
         var history = readHistory();
         if (frames.size() > history.size()) {
             throw new IOException("Invalid navigation state");
         }
-        return new SavedStudy.Session(objective, draft, frames, history);
+        return new SavedSession(objective, draft, frames, history);
     }
 
     @NotNull
-    private Optional<SavedStudy.Draft> readDraft() throws IOException
+    private Optional<SavedDraft> readDraft() throws IOException
     {
         if (!in.readBoolean()) {
             return Optional.empty();
@@ -109,21 +113,21 @@ public final class CheckpointReader
         Optional<EnhancementReview> review = Optional.empty();
         if (layout.includesReviews() && in.readBoolean()) {
             var status = switch (in.readUTF()) {
-                case STATUS_REVIEWED -> EnhancementReview.Status.REVIEWED;
-                case STATUS_APPROVED -> EnhancementReview.Status.APPROVED;
-                case STATUS_REJECTED -> EnhancementReview.Status.REJECTED;
-                case STATUS_APPLIED -> EnhancementReview.Status.APPLIED;
+                case STATUS_REVIEWED -> ReviewStatus.REVIEWED;
+                case STATUS_APPROVED -> ReviewStatus.APPROVED;
+                case STATUS_REJECTED -> ReviewStatus.REJECTED;
+                case STATUS_APPLIED -> ReviewStatus.APPLIED;
                 default -> throw new IOException("Unknown enhancement decision");
             };
             review = Optional.of(new EnhancementReview(status, in.readUTF(), in.readUTF()));
         }
-        return Optional.of(new SavedStudy.Draft(origin, text, review));
+        return Optional.of(new SavedDraft(origin, text, review));
     }
 
     @NotNull
-    private List<SavedStudy.Frame> readFrames(@NotNull Optional<SavedStudy.Draft> draft) throws IOException
+    private List<SavedFrame> readFrames(@NotNull Optional<SavedDraft> draft) throws IOException
     {
-        var frames = new ArrayList<SavedStudy.Frame>();
+        var frames = new ArrayList<SavedFrame>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             frames.add(readFrame(draft));
         }
@@ -141,35 +145,35 @@ public final class CheckpointReader
     }
 
     @NotNull
-    private SavedStudy.Frame readFrame(@NotNull Optional<SavedStudy.Draft> draft) throws IOException
+    private SavedFrame readFrame(@NotNull Optional<SavedDraft> draft) throws IOException
     {
         int tag = in.readUnsignedByte();
         if (layout.includesEnhancements() && tag == ENHANCEMENT_FRAME && draft.isPresent()) {
-            return new SavedStudy.Frame(draft.get().origin(), Optional.empty(), true);
+            return new SavedFrame(draft.get().origin(), Optional.empty(), true);
         }
         if (tag > 1) {
             throw new IOException("Invalid frame or missing enhancement draft");
         }
         if (tag == 0) {
-            return new SavedStudy.Frame(readView(), Optional.empty());
+            return new SavedFrame(readView(), Optional.empty());
         }
         var view = readNoteView();
-        var position = new GuidedRevision.Position(in.readInt(), in.readBoolean(), readOptionalString());
-        return new SavedStudy.Frame(view, Optional.of(position));
+        var position = new RevisionPosition(in.readInt(), in.readBoolean(), readOptionalString());
+        return new SavedFrame(view, Optional.of(position));
     }
 
     @NotNull
     private Visit readVisit() throws IOException
     {
         var kind = switch (in.readUTF()) {
-            case VISIT_SEARCH -> Visit.Kind.SEARCH;
-            case VISIT_NOTE -> Visit.Kind.NOTE;
-            case VISIT_REVISION -> Visit.Kind.REVISION;
+            case VISIT_SEARCH -> VisitKind.SEARCH;
+            case VISIT_NOTE -> VisitKind.NOTE;
+            case VISIT_REVISION -> VisitKind.REVISION;
             case VISIT_ENHANCEMENT -> {
                 if (!layout.includesEnhancements()) {
                     throw new IOException("Unexpected enhancement");
                 }
-                yield Visit.Kind.ENHANCEMENT;
+                yield VisitKind.ENHANCEMENT;
             }
             default -> throw new IOException("Unknown visit kind");
         };
@@ -195,7 +199,7 @@ public final class CheckpointReader
     }
 
     @NotNull
-    private SavedStudy.View readNoteView() throws IOException
+    private SavedView readNoteView() throws IOException
     {
         var view = readView();
         if (!(view.request() instanceof SelectNote)) {
@@ -205,11 +209,11 @@ public final class CheckpointReader
     }
 
     @NotNull
-    private SavedStudy.View readView() throws IOException
+    private SavedView readView() throws IOException
     {
         var request = readRequest();
         var version = new byte[CheckpointDigests.VIEW_VERSION_BYTES];
         in.readFully(version);
-        return new SavedStudy.View(request, version);
+        return new SavedView(request, version);
     }
 }

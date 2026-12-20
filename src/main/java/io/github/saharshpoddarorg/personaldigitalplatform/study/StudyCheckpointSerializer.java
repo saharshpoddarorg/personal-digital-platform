@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedStudy;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

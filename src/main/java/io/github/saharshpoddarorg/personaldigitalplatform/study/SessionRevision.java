@@ -1,7 +1,10 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.revision.RevisionStep;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RevisionFrame;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
@@ -9,20 +12,6 @@ import java.util.function.Function;
 /** Applies exercise transitions to one session's return path. */
 public final class SessionRevision
 {
-
-    public enum Result
-    {
-
-        UPDATED,
-        FINISHED,
-        NOTE_REQUIRED,
-        MODE_UNAVAILABLE,
-        NO_QUESTIONS,
-        NO_REVISION,
-        NOT_IN_REVISION,
-        ALREADY_REVEALED,
-        ANSWER_OR_SKIP_FIRST
-    }
 
     @NotNull private final RecapNavigation navigation;
 
@@ -32,78 +21,78 @@ public final class SessionRevision
     }
 
     @NotNull
-    public Result start(@NotNull ExecutionMode mode)
+    public RevisionResult start(@NotNull ExecutionMode mode)
     {
-        if (!(navigation.current().orElse(null) instanceof RecapView.Note note)) {
-            return Result.NOTE_REQUIRED;
+        if (!(navigation.current().orElse(null) instanceof NoteView note)) {
+            return RevisionResult.NOTE_REQUIRED;
         }
         if (!GuidedRevision.supports(mode)) {
-            return Result.MODE_UNAVAILABLE;
+            return RevisionResult.MODE_UNAVAILABLE;
         }
         var questions = note.exerciseQuestions();
         if (questions.isEmpty()) {
-            return Result.NO_QUESTIONS;
+            return RevisionResult.NO_QUESTIONS;
         }
-        navigation.visit(new StudyFrame.Revision(note, new GuidedRevision(mode, questions)));
-        return Result.UPDATED;
+        navigation.visit(new RevisionFrame(note, new GuidedRevision(mode, questions)));
+        return RevisionResult.UPDATED;
     }
 
     @NotNull
-    public Result resume()
+    public RevisionResult resume()
     {
         if (navigation.resumeRevision().isPresent()) {
-            return Result.UPDATED;
+            return RevisionResult.UPDATED;
         }
-        return Result.NO_REVISION;
+        return RevisionResult.NO_REVISION;
     }
 
     @NotNull
-    public Result revisitNote()
+    public RevisionResult revisitNote()
     {
-        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
-            return Result.NOT_IN_REVISION;
+        if (!(navigation.current().orElse(null) instanceof RevisionFrame revision)) {
+            return RevisionResult.NOT_IN_REVISION;
         }
         navigation.visit(revision.origin());
-        return Result.UPDATED;
+        return RevisionResult.UPDATED;
     }
 
     @NotNull
-    public Result answer(@NotNull String text)
+    public RevisionResult answer(@NotNull String text)
     {
         return advance(exercise -> exercise.answer(text));
     }
 
     @NotNull
-    public Result next()
+    public RevisionResult next()
     {
         return advance(GuidedRevision::next);
     }
 
     @NotNull
-    public Result skip()
+    public RevisionResult skip()
     {
         return advance(GuidedRevision::skip);
     }
 
     @NotNull
-    public Result reveal()
+    public RevisionResult reveal()
     {
         return advance(GuidedRevision::reveal);
     }
 
     @NotNull
-    private Result advance(@NotNull Function<GuidedRevision, GuidedRevision.Step> action)
+    private RevisionResult advance(@NotNull Function<GuidedRevision, RevisionStep> action)
     {
-        if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
-            return Result.NOT_IN_REVISION;
+        if (!(navigation.current().orElse(null) instanceof RevisionFrame revision)) {
+            return RevisionResult.NOT_IN_REVISION;
         }
         return switch (action.apply(revision.exercise())) {
-            case SHOW_QUESTION, SHOW_COMPARISON -> Result.UPDATED;
-            case ALREADY_REVEALED -> Result.ALREADY_REVEALED;
-            case ANSWER_OR_SKIP_FIRST -> Result.ANSWER_OR_SKIP_FIRST;
+            case SHOW_QUESTION, SHOW_COMPARISON -> RevisionResult.UPDATED;
+            case ALREADY_REVEALED -> RevisionResult.ALREADY_REVEALED;
+            case ANSWER_OR_SKIP_FIRST -> RevisionResult.ANSWER_OR_SKIP_FIRST;
             case FINISHED -> {
                 navigation.back();
-                yield Result.FINISHED;
+                yield RevisionResult.FINISHED;
             }
         };
     }

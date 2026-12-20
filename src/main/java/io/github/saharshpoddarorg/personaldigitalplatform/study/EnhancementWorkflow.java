@@ -1,11 +1,12 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.EnhancementReview.Status;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity.Decision;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition.ReviewResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewDecision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -16,21 +17,21 @@ public record EnhancementWorkflow(StudySource source)
 {
 
     @NotNull
-    public ReviewResult decide(@NotNull ExplorationSession session, @NotNull StudyActivity.ReviewEnhancement command)
+    public ReviewResult decide(@NotNull ExplorationSession session, @NotNull ReviewEnhancement command)
             throws NoteAccessFailure
     {
         var draft = session.draft().orElseThrow();
         var review = draft.review().orElse(null);
-        if (command.decision() != Decision.REVIEW &&
+        if (command.decision() != ReviewDecision.REVIEW &&
                 (review == null || !review.id().equals(command.id()))) {
             return ReviewResult.WRONG_VERSION;
         }
         if (review != null &&
-                (review.status() == Status.APPLIED || review.status() == Status.REJECTED)) {
+                (review.status() == ReviewStatus.APPLIED || review.status() == ReviewStatus.REJECTED)) {
             return ReviewResult.WRONG_STAGE;
         }
-        if (command.decision() == Decision.REJECT) {
-            return update(session, draft, review.withStatus(Status.REJECTED));
+        if (command.decision() == ReviewDecision.REJECT) {
+            return update(session, draft, review.withStatus(ReviewStatus.REJECTED));
         }
         if (source.enhancementTarget().isEmpty()) {
             return ReviewResult.UNAVAILABLE;
@@ -53,19 +54,19 @@ public record EnhancementWorkflow(StudySource source)
             return switch (command.decision()) {
                 case REVIEW -> ReviewResult.UPDATED;
                 case APPROVE ->
-                        review.status() == Status.REVIEWED ?
-                                update(session, draft, review.withStatus(Status.APPROVED)) :
+                        review.status() == ReviewStatus.REVIEWED ?
+                                update(session, draft, review.withStatus(ReviewStatus.APPROVED)) :
                                 ReviewResult.WRONG_STAGE;
                 case APPLY -> {
-                    if (review.status() != Status.APPROVED) {
+                    if (review.status() != ReviewStatus.APPROVED) {
                         yield ReviewResult.WRONG_STAGE;
                     }
                     var publication = target.publish(draft, source);
-                    if (publication == EnhancementTarget.Result.CONFLICT) {
+                    if (publication == EnhancementPublicationResult.CONFLICT) {
                         yield ReviewResult.SOURCE_CHANGED;
                     }
-                    update(session, draft, review.withStatus(Status.APPLIED));
-                    yield publication == EnhancementTarget.Result.CLEANUP_WARNING ?
+                    update(session, draft, review.withStatus(ReviewStatus.APPLIED));
+                    yield publication == EnhancementPublicationResult.CLEANUP_WARNING ?
                             ReviewResult.CLEANUP_WARNING : ReviewResult.UPDATED;
                 }
                 case REJECT -> throw new IllegalStateException();
@@ -79,10 +80,10 @@ public record EnhancementWorkflow(StudySource source)
 
     private ReviewResult update(
             @NotNull ExplorationSession session,
-            @NotNull ExplorationSession.Draft draft,
+            @NotNull SessionDraft draft,
             @NotNull EnhancementReview review)
     {
-        session.setDraft(new ExplorationSession.Draft(draft.original(), draft.text(), Optional.of(review)));
+        session.setDraft(new SessionDraft(draft.original(), draft.text(), Optional.of(review)));
         return ReviewResult.UPDATED;
     }
 }

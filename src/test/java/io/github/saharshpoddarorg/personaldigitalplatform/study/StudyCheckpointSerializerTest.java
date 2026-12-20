@@ -1,12 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -80,14 +82,14 @@ class StudyCheckpointSerializerTest
                 .getFirst()
                 .view()
                 .request());
-        assertEquals(Visit.Kind.SEARCH, saved.history()
+        assertEquals(VisitKind.SEARCH, saved.history()
                 .getFirst()
                 .kind());
 
         var sessions = new ExplorationSessions();
         sessions.active()
                 .navigation()
-                .visit(new RecapView.Search(request, new SearchResults(List.of())));
+                .visit(new SearchView(request, new SearchResults(List.of())));
         assertArrayEquals(V1_SEARCH, serializer.serialize(sessions));
     }
 
@@ -96,11 +98,11 @@ class StudyCheckpointSerializerTest
     {
         var saved = serializer.deserialize(V2_OUTCOMES);
         assertEquals(3, saved.activeNumber());
-        assertEquals(Map.of(1, Outcome.COMPLETED, 2, Outcome.ABANDONED), saved.outcomes());
+        assertEquals(Map.of(1, SessionOutcome.COMPLETED, 2, SessionOutcome.ABANDONED), saved.outcomes());
 
         var sessions = new ExplorationSessions();
-        sessions.closeActiveSession(Outcome.COMPLETED);
-        sessions.closeActiveSession(Outcome.ABANDONED);
+        sessions.closeActiveSession(SessionOutcome.COMPLETED);
+        sessions.closeActiveSession(SessionOutcome.ABANDONED);
         assertArrayEquals(V2_OUTCOMES, serializer.serialize(sessions));
     }
 
@@ -111,9 +113,9 @@ class StudyCheckpointSerializerTest
         var first = sessions.active();
         var request = new SelectNote(new NoteReference("one.md"));
         var note = new RecapNote("One", "sample", Optional.empty());
-        var origin = new RecapView.Note(request, new NoteFound(note), List.of());
-        first.setDraft(new ExplorationSession.Draft(origin, "Addition"));
-        first.navigation().visit(new StudyFrame.Enhancement(origin));
+        var origin = new NoteView(request, new NoteFound(note), List.of());
+        first.setDraft(new SessionDraft(origin, "Addition"));
+        first.navigation().visit(new EnhancementFrame(origin));
         sessions.startNewSession();
 
         assertArrayEquals(V3_PREVIEW, serializer.serialize(sessions));
@@ -121,13 +123,13 @@ class StudyCheckpointSerializerTest
         assertEquals(2, preview.activeNumber());
         assertEquals(Optional.empty(), preview.openSession(1).draft().orElseThrow().review());
 
-        var review = new EnhancementReview(EnhancementReview.Status.APPROVED, "0123456789abcdef", "a".repeat(64));
-        first.setDraft(new ExplorationSession.Draft(origin, "Addition", Optional.of(review)));
+        var review = new EnhancementReview(ReviewStatus.APPROVED, "0123456789abcdef", "a".repeat(64));
+        first.setDraft(new SessionDraft(origin, "Addition", Optional.of(review)));
         assertArrayEquals(V4_APPROVED, serializer.serialize(sessions));
         var approved = serializer.deserialize(V4_APPROVED).openSession(1).draft().orElseThrow();
         assertEquals(Optional.of(review), approved.review());
 
-        first.setDraft(new ExplorationSession.Draft(origin, "Addition"));
+        first.setDraft(new SessionDraft(origin, "Addition"));
         assertArrayEquals(V3_PREVIEW, serializer.serialize(sessions));
     }
 

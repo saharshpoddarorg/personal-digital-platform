@@ -25,9 +25,4 @@ public interface NoteSearch
     {
         TextChecks.requireNonBlank(topic, "Search topic must not be blank.");
     }
-
-    // sourceDescription is for display, not a value to parse into a file path.
-    record NoteMatch(@NotNull NoteReference reference, @NotNull String title, @NotNull String sourceDescription)
-    {
-    }
 }

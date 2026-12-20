@@ -1,10 +1,19 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedStudy;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.SavedView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RevisionFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.StudyFrame;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -45,14 +54,14 @@ public final class CheckpointRestorer
     }
 
     @NotNull
-    public ExplorationSessions restoreSingleSession(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions restoreSingleSession(SavedSession saved) throws IOException, NoteAccessFailure
     {
         var sessions = new ExplorationSessions();
         restoreSession(saved, sessions.active());
         return sessions;
     }
 
-    private void restoreSession(@NotNull SavedStudy.Session saved, @NotNull ExplorationSession session)
+    private void restoreSession(@NotNull SavedSession saved, @NotNull ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
         restoreContext(saved, session);
@@ -66,7 +75,7 @@ public final class CheckpointRestorer
 
     /** Repeat only the lookup. No saved draft, response, objective or history is transplanted. */
     @NotNull
-    public ExplorationSessions reopenFocus(@NotNull SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions reopenFocus(@NotNull SavedSession saved) throws IOException, NoteAccessFailure
     {
         var frames = saved.frames();
         if (frames.isEmpty()) {
@@ -82,7 +91,7 @@ public final class CheckpointRestorer
     }
 
     @NotNull
-    public ExplorationSessions restoreOuterRevision(@NotNull SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions restoreOuterRevision(@NotNull SavedSession saved) throws IOException, NoteAccessFailure
     {
         var path = saved.frames();
         // Skip the focus. Never silently jump past a changed enclosing exercise.
@@ -104,23 +113,23 @@ public final class CheckpointRestorer
         throw new IOException("No enclosing revision");
     }
 
-    private void restoreContext(@NotNull SavedStudy.Session saved, @NotNull ExplorationSession session)
+    private void restoreContext(@NotNull SavedSession saved, @NotNull ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
         saved.objective().ifPresent(session::setObjectiveLabel);
         if (saved.draft().isPresent()) {
             var draft = saved.draft().get();
-            session.setDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text(), draft.review()));
+            session.setDraft(new SessionDraft(verifiedNote(draft.origin()), draft.text(), draft.review()));
         }
     }
 
     @NotNull
-    private List<StudyFrame> restoreFrames(@NotNull List<SavedStudy.Frame> path) throws IOException, NoteAccessFailure
+    private List<StudyFrame> restoreFrames(@NotNull List<SavedFrame> path) throws IOException, NoteAccessFailure
     {
         var frames = new ArrayList<StudyFrame>();
         for (var frame : path) {
             if (frame.enhancement()) {
-                frames.add(new StudyFrame.Enhancement(verifiedNote(frame.view())));
+                frames.add(new EnhancementFrame(verifiedNote(frame.view())));
                 continue;
             }
             if (frame.position().isEmpty()) {
@@ -134,15 +143,15 @@ public final class CheckpointRestorer
                 throw new IOException("Missing saved question");
             }
             frames.add(
-                    new StudyFrame.Revision(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
+                    new RevisionFrame(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
         }
         return frames;
     }
 
     @NotNull
-    private RecapView.Note verifiedNote(@NotNull SavedStudy.View view) throws IOException, NoteAccessFailure
+    private NoteView verifiedNote(@NotNull SavedView view) throws IOException, NoteAccessFailure
     {
-        if (verifiedView(view) instanceof RecapView.Note note) {
+        if (verifiedView(view) instanceof NoteView note) {
             return note;
         }
         throw new IOException("Expected note");
@@ -167,7 +176,7 @@ public final class CheckpointRestorer
     }
 
     @NotNull
-    private RecapView verifiedView(@NotNull SavedStudy.View saved) throws IOException, NoteAccessFailure
+    private RecapView verifiedView(@NotNull SavedView saved) throws IOException, NoteAccessFailure
     {
         var view = currentView(saved.request());
         if (!saved.matches(CheckpointDigests.version(view))) {
@@ -180,7 +189,7 @@ public final class CheckpointRestorer
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
         var view = resolveView(visit.request());
-        if (view instanceof RecapView.Note note && !note.title().equals(visit.subject())) {
+        if (view instanceof NoteView note && !note.title().equals(visit.subject())) {
             throw new IOException("Changed visit");
         }
     }

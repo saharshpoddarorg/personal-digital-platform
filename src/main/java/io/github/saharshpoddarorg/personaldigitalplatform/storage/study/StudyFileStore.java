@@ -24,27 +24,6 @@ import java.util.regex.Pattern;
 public final class StudyFileStore
 {
 
-    @FunctionalInterface
-    public interface PublicationCheck
-    {
-
-        void verify() throws IOException, NoteAccessFailure;
-    }
-
-    public enum SaveResult
-    {
-
-        PUBLISHED,
-        PUBLISHED_WITH_CLEANUP_WARNING
-    }
-
-    @FunctionalInterface
-    public interface TemporaryFileCleanup
-    {
-
-        void delete(Path file) throws IOException;
-    }
-
     private final TemporaryFileCleanup cleanup;
     private final Path directory;
     private final int maxFileBytes;

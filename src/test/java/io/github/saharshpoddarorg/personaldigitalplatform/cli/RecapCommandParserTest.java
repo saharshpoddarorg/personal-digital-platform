@@ -1,13 +1,25 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.EditEnhancementCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.LookupCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.PauseCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecoverSessionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RestoreStudyCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ResumeRevisionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ReviewEnhancementCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.StartDraftCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.SwitchSessionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints.RecoveryMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewDecision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.RecoveryMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
@@ -32,7 +44,7 @@ class RecapCommandParserTest
     @ValueSource(strings = {"/refresh", "/draft example", "/switch 1", "/back now"})
     void quickLookupTreatsCommandsAsTopicText(String line) throws InvalidInput
     {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
+        assertEquals(new LookupCommand(new SearchNotes(line)),
                 RecapCommandParser.parse(line, matches, false));
     }
 
@@ -41,7 +53,7 @@ class RecapCommandParserTest
     {
         var expected = new SelectNote(matches.getFirst()
                 .reference());
-        assertEquals(new RecapCommand.Lookup(expected),
+        assertEquals(new LookupCommand(expected),
                 RecapCommandParser.parse("+1", matches, true));
     }
 
@@ -57,18 +69,18 @@ class RecapCommandParserTest
     @Test
     void switchAcceptsWhitespaceAndLeadingZeros() throws InvalidInput
     {
-        assertEquals(new RecapCommand.SwitchSession(1),
+        assertEquals(new SwitchSessionCommand(1),
                 RecapCommandParser.parse("  /switch\t 001  ", matches, true));
     }
 
     @Test
     void optionalTextArgumentsAndMissingRequiredTextUseTypedErrors() throws InvalidInput
     {
-        assertEquals(new RecapCommand.Pause("morning"),
+        assertEquals(new PauseCommand("morning"),
                 RecapCommandParser.parse("/pause morning", matches, true));
-        assertEquals(new RecapCommand.Restore(""),
+        assertEquals(new RestoreStudyCommand(""),
                 RecapCommandParser.parse("/restore", matches, true));
-        assertEquals(new RecapCommand.EditEnhancement("two  words"),
+        assertEquals(new EditEnhancementCommand("two  words"),
                 RecapCommandParser.parse("/edit two  words", matches, true));
 
         var missingEdit = assertThrows(InvalidInput.class,
@@ -82,7 +94,7 @@ class RecapCommandParserTest
     @Test
     void fixedRevisionCommandsRejectArguments() throws InvalidInput
     {
-        assertEquals(RecapCommand.RevisionAction.NEXT,
+        assertEquals(RevisionAction.NEXT,
                 RecapCommandParser.parse("/next", matches, true));
 
         var unexpected = assertThrows(InvalidInput.class,
@@ -113,8 +125,8 @@ class RecapCommandParserTest
     void resumeSupportsRevisionAndSessionRoutes(String line) throws InvalidInput
     {
         RecapCommand expected = line.equals("/resume")
-                ? RecapCommand.RevisionAction.RESUME
-                : new RecapCommand.ResumeRevision(1);
+                ? RevisionAction.RESUME
+                : new ResumeRevisionCommand(1);
         assertEquals(expected, RecapCommandParser.parse(line, matches, true));
     }
 
@@ -129,7 +141,7 @@ class RecapCommandParserTest
     @Test
     void recoverySeparatesSessionNumberOverflowFromSessionAvailability() throws InvalidInput
     {
-        assertEquals(new RecapCommand.Recover("save", Integer.MAX_VALUE, RecoveryMode.EXACT),
+        assertEquals(new RecoverSessionCommand("save", Integer.MAX_VALUE, RecoveryMode.EXACT),
                 RecapCommandParser.parse("/recover save 2147483647", matches, true));
 
         var overflow = assertThrows(InvalidInput.class,
@@ -143,19 +155,19 @@ class RecapCommandParserTest
         String line = "2147483648";
         var error = assertThrows(InvalidInput.class, () -> RecapCommandParser.parse(line, matches, true));
         assertEquals(InputProblem.INVALID_NUMBER, error.problem());
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)), RecapCommandParser.parse(line, List.of(), true));
+        assertEquals(new LookupCommand(new SearchNotes(line)), RecapCommandParser.parse(line, List.of(), true));
     }
 
     @Test
     void reviewCommandsPreserveTheirDecisionIds() throws InvalidInput
     {
-        assertEquals(new RecapCommand.Review(
-                        new StudyActivity.ReviewEnhancement(
-                                StudyActivity.Decision.REVIEW, "")),
+        assertEquals(new ReviewEnhancementCommand(
+                        new ReviewEnhancement(
+                                ReviewDecision.REVIEW, "")),
                 RecapCommandParser.parse("/review", matches, true));
-        assertEquals(new RecapCommand.Review(
-                        new StudyActivity.ReviewEnhancement(
-                                StudyActivity.Decision.APPROVE, "A-1")),
+        assertEquals(new ReviewEnhancementCommand(
+                        new ReviewEnhancement(
+                                ReviewDecision.APPROVE, "A-1")),
                 RecapCommandParser.parse("/approve A-1", matches, true));
     }
 
@@ -163,7 +175,7 @@ class RecapCommandParserTest
     void explorationPreservesBothEndsOfAReference() throws InvalidInput
     {
         var expected = new SelectNote(new NoteReference(" note.md "));
-        assertEquals(new RecapCommand.Lookup(expected),
+        assertEquals(new LookupCommand(expected),
                 RecapCommandParser.parse("  ref: note.md ", matches, true));
     }
 
@@ -174,7 +186,7 @@ class RecapCommandParserTest
                 .getFirst();
         assertTrue(row.endsWith("ref: note.md"), row);
         String reference = row.substring(row.indexOf("ref:"));
-        assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getFirst()
+        assertEquals(new LookupCommand(new SelectNote(matches.getFirst()
                 .reference())),
                 RecapCommandParser.parse(reference, matches, false));
     }
@@ -190,7 +202,7 @@ class RecapCommandParserTest
                     .getLast();
             assertTrue(row.startsWith("2. "), row);
             String number = row.substring(0, row.indexOf('.'));
-            assertEquals(new RecapCommand.Lookup(new SelectNote(matches.getLast()
+            assertEquals(new LookupCommand(new SelectNote(matches.getLast()
                     .reference())),
                     RecapCommandParser.parse(number, matches, false));
         }
@@ -211,7 +223,7 @@ class RecapCommandParserTest
     private List<String> displayedChoices()
     {
         var formatter = new RecapResultFormatter();
-        var view = new RecapView.Search(new SearchNotes("note"), new SearchResults(matches));
+        var view = new SearchView(new SearchNotes("note"), new SearchResults(matches));
         return formatter.format(view)
                 .lines()
                 .toList();
@@ -220,9 +232,9 @@ class RecapCommandParserTest
     @Test
     void onlyExactExplorationTokensAreReserved() throws InvalidInput
     {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes("/backlog ideas")),
+        assertEquals(new LookupCommand(new SearchNotes("/backlog ideas")),
                 RecapCommandParser.parse("/backlog ideas", matches, true));
-        assertEquals(new RecapCommand.StartDraft("two  words"),
+        assertEquals(new StartDraftCommand("two  words"),
                 RecapCommandParser.parse(" /draft\t two  words ", matches, true));
     }
 }

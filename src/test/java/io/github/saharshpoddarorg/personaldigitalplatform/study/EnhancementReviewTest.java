@@ -15,9 +15,9 @@ class EnhancementReviewTest
     void rejectsMalformedIdentity()
     {
         assertThrows(IllegalArgumentException.class,
-                () -> new EnhancementReview(EnhancementReview.Status.REVIEWED, "ABCDEF", VALID_VERSION));
+                () -> new EnhancementReview(ReviewStatus.REVIEWED, "ABCDEF", VALID_VERSION));
         assertThrows(IllegalArgumentException.class,
-                () -> new EnhancementReview(EnhancementReview.Status.REVIEWED, VALID_ID, "short"));
+                () -> new EnhancementReview(ReviewStatus.REVIEWED, VALID_ID, "short"));
     }
 
     @Test
@@ -25,10 +25,10 @@ class EnhancementReviewTest
     {
         var review = EnhancementReview.start(VALID_VERSION);
 
-        assertEquals(EnhancementReview.Status.REVIEWED, review.status());
+        assertEquals(ReviewStatus.REVIEWED, review.status());
         assertEquals(16, review.id().length());
         assertEquals(VALID_VERSION, review.version());
-        assertEquals(EnhancementReview.Status.APPROVED,
-                review.withStatus(EnhancementReview.Status.APPROVED).status());
+        assertEquals(ReviewStatus.APPROVED,
+                review.withStatus(ReviewStatus.APPROVED).status());
     }
 }

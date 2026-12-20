@@ -1,13 +1,16 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.StudyResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.SearchView;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,9 +25,9 @@ class RecapNavigationTest
 
     private final NoteReference reference = new NoteReference("example.md");
     private final NoteMatch match = new NoteMatch(reference, "Example", "example.md");
-    private final RecapView.Search search = new RecapView.Search(
+    private final SearchView search = new SearchView(
             new SearchNotes("example"), new SearchResults(List.of(match)));
-    private final RecapView.Note note = new RecapView.Note(new SelectNote(reference),
+    private final NoteView note = new NoteView(new SelectNote(reference),
             new NoteFound(new RecapNote("Example", "example.md", Optional.empty())), List.of());
 
     @Test

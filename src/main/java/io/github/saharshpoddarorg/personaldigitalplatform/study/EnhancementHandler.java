@@ -1,7 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition.Rejected;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RevisionFrame;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -20,17 +27,17 @@ public final class EnhancementHandler
     }
 
     @NotNull
-    public StudyTransition review(@NotNull StudyActivity.ReviewEnhancement review)
+    public StudyTransition review(@NotNull ReviewEnhancement review)
             throws NoteAccessFailure
     {
         var active = sessions.active();
-        if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement)) {
-            return Rejected.ENHANCEMENT_REQUIRED;
+        if (!(active.navigation().current().orElse(null) instanceof EnhancementFrame)) {
+            return RejectedActivity.ENHANCEMENT_REQUIRED;
         }
         var result = workflow.decide(active, review);
-        return new StudyTransition.Review(
+        return new ReviewTransition(
                 result,
-                (StudyView.Enhancement) active.currentView().orElseThrow());
+                (EnhancementView) active.currentView().orElseThrow());
     }
 
     @NotNull
@@ -39,10 +46,10 @@ public final class EnhancementHandler
         var active = sessions.active();
         if (!(active.navigation()
                 .current()
-                .orElse(null) instanceof StudyFrame.Enhancement(RecapView.Note origin))) {
-            return Rejected.ENHANCEMENT_REQUIRED;
+                .orElse(null) instanceof EnhancementFrame(NoteView origin))) {
+            return RejectedActivity.ENHANCEMENT_REQUIRED;
         }
-        active.setDraft(new ExplorationSession.Draft(origin, text));
+        active.setDraft(new SessionDraft(origin, text));
         return sessions.focus();
     }
 
@@ -53,26 +60,26 @@ public final class EnhancementHandler
         var current = active.navigation().current().orElse(null);
         if (addition.isPresent()) {
             if (active.draft().isPresent()) {
-                return Rejected.DRAFT_EXISTS;
+                return RejectedActivity.DRAFT_EXISTS;
             }
             var origin = switch (current) {
-                case RecapView.Note note -> note;
-                case StudyFrame.Revision revision -> revision.origin();
+                case NoteView note -> note;
+                case RevisionFrame revision -> revision.origin();
                 case null,
                      default -> null;
             };
             if (origin == null) {
-                return Rejected.NOTE_REQUIRED;
+                return RejectedActivity.NOTE_REQUIRED;
             }
             active.setDraft(
-                    new ExplorationSession.Draft(origin, addition.get()));
+                    new SessionDraft(origin, addition.get()));
         }
         if (active.draft().isEmpty()) {
-            return Rejected.DRAFT_REQUIRED;
+            return RejectedActivity.DRAFT_REQUIRED;
         }
-        if (!(current instanceof StudyFrame.Enhancement)) {
+        if (!(current instanceof EnhancementFrame)) {
             active.navigation().visit(
-                    new StudyFrame.Enhancement(active.draft().get().original()));
+                    new EnhancementFrame(active.draft().get().original()));
         }
         return sessions.focus();
     }

@@ -1,10 +1,12 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.StudyResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.StudyResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -51,9 +53,9 @@ public final class StudySource
     {
         if (!accessAllowed.getAsBoolean()) {
             throw new NoteAccessFailure(
-                    NoteAccessFailure.Operation.CHECK_ACCESS,
+                    NoteAccessOperation.CHECK_ACCESS,
                     "recap source",
-                    NoteAccessFailure.Reason.ACCESS_DENIED,
+                    NoteAccessReason.ACCESS_DENIED,
                     new SecurityException());
         }
     }

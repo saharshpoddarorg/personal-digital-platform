@@ -1,8 +1,13 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
@@ -92,7 +97,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
             return false;
         }
         catch (IOException | SecurityException e) {
-            throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);
+            throw accessFailure(NoteAccessOperation.READ_NOTE, file, e);
         }
     }
 
@@ -105,7 +110,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
                     .toList();
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
-            throw accessFailure(NoteAccessFailure.Operation.LIST_NOTES, directory, e);
+            throw accessFailure(NoteAccessOperation.LIST_NOTES, directory, e);
         }
     }
 
@@ -126,13 +131,13 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
             return new MarkdownNote(filename, lines);
         }
         catch (IOException | UncheckedIOException | SecurityException e) {
-            throw accessFailure(NoteAccessFailure.Operation.READ_NOTE, file, e);
+            throw accessFailure(NoteAccessOperation.READ_NOTE, file, e);
         }
     }
 
     @NotNull
     private NoteAccessFailure accessFailure(
-        @NotNull NoteAccessFailure.Operation operation,
+        @NotNull NoteAccessOperation operation,
         @NotNull Path path,
         @NotNull Exception failure)
     {
@@ -140,7 +145,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
         var cause = failure instanceof UncheckedIOException wrapped ? wrapped.getCause() : failure;
         var reason =
                 cause instanceof AccessDeniedException || cause instanceof SecurityException ?
-                        NoteAccessFailure.Reason.ACCESS_DENIED : NoteAccessFailure.Reason.OTHER;
+                        NoteAccessReason.ACCESS_DENIED : NoteAccessReason.OTHER;
         return new NoteAccessFailure(operation, path.toString(), reason, failure);
     }
 

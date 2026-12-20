@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

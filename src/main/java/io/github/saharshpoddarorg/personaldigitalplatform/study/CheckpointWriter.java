@@ -1,10 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointBuffer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointLayout;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RevisionFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.view.StudyFrame;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.DataOutputStream;
@@ -20,7 +24,7 @@ public final class CheckpointWriter
     @NotNull private final CheckpointBuffer buffer = new CheckpointBuffer();
     @NotNull private final DataOutputStream out = new DataOutputStream(buffer);
     @NotNull private final List<ExplorationSession> sessions;
-    @NotNull private final Map<Integer, ExplorationSessions.Outcome> outcomes;
+    @NotNull private final Map<Integer, SessionOutcome> outcomes;
     @NotNull private final CheckpointLayout layout;
     private final int activeNumber;
     private boolean started;
@@ -69,13 +73,13 @@ public final class CheckpointWriter
         var selected = outcomes.isEmpty() ? CheckpointLayout.OPEN_SESSIONS : CheckpointLayout.SESSION_STATUS;
         for (var session : sessions) {
             if (session.draft()
-                    .flatMap(ExplorationSession.Draft::review)
+                    .flatMap(SessionDraft::review)
                     .isPresent()) {
                 return CheckpointLayout.REVIEWS;
             }
             if (session.history()
                     .stream()
-                    .anyMatch(visit -> visit.kind() == Visit.Kind.ENHANCEMENT)) {
+                    .anyMatch(visit -> visit.kind() == VisitKind.ENHANCEMENT)) {
                 selected = CheckpointLayout.ENHANCEMENTS;
             }
         }
@@ -99,7 +103,7 @@ public final class CheckpointWriter
         }
     }
 
-    private void writeDraft(@NotNull Optional<ExplorationSession.Draft> draft) throws IOException
+    private void writeDraft(@NotNull Optional<SessionDraft> draft) throws IOException
     {
         out.writeBoolean(draft.isPresent());
         if (draft.isEmpty()) {
@@ -121,10 +125,10 @@ public final class CheckpointWriter
         }
         var value = review.get();
         out.writeUTF(switch (value.status()) {
-            case EnhancementReview.Status.REVIEWED -> CheckpointFormat.STATUS_REVIEWED;
-            case EnhancementReview.Status.APPROVED -> CheckpointFormat.STATUS_APPROVED;
-            case EnhancementReview.Status.REJECTED -> CheckpointFormat.STATUS_REJECTED;
-            case EnhancementReview.Status.APPLIED -> CheckpointFormat.STATUS_APPLIED;
+            case ReviewStatus.REVIEWED -> CheckpointFormat.STATUS_REVIEWED;
+            case ReviewStatus.APPROVED -> CheckpointFormat.STATUS_APPROVED;
+            case ReviewStatus.REJECTED -> CheckpointFormat.STATUS_REJECTED;
+            case ReviewStatus.APPLIED -> CheckpointFormat.STATUS_APPLIED;
         });
         out.writeUTF(value.id());
         out.writeUTF(value.version());
@@ -137,8 +141,8 @@ public final class CheckpointWriter
                 out.writeBoolean(false);
                 writeView(view);
             }
-            case StudyFrame.Enhancement _ -> out.writeByte(CheckpointFormat.ENHANCEMENT_FRAME);
-            case StudyFrame.Revision revision -> {
+            case EnhancementFrame _ -> out.writeByte(CheckpointFormat.ENHANCEMENT_FRAME);
+            case RevisionFrame revision -> {
                 out.writeBoolean(true);
                 writeView(revision.origin());
                 var position = revision.exercise().position();

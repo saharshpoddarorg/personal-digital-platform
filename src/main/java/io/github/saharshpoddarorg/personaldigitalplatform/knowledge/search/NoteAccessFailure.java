@@ -8,35 +8,20 @@ public final class NoteAccessFailure extends Exception
 
     private static final long serialVersionUID = 1L;
 
-    public enum Operation
-    {
-
-        CHECK_ACCESS,
-        LIST_NOTES,
-        READ_NOTE
-    }
-
-    public enum Reason
-    {
-
-        ACCESS_DENIED,
-        OTHER
-    }
-
-    private final Reason reason;
-    private final Operation operation;
+    private final NoteAccessReason reason;
+    private final NoteAccessOperation operation;
     private final String source;
 
-    /** For unclassified failures. Adapters must signal known denial explicitly with Reason.ACCESS_DENIED. */
-    public NoteAccessFailure(@NotNull Operation operation, @NotNull String source, @NotNull Throwable cause)
+    /** For unclassified failures. Adapters must signal known denial explicitly with NoteAccessReason.ACCESS_DENIED. */
+    public NoteAccessFailure(@NotNull NoteAccessOperation operation, @NotNull String source, @NotNull Throwable cause)
     {
-        this(operation, source, Reason.OTHER, cause);
+        this(operation, source, NoteAccessReason.OTHER, cause);
     }
 
     public NoteAccessFailure(
-        @NotNull Operation operation,
+        @NotNull NoteAccessOperation operation,
         @NotNull String source,
-        @NotNull Reason reason,
+        @NotNull NoteAccessReason reason,
         @NotNull Throwable cause)
     {
         super(operation + ": " + source, cause);
@@ -47,11 +32,11 @@ public final class NoteAccessFailure extends Exception
 
     public boolean isAccessDenied()
     {
-        return reason == Reason.ACCESS_DENIED;
+        return reason == NoteAccessReason.ACCESS_DENIED;
     }
 
     @NotNull
-    public Operation operation()
+    public NoteAccessOperation operation()
     {
         return operation;
     }
