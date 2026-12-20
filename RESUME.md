@@ -2,6 +2,9 @@
 
 ## 2026-12-20 · Activity return
 
+Shared workflow engine trial verified with 238 tests twice and four JVMs.
+Next review draft enhancement as a candidate activity. No archive decision yet.
+
 [Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
 
 [Activity trial](docs/sessions/2026-12-20-activity-return.md) on codex/activity-return. Implementation through #32 and planning through #22 merged.

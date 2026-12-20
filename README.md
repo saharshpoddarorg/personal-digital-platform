@@ -238,6 +238,33 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   inaccessible source or incompatible save blocks recovery of the whole set.
   The file stays available. No prior commands are replayed. Only NON_AI runs.
 
+### Study workflow engine
+
+The CLI interprets a command as a `StudyActivity`. The shared
+`WorkflowEngine<StudyActivity, StudyTransition>` accepts one request at
+a time. `StudyWorkflowEngine` checks the mode and access, delegates to
+recap, revision or navigation, then returns a typed result for display.
+The caller decides when to continue. Recommendations do not execute requests.
+
+For example, given a permitted `StudySource source` and an open note in
+session 1, a Java caller can use the same transitions as the CLI.
+
+```java
+WorkflowEngine<StudyActivity, StudyTransition> engine =
+        new StudyWorkflowEngine(source, ExecutionMode.NON_AI, sessions);
+engine.execute(StudyActivity.Revision.START);
+engine.execute(StudyActivity.Navigation.NEW_SESSION);
+StudyTransition result = engine.execute(new StudyActivity.ResumeRevision(1));
+```
+
+Handle `NoteAccessFailure` and inspect each result before continuing in
+an interactive client. See the [round-trip test](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngineTest.java) for a complete example.
+Use one source and one session set per engine on a single thread.
+After verified restore, bind a new engine to the returned sessions.
+Never reuse cached sessions with a different source. Checkpoint storage,
+closure confirmation, drafts, refresh and display are separate operations.
+Only NON_AI executes. BOUNDED_AI and AGENT_LED reject before source access.
+
 ### Session lifecycle and returning to an outer question
 
 In `--explore`, `/new` starts another session. `/switch N` resumes that
@@ -740,7 +767,7 @@ and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by thi
 
 Gradle launches `Application`. Both `RecapCli.runSamples` and
 `Application.createSampleWorkflow` use `SampleStudy.workflow` to configure
-the Markdown adapter. The command loop calls `StudySource.prepareForStudy`,
+the Markdown adapter. Quick lookup and the exploration engine use `StudySource.prepareForStudy`,
 which checks access before and after the workflow reads notes. For recap-only callers, use `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or

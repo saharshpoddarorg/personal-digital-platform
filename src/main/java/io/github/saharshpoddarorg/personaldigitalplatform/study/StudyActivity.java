@@ -1,0 +1,34 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
+import org.jetbrains.annotations.NotNull;
+
+/** Explicit requests independent of input syntax, presentation and execution mode. */
+public sealed interface StudyActivity
+{
+    record Lookup(@NotNull RecapRequest request) implements StudyActivity
+    {
+    }
+
+    record Answer(@NotNull String text) implements StudyActivity
+    {
+    }
+
+    enum Revision implements StudyActivity
+    {
+        START, REVEAL, NEXT, SKIP, REVISIT_NOTE, RESUME
+    }
+
+    record SwitchSession(int number) implements StudyActivity
+    {
+    }
+
+    record ResumeRevision(int number) implements StudyActivity
+    {
+    }
+
+    enum Navigation implements StudyActivity
+    {
+        BACK, NEW_SESSION
+    }
+}

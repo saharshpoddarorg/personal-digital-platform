@@ -10,6 +10,10 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyWorkflowEngine;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.WorkflowEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -20,7 +24,8 @@ import java.util.Optional;
 final class ExplorationCommands
 {
 
-    private ExplorationSessions sessions = new ExplorationSessions();
+    private ExplorationSessions sessions;
+    private WorkflowEngine<StudyActivity, StudyTransition> engine;
     private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
     private boolean suggestionsEnabled = true;
     private final RevisionCommands revision;
@@ -36,7 +41,14 @@ final class ExplorationCommands
         this.saves = mode == ExecutionMode.NON_AI ? saves : Optional.empty();
         this.output = output;
         this.mode = mode;
-        this.revision = new RevisionCommands(mode, output);
+        this.revision = new RevisionCommands(output);
+        bind(new ExplorationSessions());
+    }
+
+    private void bind(ExplorationSessions sessions)
+    {
+        this.sessions = sessions;
+        this.engine = new StudyWorkflowEngine(source, mode, sessions);
     }
 
     @NotNull
@@ -56,7 +68,7 @@ final class ExplorationCommands
                     output.showActiveSession(sessions);
                 }
             }
-            case RecapCommand.Revision action -> revise(action);
+            case RecapCommand.Revision action -> execute(revision.interpret(action));
             case RecapCommand.SetObjective(var label) -> setObjectiveLabel(label);
             case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> showSuggestionsSetting();
             case ExplorationAction.ENABLE_SUGGESTIONS -> setSuggestionsEnabled(true);
@@ -67,10 +79,10 @@ final class ExplorationCommands
             case RecapCommand.StartDraft(var text) -> startDraft(text);
             case ExplorationAction.SHOW_DRAFT -> showDraft();
             case ExplorationAction.DISCARD_DRAFT -> discardDraft();
-            case ExplorationAction.NEW -> startSession();
-            case RecapCommand.ResumeRevision(int number) -> resumeRevision(number);
-            case RecapCommand.SwitchSession(int number) -> switchSession(number);
-            case ExplorationAction.BACK -> back();
+            case ExplorationAction.NEW -> execute(StudyActivity.Navigation.NEW_SESSION);
+            case RecapCommand.ResumeRevision(int number) -> execute(new StudyActivity.ResumeRevision(number));
+            case RecapCommand.SwitchSession(int number) -> execute(new StudyActivity.SwitchSession(number));
+            case ExplorationAction.BACK -> execute(StudyActivity.Navigation.BACK);
             case ExplorationAction.REFRESH -> refresh();
             case ExplorationAction.HISTORY -> showHistory();
             case ExplorationAction.SESSIONS -> showSessions();
@@ -142,11 +154,12 @@ final class ExplorationCommands
             return false;
         }
         try {
-            sessions = switch (command) {
+            var restored = switch (command) {
                 case RecapCommand.Restore(var name) -> saves.get().restore(name, source);
                 case RecapCommand.Recover recovery ->
                         saves.get().recover(recovery.name(), recovery.number(), recovery.kind(), source);
             };
+            bind(restored);
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
@@ -197,10 +210,9 @@ final class ExplorationCommands
     }
 
     /** Only a deliberate lookup can offer a next step. Restores and refreshes stay quiet. */
-    void presentLookup(@NotNull RecapView view)
+    private void presentLookup(@NotNull RecapView view)
     {
         var session = sessions.active();
-        session.visit(view);
         display(view);
         if (suggestionsEnabled && view instanceof RecapView.Note note) {
             var recap = note.result().note();
@@ -231,10 +243,22 @@ final class ExplorationCommands
         }
     }
 
-    private void revise(@NotNull RecapCommand.Revision command)
+    void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
     {
-        revision.handle(command, sessions.active())
-                .ifPresent(this::display);
+        switch (engine.execute(activity)) {
+            case StudyTransition.Lookup(var view) -> presentLookup(view);
+            case StudyTransition.Revision result -> revision.present(result).ifPresent(this::display);
+            case StudyTransition.Focus focus -> {
+                if (activity != StudyActivity.Navigation.BACK) {
+                    output.showActiveSession(sessions);
+                }
+                showReturningFrame(focus.view());
+            }
+            case StudyTransition.UnavailableSession(int number) -> showUnavailableSession(number);
+            case StudyTransition.Rejected.NOTE_MISSING -> output.showUnknownReference();
+            case StudyTransition.Rejected.NO_REVISION -> output.showRevisionNotice(RevisionNotice.NO_REVISION);
+            case StudyTransition.Rejected.MODE_UNAVAILABLE -> output.showRevisionNotice(RevisionNotice.MODE_UNAVAILABLE);
+        }
     }
 
     private void startDraft(@NotNull String text)
@@ -280,21 +304,6 @@ final class ExplorationCommands
         showObjective();
     }
 
-    private void startSession()
-    {
-        sessions.startNewSession();
-        output.showActiveSession(sessions);
-    }
-
-    private void resumeRevision(int number)
-    {
-        switch (sessions.resumeRevision(number)) {
-            case UNAVAILABLE_SESSION -> showUnavailableSession(number);
-            case NO_REVISION -> output.showRevisionNotice(RevisionNotice.NO_REVISION);
-            case RESUMED -> showActiveFocus();
-        }
-    }
-
     private void showUnavailableSession(int number)
     {
         var outcome = sessions.closedOutcome(number);
@@ -303,26 +312,6 @@ final class ExplorationCommands
             return;
         }
         output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
-    }
-
-    private void switchSession(int number)
-    {
-        if (!sessions.switchTo(number)) {
-            showUnavailableSession(number);
-            return;
-        }
-        showActiveFocus();
-    }
-
-    private void showActiveFocus()
-    {
-        output.showActiveSession(sessions);
-        showReturningFrame(sessions.active().currentView());
-    }
-
-    private void back()
-    {
-        showReturningFrame(sessions.active().back());
     }
 
     private void showHistory()

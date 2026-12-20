@@ -1,44 +1,46 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-/** Applies revision commands to the active return path and returns the frame to display, if any. */
+/** Translates CLI input and renders revision notices. */
 final class RevisionCommands
 {
 
-    private final ExecutionMode mode;
     private final RecapOutput output;
 
-    RevisionCommands(@NotNull ExecutionMode mode, @NotNull RecapOutput output)
+    RevisionCommands(@NotNull RecapOutput output)
     {
-        this.mode = mode;
         this.output = output;
     }
 
     @NotNull
-    Optional<StudyView> handle(@NotNull RecapCommand.Revision command, @NotNull ExplorationSession session)
+    StudyActivity interpret(@NotNull RecapCommand.Revision command)
     {
-        var revision = session.revision();
-        var result = switch (command) {
-            case RevisionAction.RESUME -> revision.resume();
-            case RevisionAction.REVISE -> revision.start(mode);
-            case RevisionAction.RECAP -> revision.revisitNote();
-            case RecapCommand.Answer(var text) -> revision.answer(text);
-            case RevisionAction.NEXT -> revision.next();
-            case RevisionAction.SKIP -> revision.skip();
-            case RevisionAction.REVEAL -> revision.reveal();
+        return switch (command) {
+            case RevisionAction.RESUME -> StudyActivity.Revision.RESUME;
+            case RevisionAction.REVISE -> StudyActivity.Revision.START;
+            case RevisionAction.RECAP -> StudyActivity.Revision.REVISIT_NOTE;
+            case RecapCommand.Answer(var text) -> new StudyActivity.Answer(text);
+            case RevisionAction.NEXT -> StudyActivity.Revision.NEXT;
+            case RevisionAction.SKIP -> StudyActivity.Revision.SKIP;
+            case RevisionAction.REVEAL -> StudyActivity.Revision.REVEAL;
         };
-        return switch (result) {
-            case UPDATED -> session.currentView();
+    }
+
+    @NotNull
+    Optional<StudyView> present(@NotNull StudyTransition.Revision transition)
+    {
+        return switch (transition.result()) {
+            case UPDATED -> transition.view();
             case FINISHED -> {
                 output.showRevisionNotice(RevisionNotice.FINISHED);
-                yield session.currentView();
+                yield transition.view();
             }
             case NOTE_REQUIRED -> notice(RevisionNotice.NOTE_REQUIRED);
             case MODE_UNAVAILABLE -> notice(RevisionNotice.MODE_UNAVAILABLE);

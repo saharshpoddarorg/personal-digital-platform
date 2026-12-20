@@ -1,0 +1,31 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.study;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
+
+/** The client can render a transition without holding a mutable exercise or navigation stack. */
+public sealed interface StudyTransition
+{
+    record Lookup(@NotNull RecapView view) implements StudyTransition
+    {
+    }
+
+    record Revision(@NotNull SessionRevision.Result result, @NotNull Optional<StudyView> view)
+            implements StudyTransition
+    {
+    }
+
+    record Focus(int sessionNumber, @NotNull Optional<StudyView> view) implements StudyTransition
+    {
+    }
+
+    record UnavailableSession(int number) implements StudyTransition
+    {
+    }
+
+    enum Rejected implements StudyTransition
+    {
+        MODE_UNAVAILABLE, NOTE_MISSING, NO_REVISION
+    }
+}
