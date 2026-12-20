@@ -1,0 +1,26 @@
+apply from: rootProject.file('gradle/versions.gradle')
+
+def javaVersion = requiredVersion('projectJavaVersion', '[1-9][0-9]?').toInteger()
+
+dependencies {
+    compileOnly libs.jetbrains.annotations
+
+    testImplementation platform(libs.junit.bom)
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }
+}
+
+// Keep wrapper maintenance possible before the version check passes.
+tasks.named('compileJava') {
+    dependsOn ':verifyToolchain'
+}

@@ -1,5 +1,6 @@
 plugins {
-    id 'application'
+    id 'java-base'
+    id 'test-report-aggregation'
 }
 
 apply from: 'gradle/versions.gradle'
@@ -10,32 +11,16 @@ def wrapperChecksum = requiredVersion('projectGradleSha256', sha256Pattern)
 
 apply from: 'gradle/dependency-updates.gradle'
 
-dependencies {
-    compileOnly libs.jetbrains.annotations
-
-    testImplementation platform(libs.junit.bom)
-    testImplementation libs.junit.jupiter
-    testImplementation libs.mockito.junit.jupiter
-    testRuntimeOnly libs.junit.platform.launcher
-}
-
-tasks.named('test', Test) {
-    useJUnitPlatform()
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(javaVersion)
-    }
-}
-
 tasks.named('wrapper', Wrapper) {
     gradleVersion = wrapperVersion
     distributionType = Wrapper.DistributionType.BIN
     distributionSha256Sum = wrapperChecksum
 }
 
-def projectCompiler = javaToolchains.compilerFor(java.toolchain)
+def projectCompiler = javaToolchains.compilerFor {
+    languageVersion = JavaLanguageVersion.of(javaVersion)
+}
+
 tasks.register('checkToolchain') {
     group = 'build setup'
     description = 'Validate version settings and locate the installed Java toolchain.'
@@ -64,17 +49,26 @@ tasks.register('verifyToolchain') {
     }
 }
 
-// Keep normal compilation aligned with the central version registry, while
-// allowing the wrapper task itself to run with the previous Gradle version.
-tasks.named('compileJava') {
-    dependsOn 'verifyToolchain'
+dependencies {
+    testReportAggregation project(':app')
 }
 
-application {
-    mainClass = 'io.github.saharshpoddarorg.personaldigitalplatform.Application'
+reporting {
+    reports {
+        testAggregateTestReport(AggregateTestReport) {
+            testSuiteName = 'test'
+        }
+    }
 }
 
-tasks.named('run', JavaExec) {
-    standardInput = System.in
-    workingDir = projectDir
+tasks.named('testAggregateTestReport', TestReport) {
+    destinationDirectory = layout.buildDirectory.dir('reports/tests/test')
+}
+
+tasks.named('check') {
+    dependsOn 'testAggregateTestReport'
+}
+
+tasks.named('assemble') {
+    dependsOn ':app:assemble'
 }
