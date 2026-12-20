@@ -5,12 +5,15 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessi
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Optional;
 
-/** Typed input for the conversation, independent of command spellings. */
-sealed interface RecapCommand
+/** Typed commands produced from interactive input. */
+public sealed interface RecapCommand
 {
+
     record Pause(@NotNull String name) implements RecapCommand
     {
     }
@@ -103,7 +106,20 @@ sealed interface RecapCommand
         NEXT,
         SKIP,
         RECAP,
-        RESUME
+        RESUME;
+
+        private static final Map<String, RevisionAction> BY_COMMAND_TOKEN = Map.of(
+                RecapCommandSyntax.REVISE, REVISE,
+                RecapCommandSyntax.REVEAL, REVEAL,
+                RecapCommandSyntax.NEXT, NEXT,
+                RecapCommandSyntax.SKIP, SKIP,
+                RecapCommandSyntax.RECAP, RECAP,
+                RecapCommandSyntax.RESUME, RESUME);
+
+        @Nullable static RevisionAction fromCommandToken(String token)
+        {
+            return BY_COMMAND_TOKEN.get(token);
+        }
     }
 
     enum ExplorationAction implements Exploration
@@ -121,6 +137,23 @@ sealed interface RecapCommand
         BACK,
         HISTORY,
         NEW,
-        SESSIONS
+        SESSIONS;
+
+        private static final Map<String, ExplorationAction> BY_COMMAND_TOKEN = Map.ofEntries(
+                Map.entry(RecapCommandSyntax.SUGGESTIONS, SHOW_SUGGESTIONS_SETTING),
+                Map.entry(RecapCommandSyntax.OBJECTIVE, SHOW_OBJECTIVE),
+                Map.entry(RecapCommandSyntax.RESTART, PREVIEW_RESTART),
+                Map.entry(RecapCommandSyntax.SHOW_DRAFT, SHOW_DRAFT),
+                Map.entry(RecapCommandSyntax.DISCARD_DRAFT, DISCARD_DRAFT),
+                Map.entry(RecapCommandSyntax.REFRESH, REFRESH),
+                Map.entry(RecapCommandSyntax.BACK, BACK),
+                Map.entry(RecapCommandSyntax.HISTORY, HISTORY),
+                Map.entry(RecapCommandSyntax.NEW, NEW),
+                Map.entry(RecapCommandSyntax.SESSIONS, SESSIONS));
+
+        static ExplorationAction fromCommandToken(String token)
+        {
+            return BY_COMMAND_TOKEN.get(token);
+        }
     }
 }

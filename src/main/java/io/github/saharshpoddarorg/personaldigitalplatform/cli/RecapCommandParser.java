@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.Lookup;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.StartDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
@@ -31,124 +32,225 @@ final class RecapCommandParser
     }
 
     @NotNull
-    static RecapCommand parse(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
+    public static RecapCommand parse(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches, boolean explore)
             throws InvalidInput
     {
-        if (explore) {
-            String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
-            switch (parts[0]) {
-                case RecapCommandSyntax.REVIEW, RecapCommandSyntax.APPROVE,
-                     RecapCommandSyntax.REJECT, RecapCommandSyntax.APPLY -> {
-                    var decision = switch (parts[0]) {
-                        case RecapCommandSyntax.REVIEW -> StudyActivity.Decision.REVIEW;
-                        case RecapCommandSyntax.APPROVE -> StudyActivity.Decision.APPROVE;
-                        case RecapCommandSyntax.REJECT -> StudyActivity.Decision.REJECT;
-                        case RecapCommandSyntax.APPLY -> StudyActivity.Decision.APPLY;
-                        default -> throw new InvalidInput(InputProblem.INVALID_REVIEW);
-                    };
-                    if (decision == StudyActivity.Decision.REVIEW ? parts.length != 1 : parts.length != 2) {
-                        throw new InvalidInput(InputProblem.INVALID_REVIEW);
-                    }
-                    return new RecapCommand.Review(new StudyActivity.ReviewEnhancement(
-                            decision, parts.length == 2 ? parts[1] : ""));
-                }
-                case RecapCommandSyntax.COMPLETE, RecapCommandSyntax.ABANDON -> {
-                    if (parts.length == 2 && !parts[1].equals(RecapCommandSyntax.CONFIRM)) {
-                        throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
-                    }
-                    var outcome =
-                            parts[0].equals(RecapCommandSyntax.COMPLETE) ?
-                                    ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
-                    return new RecapCommand.CloseSession(outcome, parts.length == 2);
-                }
-                case RecapCommandSyntax.OUTER,
-                     RecapCommandSyntax.SAVES,
-                     RecapCommandSyntax.INSPECT,
-                     RecapCommandSyntax.DELETE,
-                     RecapCommandSyntax.RECOVER,
-                     RecapCommandSyntax.REOPEN -> {
-                    return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
-                }
+        if (!explore) {
+            return new Lookup(parseRequest(line, matches));
+        }
+        return parseExplorationCommand(line, matches);
+    }
+
+    @NotNull
+    private static RecapCommand parseExplorationCommand(@NotNull String line, @NotNull List<@NotNull NoteMatch> matches)
+            throws InvalidInput
+    {
+        String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
+
+        switch (parts[0]) {
+            case RecapCommandSyntax.REVIEW,
+                 RecapCommandSyntax.APPROVE,
+                 RecapCommandSyntax.REJECT,
+                 RecapCommandSyntax.APPLY -> {
+                return parseReviewCommand(parts);
             }
-            if (RecapCommandSyntax.PAUSE.equals(parts[0])) {
-                return new RecapCommand.Pause(parts.length == 2 ? parts[1] : "");
+            case RecapCommandSyntax.COMPLETE,
+                 RecapCommandSyntax.ABANDON -> {
+                return parseCloseSession(parts);
             }
-            if (RecapCommandSyntax.RESTORE.equals(parts[0])) {
-                return new RecapCommand.Restore(parts.length == 2 ? parts[1] : "");
+            case RecapCommandSyntax.OUTER,
+                 RecapCommandSyntax.SAVES,
+                 RecapCommandSyntax.INSPECT,
+                 RecapCommandSyntax.DELETE,
+                 RecapCommandSyntax.RECOVER,
+                 RecapCommandSyntax.REOPEN -> {
+                return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
             }
-            if (RecapCommandSyntax.DONE.equals(parts[0])) {
-                if (parts.length != 1) {
-                    throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
-                }
-                return new RecapCommand.Done();
+        }
+
+        switch (parts[0]) {
+            case RecapCommandSyntax.PAUSE,
+                 RecapCommandSyntax.RESTORE,
+                 RecapCommandSyntax.DONE,
+                 RecapCommandSyntax.SWITCH -> {
+                return parseLifecycleCommand(parts);
             }
-            if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
-                return new SwitchSession(sessionNumber(parts));
+        }
+
+        return parseRevisionCommand(line, matches, parts);
+    }
+
+    @NotNull
+    private static RecapCommand parseLifecycleCommand(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        return switch (parts[0]) {
+            case RecapCommandSyntax.PAUSE -> new RecapCommand.Pause(optionalTextArgument(parts).orElse(""));
+            case RecapCommandSyntax.RESTORE -> new RecapCommand.Restore(optionalTextArgument(parts).orElse(""));
+            case RecapCommandSyntax.DONE -> {
+                requireNoArguments(parts);
+                yield new RecapCommand.Done();
             }
-            if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
+            case RecapCommandSyntax.SWITCH -> new SwitchSession(sessionNumber(parts));
+            default -> throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+        };
+    }
+
+    @NotNull
+    private static RecapCommand parseRevisionCommand(
+            @NotNull String line,
+            @NotNull List<@NotNull NoteMatch> matches,
+            @NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (RecapCommandSyntax.RESUME.equals(parts[0])) {
+            if (parts.length == 2) {
                 return new RecapCommand.ResumeRevision(sessionNumber(parts));
             }
-            if (RecapCommandSyntax.ENHANCE.equals(parts[0])) {
-                return new RecapCommand.Enhance(parts.length == 1 ? Optional.empty() : Optional.of(parts[1]));
+            requireNoArguments(parts);
+            return RevisionAction.RESUME;
+        }
+        switch (parts[0]) {
+            case RecapCommandSyntax.ENHANCE -> {
+                return new RecapCommand.Enhance(optionalTextArgument(parts));
             }
-            if (RecapCommandSyntax.EDIT.equals(parts[0])) {
-                if (parts.length == 1) {
-                    throw new InvalidInput(InputProblem.MISSING_EDIT);
-                }
-                return new RecapCommand.EditEnhancement(parts[1]);
+            case RecapCommandSyntax.EDIT -> {
+                return new RecapCommand.EditEnhancement(requiredArgument(parts, InputProblem.MISSING_EDIT));
             }
-            if (RecapCommandSyntax.ANSWER.equals(parts[0])) {
-                if (parts.length == 1) {
-                    throw new InvalidInput(InputProblem.MISSING_ANSWER);
-                }
-                return new RecapCommand.Answer(parts[1]);
+            case RecapCommandSyntax.ANSWER -> {
+                return new RecapCommand.Answer(requiredArgument(parts, InputProblem.MISSING_ANSWER));
             }
-            var revision = RecapCommandSyntax.revisionAction(parts[0]);
-            if (revision != null) {
-                if (parts.length != 1) {
-                    throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
-                }
-                return revision;
+        }
+
+        var revision = RevisionAction.fromCommandToken(parts[0]);
+        if (revision != null) {
+            requireNoArguments(parts);
+            return revision;
+        }
+
+        var action = ExplorationAction.fromCommandToken(parts[0]);
+        if (action != null) {
+            if (parts.length == 1) {
+                return action;
             }
-            var action = RecapCommandSyntax.explorationAction(parts[0]);
-            if (action != null) {
-                if (parts.length == 1) {
-                    return action;
-                }
-                return parseActionWithArgument(action, parts[1]);
-            }
+            return parseActionWithArgument(action, parts[1]);
         }
         // Unknown slash topics and opaque references retain the original input.
         return new Lookup(parseRequest(line, matches));
     }
 
     @NotNull
+    private static RecapCommand parseCloseSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length > 2 ||
+                (parts.length == 2 && !RecapCommandSyntax.CONFIRM.equals(parts[1]))) {
+            throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+        }
+        var outcome =
+                RecapCommandSyntax.COMPLETE.equals(parts[0]) ?
+                        ExplorationSessions.Outcome.COMPLETED : ExplorationSessions.Outcome.ABANDONED;
+        return new RecapCommand.CloseSession(outcome, parts.length == 2);
+    }
+
+    @NotNull
+    private static Optional<String> optionalTextArgument(@NotNull String @NotNull [] parts)
+    {
+        if (parts.length == 2) {
+            return Optional.of(parts[1]);
+        }
+        return Optional.empty();
+    }
+
+    @NotNull
+    private static String requiredArgument(@NotNull String @NotNull [] parts, @NotNull InputProblem problem)
+            throws InvalidInput
+    {
+        if (parts.length == 2) {
+            return parts[1];
+        }
+        throw new InvalidInput(problem);
+    }
+
+    private static void requireNoArguments(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length != 1) {
+            throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
+        }
+    }
+
+    @NotNull
+    private static RecapCommand parseReviewCommand(String @NotNull [] parts) throws InvalidInput
+    {
+        var decision = switch (parts[0]) {
+            case RecapCommandSyntax.REVIEW -> StudyActivity.Decision.REVIEW;
+            case RecapCommandSyntax.APPROVE -> StudyActivity.Decision.APPROVE;
+            case RecapCommandSyntax.REJECT -> StudyActivity.Decision.REJECT;
+            case RecapCommandSyntax.APPLY -> StudyActivity.Decision.APPLY;
+            default -> throw new InvalidInput(InputProblem.INVALID_REVIEW);
+        };
+
+        if (decision == StudyActivity.Decision.REVIEW) {
+            if (parts.length == 1) {
+                return new RecapCommand.Review(
+                        new StudyActivity.ReviewEnhancement(decision, ""));
+            }
+        }
+        else if (parts.length == 2) {
+            return new RecapCommand.Review(
+                    new StudyActivity.ReviewEnhancement(decision, parts[1]));
+        }
+        throw new InvalidInput(InputProblem.INVALID_REVIEW);
+    }
+
+    @NotNull
     private static RecapCommand parseCheckpointCommand(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length == 1 && parts[0].equals(RecapCommandSyntax.SAVES)) {
+        if (RecapCommandSyntax.SAVES.equals(parts[0]) ||
+                RecapCommandSyntax.INSPECT.equals(parts[0]) ||
+                RecapCommandSyntax.DELETE.equals(parts[0])) {
+            return parseCheckpointManagement(parts);
+        }
+        return parseCheckpointRecovery(parts);
+    }
+
+    @NotNull
+    private static RecapCommand parseCheckpointManagement(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (RecapCommandSyntax.SAVES.equals(parts[0]) && parts.length == 1) {
             return new RecapCommand.ListSaves();
         }
-        if (parts.length == 2 && parts[0].equals(RecapCommandSyntax.INSPECT)) {
+        if (RecapCommandSyntax.INSPECT.equals(parts[0]) && parts.length == 2) {
             return new RecapCommand.Inspect(parts[1]);
         }
-        if (parts[0].equals(RecapCommandSyntax.DELETE) &&
+        if (RecapCommandSyntax.DELETE.equals(parts[0]) &&
                 (parts.length == 2 ||
-                        (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
+                        (parts.length == 3 && RecapCommandSyntax.CONFIRM.equals(parts[2])))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
-        if (parts.length == 4 && RecapCommandSyntax.OUTER.equals(parts[0])
-                && RecapCommandSyntax.WITHOUT_DRAFT.equals(parts[3]) && SESSION_NUMBER.matcher(parts[2]).matches()) {
-            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION),
+        throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
+    }
+
+    @NotNull
+    private static RecapCommand parseCheckpointRecovery(@NotNull String @NotNull [] parts) throws InvalidInput
+    {
+        if (parts.length == 4 &&
+                RecapCommandSyntax.OUTER.equals(parts[0]) &&
+                RecapCommandSyntax.WITHOUT_DRAFT.equals(parts[3]) &&
+                isSessionNumber(parts[2])) {
+            return new RecapCommand.Recover(
+                    parts[1],
+                    parseSessionNumber(parts[2]),
                     StudyCheckpoints.RecoveryMode.OUTER_WITHOUT_DRAFT);
         }
-        if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
+        if (parts.length == 3 && isSessionNumber(parts[2])) {
             var kind = switch (parts[0]) {
                 case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
                 case RecapCommandSyntax.RECOVER -> StudyCheckpoints.RecoveryMode.EXACT;
                 case RecapCommandSyntax.OUTER -> StudyCheckpoints.RecoveryMode.OUTER;
                 default -> throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
             };
-            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION), kind);
+            return new RecapCommand.Recover(
+                    parts[1],
+                    parseSessionNumber(parts[2]),
+                    kind);
         }
         throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
     }
@@ -177,10 +279,21 @@ final class RecapCommandParser
 
     private static int sessionNumber(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
+        if (parts.length != 2 || !isSessionNumber(parts[1])) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
-        return parseNumber(parts[1], InputProblem.INVALID_SESSION);
+        return parseSessionNumber(parts[1]);
+    }
+
+    private static boolean isSessionNumber(@NotNull String token)
+    {
+        return SESSION_NUMBER.matcher(token)
+                .matches();
+    }
+
+    private static int parseSessionNumber(@NotNull String token) throws InvalidInput
+    {
+        return parseNumber(token, InputProblem.INVALID_SESSION);
     }
 
     private static int parseNumber(@NotNull String token, @NotNull InputProblem problem) throws InvalidInput
@@ -193,7 +306,7 @@ final class RecapCommandParser
         }
     }
 
-    enum InputProblem
+    public enum InputProblem
     {
 
         BLANK_TOPIC,
@@ -209,7 +322,7 @@ final class RecapCommandParser
         INVALID_NUMBER
     }
 
-    static final class InvalidInput extends Exception
+    public static final class InvalidInput extends Exception
     {
 
         private static final long serialVersionUID = 1L;
@@ -222,7 +335,7 @@ final class RecapCommandParser
         }
 
         @NotNull
-        InputProblem problem()
+        public InputProblem problem()
         {
             return problem;
         }

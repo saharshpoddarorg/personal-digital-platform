@@ -1,91 +1,61 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.ExplorationAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Map;
 
 /** The command language shared by terminal input, prompts and displayed references. */
 final class RecapCommandSyntax
 {
 
-    static final String REVISE = "/revise";
-    static final String REVEAL = "/reveal";
-    static final String NEXT = "/next";
-    static final String SKIP = "/skip";
-    static final String RECAP = "/recap";
-    static final String RESUME = "/resume";
-    static final String ANSWER = "/answer";
+    private static final String COMMAND_PREFIX = "/";
+
     static final String REFERENCE_PREFIX = "ref:";
-    static final String SUGGESTIONS = "/suggestions";
     static final String ON = "on";
     static final String OFF = "off";
-    static final String OBJECTIVE = "/objective";
-    static final String RESTART = "/restart";
     static final String CONFIRM = "confirm";
-    static final String SWITCH = "/switch";
-    static final String REVIEW = "/review";
-    static final String APPROVE = "/approve";
-    static final String REJECT = "/reject";
-    static final String APPLY = "/apply";
-    static final String ENHANCE = "/enhance";
-    static final String EDIT = "/edit";
-    static final String SHOW_DRAFT = "/draft";
-    static final String DISCARD_DRAFT = "/discard-draft";
-    static final String REFRESH = "/refresh";
-    static final String BACK = "/back";
-    static final String HISTORY = "/history";
-    static final String NEW = "/new";
-    static final String SESSIONS = "/sessions";
-    static final String COMPLETE = "/complete";
-    static final String ABANDON = "/abandon";
+
+    static final String REVISE = COMMAND_PREFIX + "revise";
+    static final String REVEAL = COMMAND_PREFIX + "reveal";
+    static final String NEXT = COMMAND_PREFIX + "next";
+    static final String SKIP = COMMAND_PREFIX + "skip";
+    static final String RECAP = COMMAND_PREFIX + "recap";
+    static final String RESUME = COMMAND_PREFIX + "resume";
+
+    static final String ANSWER = COMMAND_PREFIX + "answer";
+    static final String SUGGESTIONS = COMMAND_PREFIX + "suggestions";
+    static final String OBJECTIVE = COMMAND_PREFIX + "objective";
+    static final String RESTART = COMMAND_PREFIX + "restart";
+    static final String SWITCH = COMMAND_PREFIX + "switch";
+    static final String REVIEW = COMMAND_PREFIX + "review";
+    static final String APPROVE = COMMAND_PREFIX + "approve";
+    static final String REJECT = COMMAND_PREFIX + "reject";
+    static final String APPLY = COMMAND_PREFIX + "apply";
+    static final String ENHANCE = COMMAND_PREFIX + "enhance";
+    static final String EDIT = COMMAND_PREFIX + "edit";
+    static final String SHOW_DRAFT = COMMAND_PREFIX + "draft";
+    static final String DISCARD_DRAFT = COMMAND_PREFIX + "discard-draft";
+    static final String REFRESH = COMMAND_PREFIX + "refresh";
+    static final String BACK = COMMAND_PREFIX + "back";
+    static final String HISTORY = COMMAND_PREFIX + "history";
+    static final String NEW = COMMAND_PREFIX + "new";
+    static final String SESSIONS = COMMAND_PREFIX + "sessions";
+    static final String COMPLETE = COMMAND_PREFIX + "complete";
+    static final String ABANDON = COMMAND_PREFIX + "abandon";
     static final String WITHOUT_DRAFT = "without-draft";
-    static final String OUTER = "/outer";
-    static final String SAVES = "/saves";
-    static final String INSPECT = "/inspect";
-    static final String DELETE = "/delete";
-    static final String RECOVER = "/recover";
-    static final String REOPEN = "/reopen";
-    static final String PAUSE = "/pause";
-    static final String RESTORE = "/restore";
-    static final String DONE = "/done";
-
-    private static final Map<String, RevisionAction> REVISION_ACTIONS = Map.of(
-            REVISE, RevisionAction.REVISE,
-            REVEAL, RevisionAction.REVEAL,
-            NEXT, RevisionAction.NEXT,
-            SKIP, RevisionAction.SKIP,
-            RECAP, RevisionAction.RECAP,
-            RESUME, RevisionAction.RESUME);
-
-    private static final Map<String, ExplorationAction> ACTIONS = Map.ofEntries(
-            Map.entry(SUGGESTIONS, ExplorationAction.SHOW_SUGGESTIONS_SETTING),
-            Map.entry(OBJECTIVE, ExplorationAction.SHOW_OBJECTIVE),
-            Map.entry(RESTART, ExplorationAction.PREVIEW_RESTART),
-            Map.entry(SHOW_DRAFT, ExplorationAction.SHOW_DRAFT),
-            Map.entry(DISCARD_DRAFT, ExplorationAction.DISCARD_DRAFT),
-            Map.entry(REFRESH, ExplorationAction.REFRESH),
-            Map.entry(BACK, ExplorationAction.BACK),
-            Map.entry(HISTORY, ExplorationAction.HISTORY),
-            Map.entry(NEW, ExplorationAction.NEW),
-            Map.entry(SESSIONS, ExplorationAction.SESSIONS));
+    static final String OUTER = COMMAND_PREFIX + "outer";
+    static final String SAVES = COMMAND_PREFIX + "saves";
+    static final String INSPECT = COMMAND_PREFIX + "inspect";
+    static final String DELETE = COMMAND_PREFIX + "delete";
+    static final String RECOVER = COMMAND_PREFIX + "recover";
+    static final String REOPEN = COMMAND_PREFIX + "reopen";
+    static final String PAUSE = COMMAND_PREFIX + "pause";
+    static final String RESTORE = COMMAND_PREFIX + "restore";
+    static final String DONE = COMMAND_PREFIX + "done";
 
     private static final String OTHER_COMMAND = "Other";
 
     private RecapCommandSyntax()
     {
-    }
-
-    static RevisionAction revisionAction(String token)
-    {
-        return REVISION_ACTIONS.get(token);
-    }
-
-    static ExplorationAction explorationAction(String token)
-    {
-        return ACTIONS.get(token);
     }
 
     static boolean requestsAnotherTopic(@NotNull String line)

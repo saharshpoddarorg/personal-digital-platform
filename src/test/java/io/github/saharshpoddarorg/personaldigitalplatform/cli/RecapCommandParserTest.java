@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
@@ -57,6 +58,97 @@ class RecapCommandParserTest
     {
         assertEquals(new RecapCommand.SwitchSession(1),
                 RecapCommandParser.parse("  /switch\t 001  ", matches, true));
+    }
+
+    @Test
+    void optionalTextArgumentsAndMissingRequiredTextUseTypedErrors() throws RecapCommandParser.InvalidInput
+    {
+        assertEquals(new RecapCommand.Pause("morning"),
+                RecapCommandParser.parse("/pause morning", matches, true));
+        assertEquals(new RecapCommand.Restore(""),
+                RecapCommandParser.parse("/restore", matches, true));
+        assertEquals(new RecapCommand.EditEnhancement("two  words"),
+                RecapCommandParser.parse("/edit two  words", matches, true));
+
+        var missingEdit = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse("/edit", matches, true));
+        assertEquals(RecapCommandParser.InputProblem.MISSING_EDIT, missingEdit.problem());
+        var missingAnswer = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse("/answer", matches, true));
+        assertEquals(RecapCommandParser.InputProblem.MISSING_ANSWER, missingAnswer.problem());
+    }
+
+    @Test
+    void fixedRevisionCommandsRejectArguments() throws RecapCommandParser.InvalidInput
+    {
+        assertEquals(RecapCommand.RevisionAction.NEXT,
+                RecapCommandParser.parse("/next", matches, true));
+
+        var unexpected = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse("/next now", matches, true));
+        assertEquals(RecapCommandParser.InputProblem.UNEXPECTED_ARGUMENT, unexpected.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/complete now", "/abandon later"})
+    void closeSessionRejectsUnexpectedArguments(String line)
+    {
+        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(RecapCommandParser.InputProblem.UNEXPECTED_ARGUMENT, error.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/review extra", "/approve", "/reject", "/apply"})
+    void reviewCommandsRequireTheirSpecificShape(String line)
+    {
+        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(RecapCommandParser.InputProblem.INVALID_REVIEW, error.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/resume", "/resume 001"})
+    void resumeSupportsRevisionAndSessionRoutes(String line) throws RecapCommandParser.InvalidInput
+    {
+        RecapCommand expected = line.equals("/resume")
+                ? RecapCommand.RevisionAction.RESUME
+                : new RecapCommand.ResumeRevision(1);
+        assertEquals(expected, RecapCommandParser.parse(line, matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/resume abc", "/resume -1", "/resume 1 extra"})
+    void malformedRevisionResumeRequiresAnUnsignedSession(String line)
+    {
+        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, error.problem());
+    }
+
+    @Test
+    void checkpointRecoveryKeepsSyntaxAndOverflowErrorsDistinct()
+    {
+        var malformed = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse("/recover save ١", matches, true));
+        assertEquals(RecapCommandParser.InputProblem.INVALID_CHECKPOINT, malformed.problem());
+
+        var overflow = assertThrows(RecapCommandParser.InvalidInput.class,
+                () -> RecapCommandParser.parse("/recover save 999999999999999999999", matches, true));
+        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, overflow.problem());
+    }
+
+    @Test
+    void reviewCommandsPreserveTheirDecisionIds() throws RecapCommandParser.InvalidInput
+    {
+        assertEquals(new RecapCommand.Review(
+                        new StudyActivity.ReviewEnhancement(
+                                StudyActivity.Decision.REVIEW, "")),
+                RecapCommandParser.parse("/review", matches, true));
+        assertEquals(new RecapCommand.Review(
+                        new StudyActivity.ReviewEnhancement(
+                                StudyActivity.Decision.APPROVE, "A-1")),
+                RecapCommandParser.parse("/approve A-1", matches, true));
     }
 
     @ParameterizedTest
