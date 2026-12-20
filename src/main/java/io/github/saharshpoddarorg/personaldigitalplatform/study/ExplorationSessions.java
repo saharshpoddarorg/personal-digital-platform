@@ -32,7 +32,7 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closedSessions.put(activeNumber, outcome);
+        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }

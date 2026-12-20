@@ -26,6 +26,7 @@ public final class ExplorationSession
     {
         public Draft
         {
+            Objects.requireNonNull(original, "original");
             TextChecks.requireNonBlank(text, "Draft text cannot be blank");
         }
 
