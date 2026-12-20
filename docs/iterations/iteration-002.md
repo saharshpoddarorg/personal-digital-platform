@@ -6,13 +6,15 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
-The [local responsibility review](../sessions/2026-12-20-activity-return.md#responsibility-review)
-covers reference lookup, save discovery, copy filenames and checkpoint
-compatibility. The [session validation follow-up](../sessions/2026-12-20-activity-return.md#session-validation-and-explicit-access)
-passed all 262 tests locally. The [writer extraction](../sessions/2026-12-20-activity-return.md#checkpoint-writer-extraction)
-then passed 263 tests including the single-use check. See the
-[committed review](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
-for verification and remaining proposals. Personal evaluation remains open.
+## Refactoring review · 2026-12-20
+
+The [review branch handoff](../sessions/2026-12-20-activity-return.md#publication-handoff)
+covers the CLI parser, Markdown insertion, save discovery and checkpoint
+reader and writer. The [test review](../sessions/2026-12-20-activity-return.md#refactoring-test-review)
+checks exact v1–v4 payloads and numeric boundaries. All 269 tests passed
+at the source revision `1f6e45a`. Review the
+[direct helper cases](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+before deciding on follow-up work. The personal walkthrough remains open.
 
 ## Review the decision lifecycle
 

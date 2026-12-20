@@ -1,74 +1,31 @@
 # Development checkpoint
 
-## Local refactoring review · 2026-12-20
+## Refactoring handoff · 2026-12-20
 
-Branch `refactor/recap-study-review` contains the local commits based on
-merged #33 (`28ac698`). No push, PR or merge authorized. Both repositories
-had no open PRs at reconciliation. Planning #23 merged at `7388853`; its
-clean local main remains six commits behind at `a160035`. The separate
-guided-refactoring worktree is clean at `a373a42`.
+Implementation [#33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33)
+merged at `28ac698`. Planning #23 merged at `7388853`.
+Review branch `refactor/recap-study-review` targets `main`.
+[Publication record](../sessions/2026-12-20-activity-return.md#publication-handoff) ·
+[Iteration 002](../iterations/iteration-002.md)
 
-The [committed refactoring review](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
-covers the local series after `f190e79`, including the
-[writer extraction](../sessions/2026-12-20-activity-return.md#checkpoint-writer-extraction).
-All ten code commits passed independently. The final code at `00ccc33`
-passed all 263 tests on Java 25. The remaining commits update documentation.
-The series is local only, including the earlier test and access changes.
+**Verified** — Java 25 passed 269 tests with zero skips. The last source
+change is `1f6e45a`. [Compatibility tests](../sessions/2026-12-20-activity-return.md#refactoring-test-review)
+cover the four checkpoint formats, malformed recovery commands and numeric
+boundaries. Use `./gradlew --offline test --rerun-tasks` with dependencies cached.
 
-**Next** — decide whether to address the public writer and parser edge
-cases before publication. No further implementation or push authorized.
-The following notes describe earlier steps and their test results.
+**Next** — review the [remaining questions](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+about writer lifetime, direct parser inputs and explicit enum constructors.
+No merge authorized. Recheck the live PR and local edits before resuming.
+At handoff the editor also had separate RecapWorkflow and GuidedRevisionTest
+edits outside the tested branch commits.
 
-## 2026-12-20 · Activity return
+[Try the copy and return flow](../../README.md#review-and-apply-a-sample-enhancement)
+with fictional notes. Only NON_AI runs. Source drift handling, decision
+history and the personal closure versus archive review remain open.
 
-The activity-return trial began on `codex/activity-return` after 8539a45 and
-385b473, when main ended at 6146bb5 and a160035. Try `/enhance Idea` from a
-note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an
-explicit `/apply ID` publishes a private Markdown copy. Editing clears the
-decision. Source files stay unchanged.
-Use `/pause NAME` and `/restore NAME` across runs, `/resume` for a suspended question and `/enhance` for the proposal. Only NON_AI executes. Java 25 passed 250 tests twice, including simulated CRLF. Six packaged runs checked restart, exact copy bytes and both AI refusals.
-The parser CPD refactor now centralizes optional, required and fixed-argument
-validation without changing typed commands. The full Gradle suite passes.
-`MarkdownNote.withAddition` delegates validation, line-separator selection
-and insertion-offset calculation. Its immutable `Pattern` is a static
-constant; `Matcher` remains local per invocation. CRLF and no-line-break
-fallback tests pass, as do the full Gradle suite and IntelliJ inspections.
-Added parser extraction for exploration dispatch and checkpoint
-management/recovery. Close-session commands now reject unexpected arguments.
-Lifecycle and revision dispatch are separate helpers; optional text parsing
-uses one Optional-valued path.
-Review parsing is now explicit, and `/resume` remains owned by revision parsing.
-Removed the low-value argument-count helper; parser shape checks use direct
-`parts.length` comparisons.
-Session-number recognition and overflow conversion now share helpers across
-navigation and checkpoint recovery; malformed syntax keeps its prior error.
-Slash command tokens remain in `RecapCommandSyntax` with one shared prefix.
-Token-to-action maps now live with their corresponding action enums.
-The full Gradle test suite passes on Java 25.
-The `MarkdownNoteRepository` review consolidates regular `.md` entry filtering
-for search and lookup and keeps receiver-independent helpers static.
-The follow-up review extracts the filename suffix check as `isMarkdownNote`.
-The focused repository tests and full Java 25 Gradle suite pass.
-`StudyFileStore` now uses private temporary-file constants and filters
-candidate saves by the same regular-file, ownership and POSIX-permission
-checks as direct reads. The stateless content writer is static; focused
-storage tests and the full Java 25 suite pass.
-`StudyWorkflowEngine.execute` keeps the shared mode/access boundary and typed
-dispatch; lookup, enhancement, revision and session-return workflows now have
-focused handlers. Revision-result mapping uses the active session explicitly.
-Focused engine and checkpoint/enhancement tests pass. The full suite reports
-271 tests with the same two unrelated `ExplorationSessionsTest` failures from
-local null-contract edits; resolve those before claiming a green full-suite
-baseline.
-See the [dated rationale](../sessions/2026-12-20-activity-return.md#studyworkflowengine-srp-follow-up--2026-12-20).
-Next review the copy and return flow together. Decide how to reconcile source drift and retain decision history. Archive and personal closure review remain open. No merge requested.
+## Historical context
 
-[Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
-
-[Activity trial](../sessions/2026-12-20-activity-return.md) on codex/activity-return. Implementation through #32 and planning through #22 merged.
-Integrated 6146bb5 and repaired four runtime validation failures. 234 tests passed twice.
-Try /resume N for direct revision return or /outer NAME N without-draft for a separate branch.
-Only NON_AI runs. Personal closure review remains open. Review archive needs before changing retention.
+Earlier instructions below describe their original checkpoints.
 
 ## Earlier review
 

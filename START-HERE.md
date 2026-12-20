@@ -26,7 +26,12 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
-Start with the [session lifecycle review](docs/sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review).
+For the refactoring review, follow the [sample enhancement](README.md#review-and-apply-a-sample-enhancement)
+and [checkpoint layouts](README.md#how-a-checkpoint-identifies-its-layout).
+The [current work record](docs/work/current.md) lists the tested revision
+and remaining review questions.
+
+For the personal walkthrough, start with the [session lifecycle review](docs/sessions/2026-12-20-return-to-lifecycle.md#first-unfinished-review).
 Compare closing a session with saving it and returning to an outer question.
 
 [Try guided revision and nested detours](README.md#guided-revision-and-nested-detours) in a single run.

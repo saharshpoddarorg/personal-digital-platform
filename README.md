@@ -526,7 +526,9 @@ test dependencies from Maven Central. Gradle also runs the suite during
 checks startup defaults, argument order and invalid flags.
 [RecapCommandParserTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParserTest.java)
 covers copied references, blank identifiers and selectable numbers under
-an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
+an Arabic locale. With choices on screen, `2147483648` is an overflowing
+selection. Without choices, the same input is a topic. Recovery commands
+distinguish malformed syntax from a session number that overflows. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
 [RecapCommandLoopTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
 uses temporary Markdown files to check selection, changing topics, missing material,
@@ -539,6 +541,13 @@ check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
 checks directory boundaries, ordering, suffixes and blocked file inspection.
+[StudyCheckpointSerializerTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpointSerializerTest.java)
+checks exact bytes for [all four layouts](#how-a-checkpoint-identifies-its-layout).
+The v3 and v4 fixtures come from the serializer at `28ac698`. An inactive
+review selects v4 for the entire save. Clearing the review while retaining
+the preview returns it to v3. The suite also checks trailing data and a
+successful retry after an oversized save.
+
 Open `build/reports/tests/test/index.html` for the test report.
 
 ## Check and update dependencies
@@ -748,8 +757,11 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 Start with `ExplorationSessions` for live work and `StudyCheckpoints` for
 saved work. Clients use `active().currentView()` to observe a session.
 The navigation stack and mutable exercise frame belong to the live session.
-The checkpoint reader decodes saved data before the restorer verifies it. The Java API rejects blank objectives and draft
-text. An empty optional represents a missing objective.
+Use `StudyCheckpointSerializer` for repeated saves. Each call creates a
+single-use writer that chooses a layout from the live sessions. Keep those
+sessions unchanged until writing finishes. The reader decodes the payload
+before the restorer verifies the source. The Java API rejects blank
+objectives and draft text. An empty optional represents a missing objective.
 
 The checkpoint reader rejects blank draft text, whitespace-only objectives,
 drafts or exercises attached to searches, and history entries inconsistent

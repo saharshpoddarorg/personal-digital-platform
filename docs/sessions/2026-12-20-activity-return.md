@@ -502,3 +502,41 @@ Follow-up proposals from direct Java probes, pending authorization:
 This review supersedes earlier uncommitted state notes. No follow-up code
 edits, pushes, PRs or merges were authorized by this review. Personal
 closure and archive evaluation remain deferred.
+
+## Refactoring test review
+
+2026-12-20 · Test-only follow-up over d498d5d. The user requested test
+review and updates. Compare the extracted writer and reader independently
+against v3 and v4 bytes from the merged 28ac698 serializer. Header checks
+and a round trip alone could miss a coordinated format change. Generated
+the two fixtures in an isolated archive with an inactive preview and then
+a fixed approval. Check layout downgrade, trailing bytes and CLI recovery
+boundaries. Keep proposed changes to direct helper contracts separate.
+
+All 21 serializer tests passed on Java 25, including exact v3 and v4
+payloads, returning to v3 after clearing approval, and trailing data
+rejection. Next exercise syntax and integer boundaries through CLI parsing.
+
+All 35 parser tests passed, including missing and signed recovery arguments,
+the largest valid integer and its successor, and numeric topic versus choice
+handling. Next run the entire suite from source.
+
+Full Java 25 offline Gradle rerun passed all 269 tests, zero skipped.
+No production edits. The direct writer stability precondition, raw parser
+edge cases and explicit enum constructor style remain review proposals.
+No assertions were added to endorse incidental exceptions or enforce an
+undecided contract. Tests and checkpoint edits remain local and unstaged.
+
+## Publication handoff
+
+2026-12-20 · The user authorized documentation and PR publication after
+a green suite. The Java 25 offline rerun passed 269 tests with no skips.
+The CLI boundaries are in caa8969 and the exact checkpoint fixtures in
+1f6e45a. That is the tested source boundary. Separate edits to RecapWorkflow
+and GuidedRevisionTest appeared during handoff and are excluded.
+The review branch is based on implementation #33 at 28ac698. Planning
+#23 merged at 7388853. Both default branches remain unchanged. No merge
+authorized. The dated development notes above describe intermediate
+snapshots. The [committed review](#committed-refactoring-review) records
+the direct helper limitations and the [test review](#refactoring-test-review)
+records the compatibility checks. The next action is PR review.
