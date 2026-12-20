@@ -161,6 +161,13 @@ inside `study`. Keep file operations under `storage` and example wiring in
 - Name stable rules with `static final` and uppercase words separated by
   underscores. Keep `MARKDOWN_FILE_EXTENSION` private to the repository. The CLI and
   search contracts treat references as opaque. Avoid a constants-only interface.
+- Keep slash-prefixed CLI tokens in `RecapCommandSyntax`, composed from its
+  `COMMAND_PREFIX` and a command name. This keeps complete tokens as compile-time
+  constants for parser switch labels and display text. Do not apply the command
+  prefix to argument keywords or other token types such as `ref:`.
+- Keep token-to-action lookups with their action enums. Map only enum values
+  that correspond directly to command tokens; argument-derived outcomes have
+  no direct token.
 - Share a grammar token such as `REFERENCE_PREFIX` between parsing and display.
   Keep one-off wording in the class that presents it.
 - Put method-level `@NotNull` on a line above the declaration. Annotate
