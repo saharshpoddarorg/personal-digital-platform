@@ -80,3 +80,8 @@ The review found no blocking issues. Next verify the intermediate commits.
 An isolated archive of 7b906dd passed all 280 cases with just the new
 tests, then again with checkpoint handling extracted and presentation
 still in ExplorationCommands. Both intermediate builds succeeded.
+
+[Implementation #38](https://github.com/saharshpoddarorg/personal-digital-platform/pull/38)
+and [planning #28](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/28)
+opened against main. See the current checkpoint for review order.
+Reconcile the main trees and restart records after any merge.
