@@ -1,21 +1,18 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /** A set of explorations with stable session numbers. */
 public final class ExplorationSessions
 {
 
-    private final List<ExplorationSession> sessions = new ArrayList<>();
+    @NotNull private final List<ExplorationSession> sessions = new ArrayList<>();
     private int activeNumber;
-    private final Map<Integer, Outcome> closedSessions = new HashMap<>();
+    @NotNull private final Map<Integer, Outcome> closedSessions = new HashMap<>();
 
     public enum Outcome
     {
@@ -25,7 +22,8 @@ public final class ExplorationSessions
     }
 
     @NotNull
-    Map<Integer, Outcome> outcomes()
+    @Unmodifiable
+    public Map<Integer, Outcome> outcomes()
     {
         return Map.copyOf(closedSessions);
     }
@@ -62,7 +60,8 @@ public final class ExplorationSessions
     }
 
     @NotNull
-    List<ExplorationSession> allSessions()
+    @Unmodifiable
+    public List<ExplorationSession> allSessions()
     {
         return List.copyOf(sessions);
     }
@@ -82,13 +81,14 @@ public final class ExplorationSessions
         sessions.set(activeNumber - 1, fresh);
     }
 
-    static boolean containsSessionNumber(int number, int count)
+    public static boolean containsSessionNumber(int number, int count)
     {
-        return 1 <= number && number <= count;
+        return number >= 1 && number <= count;
     }
 
     public enum RevisionReturn
     {
+
         RESUMED,
         UNAVAILABLE_SESSION,
         NO_REVISION
@@ -134,6 +134,7 @@ public final class ExplorationSessions
     }
 
     @NotNull
+    @Unmodifiable
     public List<@NotNull Optional<Visit>> currentVisitsBySession()
     {
         return sessions.stream()

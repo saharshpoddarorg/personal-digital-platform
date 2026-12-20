@@ -2,29 +2,22 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.*;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Objects;
+import java.util.List;
 import java.util.Optional;
 
 /** State of one in-memory exploration. A draft survives removal of its source view. */
 public final class ExplorationSession
 {
 
-    ExplorationSession()
+    public record Draft(
+            @NotNull RecapView.Note original, @NotNull String text, @NotNull Optional<EnhancementReview> review)
     {
-    }
 
-    public record Draft(@NotNull RecapView.Note original, @NotNull String text,
-                        @NotNull Optional<EnhancementReview> review)
-    {
         public Draft(@NotNull RecapView.Note original, @NotNull String text)
         {
             this(original, text, Optional.empty());
@@ -66,10 +59,10 @@ public final class ExplorationSession
         UPDATED
     }
 
-    private final RecapNavigation navigation = new RecapNavigation();
-    private final SessionRevision revision = new SessionRevision(navigation);
-    private Optional<Draft> draft = Optional.empty();
-    private Optional<String> objectiveLabel = Optional.empty();
+    @NotNull private final RecapNavigation navigation = new RecapNavigation();
+    @NotNull private final SessionRevision revision = new SessionRevision(navigation);
+    @NotNull private Optional<Draft> draft = Optional.empty();
+    @NotNull private Optional<String> objectiveLabel = Optional.empty();
 
     @NotNull
     public Optional<String> objectiveLabel()
@@ -83,7 +76,7 @@ public final class ExplorationSession
     }
 
     @NotNull
-    RecapNavigation navigation()
+    public RecapNavigation navigation()
     {
         return navigation;
     }
@@ -133,7 +126,7 @@ public final class ExplorationSession
         if (current.isEmpty()) {
             return RefreshResult.NOTHING_TO_REFRESH;
         }
-        if (ExecutionMode.NON_AI != mode) {
+        if (mode != ExecutionMode.NON_AI) {
             return RefreshResult.UNAVAILABLE;
         }
         if (current.get() instanceof StudyFrame.Enhancement) {

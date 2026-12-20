@@ -10,6 +10,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.St
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.revision.GuidedRevision;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
 
@@ -37,13 +38,14 @@ public sealed interface RecapView extends StudyFrame, StudyView
         }
 
         @NotNull
-        String title()
+        public String title()
         {
             return result.note().title();
         }
 
         @NotNull
-        List<@NotNull RevisionQuestion> exerciseQuestions()
+        @Unmodifiable
+        public List<@NotNull RevisionQuestion> exerciseQuestions()
         {
             return GuidedRevision.selectQuestions(questions);
         }
