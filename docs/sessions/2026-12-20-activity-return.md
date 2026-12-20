@@ -540,3 +540,36 @@ authorized. The dated development notes above describe intermediate
 snapshots. The [committed review](#committed-refactoring-review) records
 the direct helper limitations and the [test review](#refactoring-test-review)
 records the compatibility checks. The next action is PR review.
+
+## Required input follow-up
+
+2026-12-20 · The branch push to cf4a124 completed before interruption.
+No open PR existed on either repository at recovery. The user requested
+cohesive commits for the newer null-check removals and revised tests, then
+publication after verification. The edited baseline failed six of 269 cases.
+NoteReference and RevisionQuestion expected IllegalArgumentException for
+null text. Validate null and blank text together in TextChecks so the
+exception type is independent of a String dereference. Keep original
+whitespace for valid values. Four other failures concern record fields,
+a request before an unavailable-mode return, and closing a live session.
+
+The provisional text guard passed focused tests but was superseded by
+the user's explicit choice to rely on @NotNull alone and drop runtime null
+tests. Remove the provisional guard, the two null text assertions and
+the other null-only tests. Preserve blank input checks, question ownership,
+unavailable mode isolation and closure behavior for declared outcomes.
+The missing user.home test exercises an absent property and stays.
+
+**Accepted for this branch.** The annotation is a caller obligation.
+This supersedes the earlier runtime-guard decision. In particular, passing
+null to closeActiveSession can replace live work before a later call to
+outcomes fails. No guarantee is made for null inputs. The CLI supplies
+declared outcome values. Blank text and unavailable modes remain tested.
+
+The final focused run passed 34 tests. Independent Java 25 Gradle builds
+passed 268 tests at 76e84e1 and 267 at 4ff0f4a and 1a0a668, with no skips.
+Five null-only methods were removed. One question-ownership case and two
+closure outcomes replace them. The revision spacing test remains. Two
+isolated CLI runs at 1a0a668 restored the same reviewed draft ID and
+created only the named save. The prior local edits are now accounted for.
+Next publish the review and verify its head and base.

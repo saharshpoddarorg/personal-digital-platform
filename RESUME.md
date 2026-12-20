@@ -8,16 +8,19 @@ Review branch `refactor/recap-study-review` targets `main`.
 [Publication record](docs/sessions/2026-12-20-activity-return.md#publication-handoff) ·
 [Iteration 002](docs/iterations/iteration-002.md)
 
-**Verified** — Java 25 passed 269 tests with zero skips. The last source
-change is `1f6e45a`. [Compatibility tests](docs/sessions/2026-12-20-activity-return.md#refactoring-test-review)
-cover the four checkpoint formats, malformed recovery commands and numeric
-boundaries. Use `./gradlew --offline test --rerun-tasks` with dependencies cached.
+**Verified** — Java 25 and Gradle 9.9.4 passed all 267 tests with zero
+skips at source revision `1a0a668`. Two JVMs preserved a review across
+pause and restore. Run `./gradlew --offline build --rerun-tasks` with
+cached dependencies. The [test review](docs/sessions/2026-12-20-activity-return.md#refactoring-test-review)
+documents exact bytes for four checkpoint versions.
 
-**Next** — review the [remaining questions](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
-about writer lifetime, direct parser inputs and explicit enum constructors.
-No merge authorized. Recheck the live PR and local edits before resuming.
-At handoff the editor also had separate RecapWorkflow and GuidedRevisionTest
-edits outside the tested branch commits.
+The [input contract](docs/sessions/2026-12-20-activity-return.md#required-input-follow-up)
+supersedes earlier null-guard notes. Callers must respect `@NotNull`.
+Null arguments can reach mutable state. Blank input checks remain.
+
+**Next** — review the [writer and parser preconditions](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+and explicit enum constructor convention. No merge authorized. Recheck
+live PR status and local edits on resume.
 
 [Try the copy and return flow](README.md#review-and-apply-a-sample-enhancement)
 with fictional notes. Only NON_AI runs. Source drift handling, decision

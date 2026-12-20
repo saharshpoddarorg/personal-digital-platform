@@ -809,9 +809,12 @@ must recompile after switching to `SampleStudy.saveDirectoryName()` for
 the name alone (`.pdp-study`) or `saveDirectory()` for the resolved path.
 Apply any display convention in the calling interface.
 
-Search topics must be non-null. Blank topics still raise
-`IllegalArgumentException`. Callers passing null to the sample repository
-or `SearchNotes` can now receive `NullPointerException` instead of
+Java callers must supply non-null values for parameters marked `@NotNull`.
+The Gradle build uses compile-only annotations. It does not guarantee
+a particular exception or a failure before mutation for null arguments.
+For example, supply a valid closure outcome before calling
+`closeActiveSession`. A null outcome can discard live work and cause
+later checkpoint operations to fail. Blank search topics still raise
 `IllegalArgumentException`.
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
@@ -828,8 +831,7 @@ The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 more matches. `SelectNote` passes an opaque reference to the adapter and yields
 `NoteFound` or `NoteNotFound`. A found note may have no authored recap.
 Only the adapter knows that references currently match filenames.
-For Java callers, `new NoteReference(null)` now throws `NullPointerException`.
-Blank strings still raise `IllegalArgumentException`. Nonblank values retain
+Blank note references raise `IllegalArgumentException`. Nonblank values retain
 all whitespace. See [NoteReferenceTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteReferenceTest.java).
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.

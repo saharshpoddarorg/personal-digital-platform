@@ -11,8 +11,9 @@ of the full application is still pending.
 The [review branch handoff](../sessions/2026-12-20-activity-return.md#publication-handoff)
 covers the CLI parser, Markdown insertion, save discovery and checkpoint
 reader and writer. The [test review](../sessions/2026-12-20-activity-return.md#refactoring-test-review)
-checks exact v1–v4 payloads and numeric boundaries. All 269 tests passed
-at the source revision `1f6e45a`. Review the
+checks exact v1–v4 payloads and numeric boundaries. The [input contract follow-up](../sessions/2026-12-20-activity-return.md#required-input-follow-up)
+replaces runtime null tests with domain checks. All 267 tests passed
+at `1a0a668`. Review the
 [direct helper cases](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
 before deciding on follow-up work. The personal walkthrough remains open.
 

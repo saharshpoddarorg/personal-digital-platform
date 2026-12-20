@@ -167,17 +167,17 @@ parsing and presentation.
   `List<@NotNull NoteMatch>` describes elements, while the return annotation
   describes the list. The Gradle build uses JetBrains
   annotations as `compileOnly`. They add no runtime checks.
-- Use `TextChecks.requireNonBlank` for required text. It rejects null with
-  `NullPointerException`, rejects empty or whitespace-only input with
-  `IllegalArgumentException` and returns the original text unchanged.
-  `NoteSearch.validateTopic` applies this rule to requests and direct
-  searches. Keep `@NotNull` and avoid a second null check before
-  `String.isBlank()`. Preserve absent optional values. Check their
-  contents only when present and when the field requires nonblank text.
-- Skip a separate null check when the first operation already rejects
-  null as required, as `List.copyOf` does for search results. Keep
-  `Objects.requireNonNull` if a null would otherwise be stored, captured
-  or silently accepted on an early return. Validate before mutation.
+- Treat `@NotNull` as a caller obligation. For recap requests and results,
+  draft origins and closure outcomes, rely on that declaration alone.
+  Avoid explicit `Objects.requireNonNull` checks and tests that pass null
+  to these parameters to assert a runtime exception. Invalid null inputs
+  can be stored or reach an early return. Validate untrusted external
+  input before calling these APIs.
+- Keep domain validation. `TextChecks.requireNonBlank` rejects empty and
+  whitespace-only text with `IllegalArgumentException` and preserves all
+  spaces in accepted text. Search topics and note references use this rule.
+  Keep tests for valid absence, including empty optionals and a missing
+  home property, and for unsupported modes and session transitions.
 
 ## Layout and tests
 
