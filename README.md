@@ -242,7 +242,7 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 The CLI interprets a command as a `StudyActivity`. The shared
 `WorkflowEngine<StudyActivity, StudyTransition>` accepts one request at
 a time. `StudyWorkflowEngine` checks the mode and access, delegates to
-recap, revision or navigation, then returns a typed result for display.
+recap, revision, navigation, enhancement or session operations and returns a typed result.
 The caller decides when to continue. Recommendations do not execute requests.
 
 For example, given a permitted `StudySource source` and an open note in
@@ -264,8 +264,24 @@ Handle `NoteAccessFailure` and inspect each result before continuing in
 an interactive client. See the [round-trip test](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngineTest.java) for a complete example.
 Use one source and one session set per engine on a single thread.
 After verified restore, bind a new engine to the returned sessions.
-Never reuse cached sessions with a different source. Checkpoint storage,
-closure confirmation, standalone draft management, refresh and display are separate operations.
+Never reuse cached sessions with a different source. Clients handle previews,
+confirmation, presentation and checkpoint storage. Send restart and closure
+only after confirmation. The engine executes the following operations.
+
+| Activity | Successful transition | Effect |
+|---|---|---|
+| `SessionActivity.RESTART` | `SessionRestarted` | Keep the number and objective, clear temporary work |
+| `new CloseSession(outcome)` | `SessionClosed` | Record the outcome and append a new active session |
+| `new SetObjective(label)` | `ObjectiveChanged` | Replace the active label |
+| `new StartDraft(text)` | `DraftStarted` | Start a draft on the open note |
+| `SessionActivity.DISCARD_DRAFT` | `DraftDiscarded` | Remove the draft and its previews, returning a view when leaving a preview |
+| `SessionActivity.REFRESH` | `RefreshTransition` | Report the lookup status and supply a view only for an update |
+
+Java clients with exhaustive switches on `StudyActivity` or `StudyTransition`
+must handle the new cases. See the [in-memory session tests](study/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyEngineSessionTest.java).
+During reconstruction, `restoreOutcomes` accepts only existing inactive
+session numbers. A single invalid number rejects the entire batch.
+
 Only NON_AI executes. BOUNDED_AI and AGENT_LED reject before source access.
 
 ### Preview a recap addition
