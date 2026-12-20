@@ -104,3 +104,5 @@ baseline, exact return and fresh lookup. Retention is a reminder only.
 
 [Example](../../README.md#session-lifecycle-and-returning-to-an-outer-question)
 and [verification](../sessions/2026-12-19-session-lifecycle.md). Review closure and archive separately.
+
+[Direct return and stale draft trial](../sessions/2026-12-20-activity-return.md). Closure and archival remain under review.

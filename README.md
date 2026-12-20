@@ -166,10 +166,11 @@ and comparison. The last `/next` returns to the Strategy note.
 | `/next` or `/skip` | Advance after comparison or skip directly. This drops the current response. |
 | `/recap` | Inspect the original note while keeping the exercise on the return path. |
 | `/resume` | Unwind detours to the nearest check in the active session. No source reread. |
+| `/resume N` | Return directly to the nearest open check in session N. A closed or missing session or absent check leaves both positions unchanged. |
 | `/back` | Return one level. From the exercise itself this leaves that check and drops its answer. |
 
-A normal topic or reference also starts a detour. Use `/switch N` first if the
-check belongs to another session. A changed note can be refreshed separately
+A normal topic or reference also starts a detour. Use `/switch N` to see the exact
+focus in another session or `/resume N` to unwind its detours to a check. A changed note can be refreshed separately
 from its captured question. A draft stays separate from a revision response.
 History and session lists omit responses. Terminal scrollback can still contain
 them. Avoid private data in this sample.
@@ -318,6 +319,13 @@ the remaining path and draft, keeps the objective and rebuilds history only
 from retained frames. It omits the detour and other sessions. The original
 save remains intact. A missing or changed parent, stale draft or invalid
 remaining path blocks this operation. It never searches past a failed parent.
+
+If the detour has a draft whose source changed, try
+`/outer nested 1 without-draft` at the initial prompt. This creates a branch
+without importing any draft, even a valid one. The original file retains
+the draft. The enclosing question, response and remaining path must still
+verify. Use a new pause name to keep the branch. In a later run, restoring
+the original sources lets you retry the original save.
 
 ### Manage checkpoints and changed notes
 
