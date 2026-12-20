@@ -26,7 +26,6 @@ public final class ExplorationSession
     {
         public Draft
         {
-            Objects.requireNonNull(original, "original");
             TextChecks.requireNonBlank(text, "Draft text cannot be blank");
         }
 
@@ -125,7 +124,7 @@ public final class ExplorationSession
         if (current.isEmpty()) {
             return RefreshResult.NOTHING_TO_REFRESH;
         }
-        if (mode != ExecutionMode.NON_AI) {
+        if (ExecutionMode.NON_AI != mode) {
             return RefreshResult.UNAVAILABLE;
         }
         if (!(current.get() instanceof RecapView view)) {

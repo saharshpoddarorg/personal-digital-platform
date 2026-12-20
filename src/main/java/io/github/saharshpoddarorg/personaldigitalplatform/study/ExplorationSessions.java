@@ -32,7 +32,7 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
+        closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
@@ -84,7 +84,7 @@ public final class ExplorationSessions
 
     static boolean containsSessionNumber(int number, int count)
     {
-        return number >= 1 && number <= count;
+        return 1 <= number && number <= count;
     }
 
     public enum RevisionReturn

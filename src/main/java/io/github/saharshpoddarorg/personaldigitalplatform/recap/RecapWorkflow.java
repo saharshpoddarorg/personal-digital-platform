@@ -2,14 +2,13 @@ package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader.StudyNote;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 /** Executes typed recap requests independently of how the caller interpreted the input. */
@@ -39,10 +38,6 @@ public final class RecapWorkflow
 
     public record SelectNote(@NotNull NoteReference reference) implements RecapRequest
     {
-        public SelectNote
-        {
-            Objects.requireNonNull(reference, "reference");
-        }
     }
 
     public sealed interface RecapResult permits SearchResults, NoteFound, NoteNotFound, UnsupportedMode
@@ -77,8 +72,7 @@ public final class RecapWorkflow
 
     public RecapWorkflow(@NotNull NoteSearch search, @NotNull RecapReader reader)
     {
-        this.search = Objects.requireNonNull(search, "search");
-        Objects.requireNonNull(reader, "reader");
+        this.search = search;
         this.reader =
                 reader instanceof StudyReader studyReader ?
                         studyReader :
@@ -111,7 +105,6 @@ public final class RecapWorkflow
     {
         public StudyResult
         {
-            Objects.requireNonNull(result, "result");
             questions = List.copyOf(questions);
             if (!(result instanceof NoteFound) && !questions.isEmpty()) {
                 throw new IllegalArgumentException("Questions require a note");
@@ -128,7 +121,6 @@ public final class RecapWorkflow
     public StudyResult prepareForStudy(@NotNull RecapRequest request, @NotNull ExecutionMode mode)
             throws NoteAccessFailure
     {
-        Objects.requireNonNull(request, "request");
         if (!supports(mode)) {
             return new StudyResult(new UnsupportedMode(mode));
         }
