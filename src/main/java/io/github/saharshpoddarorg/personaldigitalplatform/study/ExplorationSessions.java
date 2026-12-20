@@ -133,6 +133,12 @@ public final class ExplorationSessions
         return sessions.get(activeNumber - 1);
     }
 
+    @NotNull
+    public StudyTransition.Focus focus()
+    {
+        return new StudyTransition.Focus(activeNumber(), active().currentView());
+    }
+
     public int activeNumber()
     {
         return activeNumber;
