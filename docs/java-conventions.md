@@ -142,6 +142,9 @@ Use `study.checkpoint.codec` for saved data, layouts, tags and bounded
 encoding. Use `study.checkpoint` for source verification and recovery.
 Filesystem operations belong under `storage`. Avoid dependency cycles.
 Mirror the owning package for tests and keep transcript tests in `cli`.
+Place tests in the smallest project with all required dependencies. For
+example, `StudyWorkflowEngineTest` uses real storage, so it lives in app
+under the engine's package. Keep the study test classpath free of app.
 Java subpackages do not inherit package access. Keep each sealed interface and its direct variants in the same
 package and list the variants in its `permits` clause. For example,
 `cli.command` owns `LookupCommand`, `study.activity` owns `LookupActivity`,

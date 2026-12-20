@@ -16,8 +16,7 @@ JDK is required; no JDK download resolver is configured.
 The wrapper downloads its checksum-verified distribution on first use. Gradle also
 downloads JetBrains Annotations from Maven Central on the first compilation.
 After the first successful build, the same build can run offline. This compile-only dependency supplies
-`@NotNull` for Java contracts. The application has no runtime dependencies
-beyond the JDK. JUnit Jupiter and Mockito are test-only. No nullness checker is configured.
+`@NotNull` for Java contracts. The application needs the JDK and its own three JARs at runtime. JUnit Jupiter and Mockito are test-only. No nullness checker is configured.
 
 From the repository root, with JAVA_HOME pointing to an installed JDK compatible
 with the configured Gradle version:
@@ -46,7 +45,7 @@ JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem" ./gradlew --no-daemon -
 
 Verified on 2026-11-14: wrapper 9.8.2 on Temurin 25.0.5, successful compilation, and `strategy`
 returning both Strategy sample notes with source paths. These smoke checks predate
-the JUnit suite. Build outputs are under ignored `build/` and local
+the JUnit suite. Build outputs are under ignored root and module `build/` directories and local
 Gradle state under ignored `.gradle/`; the `gradle/wrapper/` files belong in Git.
 
 Enter another topic directly or choose `Other` and type a topic. A displayed
@@ -262,7 +261,7 @@ StudyTransition result = engine.execute(new ResumeRevision(1));
 ```
 
 Handle `NoteAccessFailure` and inspect each result before continuing in
-an interactive client. See the [round-trip test](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngineTest.java) for a complete example.
+an interactive client. See the [round-trip test](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngineTest.java) for a complete example.
 Use one source and one session set per engine on a single thread.
 After verified restore, bind a new engine to the returned sessions.
 Never reuse cached sessions with a different source. Checkpoint storage,
@@ -432,7 +431,7 @@ Enter `/draft My explanation` or keep exploring. No action starts automatically.
   recap and no existing draft. Back, switching, refresh and quick lookup stay quiet.
 - A draft always targets the currently open note. Suggestions have no saved target.
 
-The [recap recommendation provider](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/recommendation/RecapRecommendationProvider.java)
+The [recap recommendation provider](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/recommendation/RecapRecommendationProvider.java)
 returns an action and reason. The CLI controls timing, wording and dismissal.
 
 ### Restart under the same objective
@@ -488,7 +487,7 @@ Java callers with an independent source-wide permission signal can use
 for one source. It is checked after input before dispatch and after a lookup
 before displaying its result. Return false when access cannot be established.
 Use separate invocations for independent scopes. The public entry point uses
-standard streams. [Isolation tests](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSourceIsolationTest.java)
+standard streams. [Isolation tests](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSourceIsolationTest.java)
 use separate streams and overlapping note IDs. No background checks run.
 
 ### Keep an explanation during a detour
@@ -526,33 +525,41 @@ test dependencies from Maven Central. Gradle also runs the suite during
 ./gradlew test
 ```
 
-[RecapOptionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapOptionsTest.java)
+[RecapOptionsTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapOptionsTest.java)
 checks startup defaults, argument order and invalid flags.
-[RecapCommandParserTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapCommandParserTest.java)
+[RecapCommandParserTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapCommandParserTest.java)
 covers copied references, blank identifiers and selectable numbers under
 an Arabic locale. With choices on screen, `2147483648` is an overflowing
 selection. Without choices, the same input is a topic. Recovery commands
-distinguish malformed syntax from a session number that overflows. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
+distinguish malformed syntax from a session number that overflows. [RecapCliTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
-[RecapCommandLoopTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
+[RecapCommandLoopTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
 uses temporary Markdown files to check selection, changing topics, missing material,
 unknown references and read failures. RecapCliTest and
-[RecapWorkflowTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
+[RecapWorkflowTest](study/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflowTest.java)
 also verify that unavailable modes cannot trigger note access from either entry point.
-[RecapNavigationTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/RecapNavigationTest.java)
-and [ExplorationSessionsTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSessionsTest.java)
+[RecapNavigationTest](study/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/RecapNavigationTest.java)
+and [ExplorationSessionsTest](study/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSessionsTest.java)
 check state restoration and independent sessions.
-[MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
-covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
+[MarkdownNoteTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
+covers authored sections and title fallback. [MarkdownNoteRepositoryTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
 checks directory boundaries, ordering, suffixes and blocked file inspection.
-[StudyCheckpointSerializerTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/StudyCheckpointSerializerTest.java)
+[StudyCheckpointSerializerTest](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/StudyCheckpointSerializerTest.java)
 checks exact bytes for [all four layouts](#how-a-checkpoint-identifies-its-layout).
 The v3 and v4 fixtures come from the serializer at `28ac698`. An inactive
 review selects v4 for the entire save. Clearing the review while retaining
 the preview returns it to v3. The suite also checks trailing data and a
 successful retry after an oversized save.
 
-Open `build/reports/tests/test/index.html` for the test report.
+Run `./gradlew test` from the root for all three suites. Each writes
+`<module>/build/reports/tests/test/index.html`. Run `./gradlew build` or
+`./gradlew testAggregateTestReport` for the combined report at
+`build/reports/tests/test/index.html`.
+
+For a single class, select its owning project. For example, run
+`./gradlew :study:test --tests '*RecapWorkflowTest'`. An unqualified
+filter applies to every suite and fails in projects without a match.
+Use `:app:test` for integration tests such as `StudyWorkflowEngineTest`.
 
 ## Check and update dependencies
 
@@ -636,7 +643,8 @@ Gradle tasks with `gradlew.bat`; this helper script requires Bash.
 | [gradle.properties](gradle.properties) | Single source of version values for Java, Gradle and libraries |
 | [gradle/versions.gradle](gradle/versions.gradle) | Version validation and directly pinned module coordinates shared by the catalog and updater |
 | [settings.gradle](settings.gradle) | Maven Central and the shared Gradle `libs` catalog, including BOM-managed modules |
-| [build.gradle](build.gradle) | Toolchain, application wiring and the dependencies this project uses |
+| [build.gradle](build.gradle) | Wrapper and toolchain verification, lifecycle tasks and combined test report |
+| [Java conventions](gradle/java-conventions.gradle) and [Mockito](gradle/mockito.gradle) | Shared compiler and JUnit setup, plus proxy mocks for study and app |
 
 The catalog reads library versions from the checked-in registry. Gradle exposes the
 same aliases to all projects in this build. Declare dependency repositories only
@@ -648,7 +656,7 @@ launcher. Their catalog entries inherit the version from the BOM. Keep
 the launcher on `testRuntimeOnly`.
 
 Mockito Jupiter supplies the JUnit extension and its matching Mockito core.
-The [proxy mock maker](src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker)
+The [proxy mock maker](shared-test-resources/mockito-extensions/org.mockito.plugins.MockMaker)
 mocks interfaces without attaching a Java agent. Tests use it to verify that
 failed or empty input never reaches note search or lookup. Class mocks would
 require revisiting that test-wide setting.
@@ -671,8 +679,8 @@ require revisiting that test-wide setting.
 
 ```sh
 ./gradlew classes
-./gradlew dependencyInsight --dependency org.jetbrains:annotations --configuration compileClasspath
-./gradlew dependencies --configuration runtimeClasspath
+./gradlew :app:dependencyInsight --dependency org.jetbrains:annotations --configuration compileClasspath
+./gradlew :app:dependencies --configuration runtimeClasspath
 ```
 
 Only Java or Gradle changes need the [toolchain updater](scripts/update-toolchain.sh).
@@ -686,8 +694,8 @@ Historical verification records retain the versions actually checked.
 2. Under **Settings → Build, Execution, Deployment → Build Tools → Gradle**, use
    the **Wrapper** distribution and an installed Gradle JVM compatible with the
    configured Gradle version. Gradle user home may stay at `~/.gradle`.
-3. Let Gradle synchronization finish. Verify `src/main/java` is recognized as a
-   Java source root and `Application` has a runnable `main` method. The project SDK
+3. Let Gradle synchronization finish. Verify each of notes, study and app has
+   its own `src/main/java` and `src/test/java` roots and app’s `Application` has a runnable `main` method. The project SDK
    should match `projectJavaVersion` in `gradle.properties`. Gradle may expose main/test source-set modules in the
    IDE; these are not separate application/build projects.
 4. Use the terminal commands above for the interactive CLI. Its Gradle `run`
@@ -704,8 +712,22 @@ by the central version file or script.
 
 See [Java coding conventions](docs/java-conventions.md) for visibility, static methods, constants, formatting and tests.
 
-One Gradle project builds the application. `src/main/java` is its Java source root.
-Gradle defines source recognition for the IDE and command-line build.
+One Gradle build produces one application. The root coordinates these three projects.
+
+| Project | Responsibility | Compiles against |
+|---|---|---|
+| [notes](notes/build.gradle) | Note identity, search and reading contracts, shared text checks | No other project |
+| [study](study/build.gradle) | Recap, revision, enhancement and in-memory sessions | notes, exposed through its public API |
+| [app](app/build.gradle) | Entry point, CLI, sample wiring, Markdown, files and checkpoint persistence | study and notes |
+
+The Java package names are unchanged by this split. For example, `study.checkpoint`
+lives in app because it reads and writes files. See the [module review](docs/architecture/module-review.md#first-structure).
+
+Run `./gradlew installDist`, then `app/build/install/personal-digital-platform/bin/personal-digital-platform`
+from the repository root for the sample notes. Keep the launcher's adjacent
+`lib` directory with all three JARs. Replace any old single-JAR classpath
+with `app/build/install/personal-digital-platform/lib/*`. Distribution
+archives are under `app/build/distributions/`.
 
 Packages under `io.github.saharshpoddarorg.personaldigitalplatform` follow the work they own.
 Follow `/recover demo 2` from the prompt to the restored session.
@@ -715,19 +737,19 @@ Follow `/recover demo 2` from the prompt to the restored session.
    and delegates decoding to `study.checkpoint.codec`. The restorer verifies
    session 2 against the current source.
 3. The CLI replaces the live session set only after success and renders the result.
-   A Java caller can use the [same recovery operation](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/StudyCheckpointsTest.java)
+   A Java caller can use the [same recovery operation](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/StudyCheckpointsTest.java)
    without creating a command or terminal.
 
 | Package | Responsibility |
 |---|---|
-| `text` | [TextChecks](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/TextChecks.java) checks required text without trimming it. [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
+| `text` | [TextChecks](notes/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/TextChecks.java) checks required text without trimming it. [LineEndings](notes/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge` | Share note references and access failures across search and direct reading |
 | `knowledge.search` | Validate search topics and return ordered matches |
 | `workflow` | Define execution modes and the single-operation engine contract |
-| `storage` | [FileType](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/FileType.java) owns case-sensitive filename suffixes shared by discovery, publication and display |
-| `storage.study` | [StudyFileStore](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
+| `storage` | [FileType](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/FileType.java) owns case-sensitive filename suffixes shared by discovery, publication and display |
+| `storage.study` | [StudyFileStore](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
 | `storage.markdown` | Read sample notes and insert recap text while preserving line endings |
-| `sample` | [SampleStudy](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/sample/SampleStudy.java) wires the sample Markdown workflow and default save location |
+| `sample` | [SampleStudy](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/sample/SampleStudy.java) wires the sample Markdown workflow and default save location |
 | `cli` | Run the prompt loop, retry input, dispatch commands and choose exit codes |
 | `cli.command` | Define terminal commands, shared tokens and one-based choice labels |
 | `cli.input` | Parse startup flags and interactive input, including numeric and syntax errors |
@@ -745,8 +767,8 @@ Follow `/recover demo 2` from the prompt to the restored session.
 | `study.source` | Check current access and expose an optional destination for reviewed copies |
 | `study.enhancement` | Open and edit previews, check approval and publish through the destination |
 | `study.checkpoint` | Save, list, inspect and recover sessions, checking them against live notes |
-| `study.checkpoint.codec` | Encode and decode saved data. [CheckpointLayout](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointLayout.java) defines version capabilities and `CheckpointBuffer` bounds writes |
-| `revision` | [GuidedRevision](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/revision/GuidedRevision.java) owns question position, response and comparison state |
+| `study.checkpoint.codec` | Encode and decode saved data. [CheckpointLayout](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointLayout.java) defines version capabilities and `CheckpointBuffer` bounds writes |
+| `revision` | [GuidedRevision](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/revision/GuidedRevision.java) owns question position, response and comparison state |
 
 ### Updating Java imports
 
@@ -773,24 +795,24 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 
 | Class | Responsibility |
 |---|---|
-| [RecapCli](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
-| [RecapOptions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapOptions.java) | Parse startup flags and supply the default execution settings |
-| [RecapCommandLoop](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
-| [ExplorationCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
-| [CheckpointNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/CheckpointNotice.java) | Identify checkpoint help, previews and outcomes rendered by RecapCliMessages |
-| [RevisionCommands](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Translate terminal commands into revision operations and render their outcomes |
-| [RevisionNotice](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RevisionNotice.java) | Identify revision feedback for the terminal |
-| [RevisionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RevisionFormatter.java) | Render the visible question or comparison |
-| [RecapInput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
-| [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/RecapCommandSyntax.java) | Share spellings and render selectable references |
-| [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
-| [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
-| [CheckpointCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/CheckpointCommandParser.java) | Parse management and recovery arguments using the same session number rules as navigation |
-| [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/NumberedChoices.java) | Validate note selections and format ASCII labels for notes and sessions |
-| [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
-| [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapSessionFormatter.java) | Format session lists, history, closed outcomes and checkpoint inspection |
-| [RecapResultFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
-| [RecapOutput](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
+| [RecapCli](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
+| [RecapOptions](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapOptions.java) | Parse startup flags and supply the default execution settings |
+| [RecapCommandLoop](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
+| [ExplorationCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [CheckpointNotice](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/CheckpointNotice.java) | Identify checkpoint help, previews and outcomes rendered by RecapCliMessages |
+| [RevisionCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Translate terminal commands into revision operations and render their outcomes |
+| [RevisionNotice](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RevisionNotice.java) | Identify revision feedback for the terminal |
+| [RevisionFormatter](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RevisionFormatter.java) | Render the visible question or comparison |
+| [RecapInput](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapInput.java) | Read lines, retry invalid input and apply Other to one line |
+| [RecapCommandSyntax](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/RecapCommandSyntax.java) | Share spellings and render selectable references |
+| [RecapCommand](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
+| [RecapCommandParser](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
+| [CheckpointCommandParser](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/CheckpointCommandParser.java) | Parse management and recovery arguments using the same session number rules as navigation |
+| [NumberedChoices](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/command/NumberedChoices.java) | Validate note selections and format ASCII labels for notes and sessions |
+| [RecapCliMessages](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
+| [RecapSessionFormatter](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapSessionFormatter.java) | Format session lists, history, closed outcomes and checkpoint inspection |
+| [RecapResultFormatter](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapResultFormatter.java) | Select the layout for a search or note view and format it as text |
+| [RecapOutput](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RecapOutput.java) | Route output to the right stream, terminate lines and flush prompts |
 
 ### Study sessions and checkpoints
 
@@ -818,23 +840,23 @@ A client displaying cached content must check
 
 | Class | Responsibility |
 |---|---|
-| [StudySource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/source/StudySource.java) | Bind a workflow to its access check |
-| [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
-| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/StudyCheckpointSerializer.java) | Bind the sample root and create a fresh writer or reader for each payload |
-| [CheckpointWriter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointWriter.java) | Choose the oldest compatible layout and encode one bounded payload |
-| [CheckpointReader](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointReader.java) | Decode one bounded payload according to its header and validate saved fields |
-| [EnhancementHandler](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/enhancement/EnhancementHandler.java) | Open and edit the active preview and delegate review decisions to `EnhancementWorkflow` |
+| [StudySource](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/source/StudySource.java) | Bind a workflow to its access check |
+| [StudyCheckpoints](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
+| [StudyCheckpointSerializer](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/StudyCheckpointSerializer.java) | Bind the sample root and create a fresh writer or reader for each payload |
+| [CheckpointWriter](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointWriter.java) | Choose the oldest compatible layout and encode one bounded payload |
+| [CheckpointReader](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointReader.java) | Decode one bounded payload according to its header and validate saved fields |
+| [EnhancementHandler](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/enhancement/EnhancementHandler.java) | Open and edit the active preview and delegate review decisions to `EnhancementWorkflow` |
 | `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
-| [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
-| [StudyFrame](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/StudyFrame.java) | Keep lookups and active checks on one return path |
-| [RecapView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
-| [ExplorationSession](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
-| [ExplorationSessions](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSessions.java) | Create, select, close and restart numbered explorations |
-| [RecapNavigation](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
-| [SessionRevision](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/SessionRevision.java) | Start, resume and advance an exercise on the session return path |
-| [StudyView](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/StudyView.java) | Expose the current lookup or an immutable question snapshot with only visible guidance |
-| [Visit](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/Visit.java) | Retain the subject and request of a past visit after Back |
+| [CheckpointRestorer](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
+| [StudyFrame](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/StudyFrame.java) | Keep lookups and active checks on one return path |
+| [RecapView](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/RecapView.java) | Pair each search or note snapshot with the request used to refresh it |
+| [ExplorationSession](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSession.java) | Keep one exploration’s objective, navigation and optional draft together |
+| [ExplorationSessions](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSessions.java) | Create, select, close and restart numbered explorations |
+| [RecapNavigation](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/RecapNavigation.java) | Derive choices from the current view and keep visit history independent of Back |
+| [SessionRevision](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/SessionRevision.java) | Start, resume and advance an exercise on the session return path |
+| [StudyView](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/StudyView.java) | Expose the current lookup or an immutable question snapshot with only visible guidance |
+| [Visit](study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/model/Visit.java) | Retain the subject and request of a past visit after Back |
 
 ### Sample wiring and note lookup
 
@@ -876,7 +898,7 @@ more matches. `SelectNote` passes an opaque reference to the adapter and yields
 `NoteFound` or `NoteNotFound`. A found note may have no authored recap.
 Only the adapter knows that references currently match filenames.
 Blank note references raise `IllegalArgumentException`. Nonblank values retain
-all whitespace. See [NoteReferenceTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/NoteReferenceTest.java).
+all whitespace. See [NoteReferenceTest](notes/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/NoteReferenceTest.java).
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.
 

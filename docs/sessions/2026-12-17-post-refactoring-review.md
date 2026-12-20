@@ -55,7 +55,7 @@ the example above. Never share cached results or permissions across runs.
 
 ### 2. Medium · A valid relative save directory throws after creation
 
-[StudyFileStore.java:45–56](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java#L45)
+[StudyFileStore.java:45–56](https://github.com/saharshpoddarorg/personal-digital-platform/blob/79e0c98/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java#L45)
 assumes a parent exists. In a disposable working directory this call created
 `saves` and then threw NullPointerException at line 54.
 
@@ -71,7 +71,7 @@ absolute directory, root rejection and a failed write with no published file.
 
 ### 3. Medium · Public signatures passed, a Java source client failed
 
-[RecapReader.RecapNote](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapReader.java#L19)
+[RecapReader.RecapNote](https://github.com/saharshpoddarorg/personal-digital-platform/blob/79e0c98/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapReader.java#L19)
 still has the three-argument constructor. The following compiled against main
 and failed against the guided code with “incorrect number of nested patterns”.
 
@@ -89,7 +89,7 @@ before adding a parallel data model.
 
 ### 4. Medium · Source identity and save configuration can diverge
 
-[RecapCli.runSamples](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java#L47)
+[RecapCli.runSamples](https://github.com/saharshpoddarorg/personal-digital-platform/blob/79e0c98/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java#L47)
 takes an arbitrary workflow plus a separate root and supplies an always-true
 access decision. The sample launcher passes matching inputs. Other callers can
 pair a reader with an unrelated directory. The stored scope then describes
@@ -103,7 +103,7 @@ access. Avoid creating additional public constructors that repeat the mismatch.
 
 ### 5. Medium · File publication and cleanup have different outcomes
 
-[StudyFileStore.java:67–82](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java#L67)
+[StudyFileStore.java:67–82](https://github.com/saharshpoddarorg/personal-digital-platform/blob/79e0c98/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java#L67)
 creates the final link before deleting the temporary file. If cleanup alone
 throws, the caller can report a failed pause although a named save exists.
 This is a code-path finding, not a reproduced filesystem failure. Treat link
@@ -146,7 +146,7 @@ Grouping nested types by top-level owner revealed three mutually dependent group
   document that order beside the v1 reader. A future reversal changes Back.
   Use `commandLoop` for the local variable in RecapCli.java:72.
 - **Reconsider the earlier boolean cleanup.** Pause and Restore records read
-  well, but [applyCheckpoint](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java#L69)
+  well, but [applyCheckpoint](https://github.com/saharshpoddarorg/personal-digital-platform/blob/79e0c98/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java#L69)
   repeatedly tests which command it received. Its true result means exit
   for pause and continue with replaced sessions for restore. Prefer distinct
   `pause` and `restore` operations with a shared failure policy. Keep lifecycle

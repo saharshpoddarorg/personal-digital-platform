@@ -68,10 +68,10 @@ AI executor, vault access or saved learning history was added.
 
 [Combined review](../sessions/2026-12-16-review.md) records the merged 17-case baseline and the 18th case merged in #15 for blocked file inspection.
 
-Source: [RecapWorkflow](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflow.java), [Application](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/Application.java),
-[RecapCli](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java),
-[NoteSearch](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteSearch.java),
-[MarkdownNoteRepository](../../src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepository.java).
+Source: [RecapWorkflow](../../study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/recap/RecapWorkflow.java), [Application](../../app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/Application.java),
+[RecapCli](../../app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java),
+[NoteSearch](../../notes/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteSearch.java),
+[MarkdownNoteRepository](../../app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepository.java).
 
 Demonstrate the program first, then explain wiring → interaction → search/storage.
 Review the increment together; do not require disconnected class-by-class approvals.
