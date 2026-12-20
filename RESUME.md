@@ -1,9 +1,64 @@
 # Resume Personal Digital Platform
 
+## Local refactoring review · 2026-12-20
+
+Branch `refactor/recap-study-review` contains the local commits based on
+merged #33 (`28ac698`). No push, PR or merge authorized. Both repositories
+had no open PRs at reconciliation. Planning #23 merged at `7388853`; its
+clean local main remains six commits behind at `a160035`. The separate
+guided-refactoring worktree is clean at `a373a42`.
+
+**Next** — review [the findings](docs/sessions/2026-12-20-activity-return.md#local-refactoring-review)
+before further changes. Java 25 passed 271 tests at `97681b1`. Removing
+runtime guards in `ea9af05` caused two failures. Restore those guards first
+if authorized. API visibility and storage behavior still need review.
+The following notes describe earlier steps and their test results.
+
 ## 2026-12-20 · Activity return
 
-Draft trial on `codex/activity-return` after 8539a45 and 385b473. Main still ends at 6146bb5 and a160035. Try `/enhance Idea` from a note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an explicit `/apply ID` publishes a private Markdown copy. Editing clears the decision. Source files stay unchanged.
+The activity-return trial began on `codex/activity-return` after 8539a45 and
+385b473, when main ended at 6146bb5 and a160035. Try `/enhance Idea` from a
+note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an
+explicit `/apply ID` publishes a private Markdown copy. Editing clears the
+decision. Source files stay unchanged.
 Use `/pause NAME` and `/restore NAME` across runs, `/resume` for a suspended question and `/enhance` for the proposal. Only NON_AI executes. Java 25 passed 250 tests twice, including simulated CRLF. Six packaged runs checked restart, exact copy bytes and both AI refusals.
+The parser CPD refactor centralizes optional, required and fixed-argument
+validation while preserving typed commands and input errors. The full Gradle
+suite passes.
+The `MarkdownNote` review keeps its regex `Pattern` static and immutable, with a
+local `Matcher`; focused helpers and CRLF/fallback tests protect recap
+insertion. Full Gradle tests and IntelliJ inspections pass.
+The Markdown enhancement copy adapter separates source reading and validation
+from enhanced-content construction. The full suite protects copy bytes and
+source drift.
+Exploration and checkpoint dispatch are now extracted, and close-session
+commands reject unexpected arguments.
+Lifecycle and revision parsing are separate; optional text uses one shared
+Optional-valued helper.
+Review command construction and `/resume` dispatch were consolidated.
+Recap command shape checks now use direct `parts.length` comparisons.
+Session-number validation is shared with checkpoint recovery while preserving
+the distinction between malformed syntax and integer overflow.
+Slash command tokens remain in `RecapCommandSyntax` with one shared prefix.
+Token-to-action maps now live with their corresponding action enums.
+The full Gradle test suite passes on Java 25.
+The `MarkdownNoteRepository` review consolidates regular `.md` entry filtering
+for search and lookup and keeps receiver-independent helpers static.
+The follow-up review extracts the filename suffix check as `isMarkdownNote`.
+The focused repository tests and full Java 25 Gradle suite pass.
+`StudyFileStore` now uses private temporary-file constants and filters
+candidate saves by the same regular-file, ownership and POSIX-permission
+checks as direct reads. The stateless content writer is static; focused
+storage tests and the full Java 25 suite pass.
+`EnhancementReview` now keeps identity lengths and immutable hex `Pattern`
+constants in the class and has focused constructor/factory tests. Runtime guards were removed in error. No planning requirement or decision changed.
+`StudyWorkflowEngine.execute` keeps the shared mode/access boundary and typed
+dispatch; lookup, enhancement, revision and session-return workflows now have
+focused handlers. Revision-result mapping uses the active session explicitly.
+Focused engine and checkpoint/enhancement tests pass. The full suite reports
+271 tests with the same two unrelated `ExplorationSessionsTest` failures from
+local null-contract edits; see the [SRP review](docs/sessions/2026-12-20-activity-return.md#studyworkflowengine-srp-follow-up--2026-12-20).
+Resolve those before claiming a green full-suite baseline.
 Next review the copy and return flow together. Decide how to reconcile source drift and retain decision history. Archive and personal closure review remain open. No merge requested.
 
 [Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
