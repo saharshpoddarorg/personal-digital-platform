@@ -8,15 +8,32 @@ of the full application is still pending.
 
 ## Refactoring review · 2026-12-20
 
-[Implementation #35](https://github.com/saharshpoddarorg/personal-digital-platform/pull/35)
-and [planning #25](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/25)
-are open against their respective `main` branches.
+**Three Gradle projects** — [design](../architecture/module-review.md) ·
+[179 Java files](../architecture/class-inventory.md) ·
+[dependencies](../architecture/class-dependencies.md).
+The [migration](../sessions/2026-12-20-gradle-modules.md) on
+`refactor/gradle-modules` separates notes, study and app. A clean
+build matched all 268 tests, five CLI scenarios and two-way draft
+restore. The Java files are unchanged. Further adapter splits are deferred.
+
+[Implementation #36](https://github.com/saharshpoddarorg/personal-digital-platform/pull/36)
+and [planning #26](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/26)
+are open against main on `refactor/gradle-modules` and `docs/gradle-modules`.
+The prior reviews #35 and #25 merged at `0e6dc70` and `c7cb540`.
+The migration is in review. Commits and PRs were authorized. Merge
+requires separate approval.
+
+**Next** — review the Gradle wiring in `9d084be`, the architecture
+inventory in `0386549` and the planning rationale in `697e99c`.
+Check live PR status before acting. IntelliJ import and Windows launch
+remain unverified.
+
 The [type extraction](../sessions/2026-12-20-activity-return.md#top-level-java-types--2026-12-20)
 and [package review](../sessions/2026-12-20-activity-return.md#package-review--2026-12-20)
 passed all 268 tests at `7a747c1`, including the missing-home sample.
 See the [migration guide](../../README.md#updating-java-imports) and
 [verification record](../sessions/2026-12-20-activity-return.md#publishing-the-package-review--2026-12-20).
-Review the exposed session operations and caller migration next.
+Keep the public API review available when assessing module boundaries.
 
 ### Merged baseline from implementation #34 and planning #24
 

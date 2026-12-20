@@ -1,0 +1,8 @@
+dependencies {
+    testImplementation libs.mockito.junit.jupiter
+}
+
+// Both suites mock interfaces using the same proxy mock maker.
+tasks.named('processTestResources') {
+    from rootProject.file('shared-test-resources')
+}

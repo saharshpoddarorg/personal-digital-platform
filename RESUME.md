@@ -2,16 +2,25 @@
 
 ## Refactoring handoff · 2026-12-20
 
-[Implementation #35](https://github.com/saharshpoddarorg/personal-digital-platform/pull/35)
-and [planning #25](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/25)
-are open against their respective `main` branches. The review branches
-are `refactor/study-package-boundaries` and `docs/study-package-boundaries`.
-The preceding implementation #34 and planning #24 merged at `44d5ebf`
-and `35c25e4`. The package changes remain under review.
+**Three Gradle projects** — [design](docs/architecture/module-review.md) ·
+[179 Java files](docs/architecture/class-inventory.md) ·
+[dependencies](docs/architecture/class-dependencies.md).
+The [migration](docs/sessions/2026-12-20-gradle-modules.md) on
+`refactor/gradle-modules` separates notes, study and app. A clean
+build matched all 268 tests, five CLI scenarios and two-way draft
+restore. The Java files are unchanged. Further adapter splits are deferred.
 
-**Next** — review the [Java migration guide](https://github.com/saharshpoddarorg/personal-digital-platform/blob/386bc8dd4c4db74ab2ec2fd60426398846a4c2f7/README.md#updating-java-imports)
-and the public methods for installing validated session state. Neither
-PR is authorized for merge.
+[Implementation #36](https://github.com/saharshpoddarorg/personal-digital-platform/pull/36)
+and [planning #26](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/26)
+are open against main on `refactor/gradle-modules` and `docs/gradle-modules`.
+The prior reviews #35 and #25 merged at `0e6dc70` and `c7cb540`.
+The migration is in review. Commits and PRs were authorized. Merge
+requires separate approval.
+
+**Next** — review the Gradle wiring in `9d084be`, the architecture
+inventory in `0386549` and the planning rationale in `697e99c`.
+Check live PR status before acting. IntelliJ import and Windows launch
+remain unverified.
 
 [Type extraction](docs/sessions/2026-12-20-activity-return.md#top-level-java-types--2026-12-20) ·
 [Package review](docs/sessions/2026-12-20-activity-return.md#package-review--2026-12-20) ·
@@ -187,8 +196,8 @@ covers the wrapper upgrade and Mockito interface mocks.
 
 **Accepted** — JUnit Jupiter replaces the standalone CLI runner. This
 supersedes the JUnit deferral. Run [the tests](README.md#check-cli-selection-and-input-failures)
-with `./gradlew test`. The suite grew from 8 cases in #13 to 18 in #15. The shared catalog uses the JUnit BOM. Production runtime
-dependencies remain empty. AI integration and IDE verification remain deferred.
+with `./gradlew test`. The suite grew from 8 cases in #13 to 18 in #15. The shared catalog uses the JUnit BOM. There are no third-party production runtime
+dependencies. AI integration and IDE verification remain deferred.
 Only NON_AI runs. BOUNDED_AI and AGENT_LED remain unavailable.
 
 **Accepted** — JetBrains Annotations 26.1.0, compile-only. The outer `@NotNull`

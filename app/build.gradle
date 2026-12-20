@@ -1,0 +1,21 @@
+plugins {
+    id 'application'
+}
+
+apply from: rootProject.file('gradle/java-conventions.gradle')
+apply from: rootProject.file('gradle/mockito.gradle')
+
+dependencies {
+    implementation project(':notes')
+    implementation project(':study')
+}
+
+application {
+    applicationName = rootProject.name
+    mainClass = 'io.github.saharshpoddarorg.personaldigitalplatform.Application'
+}
+
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+    workingDir = rootDir
+}

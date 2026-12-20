@@ -755,3 +755,81 @@ The published code ends at `7a747c1` and the client guide at `386bc8d`.
 The planning rationale is in `e64e39c`. These PRs include the earlier
 local-only changes described above. Review the import migration and
 validated-state methods before any merge decision.
+
+## Dependency boundaries · 2026-12-20
+
+Discussion only after PR #35. Would a separate interfaces source root
+let a caller depend on note contracts alone? An additional folder in
+the same main compilation changes layout only. A distinct compile
+classpath can enforce the intended dependency direction.
+
+In a temporary Java 25 compilation, knowledge, knowledge.search,
+recap.note and TextChecks compiled first. RecapWorkflow with requests,
+results and ExecutionMode compiled against that output without Markdown.
+The Markdown repository compiled separately against the same contracts
+with FileType, LineEndings, MarkdownNote and MarkdownRecapInsertion.
+The initial adapter compile omitted the insertion helper and failed.
+Including it confirmed it belongs with the adapter. This probe used
+the compile-only annotation library and separate output directories.
+It checked the note-reading path only, without creating modules.
+
+Recommendation pending discussion. Keep one Gradle project for now.
+If an independent consumer needs the contracts or a build must forbid
+adapter imports, give each package one owner, including shared text
+helpers, and keep sealed families together. No build change authorized.
+
+Follow-up after #35 and planning #25 merged. SampleStudy.workflow constructs
+one MarkdownNoteRepository and supplies it as NoteSearch and RecapReader.
+RecapWorkflow calls the contracts. Only the wiring needs the concrete
+adapter. A factory that directly constructs the adapter in a contracts
+library would introduce a reverse dependency. Keep the wiring outside
+that library. This is a recommendation, with no build edits.
+
+**Proposed hybrid, 2026-12-20.** Keep one Gradle project and organize
+by capability. A global API would expose unrelated contracts. Splitting
+every capability into API and implementation artifacts would create
+maintenance work without a consumer for each artifact. Extract a small
+contract only when a consumer needs independent compilation. Keep
+concrete assembly in the application. The read-path probe supports this
+for note lookup. StudyCheckpoints still constructs StudyFileStore directly.
+Revisit that dependency if storage-independent study code becomes a goal.
+No build or implementation change was requested.
+
+## Hybrid architecture audit · 2026-12-20
+
+The user chose a hybrid direction and requested a class-by-class review
+and module proposal only. The exact boundaries are proposals. Compare
+the merged Java sources with compiled dependencies, test candidate
+classpaths outside the repository and account for tests and tooling.
+No implementation, Gradle, IDE or publication changes authorized.
+
+Fresh archive of 0e6dc70 passed the offline Gradle build with 268 tests.
+A temporary Java 25 compilation and JUnit launcher ran all six groups in
+isolation. All 268 passed with zero skips. The study and app JVMs printed
+a Mockito self-attachment warning. Keep the existing mock-maker resource
+on both test classpaths. Next check forbidden dependencies and document
+individual owners and the migration cost.
+
+Removing each of 13 direct project classpath entries individually failed
+compilation as expected. Five CLI scenarios matched the archived build.
+Reviewed drafts restored in both directions with the same ID and text.
+Next validate the class inventory and proposed dependency map.
+
+The smaller three-group trial passed the same 268 cases, with 7 in notes,
+28 in study and 233 in app. The CLI and restore comparison also passed.
+Recommend that boundary first. The optional six-way split keeps Markdown
+and checkpoints independent. See the [proposal](../architecture/module-review.md),
+[per-class review](../architecture/class-inventory.md) and
+[direct references](../architecture/class-dependencies.md). The proposal
+supersedes the earlier generic module sketch. The repository remains a
+single Gradle project pending a separate implementation decision.
+
+Final check — each inventory links all 179 Java files exactly once.
+Test rows total 268 cases. All relative references and anchors in the
+14 changed Markdown files resolved, and diff whitespace checks passed.
+Production, test, Gradle and script paths match main. Only documentation
+is local, including the three new architecture files. No commits or PRs
+were created. Next decide whether to authorize the three-project migration.
+
+**Follow-up.** The user subsequently authorized the three-project migration.
+See the [build and compatibility checks](2026-12-20-gradle-modules.md).
