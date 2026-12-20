@@ -7,6 +7,7 @@ import java.util.Optional;
 /** The client can render a transition without holding a mutable exercise or navigation stack. */
 public sealed interface StudyTransition
 {
+
     record Lookup(@NotNull RecapView view) implements StudyTransition
     {
     }
@@ -30,11 +31,25 @@ public sealed interface StudyTransition
 
     enum ReviewResult
     {
-        UPDATED, WRONG_VERSION, WRONG_STAGE, SOURCE_CHANGED, UNAVAILABLE, COPY_FAILED, CLEANUP_WARNING
+
+        UPDATED,
+        WRONG_VERSION,
+        WRONG_STAGE,
+        SOURCE_CHANGED,
+        UNAVAILABLE,
+        COPY_FAILED,
+        CLEANUP_WARNING
     }
 
     enum Rejected implements StudyTransition
     {
-        MODE_UNAVAILABLE, NOTE_MISSING, NO_REVISION, NOTE_REQUIRED, DRAFT_EXISTS, DRAFT_REQUIRED, ENHANCEMENT_REQUIRED
+
+        MODE_UNAVAILABLE,
+        NOTE_MISSING,
+        NO_REVISION,
+        NOTE_REQUIRED,
+        DRAFT_EXISTS,
+        DRAFT_REQUIRED,
+        ENHANCEMENT_REQUIRED
     }
 }

@@ -8,6 +8,7 @@ import java.util.Optional;
 /** Explicit requests independent of input syntax, presentation and execution mode. */
 public sealed interface StudyActivity
 {
+
     record Lookup(@NotNull RecapRequest request) implements StudyActivity
     {
     }
@@ -23,7 +24,11 @@ public sealed interface StudyActivity
 
     enum Decision
     {
-        REVIEW, APPROVE, REJECT, APPLY
+
+        REVIEW,
+        APPROVE,
+        REJECT,
+        APPLY
     }
 
     record ReviewEnhancement(@NotNull Decision decision, @NotNull String id) implements StudyActivity
@@ -36,7 +41,13 @@ public sealed interface StudyActivity
 
     enum Revision implements StudyActivity
     {
-        START, REVEAL, NEXT, SKIP, REVISIT_NOTE, RESUME
+
+        START,
+        REVEAL,
+        NEXT,
+        SKIP,
+        REVISIT_NOTE,
+        RESUME
     }
 
     record SwitchSession(int number) implements StudyActivity
@@ -49,6 +60,8 @@ public sealed interface StudyActivity
 
     enum Navigation implements StudyActivity
     {
-        BACK, NEW_SESSION
+
+        BACK,
+        NEW_SESSION
     }
 }

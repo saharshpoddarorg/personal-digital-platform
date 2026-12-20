@@ -14,12 +14,15 @@ import java.util.Optional;
 /** Single-threaded coordination over the caller's live or verified restored sessions. */
 public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, StudyTransition>
 {
-    private final StudySource source;
-    private final ExecutionMode mode;
-    private final ExplorationSessions sessions;
 
-    public StudyWorkflowEngine(@NotNull StudySource source, @NotNull ExecutionMode mode,
-                               @NotNull ExplorationSessions sessions)
+    @NotNull private final StudySource source;
+    @NotNull private final ExecutionMode mode;
+    @NotNull private final ExplorationSessions sessions;
+
+    public StudyWorkflowEngine(
+            @NotNull StudySource source,
+            @NotNull ExecutionMode mode,
+            @NotNull ExplorationSessions sessions)
     {
         this.source = source;
         this.mode = mode;
@@ -39,57 +42,15 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         }
         var active = sessions.active();
         return switch (request) {
-            case StudyActivity.Lookup(var lookup) -> {
-                var study = source.prepareForStudy(lookup, mode);
-                yield switch (study.result()) {
-                    case UnsupportedMode _ -> Rejected.MODE_UNAVAILABLE;
-                    case NoteNotFound _ -> Rejected.NOTE_MISSING;
-                    case SearchResults _, NoteFound _ -> {
-                        var view = RecapView.of(lookup, study);
-                        active.visit(view);
-                        yield new StudyTransition.Lookup(view);
-                    }
-                };
-            }
-            case StudyActivity.ReviewEnhancement review -> {
-                if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement)) {
-                    yield Rejected.ENHANCEMENT_REQUIRED;
-                }
-                var result = new EnhancementWorkflow(source).decide(active, review);
-                yield new StudyTransition.Review(result, (StudyView.Enhancement) active.currentView().orElseThrow());
-            }
+            case StudyActivity.Lookup activity -> lookup(active, activity);
+            case StudyActivity.ReviewEnhancement review -> reviewEnhancement(active, review);
             case StudyActivity.Enhance(var addition) -> enhance(active, addition);
-            case StudyActivity.EditEnhancement(var text) -> {
-                if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement preview)) {
-                    yield Rejected.ENHANCEMENT_REQUIRED;
-                }
-                active.setDraft(new ExplorationSession.Draft(preview.origin(), text));
-                yield focus();
-            }
-            case StudyActivity.Answer(var text) -> revision(active.revision().answer(text));
-            case StudyActivity.Revision action -> {
-                if (action == StudyActivity.Revision.REVISIT_NOTE
-                        && active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement preview) {
-                    active.visit(preview.origin());
-                    yield focus();
-                }
-                var exercise = active.revision();
-                yield revision(switch (action) {
-                    case START -> exercise.start(mode);
-                    case REVEAL -> exercise.reveal();
-                    case NEXT -> exercise.next();
-                    case SKIP -> exercise.skip();
-                    case REVISIT_NOTE -> exercise.revisitNote();
-                    case RESUME -> exercise.resume();
-                });
-            }
-            case StudyActivity.SwitchSession(int number) -> sessions.switchTo(number)
-                    ? focus() : new StudyTransition.UnavailableSession(number);
-            case StudyActivity.ResumeRevision(int number) -> switch (sessions.resumeRevision(number)) {
-                case UNAVAILABLE_SESSION -> new StudyTransition.UnavailableSession(number);
-                case NO_REVISION -> Rejected.NO_REVISION;
-                case RESUMED -> focus();
-            };
+            case StudyActivity.EditEnhancement(var text) -> editEnhancement(active, text);
+            case StudyActivity.Answer(var text) ->
+                    revisionTransition(active, active.revision().answer(text));
+            case StudyActivity.Revision action -> revisionAction(active, action);
+            case StudyActivity.SwitchSession(int number) -> switchSession(number);
+            case StudyActivity.ResumeRevision(int number) -> resumeRevision(number);
             case StudyActivity.Navigation.BACK -> new StudyTransition.Focus(sessions.activeNumber(), active.back());
             case StudyActivity.Navigation.NEW_SESSION -> {
                 sessions.startNewSession();
@@ -99,7 +60,91 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     }
 
     @NotNull
-    private StudyTransition enhance(ExplorationSession active, Optional<String> addition)
+    private StudyTransition lookup(@NotNull ExplorationSession active, @NotNull StudyActivity.Lookup activity)
+            throws NoteAccessFailure
+    {
+        var request = activity.request();
+        var study = source.prepareForStudy(request, mode);
+        return switch (study.result()) {
+            case UnsupportedMode _ -> Rejected.MODE_UNAVAILABLE;
+            case NoteNotFound _ -> Rejected.NOTE_MISSING;
+            case SearchResults _, NoteFound _ -> {
+                var view = RecapView.of(request, study);
+                active.visit(view);
+                yield new StudyTransition.Lookup(view);
+            }
+        };
+    }
+
+    @NotNull
+    private StudyTransition revisionAction(@NotNull ExplorationSession active, @NotNull StudyActivity.Revision action)
+    {
+        if (action == StudyActivity.Revision.REVISIT_NOTE &&
+                active.navigation()
+                        .current()
+                        .orElse(null) instanceof StudyFrame.Enhancement(RecapView.Note origin)) {
+            active.visit(origin);
+            return focus();
+        }
+        var exercise = active.revision();
+        SessionRevision.Result result = switch (action) {
+            case START -> exercise.start(mode);
+            case REVEAL -> exercise.reveal();
+            case NEXT -> exercise.next();
+            case SKIP -> exercise.skip();
+            case REVISIT_NOTE -> exercise.revisitNote();
+            case RESUME -> exercise.resume();
+        };
+        return revisionTransition(active, result);
+    }
+
+    @NotNull
+    private StudyTransition switchSession(int number)
+    {
+        if (sessions.switchTo(number)) {
+            return focus();
+        }
+        return new StudyTransition.UnavailableSession(number);
+    }
+
+    @NotNull
+    private StudyTransition resumeRevision(int number)
+    {
+        return switch (sessions.resumeRevision(number)) {
+            case UNAVAILABLE_SESSION -> new StudyTransition.UnavailableSession(number);
+            case NO_REVISION -> Rejected.NO_REVISION;
+            case RESUMED -> focus();
+        };
+    }
+
+    @NotNull
+    private StudyTransition reviewEnhancement(
+            @NotNull ExplorationSession active, @NotNull StudyActivity.ReviewEnhancement review)
+            throws NoteAccessFailure
+    {
+        if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement)) {
+            return Rejected.ENHANCEMENT_REQUIRED;
+        }
+        var result = new EnhancementWorkflow(source).decide(active, review);
+        return new StudyTransition.Review(
+                result,
+                (StudyView.Enhancement) active.currentView().orElseThrow());
+    }
+
+    @NotNull
+    private StudyTransition editEnhancement(@NotNull ExplorationSession active, @NotNull String text)
+    {
+        if (!(active.navigation()
+                .current()
+                .orElse(null) instanceof StudyFrame.Enhancement(RecapView.Note origin))) {
+            return Rejected.ENHANCEMENT_REQUIRED;
+        }
+        active.setDraft(new ExplorationSession.Draft(origin, text));
+        return focus();
+    }
+
+    @NotNull
+    private StudyTransition enhance(@NotNull ExplorationSession active, @NotNull Optional<String> addition)
     {
         var current = active.navigation().current().orElse(null);
         if (addition.isPresent()) {
@@ -132,10 +177,12 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     }
 
     @NotNull
-    private StudyTransition.Revision revision(SessionRevision.Result result)
+    private StudyTransition.Revision revisionTransition(
+            @NotNull ExplorationSession active,
+            @NotNull SessionRevision.Result result)
     {
         return switch (result) {
-            case UPDATED, FINISHED -> new StudyTransition.Revision(result, sessions.active().currentView());
+            case UPDATED, FINISHED -> new StudyTransition.Revision(result, active.currentView());
             default -> new StudyTransition.Revision(result, Optional.empty());
         };
     }

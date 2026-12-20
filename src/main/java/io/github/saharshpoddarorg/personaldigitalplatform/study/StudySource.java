@@ -15,25 +15,27 @@ import java.util.function.BooleanSupplier;
 public final class StudySource
 {
 
-    private final RecapWorkflow workflow;
-    private final BooleanSupplier accessAllowed;
-    private final Optional<EnhancementTarget> target;
+    @NotNull private final RecapWorkflow workflow;
+    @NotNull private final BooleanSupplier accessAllowed;
+    @NotNull private final Optional<EnhancementTarget> target;
 
     public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
     {
         this(workflow, accessAllowed, Optional.empty());
     }
 
-    public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed,
-                       @NotNull Optional<EnhancementTarget> target)
+    public StudySource(
+            @NotNull RecapWorkflow workflow,
+            @NotNull BooleanSupplier accessAllowed,
+            @NotNull Optional<EnhancementTarget> target)
     {
-        this.target = target;
         this.workflow = workflow;
         this.accessAllowed = accessAllowed;
+        this.target = target;
     }
 
     @NotNull
-    Optional<EnhancementTarget> enhancementTarget()
+    public Optional<EnhancementTarget> enhancementTarget()
     {
         return target;
     }

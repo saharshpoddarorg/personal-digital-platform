@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 @FunctionalInterface
 public interface WorkflowEngine<REQUEST, RESULT>
 {
+
     @NotNull
     RESULT execute(@NotNull REQUEST request) throws NoteAccessFailure;
 }
