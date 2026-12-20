@@ -6,19 +6,21 @@ import org.jetbrains.annotations.NotNull;
 final class NumberedChoices
 {
 
+    private static final String SEPARATOR = ". ";
+
     private NumberedChoices()
     {
     }
 
-    static boolean contains(int number, int count)
+    public static boolean contains(int number, int count)
     {
         return number >= 1 && number <= count;
     }
 
     @NotNull
-    static String label(int number, @NotNull String title)
+    public static String label(int number, @NotNull String title)
     {
         // Decimal concatenation keeps the ASCII digits the parser accepts in every locale.
-        return number + ". " + title;
+        return number + SEPARATOR + title;
     }
 }

@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** Runs one invocation. Quick lookup retains only the latest list of choices. */
-final class RecapCommandLoop
+public final class RecapCommandLoop
 {
 
     enum Outcome
@@ -28,13 +28,13 @@ final class RecapCommandLoop
         UNSUPPORTED_MODE
     }
 
-    private final StudySource source;
-    private final RecapInput input;
-    private final RecapOutput output;
-    private final RecapOptions options;
-    private final ExplorationCommands exploration;
+    @NotNull private final StudySource source;
+    @NotNull private final RecapInput input;
+    @NotNull private final RecapOutput output;
+    @NotNull private final RecapOptions options;
+    @NotNull private final ExplorationCommands exploration;
 
-    RecapCommandLoop(
+    public RecapCommandLoop(
         @NotNull StudySource source,
         @NotNull Optional<StudyCheckpoints> saves,
         @NotNull RecapInput input,
@@ -49,7 +49,7 @@ final class RecapCommandLoop
     }
 
     @NotNull
-    Outcome run() throws IOException, NoteAccessFailure
+    public Outcome run() throws IOException, NoteAccessFailure
     {
         List<@NotNull NoteMatch> quickChoices = List.of();
         if (options.explore()) {
@@ -61,8 +61,9 @@ final class RecapCommandLoop
         boolean restoreAllowed = true;
         while (true) {
             var choices = options.explore() ? exploration.currentChoices() : quickChoices;
-            var command = input.readCommand(output, options.explore(), choices)
-                    .orElseGet(RecapCommand.Done::new);
+            var command =
+                    input.readCommand(output, options.explore(), choices)
+                            .orElseGet(RecapCommand.Done::new);
             // New lookups check access inside StudySource. Other commands can display cached state.
             if (!(command instanceof RecapCommand.Done || command instanceof RecapCommand.Lookup)) {
                 source.requireAccess();

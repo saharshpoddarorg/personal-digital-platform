@@ -18,214 +18,215 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Routes recap messages to the appropriate stream and flushes interactive prompts. */
-final class RecapOutput
+public final class RecapOutput
 {
 
-    private final RevisionFormatter revisionFormatter = new RevisionFormatter();
-    private final RecapCliMessages messages = new RecapCliMessages();
-    private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
-    private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
-    private final PrintStream out;
-    private final PrintStream err;
+    @NotNull private final RevisionFormatter revisionFormatter = new RevisionFormatter();
+    @NotNull private final RecapCliMessages messages = new RecapCliMessages();
+    @NotNull private final RecapResultFormatter resultFormatter = new RecapResultFormatter();
+    @NotNull private final RecapSessionFormatter sessionFormatter = new RecapSessionFormatter();
+    @NotNull private final PrintStream out;
+    @NotNull private final PrintStream err;
 
-    RecapOutput(@NotNull PrintStream out, @NotNull PrintStream err)
+    public RecapOutput(@NotNull PrintStream out, @NotNull PrintStream err)
     {
         this.out = out;
         this.err = err;
     }
 
-    void showSaves(@NotNull List<StudyCheckpoints.Entry> entries)
+    public void showSaves(@NotNull List<StudyCheckpoints.Entry> entries)
     {
         out.println(entries.isEmpty() ? "No matching saves." : "Saved checkpoints (kept until deleted):");
         for (var entry : entries) {
-            out.println(entry.name() + " | " + entry.ageDays() + " days old"
-                    + (entry.reviewDue() ? " | review retention" : ""));
+            out.println(entry.name() + " | " + entry.ageDays() + " days old" +
+                    (entry.reviewDue() ? " | review retention" : ""));
         }
     }
 
-    void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
+    public void showInspection(@NotNull List<StudyCheckpoints.SessionStatus> statuses)
     {
         for (var status : statuses) {
             out.println(sessionFormatter.formatInspection(status));
         }
     }
 
-    void showCheckpointNotice(@NotNull CheckpointNotice notice)
+    public void showCheckpointNotice(@NotNull CheckpointNotice notice)
     {
         out.println(messages.checkpointNotice(notice));
     }
 
-    void showExplorationHelp()
+    public void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
     }
 
-    void showEnhancement(@NotNull StudyView.Enhancement preview)
+    public void showEnhancement(@NotNull StudyView.Enhancement preview)
     {
         out.println(sessionFormatter.formatEnhancement(preview));
     }
 
-    void showReviewResult(@NotNull StudyTransition.ReviewResult result)
+    public void showReviewResult(@NotNull StudyTransition.ReviewResult result)
     {
         if (result != StudyTransition.ReviewResult.UPDATED) {
             out.println(sessionFormatter.reviewNotice(result));
         }
     }
 
-    void showEnhancementRequired()
+    public void showEnhancementRequired()
     {
         out.println("Open the draft with " + RecapCommandSyntax.ENHANCE + " before editing.");
     }
 
-    void showPinnedEnhancement()
+    public void showPinnedEnhancement()
     {
         out.println("This preview keeps the original recap. Use " + RecapCommandSyntax.RECAP + " then " +
                 RecapCommandSyntax.REFRESH + " to check the source.");
     }
 
-    void showRevision(@NotNull StudyView.Question revision)
+    public void showRevision(@NotNull StudyView.Question revision)
     {
         out.println(revisionFormatter.format(revision));
     }
 
-    void showRevisionNotice(@NotNull RevisionNotice notice)
+    public void showRevisionNotice(@NotNull RevisionNotice notice)
     {
         out.println(revisionFormatter.notice(notice));
     }
 
-    void showSuggestion(@NotNull Suggestion suggestion)
+    public void showSuggestion(@NotNull Suggestion suggestion)
     {
         out.println(messages.suggestion(suggestion));
     }
 
-    void showSuggestionsSetting(boolean enabled)
+    public void showSuggestionsSetting(boolean enabled)
     {
         out.println(messages.suggestionsSetting(enabled));
     }
 
-    void showObjective(@NotNull Optional<String> label)
+    public void showObjective(@NotNull Optional<String> label)
     {
         out.println(messages.objective(label));
     }
 
-    void showRestartPreview()
+    public void showRestartPreview()
     {
         out.println(messages.restartPreview());
     }
 
-    void showRestarted(int number)
+    public void showRestarted(int number)
     {
         out.println(messages.restarted(number));
     }
 
-    void showDraftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
+    public void showDraftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
         out.println(messages.draftStart(result, canSave));
     }
 
-    void showDraft(@NotNull ExplorationSession.Draft draft)
+    public void showDraft(@NotNull ExplorationSession.Draft draft)
     {
         out.println(sessionFormatter.formatDraft(draft));
     }
 
-    void showNoDraft()
+    public void showNoDraft()
     {
         out.println(messages.noDraft());
     }
 
-    void showDraftWarning()
+    public void showDraftWarning()
     {
         out.println(messages.draftWarning());
     }
 
-    void showDraftDiscarded()
+    public void showDraftDiscarded()
     {
         out.println(messages.draftDiscarded());
     }
 
-    void showHistory(@NotNull List<@NotNull Visit> visits)
+    public void showHistory(@NotNull List<@NotNull Visit> visits)
     {
         out.println(sessionFormatter.formatHistory(visits));
     }
 
-    void showActiveSession(@NotNull ExplorationSessions sessions)
+    public void showActiveSession(@NotNull ExplorationSessions sessions)
     {
         out.println(messages.activeSession(sessions.activeNumber(), sessions.count()));
     }
 
-    void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
+    public void showSessionClosure(int number, ExplorationSessions.Outcome outcome, boolean confirmed)
     {
         if (confirmed) {
             showClosedSession(number, outcome);
             return;
         }
-        String command = outcome == ExplorationSessions.Outcome.COMPLETED ?
-                RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
-        out.println("To close session " + number + " and discard its live work, type " + command
-                + " " + RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
+        String command =
+                outcome == ExplorationSessions.Outcome.COMPLETED ?
+                        RecapCommandSyntax.COMPLETE : RecapCommandSyntax.ABANDON;
+        out.println("To close session " + number + " and discard its live work, type " + command + " " +
+                RecapCommandSyntax.CONFIRM + ". Previous saves remain. A new session will start.");
     }
 
-    void showClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
+    public void showClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
     {
         out.println(sessionFormatter.formatClosedSession(number, outcome));
     }
 
-    void showSessions(@NotNull ExplorationSessions sessions)
+    public void showSessions(@NotNull ExplorationSessions sessions)
     {
         out.println(sessionFormatter.formatSessions(sessions));
     }
 
-    void showSnapshotNotice()
+    public void showSnapshotNotice()
     {
         out.println(messages.snapshotNotice());
     }
 
-    void showNothingToRefresh()
+    public void showNothingToRefresh()
     {
         out.println(messages.nothingToRefresh());
     }
 
-    void showUnchanged()
+    public void showUnchanged()
     {
         out.println(messages.unchanged());
     }
 
-    void showChanged()
+    public void showChanged()
     {
         out.println(messages.changed());
     }
 
-    void showRefreshUnavailable()
+    public void showRefreshUnavailable()
     {
         out.println(messages.refreshUnavailable());
     }
 
-    void showUsage()
+    public void showUsage()
     {
         err.println(messages.usage());
     }
 
-    void showExecutionMode(@NotNull ExecutionMode mode)
+    public void showExecutionMode(@NotNull ExecutionMode mode)
     {
         out.println(messages.executionMode(mode));
     }
 
-    void showUnsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
+    public void showUnsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
     {
         err.println(messages.unsupportedMode(mode, available));
     }
 
-    void promptForTopic()
+    public void promptForTopic()
     {
         printPrompt(messages.topicPrompt());
     }
 
-    void promptForSelection()
+    public void promptForSelection()
     {
         printPrompt(messages.selectionPrompt());
     }
 
-    void promptForOtherTopic()
+    public void promptForOtherTopic()
     {
         printPrompt(messages.otherTopicPrompt());
     }
@@ -236,27 +237,27 @@ final class RecapOutput
         out.flush();
     }
 
-    void showInputError(@NotNull RecapCommandParser.InputProblem problem)
+    public void showInputError(@NotNull RecapCommandParser.InputProblem problem)
     {
         out.println(messages.inputError(problem));
     }
 
-    void showUnknownReference()
+    public void showUnknownReference()
     {
         out.println(messages.unknownReference());
     }
 
-    void showView(@NotNull RecapView view)
+    public void showView(@NotNull RecapView view)
     {
         out.println(resultFormatter.format(view));
     }
 
-    void showInputReadFailure()
+    public void showInputReadFailure()
     {
         err.println(messages.inputReadError());
     }
 
-    void showAccessFailure(@NotNull NoteAccessFailure failure)
+    public void showAccessFailure(@NotNull NoteAccessFailure failure)
     {
         err.println(messages.accessError(failure));
     }

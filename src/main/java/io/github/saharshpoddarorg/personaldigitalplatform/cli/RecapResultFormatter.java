@@ -8,11 +8,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 /** Renders workflow results as terminal text without writing to a stream. */
-final class RecapResultFormatter
+public final class RecapResultFormatter
 {
 
     @NotNull
-    String format(@NotNull RecapView view)
+    public String format(@NotNull RecapView view)
     {
         return switch (view) {
             case RecapView.Search search -> formatNumberedChoices(search.result());
@@ -25,7 +25,7 @@ final class RecapResultFormatter
      * For an empty result, suggests trying another topic.
      */
     @NotNull
-    private static String formatNumberedChoices(@NotNull SearchResults results)
+    private String formatNumberedChoices(@NotNull SearchResults results)
     {
         var matches = results.matches();
         if (matches.isEmpty()) {
@@ -39,7 +39,7 @@ final class RecapResultFormatter
     }
 
     @NotNull
-    private static String formatChoice(int number, @NotNull NoteMatch match)
+    private String formatChoice(int number, @NotNull NoteMatch match)
     {
         String reference = RecapCommandSyntax.formatReference(match.reference());
         return NumberedChoices.label(number, match.title()) + " [" + match.sourceDescription() + "] " + reference;
@@ -50,7 +50,7 @@ final class RecapResultFormatter
      * If the recap is absent, directs the reader to the source.
      */
     @NotNull
-    private static String formatRecapWithSource(@NotNull RecapNote note)
+    private String formatRecapWithSource(@NotNull RecapNote note)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add(note.title());

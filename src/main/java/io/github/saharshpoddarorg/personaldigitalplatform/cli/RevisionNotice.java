@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-enum RevisionNotice
+public enum RevisionNotice
 {
 
     NOTE_REQUIRED,

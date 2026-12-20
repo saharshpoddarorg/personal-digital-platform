@@ -27,7 +27,7 @@ public final class RecapCli
     private final Scanner input;
     private final RecapOutput output;
 
-    RecapCli(
+    public RecapCli(
             @NotNull StudySource source,
             @NotNull Optional<StudyCheckpoints> saves,
             @NotNull Scanner input,
@@ -58,8 +58,12 @@ public final class RecapCli
     {
         var workflow = SampleStudy.workflow(root);
         var checkpoints = sampleCheckpoints(root);
-        var source = new StudySource(workflow, () -> true,
-                checkpoints.map(_ -> new MarkdownEnhancements(root, SampleStudy.saveDirectory())));
+        var source =
+                new StudySource(
+                        workflow,
+                        () -> true,
+                        checkpoints.map(_ ->
+                                new MarkdownEnhancements(root, SampleStudy.saveDirectory())));
         return launch(source, checkpoints, args);
     }
 
@@ -77,14 +81,16 @@ public final class RecapCli
         return Optional.of(new StudyCheckpoints(directory, root));
     }
 
-    private static int launch(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
-                              @NotNull String @NotNull [] args)
+    private static int launch(
+            @NotNull StudySource source,
+            @NotNull Optional<StudyCheckpoints> saves,
+            @NotNull String @NotNull [] args)
     {
         var cli = new RecapCli(source, saves, new Scanner(System.in), new RecapOutput(System.out, System.err));
         return cli.run(args);
     }
 
-    int run(@NotNull String @NotNull [] args)
+    public int run(@NotNull String @NotNull [] args)
     {
         var options = RecapOptions.parse(args);
         if (options.isEmpty()) {

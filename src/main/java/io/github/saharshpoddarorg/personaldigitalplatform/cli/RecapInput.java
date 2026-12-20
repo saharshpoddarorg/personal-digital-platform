@@ -9,22 +9,23 @@ import java.util.Optional;
 import java.util.Scanner;
 
 /** Reads requests for one conversation. Numbers refer only to the latest displayed choices. */
-final class RecapInput
+public final class RecapInput
 {
 
     private final Scanner input;
 
-    RecapInput(@NotNull Scanner input)
+    public RecapInput(@NotNull Scanner input)
     {
         this.input = input;
     }
 
     /** Retry invalid input and return empty at EOF. */
     @NotNull
-    Optional<RecapCommand> readCommand(
-        @NotNull RecapOutput output,
-        boolean explore,
-        @NotNull List<@NotNull NoteMatch> displayedMatches) throws IOException
+    public Optional<RecapCommand> readCommand(
+            @NotNull RecapOutput output,
+            boolean explore,
+            @NotNull List<@NotNull NoteMatch> displayedMatches)
+            throws IOException
     {
         while (true) {
             try {
@@ -40,7 +41,8 @@ final class RecapInput
     private Optional<RecapCommand> readOnce(
         @NotNull RecapOutput output,
         boolean explore,
-        @NotNull List<@NotNull NoteMatch> choices) throws IOException, RecapCommandParser.InvalidInput
+        @NotNull List<@NotNull NoteMatch> choices)
+            throws IOException, RecapCommandParser.InvalidInput
     {
         if (choices.isEmpty()) {
             output.promptForTopic();
