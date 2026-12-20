@@ -8,6 +8,9 @@ of the full application is still pending.
 
 ## Refactoring review · 2026-12-20
 
+[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
+and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+are open against their respective `main` branches.
 The [review branch handoff](../sessions/2026-12-20-activity-return.md#publication-handoff)
 covers the CLI parser, Markdown insertion, save discovery and checkpoint
 reader and writer. The [test review](../sessions/2026-12-20-activity-return.md#refactoring-test-review)

@@ -572,4 +572,10 @@ Five null-only methods were removed. One question-ownership case and two
 closure outcomes replace them. The revision spacing test remains. Two
 isolated CLI runs at 1a0a668 restored the same reviewed draft ID and
 created only the named save. The prior local edits are now accounted for.
-Next publish the review and verify its head and base.
+[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
+and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+are open against their respective `main` branches.
+Verified the published heads at opening against the local commits
+`2757bb0` and `89d6558`, respectively. The implementation includes the
+local edits and tests through `1a0a668`. Subsequent changes cover documentation only.
+Next review writer lifetime and parser inputs before deciding on follow-up work.

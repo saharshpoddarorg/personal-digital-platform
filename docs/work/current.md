@@ -4,7 +4,10 @@
 
 Implementation [#33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33)
 merged at `28ac698`. Planning #23 merged at `7388853`.
-Review branch `refactor/recap-study-review` targets `main`.
+[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
+and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+are open against their respective `main` branches. The implementation branch is
+`refactor/recap-study-review`.
 [Publication record](../sessions/2026-12-20-activity-return.md#publication-handoff) ·
 [Iteration 002](../iterations/iteration-002.md)
 
