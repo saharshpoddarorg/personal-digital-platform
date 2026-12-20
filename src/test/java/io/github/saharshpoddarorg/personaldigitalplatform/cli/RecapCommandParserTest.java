@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints.RecoveryMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
@@ -117,16 +118,32 @@ class RecapCommandParserTest
         assertEquals(expected, RecapCommandParser.parse(line, matches, true));
     }
 
-    @Test
-    void checkpointRecoveryKeepsSyntaxAndOverflowErrorsDistinct()
+    @ParameterizedTest
+    @ValueSource(strings = {"/recover", "/recover save ١", "/reopen save -1", "/outer save +1 without-draft"})
+    void malformedRecoveryArgumentsAreCheckpointErrors(String line)
     {
-        var malformed = assertThrows(InvalidInput.class,
-                () -> RecapCommandParser.parse("/recover save ١", matches, true));
-        assertEquals(InputProblem.INVALID_CHECKPOINT, malformed.problem());
+        var error = assertThrows(InvalidInput.class, () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.INVALID_CHECKPOINT, error.problem());
+    }
+
+    @Test
+    void recoverySeparatesSessionNumberOverflowFromSessionAvailability() throws InvalidInput
+    {
+        assertEquals(new RecapCommand.Recover("save", Integer.MAX_VALUE, RecoveryMode.EXACT),
+                RecapCommandParser.parse("/recover save 2147483647", matches, true));
 
         var overflow = assertThrows(InvalidInput.class,
-                () -> RecapCommandParser.parse("/recover save 999999999999999999999", matches, true));
+                () -> RecapCommandParser.parse("/recover save 2147483648", matches, true));
         assertEquals(InputProblem.INVALID_SESSION, overflow.problem());
+    }
+
+    @Test
+    void overflowingChoiceIsASelectionErrorOnlyWhenChoicesAreDisplayed() throws InvalidInput
+    {
+        String line = "2147483648";
+        var error = assertThrows(InvalidInput.class, () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.INVALID_NUMBER, error.problem());
+        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)), RecapCommandParser.parse(line, List.of(), true));
     }
 
     @Test
