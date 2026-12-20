@@ -5,7 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
@@ -58,29 +57,8 @@ public final class RecapCli
 
     public static int runSamples(@NotNull Path root, @NotNull String @NotNull [] args)
     {
-        var workflow = SampleStudy.workflow(root);
-        var checkpoints = sampleCheckpoints(root);
-        var source =
-                new StudySource(
-                        workflow,
-                        () -> true,
-                        checkpoints.map(_ ->
-                                new MarkdownEnhancements(root, SampleStudy.saveDirectory())));
-        return launch(source, checkpoints, args);
-    }
-
-    @NotNull
-    private static Optional<StudyCheckpoints> sampleCheckpoints(Path root)
-    {
-        Path directory;
-        try {
-            directory = SampleStudy.saveDirectory();
-        }
-        catch (IllegalStateException | SecurityException unavailable) {
-            // Keep study available without writing to an unintended fallback directory.
-            return Optional.empty();
-        }
-        return Optional.of(new StudyCheckpoints(directory, root));
+        var sample = new SampleStudy(root);
+        return launch(sample.source(), sample.checkpoints(), args);
     }
 
     private static int launch(
