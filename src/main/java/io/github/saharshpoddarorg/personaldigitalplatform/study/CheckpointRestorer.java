@@ -16,20 +16,20 @@ import java.util.Map;
 import java.util.Set;
 
 /** Recheck retained views and history against the current source before exposing any session. */
-final class CheckpointRestorer
+public final class CheckpointRestorer
 {
 
     private final StudySource source;
     private final Map<RecapRequest, RecapView> observedViews = new LinkedHashMap<>();
     private final Set<RecapRequest> retainedRequests = new LinkedHashSet<>();
 
-    CheckpointRestorer(@NotNull StudySource source)
+    public CheckpointRestorer(@NotNull StudySource source)
     {
         this.source = source;
     }
 
     @NotNull
-    ExplorationSessions restore(SavedStudy study) throws IOException, NoteAccessFailure
+    public ExplorationSessions restore(@NotNull SavedStudy study) throws IOException, NoteAccessFailure
     {
         var sessions = new ExplorationSessions();
         var savedSessions = study.sessions();
@@ -45,14 +45,14 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    ExplorationSessions restoreSingleSession(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions restoreSingleSession(SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
         var sessions = new ExplorationSessions();
         restoreSession(saved, sessions.active());
         return sessions;
     }
 
-    private void restoreSession(SavedStudy.Session saved, ExplorationSession session)
+    private void restoreSession(@NotNull SavedStudy.Session saved, @NotNull ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
         restoreContext(saved, session);
@@ -60,12 +60,13 @@ final class CheckpointRestorer
         for (var visit : saved.history()) {
             verifyVisit(visit);
         }
-        session.navigation().restore(frames, saved.history());
+        session.navigation()
+                .restore(frames, saved.history());
     }
 
     /** Repeat only the lookup. No saved draft, response, objective or history is transplanted. */
     @NotNull
-    ExplorationSessions reopenFocus(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions reopenFocus(@NotNull SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
         var frames = saved.frames();
         if (frames.isEmpty()) {
@@ -81,7 +82,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    ExplorationSessions restoreOuterRevision(SavedStudy.Session saved) throws IOException, NoteAccessFailure
+    public ExplorationSessions restoreOuterRevision(@NotNull SavedStudy.Session saved) throws IOException, NoteAccessFailure
     {
         var path = saved.frames();
         // Skip the focus. Never silently jump past a changed enclosing exercise.
@@ -89,9 +90,11 @@ final class CheckpointRestorer
             if (path.get(index).position().isPresent()) {
                 var branch = new ExplorationSessions();
                 restoreContext(saved, branch.active());
-                var retained = path.subList(index, path.size()).stream()
-                        .filter(frame -> saved.draft().isPresent() || !frame.enhancement())
-                        .toList();
+                var retained =
+                        path.subList(index, path.size())
+                                .stream()
+                                .filter(frame -> saved.draft().isPresent() || !frame.enhancement())
+                                .toList();
                 var frames = restoreFrames(retained);
                 var navigation = branch.active().navigation();
                 frames.reversed().forEach(navigation::visit);
@@ -101,7 +104,7 @@ final class CheckpointRestorer
         throw new IOException("No enclosing revision");
     }
 
-    private void restoreContext(SavedStudy.Session saved, ExplorationSession session)
+    private void restoreContext(@NotNull SavedStudy.Session saved, @NotNull ExplorationSession session)
             throws IOException, NoteAccessFailure
     {
         saved.objective().ifPresent(session::setObjectiveLabel);
@@ -112,8 +115,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    private List<StudyFrame> restoreFrames(List<SavedStudy.Frame> path)
-            throws IOException, NoteAccessFailure
+    private List<StudyFrame> restoreFrames(@NotNull List<SavedStudy.Frame> path) throws IOException, NoteAccessFailure
     {
         var frames = new ArrayList<StudyFrame>();
         for (var frame : path) {
@@ -131,13 +133,14 @@ final class CheckpointRestorer
             if (position.number() > questions.size()) {
                 throw new IOException("Missing saved question");
             }
-            frames.add(new StudyFrame.Revision(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
+            frames.add(
+                    new StudyFrame.Revision(note, GuidedRevision.restore(ExecutionMode.NON_AI, questions, position)));
         }
         return frames;
     }
 
     @NotNull
-    private RecapView.Note verifiedNote(SavedStudy.View view) throws IOException, NoteAccessFailure
+    private RecapView.Note verifiedNote(@NotNull SavedStudy.View view) throws IOException, NoteAccessFailure
     {
         if (verifiedView(view) instanceof RecapView.Note note) {
             return note;
@@ -145,7 +148,7 @@ final class CheckpointRestorer
         throw new IOException("Expected note");
     }
 
-    void recheckRetainedViews() throws IOException, NoteAccessFailure
+    public void recheckRetainedViews() throws IOException, NoteAccessFailure
     {
         for (var request : retainedRequests) {
             if (!observedViews.get(request).equals(readView(request))) {
@@ -164,7 +167,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    private RecapView verifiedView(SavedStudy.View saved) throws IOException, NoteAccessFailure
+    private RecapView verifiedView(@NotNull SavedStudy.View saved) throws IOException, NoteAccessFailure
     {
         var view = currentView(saved.request());
         if (!saved.matches(CheckpointDigests.version(view))) {
@@ -173,7 +176,7 @@ final class CheckpointRestorer
         return view;
     }
 
-    private void verifyVisit(Visit visit) throws IOException, NoteAccessFailure
+    private void verifyVisit(@NotNull Visit visit) throws IOException, NoteAccessFailure
     {
         // Popped visits retain just a topic or title. Revalidate even inactive sessions.
         var view = resolveView(visit.request());
@@ -183,7 +186,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    private RecapView resolveView(RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView resolveView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
     {
         var view = observedViews.get(request);
         if (view == null) {
@@ -194,7 +197,7 @@ final class CheckpointRestorer
     }
 
     @NotNull
-    private RecapView readView(RecapRequest request) throws IOException, NoteAccessFailure
+    private RecapView readView(@NotNull RecapRequest request) throws IOException, NoteAccessFailure
     {
         var study = source.prepareForStudy(request, ExecutionMode.NON_AI);
         if (study.result() instanceof NoteNotFound) {

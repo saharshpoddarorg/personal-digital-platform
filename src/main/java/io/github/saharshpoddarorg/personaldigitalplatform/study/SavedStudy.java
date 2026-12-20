@@ -11,11 +11,14 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Parsed checkpoint data. No live sessions or source content are needed to read it. */
-record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
-                  @NotNull Map<Integer, ExplorationSessions.Outcome> outcomes)
+public record SavedStudy(
+        int activeNumber,
+        @NotNull List<@NotNull Session> sessions,
+        @NotNull Map<Integer, ExplorationSessions.Outcome> outcomes)
 {
+
     @NotNull
-    Session openSession(int number) throws IOException
+    public Session openSession(int number) throws IOException
     {
         if (outcomes.containsKey(number) || !ExplorationSessions.containsSessionNumber(number, sessions.size())) {
             throw new IOException("Invalid session");
@@ -23,12 +26,13 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
         return sessions.get(number - 1);
     }
 
-    record Session(
+    public record Session(
         @NotNull Optional<String> objective,
         @NotNull Optional<Draft> draft,
         @NotNull List<@NotNull Frame> frames,
         @NotNull List<@NotNull Visit> history)
     {
+
         @NotNull
         Session withoutDraft()
         {
@@ -36,26 +40,28 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
         }
     }
 
-    record Draft(@NotNull View origin, @NotNull String text, @NotNull Optional<EnhancementReview> review)
+    public record Draft(@NotNull View origin, @NotNull String text, @NotNull Optional<EnhancementReview> review)
     {
     }
 
-    record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position, boolean enhancement)
+    public record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position, boolean enhancement)
     {
-        Frame(View view, Optional<GuidedRevision.Position> position)
+
+        public Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position)
         {
             this(view, position, false);
         }
     }
 
-    record View(@NotNull RecapRequest request, @NotNull String version)
+    public record View(@NotNull RecapRequest request, @NotNull String version)
     {
-        View(RecapRequest request, byte[] digest)
+
+        public View(@NotNull RecapRequest request, byte @NotNull [] digest)
         {
             this(request, HexFormat.of().formatHex(digest));
         }
 
-        boolean matches(byte[] digest)
+        public boolean matches(byte @NotNull [] digest)
         {
             return version.equals(HexFormat.of().formatHex(digest));
         }

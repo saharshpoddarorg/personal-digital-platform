@@ -9,23 +9,14 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessi
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.io.*;
+import java.util.*;
 
 /** Reads and writes the sample checkpoint payload, excluding the file checksum. */
-final class StudyCheckpointSerializer
+public final class StudyCheckpointSerializer
 {
 
-    static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
+    public static final int MAX_PAYLOAD_BYTES = 1024 * 1024;
     // Persisted identifiers: data type / layout version / execution mode.
     // Use the oldest layout that represents the session history.
     private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
@@ -42,9 +33,14 @@ final class StudyCheckpointSerializer
     private static final String VISIT_REVISION = "REVISION";
     private static final int MAX_ITEMS = 1024;
 
+    private static final String REVIEWED = "REVIEWED";
+    private static final String APPROVED = "APPROVED";
+    private static final String REJECTED = "REJECTED";
+    private static final String APPLIED = "APPLIED";
+
     private final String sampleRootPath;
 
-    StudyCheckpointSerializer(@NotNull String sampleRootPath)
+    public StudyCheckpointSerializer(@NotNull String sampleRootPath)
     {
         this.sampleRootPath = sampleRootPath;
     }
@@ -52,6 +48,7 @@ final class StudyCheckpointSerializer
     /** Reject oversized saves before allocating space for the rest of the sessions. */
     private static final class CheckpointBuffer extends OutputStream
     {
+
         private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 
         @Override
@@ -76,17 +73,24 @@ final class StudyCheckpointSerializer
         }
     }
 
-    @NotNull
-    byte[] serialize(@NotNull ExplorationSessions sessions) throws IOException
+    public byte @NotNull [] serialize(@NotNull ExplorationSessions sessions) throws IOException
     {
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        boolean reviewed = sessions.allSessions().stream().anyMatch(session ->
-                session.draft().flatMap(ExplorationSession.Draft::review).isPresent());
-        boolean enhanced = reviewed || sessions.allSessions().stream()
-                .flatMap(session -> session.history().stream())
-                .anyMatch(visit -> visit.kind() == Visit.Kind.ENHANCEMENT);
+        boolean reviewed =
+                sessions.allSessions()
+                        .stream()
+                        .anyMatch(session ->
+                                session.draft()
+                                        .flatMap(ExplorationSession.Draft::review)
+                                        .isPresent());
+        boolean enhanced =
+                reviewed ||
+                        sessions.allSessions()
+                                .stream()
+                                .flatMap(session -> session.history().stream())
+                                .anyMatch(visit -> visit.kind() == Visit.Kind.ENHANCEMENT);
         boolean includesSessionStatus = enhanced || !outcomes.isEmpty();
         String header = includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER;
         if (enhanced) {
@@ -116,7 +120,7 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    SavedStudy deserialize(byte[] bytes) throws IOException
+    public SavedStudy deserialize(byte @NotNull [] bytes) throws IOException
     {
         if (bytes.length > MAX_PAYLOAD_BYTES) {
             throw new IOException("Save too large");
@@ -153,7 +157,12 @@ final class StudyCheckpointSerializer
                         case SESSION_ABANDONED -> Outcome.ABANDONED;
                         default -> throw new IOException("Unknown session outcome");
                     });
-                    sessions.add(new SavedStudy.Session(Optional.empty(), Optional.empty(), List.of(), List.of()));
+                    sessions.add(
+                            new SavedStudy.Session(
+                                    Optional.empty(),
+                                    Optional.empty(),
+                                    List.of(),
+                                    List.of()));
                 }
             }
         }
@@ -166,7 +175,7 @@ final class StudyCheckpointSerializer
         return new SavedStudy(active, List.copyOf(sessions), Map.copyOf(outcomes));
     }
 
-    private static void writeSession(DataOutputStream out, ExplorationSession session, boolean reviewed)
+    private void writeSession(@NotNull DataOutputStream out, @NotNull ExplorationSession session, boolean reviewed)
             throws IOException
     {
         out.writeUTF(session.objectiveLabel().orElse(""));
@@ -204,44 +213,66 @@ final class StudyCheckpointSerializer
         }
     }
 
-    private static SavedStudy.Session readSession(DataInputStream in, String header) throws IOException
+    @NotNull
+    private SavedStudy.Session readSession(@NotNull DataInputStream in, @NotNull String header) throws IOException
     {
         boolean reviewed = header.equals(REVIEW_HEADER);
         boolean enhanced = reviewed || header.equals(ENHANCEMENT_HEADER);
         var objective = readOptionalString(in);
         objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
-        Optional<SavedStudy.Draft> draft = Optional.empty();
-        if (in.readBoolean()) {
-            var origin = readNoteView(in);
-            var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
-            Optional<EnhancementReview> review = Optional.empty();
-            if (reviewed && in.readBoolean()) {
-                var status = switch (in.readUTF()) {
-                    case "REVIEWED" -> EnhancementReview.Status.REVIEWED;
-                    case "APPROVED" -> EnhancementReview.Status.APPROVED;
-                    case "REJECTED" -> EnhancementReview.Status.REJECTED;
-                    case "APPLIED" -> EnhancementReview.Status.APPLIED;
-                    default -> throw new IOException("Unknown enhancement decision");
-                };
-                review = Optional.of(new EnhancementReview(status, in.readUTF(), in.readUTF()));
-            }
-            draft = Optional.of(new SavedStudy.Draft(origin, text, review));
-        }
-        var frames = new ArrayList<SavedStudy.Frame>();
-        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
-            frames.add(readFrame(in, enhanced, draft));
-        }
-        var history = new ArrayList<Visit>();
-        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
-            history.add(readVisit(in, enhanced));
-        }
+        Optional<SavedStudy.Draft> draft = getDraft(in, reviewed);
+        var frames = createFrames(in, enhanced, draft);
+        var history = createHistory(in, enhanced);
         if (frames.size() > history.size()) {
             throw new IOException("Invalid navigation state");
         }
         return new SavedStudy.Session(objective, draft, List.copyOf(frames), List.copyOf(history));
     }
 
-    private static void writeFrame(DataOutputStream out, StudyFrame frame) throws IOException
+    @NotNull
+    private Optional<SavedStudy.Draft> getDraft(@NotNull DataInputStream in, boolean reviewed) throws IOException
+    {
+        Optional<SavedStudy.Draft> draft = Optional.empty();
+        if (!in.readBoolean()) {
+            return draft;
+        }
+        var origin = readNoteView(in);
+        var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
+        Optional<EnhancementReview> review = Optional.empty();
+        if (reviewed && in.readBoolean()) {
+            var status = switch (in.readUTF()) {
+                case REVIEWED -> EnhancementReview.Status.REVIEWED;
+                case APPROVED -> EnhancementReview.Status.APPROVED;
+                case REJECTED -> EnhancementReview.Status.REJECTED;
+                case APPLIED -> EnhancementReview.Status.APPLIED;
+                default -> throw new IOException("Unknown enhancement decision");
+            };
+            review = Optional.of(new EnhancementReview(status, in.readUTF(), in.readUTF()));
+        }
+        return Optional.of(new SavedStudy.Draft(origin, text, review));
+    }
+
+    @NotNull
+    private ArrayList<SavedStudy.Frame> createFrames(@NotNull DataInputStream in, boolean enhanced, Optional<SavedStudy.Draft> draft) throws IOException
+    {
+        var frames = new ArrayList<SavedStudy.Frame>();
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
+            frames.add(readFrame(in, enhanced, draft));
+        }
+        return frames;
+    }
+
+    @NotNull
+    private ArrayList<Visit> createHistory(@NotNull DataInputStream in, boolean enhanced) throws IOException
+    {
+        var history = new ArrayList<Visit>();
+        for (int left = validateItemCount(in.readInt()); left > 0; left--) {
+            history.add(readVisit(in, enhanced));
+        }
+        return history;
+    }
+
+    private void writeFrame(@NotNull DataOutputStream out, @NotNull StudyFrame frame) throws IOException
     {
         switch (frame) {
             case RecapView view -> {
@@ -261,8 +292,9 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static SavedStudy.Frame readFrame(DataInputStream in, boolean enhanced,
-                                              Optional<SavedStudy.Draft> draft) throws IOException
+    private SavedStudy.Frame readFrame(
+            @NotNull DataInputStream in, boolean enhanced, @NotNull Optional<SavedStudy.Draft> draft)
+            throws IOException
     {
         int tag = in.readUnsignedByte();
         if (enhanced && tag == ENHANCEMENT_FRAME && draft.isPresent()) {
@@ -279,7 +311,7 @@ final class StudyCheckpointSerializer
         return new SavedStudy.Frame(view, Optional.of(position));
     }
 
-    private static void writeVisit(DataOutputStream out, Visit visit) throws IOException
+    private void writeVisit(@NotNull DataOutputStream out, @NotNull Visit visit) throws IOException
     {
         out.writeUTF(switch (visit.kind()) {
             case SEARCH -> VISIT_SEARCH;
@@ -292,7 +324,7 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static Visit readVisit(DataInputStream in, boolean enhanced) throws IOException
+    private Visit readVisit(@NotNull DataInputStream in, boolean enhanced) throws IOException
     {
         var kind = switch (in.readUTF()) {
             case VISIT_SEARCH -> Visit.Kind.SEARCH;
@@ -311,7 +343,7 @@ final class StudyCheckpointSerializer
         return new Visit(kind, subject, request);
     }
 
-    private static int validateItemCount(int size) throws IOException
+    private int validateItemCount(int size) throws IOException
     {
         if (size < 0 || size > MAX_ITEMS) {
             throw new IOException("Checkpoint limit exceeded");
@@ -320,13 +352,13 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static Optional<String> readOptionalString(DataInputStream in) throws IOException
+    private Optional<String> readOptionalString(@NotNull DataInputStream in) throws IOException
     {
         return Optional.of(in.readUTF())
                 .filter(text -> !text.isEmpty());
     }
 
-    private static void writeRequest(DataOutputStream out, RecapRequest request) throws IOException
+    private void writeRequest(@NotNull DataOutputStream out, @NotNull RecapRequest request) throws IOException
     {
         switch (request) {
             case SearchNotes search -> {
@@ -341,7 +373,7 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static RecapRequest readRequest(DataInputStream in) throws IOException
+    private RecapRequest readRequest(@NotNull DataInputStream in) throws IOException
     {
         if (in.readBoolean()) {
             return new SearchNotes(in.readUTF());
@@ -349,14 +381,14 @@ final class StudyCheckpointSerializer
         return new SelectNote(new NoteReference(in.readUTF()));
     }
 
-    private static void writeView(DataOutputStream out, RecapView view) throws IOException
+    private void writeView(@NotNull DataOutputStream out, @NotNull RecapView view) throws IOException
     {
         writeRequest(out, view.request());
         out.write(CheckpointDigests.version(view));
     }
 
     @NotNull
-    private static SavedStudy.View readNoteView(DataInputStream in) throws IOException
+    private SavedStudy.View readNoteView(@NotNull DataInputStream in) throws IOException
     {
         var view = readView(in);
         if (!(view.request() instanceof SelectNote)) {
@@ -366,7 +398,7 @@ final class StudyCheckpointSerializer
     }
 
     @NotNull
-    private static SavedStudy.View readView(DataInputStream in) throws IOException
+    private SavedStudy.View readView(@NotNull DataInputStream in) throws IOException
     {
         var request = readRequest(in);
         var version = new byte[CheckpointDigests.VIEW_VERSION_BYTES];
