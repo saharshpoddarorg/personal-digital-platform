@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
@@ -69,8 +69,7 @@ public final class RecapSessionFormatter
                             String file =
                                     RecapCliMessages.SAVE_DIRECTORY_LABEL +
                                             "/" +
-                                            id +
-                                            MarkdownNoteRepository.MARKDOWN_FILE_EXTENSION;
+                                            FileType.MARKDOWN.filename(id);
                             return switch (review.status()) {
                                 case REVIEWED ->
                                         "Reviewed " + id + ". Copy destination " + file + ". " +

@@ -4,6 +4,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteA
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
@@ -27,8 +28,6 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
 {
 
     @NotNull private final Path directory;
-
-    public static final String MARKDOWN_FILE_EXTENSION = ".md";
 
     public MarkdownNoteRepository(@NotNull Path directory)
     {
@@ -112,7 +111,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
 
     private boolean isMarkdownNote(@NotNull Path file)
     {
-        return file.getFileName().toString().endsWith(MARKDOWN_FILE_EXTENSION);
+        return FileType.MARKDOWN.matches(file.getFileName().toString());
     }
 
     @NotNull

@@ -1,7 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Closeable;
@@ -56,7 +56,6 @@ public final class StudyFileStore
     private static final int MAX_SAVE_NAME_LENGTH = 48;
     private static final Pattern SAVE_NAME_PATTERN =
             Pattern.compile("[a-zA-Z0-9_-]{1," + MAX_SAVE_NAME_LENGTH + "}");
-    private static final String SAVE_FILE_EXTENSION = ".study";
     private static final String TEMP_FILE_PREFIX = ".saving-";
     private static final String TEMP_FILE_EXTENSION = ".tmp";
 
@@ -95,7 +94,7 @@ public final class StudyFileStore
     {
         validateName(name);
         requirePrivateDirectory(createDirectoryIfMissing);
-        return directory.resolve(name + SAVE_FILE_EXTENSION);
+        return directory.resolve(FileType.STUDY.filename(name));
     }
 
     private void requirePrivateDirectory(boolean createDirectoryIfMissing) throws IOException
@@ -110,6 +109,7 @@ public final class StudyFileStore
         }
     }
 
+    /** Return possible save names. Only a checked read establishes whether a save is usable. */
     @NotNull
     public List<String> candidates() throws IOException
     {
@@ -119,8 +119,7 @@ public final class StudyFileStore
         requirePrivateDirectory(false);
         try (var entries = Files.list(directory)) {
             return entries.map(path -> path.getFileName().toString())
-                    .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
-                    .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
+                    .flatMap(file -> FileType.STUDY.baseName(file).stream())
                     .filter(SAVE_NAME_PATTERN.asMatchPredicate())
                     .sorted()
                     .toList();
@@ -163,7 +162,7 @@ public final class StudyFileStore
         validateName(name);
         requirePrivateDirectory(true);
         return publish(
-                directory.resolve(name + MarkdownNoteRepository.MARKDOWN_FILE_EXTENSION),
+                directory.resolve(FileType.MARKDOWN.filename(name)),
                 contents,
                 beforePublish);
     }
