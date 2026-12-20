@@ -4,11 +4,10 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
+import java.util.OptionalInt;
 
 /** Reads the simple heading conventions used by the sample notes. */
 public record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
@@ -17,10 +16,9 @@ public record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull Stri
     private static final int LAST_QUESTION_HEADING_NUMBER = 3;
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
-    private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
+    public static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
     private static final String QUESTION_HEADING_PREFIX = SECTION_PREFIX + "Question ";
     private static final String ANSWER_HEADING_PREFIX = SECTION_PREFIX + "Answer ";
-    private static final Pattern LINE_BREAK_PATTERN = Pattern.compile("\\r\\n|[\\r\\n]");
 
     public MarkdownNote
     {
@@ -73,55 +71,33 @@ public record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull Stri
     @NotNull
     public String withAddition(@NotNull String original, @NotNull String addition)
     {
-        validateAddition(addition);
-        String newline = firstLineSeparator(original);
-        int heading = lines.indexOf(RECAP_HEADING);
-        if (heading < 0) {
-            return original + newline + RECAP_HEADING + newline + addition + newline;
-        }
-        int offset = recapInsertionOffset(heading, original);
-        return original.substring(0, offset) + newline + addition + original.substring(offset);
+        return new MarkdownRecapInsertion(this, original).insert(addition);
     }
 
-    private void validateAddition(@NotNull String addition)
+    public boolean isSectionHeading(@NotNull String line)
     {
-        if (addition.isBlank() ||
-                addition.codePoints()
-                        .anyMatch(Character::isISOControl) ||
-                !StandardCharsets.UTF_8.newEncoder()
-                        .canEncode(addition) ||
-                addition.startsWith(TITLE_PREFIX) ||
-                addition.startsWith(SECTION_PREFIX)) {
-            throw new IllegalArgumentException("Expected a single recap line");
-        }
+        return line.startsWith(TITLE_PREFIX) || line.startsWith(SECTION_PREFIX);
     }
 
     @NotNull
-    private String firstLineSeparator(@NotNull String original)
+    public OptionalInt recapEndLine()
     {
-        var lineBreaks = LINE_BREAK_PATTERN.matcher(original);
-        return lineBreaks.find() ? lineBreaks.group() : LineEndings.LF.separator();
-    }
-
-    private int recapInsertionOffset(int heading, @NotNull String original)
-    {
+        int heading = lines.indexOf(RECAP_HEADING);
+        if (heading < 0) {
+            return OptionalInt.empty();
+        }
         int end = nextSectionStart(heading + 1);
         while (end > heading + 1 && lines.get(end - 1).isBlank()) {
             end--;
         }
-        var lineBreaks = LINE_BREAK_PATTERN.matcher(original);
-        int offset = original.length();
-        for (int line = 0; line < end; line++) {
-            offset = lineBreaks.find() ? lineBreaks.start() : original.length();
-        }
-        return offset;
+        return OptionalInt.of(end);
     }
 
     private int nextSectionStart(int start)
     {
         for (int end = start; end < lines.size(); end++) {
             String line = lines.get(end);
-            if (line.startsWith(TITLE_PREFIX) || line.startsWith(SECTION_PREFIX)) {
+            if (isSectionHeading(line)) {
                 return end;
             }
         }
