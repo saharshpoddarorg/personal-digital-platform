@@ -106,7 +106,7 @@ class StudyCheckpointSerializerTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"other/1/NON_AI", "sample-study/4/NON_AI", "sample-study/1/BOUNDED_AI"})
+    @ValueSource(strings = {"other/1/NON_AI", "sample-study/5/NON_AI", "sample-study/1/BOUNDED_AI"})
     void rejectsUnsupportedHeadersBeforeReadingSessionData(String header) throws IOException
     {
         var bytes = new ByteArrayOutputStream();

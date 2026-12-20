@@ -67,6 +67,32 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
         return joinSectionWithoutOuterBlankLines(lines.subList(start, end));
     }
 
+    /** Insert only the new text. Leave every existing byte and line ending in place. */
+    String withAddition(String original, String addition)
+    {
+        if (addition.isBlank() || addition.codePoints().anyMatch(Character::isISOControl) ||
+                !java.nio.charset.StandardCharsets.UTF_8.newEncoder().canEncode(addition) ||
+                addition.startsWith(TITLE_PREFIX) || addition.startsWith(SECTION_PREFIX)) {
+            throw new IllegalArgumentException("Expected a single recap line");
+        }
+        var breaks = java.util.regex.Pattern.compile("\\r\\n|[\\r\\n]").matcher(original);
+        String newline = breaks.find() ? breaks.group() : "\n";
+        int heading = lines.indexOf(RECAP_HEADING);
+        if (heading < 0) {
+            return original + newline + RECAP_HEADING + newline + addition + newline;
+        }
+        int end = nextSectionStart(heading + 1);
+        while (end > heading + 1 && lines.get(end - 1).isBlank()) {
+            end--;
+        }
+        breaks.reset();
+        int offset = 0;
+        for (int line = 0; line < end; line++) {
+            offset = breaks.find() ? breaks.start() : original.length();
+        }
+        return original.substring(0, offset) + newline + addition + original.substring(offset);
+    }
+
     private int nextSectionStart(int start)
     {
         for (int end = start; end < lines.size(); end++) {

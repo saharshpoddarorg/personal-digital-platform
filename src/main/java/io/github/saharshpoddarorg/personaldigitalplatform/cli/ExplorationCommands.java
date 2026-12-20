@@ -77,6 +77,7 @@ final class ExplorationCommands
             case ExplorationAction.SHOW_OBJECTIVE -> showObjective();
             case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
             case ExplorationAction.CONFIRM_RESTART -> restartActiveSession();
+            case RecapCommand.Review(var request) -> execute(request);
             case RecapCommand.Enhance(var addition) -> execute(new StudyActivity.Enhance(addition));
             case RecapCommand.EditEnhancement(var addition) -> execute(new StudyActivity.EditEnhancement(addition));
             case RecapCommand.StartDraft(var text) -> startDraft(text);
@@ -250,6 +251,10 @@ final class ExplorationCommands
     void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
     {
         switch (engine.execute(activity)) {
+            case StudyTransition.Review(var result, var preview) -> {
+                output.showEnhancement(preview);
+                output.showReviewResult(result);
+            }
             case StudyTransition.Lookup(var view) -> presentLookup(view);
             case StudyTransition.Revision result -> revision.present(result).ifPresent(this::display);
             case StudyTransition.Focus focus -> {

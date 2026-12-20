@@ -2,9 +2,9 @@
 
 ## 2026-12-20 · Activity return
 
-Note enhancement now runs through the shared engine on this draft branch. From a note or revision try `/enhance Idea`, `/edit Revised idea`, `/pause preview`. In a fresh exploration use `/restore preview`, then `/resume` for a suspended question and `/enhance` to reopen the proposal. Use a fresh save name. Only NON_AI executes. Notes remain unchanged.
-Java 25 passed 244 tests twice, including simulated CRLF. Four packaged processes checked restart and both AI refusals.
-Next review the comparison and return flow together. Decide how to display source drift before considering approval of a specific edit. Archive and personal closure review remain open.
+Draft trial on `codex/activity-return` after 8539a45 and 385b473. Main still ends at 6146bb5 and a160035. Try `/enhance Idea` from a note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an explicit `/apply ID` publishes a private Markdown copy. Editing clears the decision. Source files stay unchanged.
+Use `/pause NAME` and `/restore NAME` across runs, `/resume` for a suspended question and `/enhance` for the proposal. Only NON_AI executes. Java 25 passed 250 tests twice, including simulated CRLF. Six packaged runs checked restart, exact copy bytes and both AI refusals.
+Next review the copy and return flow together. Decide how to reconcile source drift and retain decision history. Archive and personal closure review remain open. No merge requested.
 
 [Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
 

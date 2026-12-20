@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.St
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
@@ -16,11 +17,25 @@ public final class StudySource
 
     private final RecapWorkflow workflow;
     private final BooleanSupplier accessAllowed;
+    private final Optional<EnhancementTarget> target;
 
     public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed)
     {
+        this(workflow, accessAllowed, Optional.empty());
+    }
+
+    public StudySource(@NotNull RecapWorkflow workflow, @NotNull BooleanSupplier accessAllowed,
+                       @NotNull Optional<EnhancementTarget> target)
+    {
+        this.target = target;
         this.workflow = workflow;
         this.accessAllowed = accessAllowed;
+    }
+
+    @NotNull
+    Optional<EnhancementTarget> enhancementTarget()
+    {
+        return target;
     }
 
     @NotNull

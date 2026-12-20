@@ -107,7 +107,7 @@ final class CheckpointRestorer
         saved.objective().ifPresent(session::setObjectiveLabel);
         if (saved.draft().isPresent()) {
             var draft = saved.draft().get();
-            session.setDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text()));
+            session.setDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text(), draft.review()));
         }
     }
 

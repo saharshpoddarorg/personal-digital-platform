@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessi
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import org.jetbrains.annotations.NotNull;
@@ -62,6 +63,13 @@ final class RecapOutput
     void showEnhancement(@NotNull StudyView.Enhancement preview)
     {
         out.println(sessionFormatter.formatEnhancement(preview));
+    }
+
+    void showReviewResult(@NotNull StudyTransition.ReviewResult result)
+    {
+        if (result != StudyTransition.ReviewResult.UPDATED) {
+            out.println(sessionFormatter.reviewNotice(result));
+        }
     }
 
     void showEnhancementRequired()

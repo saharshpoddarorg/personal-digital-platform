@@ -26,6 +26,10 @@ final class RecapCommandSyntax
     static final String RESTART = "/restart";
     static final String CONFIRM = "confirm";
     static final String SWITCH = "/switch";
+    static final String REVIEW = "/review";
+    static final String APPROVE = "/approve";
+    static final String REJECT = "/reject";
+    static final String APPLY = "/apply";
     static final String ENHANCE = "/enhance";
     static final String EDIT = "/edit";
     static final String SHOW_DRAFT = "/draft";

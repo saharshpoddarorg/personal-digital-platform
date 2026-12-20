@@ -51,6 +51,13 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
                     }
                 };
             }
+            case StudyActivity.ReviewEnhancement review -> {
+                if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement)) {
+                    yield Rejected.ENHANCEMENT_REQUIRED;
+                }
+                var result = new EnhancementWorkflow(source).decide(active, review);
+                yield new StudyTransition.Review(result, (StudyView.Enhancement) active.currentView().orElseThrow());
+            }
             case StudyActivity.Enhance(var addition) -> enhance(active, addition);
             case StudyActivity.EditEnhancement(var text) -> {
                 if (!(active.navigation().current().orElse(null) instanceof StudyFrame.Enhancement preview)) {

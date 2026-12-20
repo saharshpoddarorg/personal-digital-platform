@@ -21,6 +21,15 @@ public sealed interface StudyActivity
     {
     }
 
+    enum Decision
+    {
+        REVIEW, APPROVE, REJECT, APPLY
+    }
+
+    record ReviewEnhancement(@NotNull Decision decision, @NotNull String id) implements StudyActivity
+    {
+    }
+
     record Answer(@NotNull String text) implements StudyActivity
     {
     }

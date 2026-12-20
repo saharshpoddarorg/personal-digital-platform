@@ -10,6 +10,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,6 +37,21 @@ final class RecapCommandParser
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
             switch (parts[0]) {
+                case RecapCommandSyntax.REVIEW, RecapCommandSyntax.APPROVE,
+                     RecapCommandSyntax.REJECT, RecapCommandSyntax.APPLY -> {
+                    var decision = switch (parts[0]) {
+                        case RecapCommandSyntax.REVIEW -> StudyActivity.Decision.REVIEW;
+                        case RecapCommandSyntax.APPROVE -> StudyActivity.Decision.APPROVE;
+                        case RecapCommandSyntax.REJECT -> StudyActivity.Decision.REJECT;
+                        case RecapCommandSyntax.APPLY -> StudyActivity.Decision.APPLY;
+                        default -> throw new InvalidInput(InputProblem.INVALID_REVIEW);
+                    };
+                    if (decision == StudyActivity.Decision.REVIEW ? parts.length != 1 : parts.length != 2) {
+                        throw new InvalidInput(InputProblem.INVALID_REVIEW);
+                    }
+                    return new RecapCommand.Review(new StudyActivity.ReviewEnhancement(
+                            decision, parts.length == 2 ? parts[1] : ""));
+                }
                 case RecapCommandSyntax.COMPLETE, RecapCommandSyntax.ABANDON -> {
                     if (parts.length == 2 && !parts[1].equals(RecapCommandSyntax.CONFIRM)) {
                         throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
@@ -185,6 +201,7 @@ final class RecapCommandParser
         INVALID_SESSION,
         INVALID_CHECKPOINT,
         INVALID_RESTART,
+        INVALID_REVIEW,
         MISSING_EDIT,
         MISSING_ANSWER,
         INVALID_SUGGESTIONS_SETTING,

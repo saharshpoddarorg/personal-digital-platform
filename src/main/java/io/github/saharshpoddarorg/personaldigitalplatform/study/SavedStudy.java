@@ -36,7 +36,7 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
         }
     }
 
-    record Draft(@NotNull View origin, @NotNull String text)
+    record Draft(@NotNull View origin, @NotNull String text, @NotNull Optional<EnhancementReview> review)
     {
     }
 

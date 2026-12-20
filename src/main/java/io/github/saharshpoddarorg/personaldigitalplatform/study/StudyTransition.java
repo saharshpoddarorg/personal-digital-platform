@@ -24,6 +24,15 @@ public sealed interface StudyTransition
     {
     }
 
+    record Review(@NotNull ReviewResult result, @NotNull StudyView.Enhancement preview) implements StudyTransition
+    {
+    }
+
+    enum ReviewResult
+    {
+        UPDATED, WRONG_VERSION, WRONG_STAGE, SOURCE_CHANGED, UNAVAILABLE, COPY_FAILED, CLEANUP_WARNING
+    }
+
     enum Rejected implements StudyTransition
     {
         MODE_UNAVAILABLE, NOTE_MISSING, NO_REVISION, NOTE_REQUIRED, DRAFT_EXISTS, DRAFT_REQUIRED, ENHANCEMENT_REQUIRED

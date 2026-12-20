@@ -22,11 +22,18 @@ public final class ExplorationSession
     {
     }
 
-    public record Draft(@NotNull RecapView.Note original, @NotNull String text)
+    public record Draft(@NotNull RecapView.Note original, @NotNull String text,
+                        @NotNull Optional<EnhancementReview> review)
     {
+        public Draft(@NotNull RecapView.Note original, @NotNull String text)
+        {
+            this(original, text, Optional.empty());
+        }
+
         public Draft
         {
             Objects.requireNonNull(original, "original");
+            Objects.requireNonNull(review, "review");
             TextChecks.requireNonBlank(text, "Draft text cannot be blank");
         }
 

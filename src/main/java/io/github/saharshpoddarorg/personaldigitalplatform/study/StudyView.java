@@ -10,7 +10,8 @@ public sealed interface StudyView permits RecapView, StudyView.Enhancement, Stud
 {
 
     record Enhancement(@NotNull SelectNote request, @NotNull String title,
-                       @NotNull Optional<String> original, @NotNull String addition) implements StudyView
+                       @NotNull Optional<String> original, @NotNull String addition,
+                       @NotNull Optional<EnhancementReview> review) implements StudyView
     {
     }
 

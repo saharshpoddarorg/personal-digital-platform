@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +54,97 @@ class StudyCheckpointTest
         sampleWorkflow = new RecapWorkflow(repository, repository);
         source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+    }
+
+    private String review(String commands)
+    {
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, saves)));
+        var output = explore(commands + "\n/review\n/pause reviewed\n");
+        var match = java.util.regex.Pattern.compile("Reviewed ([0-9a-f]{16})").matcher(output);
+        assertTrue(match.find(), output);
+        assertTrue(output.contains("Paused."), output);
+        return match.group(1);
+    }
+
+    @Test
+    void approvedCopySurvivesSessionSwitchAndReturnsToTheExactQuestion() throws IOException
+    {
+        var id = review("ref:a.md\n/revise\n/skip\n/answer Original\n/enhance Example");
+        Path copy = saves.resolve(id + ".md");
+        var approved = explore("/restore reviewed\n/approve " + id + "\n/new\n/pause approved\n");
+        assertTrue(approved.contains("Approved " + id), approved);
+        assertFalse(Files.exists(copy));
+        var result = explore("/restore approved\n/switch 1\n/apply " + id + "\n/resume\n/pause applied\n");
+        assertTrue(result.contains("Applied as a separate copy"), result);
+        assertTrue(result.contains("Original"), result);
+        assertTrue(result.contains("Second key"), result);
+        assertEquals(ALPHA, Files.readString(notes.resolve("a.md")));
+        assertEquals(ALPHA.replace("Summary", "Summary\nExample"), Files.readString(copy));
+        assertTrue(explore("/restore applied\n/enhance\n/apply " + id + "\n").contains("Decision unavailable"));
+        Files.writeString(copy, "Existing");
+        assertTrue(explore("/restore approved\n/switch 1\n/apply " + id + "\n").contains("No overwrite"));
+        assertEquals("Existing", Files.readString(copy));
+    }
+
+    @Test
+    void editingOrRejectingRevokesApprovalAcrossRestart()
+    {
+        var id = review("ref:a.md\n/enhance Idea");
+        String rejected = explore("/restore reviewed\n/apply " + id + "\n/approve " + id + "\n/reject " + id +
+                "\n/pause rejected\n");
+        assertTrue(rejected.contains("Decision unavailable"), rejected);
+        assertTrue(rejected.contains("Rejected " + id), rejected);
+        String result = explore("/restore rejected\n/apply " + id +
+                "\n/edit Another idea\n/review\n/approve " + id + "\n");
+        assertTrue(result.contains("Decision unavailable"), result);
+        assertTrue(result.contains("exact ID"), result);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+        var edited = explore("/restore reviewed\n/approve " + id + "\n/edit New\n/apply " + id + "\n");
+        assertTrue(edited.contains("exact ID"), edited);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void detectsSourceChangesOutsideTheStudyViewAfterApproval() throws IOException
+    {
+        String id = review("ref:a.md\n/enhance Example");
+        explore("/restore reviewed\n/approve " + id + "\n/pause approved\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA + "\n## Other\nNew detail");
+        var result = explore("/restore approved\n/apply " + id + "\n");
+        assertTrue(result.contains("Source changed"), result);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void addsMissingRecapAndPreservesWindowsLineEndings() throws IOException
+    {
+        String before = "# Beta\r\n## Question 1\r\nWhy?\r\n## Answer 1\r\nBecause";
+        Files.writeString(notes.resolve("b.md"), before);
+        var id = review("ref:b.md\n/enhance New recap");
+        explore("/restore reviewed\n/approve " + id + "\n/apply " + id + "\n");
+        assertEquals(before + "\r\n## Recap\r\nNew recap\r\n", Files.readString(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void returnFromDetourDoesNotTransferReviewToAnotherSessionsDraft()
+    {
+        var id = review("ref:a.md\n/enhance Original");
+        var paused = explore("/restore reviewed\n/recap\n/revise\n/new\nref:b.md\n/enhance Other\n/pause both\n");
+        assertTrue(paused.contains("Paused."), paused);
+        var result = explore("/restore both\n/approve " + id + "\n/switch 1\n/back\n/back\n/approve " + id + "\n");
+        assertTrue(result.contains("exact ID"), result);
+        assertTrue(result.contains("First prompt"), result);
+        assertTrue(result.contains("Approved " + id), result);
+    }
+
+    @Test
+    void rejectsMissingIdsAndSectionInjection()
+    {
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, saves)));
+        var result = explore("ref:a.md\n/enhance ## Answer 1\n/review\n/approve\n/reject\n/apply\n");
+        assertTrue(result.contains("Could not prepare"), result);
+        assertTrue(result.contains("displayed ID"), result);
+        assertFalse(Files.exists(saves));
     }
 
     @Test

@@ -15,7 +15,8 @@ sealed interface StudyFrame permits RecapView, StudyFrame.Enhancement, StudyFram
         return switch (this) {
             case RecapView view -> view;
             case Enhancement(var origin) -> new StudyView.Enhancement(
-                    origin.request(), origin.title(), origin.result().note().authoredRecap(), draft.orElseThrow().text());
+                    origin.request(), origin.title(), origin.result().note().authoredRecap(), draft.orElseThrow().text(),
+                    draft.orElseThrow().review());
             case Revision(var note, var exercise) ->
                     new StudyView.Question(
                             note.title(),

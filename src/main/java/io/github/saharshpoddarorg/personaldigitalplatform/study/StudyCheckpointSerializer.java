@@ -30,6 +30,7 @@ final class StudyCheckpointSerializer
     // Use the oldest layout that represents the session history.
     private static final String OPEN_SESSIONS_ONLY_HEADER = "sample-study/1/NON_AI";
     private static final String SESSION_STATUS_HEADER = "sample-study/2/NON_AI";
+    private static final String REVIEW_HEADER = "sample-study/4/NON_AI";
     private static final String ENHANCEMENT_HEADER = "sample-study/3/NON_AI";
     private static final String VISIT_ENHANCEMENT = "ENHANCEMENT";
     private static final int ENHANCEMENT_FRAME = 2;
@@ -81,12 +82,17 @@ final class StudyCheckpointSerializer
         var buffer = new CheckpointBuffer();
         var out = new DataOutputStream(buffer);
         var outcomes = sessions.outcomes();
-        boolean enhanced = sessions.allSessions().stream()
+        boolean reviewed = sessions.allSessions().stream().anyMatch(session ->
+                session.draft().flatMap(ExplorationSession.Draft::review).isPresent());
+        boolean enhanced = reviewed || sessions.allSessions().stream()
                 .flatMap(session -> session.history().stream())
                 .anyMatch(visit -> visit.kind() == Visit.Kind.ENHANCEMENT);
         boolean includesSessionStatus = enhanced || !outcomes.isEmpty();
-        out.writeUTF(enhanced ? ENHANCEMENT_HEADER :
-                includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER);
+        String header = includesSessionStatus ? SESSION_STATUS_HEADER : OPEN_SESSIONS_ONLY_HEADER;
+        if (enhanced) {
+            header = reviewed ? REVIEW_HEADER : ENHANCEMENT_HEADER;
+        }
+        out.writeUTF(header);
         out.writeUTF(sampleRootPath);
         out.writeInt(sessions.activeNumber());
         out.writeInt(validateItemCount(sessions.count()));
@@ -104,7 +110,7 @@ final class StudyCheckpointSerializer
                     continue;
                 }
             }
-            writeSession(out, session);
+            writeSession(out, session, reviewed);
         }
         return buffer.bytes.toByteArray();
     }
@@ -119,7 +125,7 @@ final class StudyCheckpointSerializer
         String header = in.readUTF();
         boolean includesSessionStatus = switch (header) {
             case OPEN_SESSIONS_ONLY_HEADER -> false;
-            case SESSION_STATUS_HEADER, ENHANCEMENT_HEADER -> true;
+            case SESSION_STATUS_HEADER, ENHANCEMENT_HEADER, REVIEW_HEADER -> true;
             default -> throw new IOException("Unsupported checkpoint header");
         };
         if (!sampleRootPath.equals(in.readUTF())) {
@@ -136,7 +142,7 @@ final class StudyCheckpointSerializer
             for (int index = 0; index < size; index++) {
                 String state = includesSessionStatus ? in.readUTF() : SESSION_OPEN;
                 if (SESSION_OPEN.equals(state)) {
-                    sessions.add(readSession(in, header.equals(ENHANCEMENT_HEADER)));
+                    sessions.add(readSession(in, header));
                 }
                 else {
                     if (index + 1 == active) {
@@ -160,7 +166,8 @@ final class StudyCheckpointSerializer
         return new SavedStudy(active, List.copyOf(sessions), Map.copyOf(outcomes));
     }
 
-    private static void writeSession(DataOutputStream out, ExplorationSession session) throws IOException
+    private static void writeSession(DataOutputStream out, ExplorationSession session, boolean reviewed)
+            throws IOException
     {
         out.writeUTF(session.objectiveLabel().orElse(""));
         var currentDraft = session.draft();
@@ -169,6 +176,20 @@ final class StudyCheckpointSerializer
             var draft = currentDraft.get();
             writeView(out, draft.original());
             out.writeUTF(draft.text());
+            if (reviewed) {
+                out.writeBoolean(draft.review().isPresent());
+                if (draft.review().isPresent()) {
+                    var review = draft.review().get();
+                    out.writeUTF(switch (review.status()) {
+                        case REVIEWED -> "REVIEWED";
+                        case APPROVED -> "APPROVED";
+                        case REJECTED -> "REJECTED";
+                        case APPLIED -> "APPLIED";
+                    });
+                    out.writeUTF(review.id());
+                    out.writeUTF(review.version());
+                }
+            }
         }
         var navigation = session.navigation();
         var frames = navigation.framesFromCurrent();
@@ -183,15 +204,28 @@ final class StudyCheckpointSerializer
         }
     }
 
-    private static SavedStudy.Session readSession(DataInputStream in, boolean enhanced) throws IOException
+    private static SavedStudy.Session readSession(DataInputStream in, String header) throws IOException
     {
+        boolean reviewed = header.equals(REVIEW_HEADER);
+        boolean enhanced = reviewed || header.equals(ENHANCEMENT_HEADER);
         var objective = readOptionalString(in);
         objective.ifPresent(label -> TextChecks.requireNonBlank(label, "Blank saved objective"));
         Optional<SavedStudy.Draft> draft = Optional.empty();
         if (in.readBoolean()) {
             var origin = readNoteView(in);
             var text = TextChecks.requireNonBlank(in.readUTF(), "Blank saved draft");
-            draft = Optional.of(new SavedStudy.Draft(origin, text));
+            Optional<EnhancementReview> review = Optional.empty();
+            if (reviewed && in.readBoolean()) {
+                var status = switch (in.readUTF()) {
+                    case "REVIEWED" -> EnhancementReview.Status.REVIEWED;
+                    case "APPROVED" -> EnhancementReview.Status.APPROVED;
+                    case "REJECTED" -> EnhancementReview.Status.REJECTED;
+                    case "APPLIED" -> EnhancementReview.Status.APPLIED;
+                    default -> throw new IOException("Unknown enhancement decision");
+                };
+                review = Optional.of(new EnhancementReview(status, in.readUTF(), in.readUTF()));
+            }
+            draft = Optional.of(new SavedStudy.Draft(origin, text, review));
         }
         var frames = new ArrayList<SavedStudy.Frame>();
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {

@@ -148,7 +148,23 @@ public final class StudyFileStore
             throws IOException, NoteAccessFailure
     {
         checkSize(contents);
-        var file = resolveSavePath(name, true);
+        return publish(resolveSavePath(name, true), contents, beforePublish);
+    }
+
+    @NotNull
+    public SaveResult saveMarkdown(@NotNull String name, byte @NotNull [] contents,
+                                   @NotNull PublicationCheck beforePublish)
+            throws IOException, NoteAccessFailure
+    {
+        checkSize(contents);
+        validateName(name);
+        requirePrivateDirectory(true);
+        return publish(directory.resolve(name + ".md"), contents, beforePublish);
+    }
+
+    private SaveResult publish(Path file, byte[] contents, PublicationCheck beforePublish)
+            throws IOException, NoteAccessFailure
+    {
         var temporaryFile = Files.createTempFile(directory, ".saving-", ".tmp",
                 PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
         Closeable removeTemporaryFile = () -> cleanup.delete(temporaryFile);

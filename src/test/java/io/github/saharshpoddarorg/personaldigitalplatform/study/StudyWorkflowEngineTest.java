@@ -92,6 +92,8 @@ class StudyWorkflowEngineTest
         engine.execute(StudyActivity.Revision.START);
         var before = sessions.active().currentView();
         allowed.set(false);
+        assertThrows(NoteAccessFailure.class, () -> engine.execute(
+                new StudyActivity.ReviewEnhancement(StudyActivity.Decision.APPLY, "id")));
         assertThrows(NoteAccessFailure.class, () -> engine.execute(new StudyActivity.Answer("Blocked")));
         assertThrows(NoteAccessFailure.class, () -> engine.execute(StudyActivity.Navigation.BACK));
         assertThrows(NoteAccessFailure.class, () -> engine.execute(StudyActivity.Navigation.NEW_SESSION));
@@ -107,7 +109,11 @@ class StudyWorkflowEngineTest
         var unavailable = new StudyWorkflowEngine(guarded, mode, sessions);
         for (StudyActivity request : new StudyActivity[] {select("a.md"), StudyActivity.Navigation.NEW_SESSION,
                 StudyActivity.Revision.START, new StudyActivity.ResumeRevision(1),
-                new StudyActivity.Enhance(Optional.of("Idea")), new StudyActivity.EditEnhancement("Edit")}) {
+                new StudyActivity.Enhance(Optional.of("Idea")), new StudyActivity.EditEnhancement("Edit"),
+                new StudyActivity.ReviewEnhancement(StudyActivity.Decision.REVIEW, ""),
+                new StudyActivity.ReviewEnhancement(StudyActivity.Decision.APPROVE, "id"),
+                new StudyActivity.ReviewEnhancement(StudyActivity.Decision.REJECT, "id"),
+                new StudyActivity.ReviewEnhancement(StudyActivity.Decision.APPLY, "id")}) {
             assertEquals(StudyTransition.Rejected.MODE_UNAVAILABLE, unavailable.execute(request));
         }
         assertEquals(1, sessions.count());

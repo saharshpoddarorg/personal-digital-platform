@@ -19,7 +19,7 @@ final class RecapCliMessages
 {
 
     private static final String HOME_DIRECTORY_PREFIX = "~/";
-    private static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
+    static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
     private static final String PAUSE_CONFIRMATION = "Paused. Saved all sessions.";
     private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
@@ -117,7 +117,8 @@ final class RecapCliMessages
                 RecapCommandSyntax.RESUME + " N returns directly to the nearest check in session N.";
         String enhancement = RecapCommandSyntax.ENHANCE + " <text> previews an addition from a note or question. " +
                 RecapCommandSyntax.ENHANCE + " opens your draft. " + RecapCommandSyntax.EDIT +
-                " <text> replaces the addition. Notes stay unchanged.";
+                " <text> replaces the addition. " + RecapCommandSyntax.REVIEW +
+                " checks the source before approval. Application creates a separate Markdown copy.";
         return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision, enhancement);
     }
 
@@ -254,6 +255,7 @@ final class RecapCliMessages
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
                     RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
+            case INVALID_REVIEW -> "Use " + RecapCommandSyntax.REVIEW + " then supply the displayed ID with a decision.";
             case MISSING_EDIT -> "Use " + RecapCommandSyntax.EDIT + " <replacement text>.";
             case MISSING_ANSWER -> "Use " + RecapCommandSyntax.ANSWER + " <text> or " + RecapCommandSyntax.REVEAL + ".";
             case INVALID_CHECKPOINT -> checkpointCommands();

@@ -6,6 +6,10 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Review the decision lifecycle
+
+Follow the [decision walkthrough](../../README.md#review-and-apply-a-sample-enhancement). Pause after approval, switch activities, return and publish a separate sample copy. Verify an old ID fails after editing. Decide whether to add a guided conflict comparison next.
+
 ## Review the enhancement trial
 
 Follow the [preview walkthrough](../../README.md#preview-a-recap-addition). Check the original answer after returning and reopen the latest edit. See the [decision log](../sessions/2026-12-20-activity-return.md) for version compatibility and deferred writes.
@@ -33,7 +37,7 @@ path. The personal lifecycle walkthrough remains open.
 
 [Final review after #25–27](../sessions/2026-12-19-checkpoint-review.md).
 See the [layout examples](../../README.md#how-a-checkpoint-identifies-its-layout) and [naming review](../sessions/2026-12-19-naming.md).
-Enhancement visits select v3. Otherwise all-open saves use v1 and a closed slot selects v2. Keep the
+Review decisions select v4. Remaining enhancement visits select v3. Otherwise all-open saves use v1 and a closed slot selects v2. Keep the
 saved labels stable when renaming Java types or constants. Test both a
 fixed file payload and a full restore across application versions.
 

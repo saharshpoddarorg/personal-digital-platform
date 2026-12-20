@@ -60,7 +60,7 @@ character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
-argument and keeps the numbered choices. Commands taking arguments include `/draft`, `/enhance`, `/edit`,
+argument and keeps the numbered choices. Commands taking arguments include `/draft`, `/enhance`, `/edit`, `/approve`, `/reject`, `/apply`,
 `/switch`, `/objective`, `/suggestions`, `/answer` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
@@ -283,6 +283,23 @@ Restart exploration and enter `/restore preview`. Compare the original recap wit
 
 Each session has one draft. An existing `/draft` can be opened with `/enhance`. Only `/edit TEXT` in the preview replaces its single-line addition. Back keeps the draft. Discarding it removes all preview return points in this session and leaves earlier saves intact. The preview never writes the note. Pause stores the draft unencrypted. Use sample text only.
 
+### Review and apply a sample enhancement
+
+From the preview run `/review`. Check the original and proposed recap and the destination. Replace `ID` below with the displayed 16-character identifier.
+
+| Command | Effect |
+|---|---|
+| `/approve ID` | Approve this version. No file is created. |
+| `/reject ID` | Reject a reviewed or approved proposal and retain its text. |
+| `/edit TEXT` | Start a fresh draft from any stage. Review again to obtain a new ID. |
+| `/apply ID` | Publish an approved full Markdown copy to `~/.pdp-study/ID.md` without overwriting anything. |
+
+Pause after approval with `/pause approved` using a fresh name. In another run, `/restore approved` restores the decision. If you left the preview, use `/enhance`. Restore never publishes a copy. After application, use `/resume` to return to a suspended question. Pause again to save the applied state.
+
+Approval covers the exact source path, bytes and proposed bytes. A changed source blocks publication. Check the current note in a new session and reconcile manually. A changed study view can also block exact restore. Use `/inspect` and the recovery options below. A prior checkpoint remains independent of later edits or rejection.
+
+Only the sample launcher wires this destination by default. Use single-line sample text without controls or section headings. Source and copy are limited to 1 MiB each. Copies are unencrypted owner-only files. They remain separate from the sample search index and from checkpoint listing and deletion. Remove copies separately when finished. A restored applied status records past publication even if the copy was subsequently removed.
+
 ### Session lifecycle and returning to an outer question
 
 In `--explore`, `/new` starts another session. `/switch N` resumes that
@@ -295,7 +312,7 @@ active session, discards its live work including drafts and objective, and
 starts a new numbered session. The closed number keeps only its outcome.
 Earlier saves remain available. Use `/pause NAME` before closing if you want
 to preserve the work. Closing does not record learning progress. Saves
-with enhancement visits require version 3. Otherwise closed slots select version 2 and open-only saves use version 1.
+with a review decision use version 4. Other saves with enhancement visits use version 3. Otherwise closed slots select version 2 and open-only saves use version 1.
 
 #### Compare completion and abandonment
 
@@ -332,7 +349,8 @@ directory. The reader checks both fields before reading sessions.
 |---|---|---|
 | `sample-study/1/NON_AI` | All sessions open without enhancement history | Read the session directly |
 | `sample-study/2/NON_AI` | Closed slots without enhancement history | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
-| `sample-study/3/NON_AI` | Any retained enhancement visit | Read statuses as in v2. Frame tag 2 references the session draft. History stores the ENHANCEMENT visit even after discard |
+| `sample-study/3/NON_AI` | Enhancement history without a retained decision | Read statuses as in v2. Frame tag 2 references the session draft. History stores the ENHANCEMENT visit even after discard |
+| `sample-study/4/NON_AI` | Any retained review decision | As v3 with an optional status, review ID and content version after each draft text |
 
 For example, `/new` followed by `/pause open` uses v1. In a fresh run,
 `/complete confirm` followed by `/pause closed` uses v2. Older readers
