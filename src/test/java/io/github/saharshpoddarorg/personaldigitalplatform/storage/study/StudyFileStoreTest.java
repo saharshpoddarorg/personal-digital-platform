@@ -127,7 +127,7 @@ class StudyFileStoreTest
     }
 
     @Test
-    void candidatesExcludeIncorrectlyPermissionedAndLinkedFiles() throws IOException, NoteAccessFailure
+    void candidateNamesDoNotGuaranteePrivateReadableSaves() throws IOException, NoteAccessFailure
     {
         Path saves = directory.resolve("saves");
         var store = new StudyFileStore(saves, 4);
@@ -135,12 +135,14 @@ class StudyFileStoreTest
 
         Files.setPosixFilePermissions(saves.resolve("one.study"),
                 PosixFilePermissions.fromString("rwx------"));
-        assertEquals(List.of(), store.candidates());
+        assertEquals(List.of("one"), store.candidates());
+        assertThrows(IOException.class, () -> store.read("one"));
 
         Files.setPosixFilePermissions(saves.resolve("one.study"),
                 PosixFilePermissions.fromString("rw-------"));
         Files.createSymbolicLink(saves.resolve("linked.study"), saves.resolve("one.study"));
 
-        assertEquals(List.of("one"), store.candidates());
+        assertEquals(List.of("linked", "one"), store.candidates());
+        assertThrows(IOException.class, () -> store.read("linked"));
     }
 }

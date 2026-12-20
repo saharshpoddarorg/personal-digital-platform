@@ -122,7 +122,6 @@ public final class StudyFileStore
                     .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
                     .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
                     .filter(SAVE_NAME_PATTERN.asMatchPredicate())
-                    .filter(name -> isPrivateSaveFile(directory.resolve(name + SAVE_FILE_EXTENSION)))
                     .sorted()
                     .toList();
         }
