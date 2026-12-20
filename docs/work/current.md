@@ -2,6 +2,8 @@
 
 ## 2026-12-20 · Activity return
 
+[Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
+
 [Activity trial](../sessions/2026-12-20-activity-return.md) on codex/activity-return. Implementation through #32 and planning through #22 merged.
 Integrated 6146bb5 and repaired four runtime validation failures. 234 tests passed twice.
 Try /resume N for direct revision return or /outer NAME N without-draft for a separate branch.
