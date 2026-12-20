@@ -5,7 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteR
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -43,7 +42,10 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
         NoteSearch.validateTopic(topic);
         String query = topic.strip().toLowerCase(Locale.ROOT);
         var matches = new ArrayList<NoteMatch>();
-        for (Path file : listRegularMarkdownEntries()) {
+        for (Path file : listMarkdownEntries()) {
+            if (!isRegularNote(file)) {
+                continue;
+            }
             String title = readMarkdownNote(file).title();
             if (title.toLowerCase(Locale.ROOT).contains(query)) {
                 matches.add(new NoteMatch(referenceFor(file), title, file.toString()));
@@ -70,25 +72,12 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     public Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure
     {
         // Compare against current entries. Never resolve user text as a path.
-        for (Path file : listRegularMarkdownEntries()) {
-            if (referenceFor(file).equals(reference)) {
+        for (Path file : listMarkdownEntries()) {
+            if (referenceFor(file).equals(reference) && isRegularNote(file)) {
                 return Optional.of(file);
             }
         }
         return Optional.empty();
-    }
-
-    @NotNull
-    @Unmodifiable
-    private List<@NotNull Path> listRegularMarkdownEntries() throws NoteAccessFailure
-    {
-        var regularEntries = new ArrayList<Path>();
-        for (Path file : listMarkdownEntries()) {
-            if (isRegularNote(file)) {
-                regularEntries.add(file);
-            }
-        }
-        return List.copyOf(regularEntries);
     }
 
     /**
