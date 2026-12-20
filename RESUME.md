@@ -1,5 +1,23 @@
 # Resume Personal Digital Platform
 
+## Session activities · 2026-12-20
+
+**In review** — [session validation and engine separation](docs/sessions/2026-12-20-study-activities.md).
+Invalid slot numbers now reject the whole outcome batch. Confirmed
+restart and closure, objectives, draft changes and refresh use the
+engine. All 278 tests passed twice, along with isolated study, ten
+CLI comparisons and two-way restore. Exhaustive Java switches need
+new cases. The earlier module review below is the merged baseline.
+
+[Implementation #37](https://github.com/saharshpoddarorg/personal-digital-platform/pull/37)
+and [planning #27](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/27)
+are open against main from `refactor/study-activities` in each repository.
+Review the validation fix in `049746d`, engine changes in `69630c8`,
+contract in `0fe4a41` and planning rationale in `a176c2e`.
+
+**Next** — check both PRs and reverify their heads before any separately
+authorized merge. Keep checkpoint dialogue and presenter extraction deferred.
+
 ## Refactoring handoff · 2026-12-20
 
 **Three Gradle projects** — [design](docs/architecture/module-review.md) ·
@@ -8,19 +26,15 @@
 The [migration](docs/sessions/2026-12-20-gradle-modules.md) on
 `refactor/gradle-modules` separates notes, study and app. A clean
 build matched all 268 tests, five CLI scenarios and two-way draft
-restore. The Java files are unchanged. Further adapter splits are deferred.
+restore. The migration preserved the Java files. Further adapter splits are deferred.
 
 [Implementation #36](https://github.com/saharshpoddarorg/personal-digital-platform/pull/36)
 and [planning #26](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/26)
-are open against main on `refactor/gradle-modules` and `docs/gradle-modules`.
-The prior reviews #35 and #25 merged at `0e6dc70` and `c7cb540`.
-The migration is in review. Commits and PRs were authorized. Merge
-requires separate approval.
-
-**Next** — review the Gradle wiring in `9d084be`, the architecture
-inventory in `0386549` and the planning rationale in `697e99c`.
-Check live PR status before acting. IntelliJ import and Windows launch
-remain unverified.
+merged into main at `7794868` and `d472292`. Both trees matched
+the reviewed heads. No open PRs remained at verification. The clean build
+and independent test run matched all 268 cases without skips. Study built
+without app. Five CLI comparisons and two-way recovery passed. GitHub
+reported no CI checks. IntelliJ import and Windows launch remain unverified.
 
 [Type extraction](docs/sessions/2026-12-20-activity-return.md#top-level-java-types--2026-12-20) ·
 [Package review](docs/sessions/2026-12-20-activity-return.md#package-review--2026-12-20) ·

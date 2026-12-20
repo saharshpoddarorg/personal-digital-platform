@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFo
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.AnswerQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.CloseSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.EditEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.LookupActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.NavigationActivity;
@@ -13,6 +14,9 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.OpenEnh
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ResumeRevision;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SessionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SetObjective;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StartDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.EnhancementHandler;
@@ -20,14 +24,23 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.Enha
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementFrame;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOutcome;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionClosed;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionRestarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.UnavailableSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
@@ -69,6 +82,15 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         }
         var active = sessions.active();
         return switch (request) {
+            case SessionActivity.RESTART -> restartSession();
+            case CloseSession(var outcome) -> closeSession(outcome);
+            case SetObjective(var label) -> {
+                active.setObjectiveLabel(label);
+                yield new ObjectiveChanged(label);
+            }
+            case StartDraft(var text) -> startDraft(active, text);
+            case SessionActivity.DISCARD_DRAFT -> discardDraft(active);
+            case SessionActivity.REFRESH -> refresh(active);
             case LookupActivity activity -> lookup(active, activity);
             case ReviewEnhancement review -> enhancements.review(review);
             case OpenEnhancement(var addition) -> enhancements.open(addition);
@@ -84,6 +106,50 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
                 yield sessions.focus();
             }
         };
+    }
+
+    @NotNull
+    private SessionRestarted restartSession()
+    {
+        sessions.restartActiveSession();
+        return new SessionRestarted(sessions.activeNumber(), sessions.active().objectiveLabel());
+    }
+
+    @NotNull
+    private SessionClosed closeSession(@NotNull SessionOutcome outcome)
+    {
+        int number = sessions.activeNumber();
+        sessions.closeActiveSession(outcome);
+        return new SessionClosed(number, outcome, sessions.activeNumber());
+    }
+
+    @NotNull
+    private RefreshTransition refresh(@NotNull ExplorationSession active) throws NoteAccessFailure
+    {
+        var result = active.refresh(source, mode);
+        Optional<StudyView> updated = result == RefreshResult.UPDATED ? active.currentView() : Optional.empty();
+        return new RefreshTransition(result, updated);
+    }
+
+    @NotNull
+    private StudyTransition startDraft(@NotNull ExplorationSession active, @NotNull String text)
+    {
+        return switch (active.startDraft(text)) {
+            case STARTED -> new DraftStarted(active.draft().orElseThrow());
+            case ALREADY_EXISTS -> RejectedActivity.DRAFT_EXISTS;
+            case NOTE_REQUIRED -> RejectedActivity.NOTE_REQUIRED;
+        };
+    }
+
+    @NotNull
+    private StudyTransition discardDraft(@NotNull ExplorationSession active)
+    {
+        if (active.draft().isEmpty()) {
+            return RejectedActivity.DRAFT_REQUIRED;
+        }
+        boolean preview = active.navigation().current().orElse(null) instanceof EnhancementFrame;
+        active.discardDraft();
+        return new DraftDiscarded(preview ? active.currentView() : Optional.empty());
     }
 
     @NotNull
@@ -145,9 +211,7 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     }
 
     @NotNull
-    private RevisionTransition revisionTransition(
-            @NotNull ExplorationSession active,
-            @NotNull RevisionResult result)
+    private RevisionTransition revisionTransition(@NotNull ExplorationSession active, @NotNull RevisionResult result)
     {
         return switch (result) {
             case UPDATED, FINISHED -> new RevisionTransition(result, active.currentView());

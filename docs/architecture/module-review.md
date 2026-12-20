@@ -1,5 +1,9 @@
 # Which code should be allowed to depend on which?
 
+This review records the migration baseline. For the later session activities,
+see the [engine contract](../../README.md#study-workflow-engine) and
+[verification](../sessions/2026-12-20-study-activities.md).
+
 **Architecture review · 20 December 2026 · implementation main `0e6dc70`**
 
 **Start with three Gradle projects in one build.** Put shared note contracts in

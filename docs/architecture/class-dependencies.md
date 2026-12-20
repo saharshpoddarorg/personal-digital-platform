@@ -1,5 +1,9 @@
 # Direct Java dependencies
 
+This review records the migration baseline. For the later session activities,
+see the [engine contract](../../README.md#study-workflow-engine) and
+[verification](../sessions/2026-12-20-study-activities.md).
+
 [Design and migration](module-review.md) · [Class decisions](class-inventory.md)
 
 The headings show the optional six-project breakdown. In the current

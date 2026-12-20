@@ -35,10 +35,16 @@ public final class ExplorationSessions
         startNewSession();
     }
 
+    /** Apply outcomes only after all referenced slots have been restored and the active one selected. */
     public void restoreOutcomes(@NotNull Map<Integer, SessionOutcome> outcomes)
     {
-        if (outcomes.containsKey(activeNumber)) {
-            throw new IllegalArgumentException("Closed active session");
+        for (int number : outcomes.keySet()) {
+            if (!containsSessionNumber(number, sessions.size())) {
+                throw new IllegalArgumentException("Unknown session number");
+            }
+            if (number == activeNumber) {
+                throw new IllegalArgumentException("Closed active session");
+            }
         }
         closedSessions.putAll(outcomes);
     }

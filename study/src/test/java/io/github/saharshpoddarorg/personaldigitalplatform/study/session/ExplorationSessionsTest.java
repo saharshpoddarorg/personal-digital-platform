@@ -18,7 +18,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +32,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExplorationSessionsTest
 {
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 2, 3})
+    void invalidOutcomeLeavesAllSessionsOpen(int invalidNumber)
+    {
+        var sessions = new ExplorationSessions();
+        sessions.startNewSession();
+        var outcomes = new LinkedHashMap<Integer, SessionOutcome>();
+        outcomes.put(1, SessionOutcome.COMPLETED);
+        outcomes.put(invalidNumber, SessionOutcome.ABANDONED);
+
+        assertThrows(IllegalArgumentException.class, () -> sessions.restoreOutcomes(outcomes));
+
+        assertTrue(sessions.outcomes().isEmpty());
+        assertTrue(sessions.switchTo(1));
+        sessions.startNewSession();
+        assertTrue(sessions.closedOutcome(3).isEmpty());
+    }
+
+    @Test
+    void restoringOutcomesClosesOnlyTheSelectedInactiveSession()
+    {
+        var sessions = new ExplorationSessions();
+        sessions.startNewSession();
+        sessions.restoreOutcomes(Map.of(1, SessionOutcome.COMPLETED));
+
+        assertEquals(Optional.of(SessionOutcome.COMPLETED), sessions.closedOutcome(1));
+        assertFalse(sessions.switchTo(1));
+        assertEquals(2, sessions.activeNumber());
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "\t\u2003"})

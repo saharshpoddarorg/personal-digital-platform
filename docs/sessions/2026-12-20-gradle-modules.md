@@ -97,3 +97,58 @@ were opened against main. Commit `9d084be` contains the build and moves,
 `0386549` the implementation guides and `697e99c` the planning rationale.
 Review both branches before any separately authorized merge. Reconcile
 the main trees and restart records after a change in PR status.
+
+## Post-merge architecture review
+
+On 2026-12-20, implementation #36 merged at `7794868` and planning #26
+at `d472292`. The fetched main trees exactly matched the reviewed heads
+`8331ca2` and `c9d29ff`. No open PRs remained. Both diffs passed whitespace
+and relative link checks. No CI checks were reported. Before merging, the
+clean build and separate full test run each matched all 268 baseline cases
+without skips. The isolated study build ran no app tasks. Five launcher
+comparisons and two-way restore passed. Windows and IDE checks remain open.
+
+**Finding reproduced outside the suite.** With the merged notes and study
+JARs, a temporary Java caller produced the following state.
+
+```java
+var sessions = new ExplorationSessions();
+sessions.restoreOutcomes(Map.of(2, SessionOutcome.COMPLETED));
+sessions.startNewSession();
+// activeNumber() == 2, closedOutcome(2) == Optional[COMPLETED], switchTo(2) == false
+```
+
+[ExplorationSessions](../../study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/session/ExplorationSessions.java#L38)
+only rejects an outcome for the current active number. A future number can
+therefore become both active and closed. This API predates the move.
+[CheckpointReader](../../app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/codec/CheckpointReader.java#L54)
+derives numbers from the saved slots and rejects a closed active slot.
+The ordinary restore path did not reproduce this problem.
+
+**Proposed order, pending authorization**
+
+1. Add a study regression test for the example. Validate the complete map
+   against existing session numbers and the active number before mutation.
+   Exercise zero, a future number, a mixed valid and invalid map with no
+   partial update, and a valid closed session. Keep file format checks.
+2. Make [StudyWorkflowEngine](../../study/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngine.java#L61)
+   the entry point for confirmed lifecycle mutations. Start with restart.
+   The CLI owns preview, confirmation and output. Study preserves the
+   objective, clears temporary work and returns the result. Test denial,
+   unsupported mode and unchanged sibling sessions with in-memory readers
+   in study. Retain the real-file round trip in app. Extend to closing
+   only after proving the first change.
+3. Separate pause, management and recovery dialogue from
+   [ExplorationCommands](../../app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java#L141)
+   into an app collaborator. Pass current sessions per operation. Return
+   restored sessions to the single owner of bind. Test failed retry,
+   successful restore followed by an answer and pause, access denial,
+   and the successful save with a cleanup warning.
+4. Add continuous verification of clean build, isolated study build and
+   installed launcher sample lookup. Check the actual project dependency
+   graph to catch a new reverse dependency. Avoid hard-coding test totals.
+
+Keep the three projects. Additional adapter projects would leave the
+session invariant and command ownership issues untouched. Revisit a
+narrower publication access check when another target needs one. Further
+adapter isolation still needs a concrete consumer. No code changed.
