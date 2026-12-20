@@ -3,7 +3,6 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Objects;
 import java.util.*;
 
 /** A set of explorations with stable session numbers. */
@@ -30,7 +29,7 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
+        closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }

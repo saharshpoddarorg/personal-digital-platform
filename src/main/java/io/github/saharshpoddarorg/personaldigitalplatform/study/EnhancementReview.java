@@ -2,7 +2,6 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -27,7 +26,6 @@ public record EnhancementReview(@NotNull Status status, @NotNull String id, @Not
 
     public EnhancementReview
     {
-        Objects.requireNonNull(status);
         if (!REVIEW_ID_PATTERN.matcher(id).matches() || !REVIEW_VERSION_PATTERN.matcher(version).matches()) {
             throw new IllegalArgumentException("Invalid review identity");
         }
