@@ -29,14 +29,14 @@ class RecapCommandParserTest
 
     @ParameterizedTest
     @ValueSource(strings = {"/refresh", "/draft example", "/switch 1", "/back now"})
-    void quickLookupTreatsCommandsAsTopicText(String line) throws RecapCommandParser.InvalidInput
+    void quickLookupTreatsCommandsAsTopicText(String line) throws InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
                 RecapCommandParser.parse(line, matches, false));
     }
 
     @Test
-    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandParser.InvalidInput
+    void selectionAcceptsAnExplicitPlusSign() throws InvalidInput
     {
         var expected = new SelectNote(matches.getFirst()
                 .reference());
@@ -48,20 +48,20 @@ class RecapCommandParserTest
     @ValueSource(strings = {"/switch +1", "/switch ١", "/resume abc", "/resume -1", "/resume 1 extra"})
     void sessionNumbersRequireUnsignedAsciiDigits(String line)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(line, matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, error.problem());
+        assertEquals(InputProblem.INVALID_SESSION, error.problem());
     }
 
     @Test
-    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandParser.InvalidInput
+    void switchAcceptsWhitespaceAndLeadingZeros() throws InvalidInput
     {
         assertEquals(new RecapCommand.SwitchSession(1),
                 RecapCommandParser.parse("  /switch\t 001  ", matches, true));
     }
 
     @Test
-    void optionalTextArgumentsAndMissingRequiredTextUseTypedErrors() throws RecapCommandParser.InvalidInput
+    void optionalTextArgumentsAndMissingRequiredTextUseTypedErrors() throws InvalidInput
     {
         assertEquals(new RecapCommand.Pause("morning"),
                 RecapCommandParser.parse("/pause morning", matches, true));
@@ -70,46 +70,46 @@ class RecapCommandParserTest
         assertEquals(new RecapCommand.EditEnhancement("two  words"),
                 RecapCommandParser.parse("/edit two  words", matches, true));
 
-        var missingEdit = assertThrows(RecapCommandParser.InvalidInput.class,
+        var missingEdit = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse("/edit", matches, true));
-        assertEquals(RecapCommandParser.InputProblem.MISSING_EDIT, missingEdit.problem());
-        var missingAnswer = assertThrows(RecapCommandParser.InvalidInput.class,
+        assertEquals(InputProblem.MISSING_EDIT, missingEdit.problem());
+        var missingAnswer = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse("/answer", matches, true));
-        assertEquals(RecapCommandParser.InputProblem.MISSING_ANSWER, missingAnswer.problem());
+        assertEquals(InputProblem.MISSING_ANSWER, missingAnswer.problem());
     }
 
     @Test
-    void fixedRevisionCommandsRejectArguments() throws RecapCommandParser.InvalidInput
+    void fixedRevisionCommandsRejectArguments() throws InvalidInput
     {
         assertEquals(RecapCommand.RevisionAction.NEXT,
                 RecapCommandParser.parse("/next", matches, true));
 
-        var unexpected = assertThrows(RecapCommandParser.InvalidInput.class,
+        var unexpected = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse("/next now", matches, true));
-        assertEquals(RecapCommandParser.InputProblem.UNEXPECTED_ARGUMENT, unexpected.problem());
+        assertEquals(InputProblem.UNEXPECTED_ARGUMENT, unexpected.problem());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/complete now", "/abandon later"})
     void closeSessionRejectsUnexpectedArguments(String line)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(line, matches, true));
-        assertEquals(RecapCommandParser.InputProblem.UNEXPECTED_ARGUMENT, error.problem());
+        assertEquals(InputProblem.UNEXPECTED_ARGUMENT, error.problem());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/review extra", "/approve", "/reject", "/apply"})
     void reviewCommandsRequireTheirSpecificShape(String line)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(line, matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_REVIEW, error.problem());
+        assertEquals(InputProblem.INVALID_REVIEW, error.problem());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/resume", "/resume 001"})
-    void resumeSupportsRevisionAndSessionRoutes(String line) throws RecapCommandParser.InvalidInput
+    void resumeSupportsRevisionAndSessionRoutes(String line) throws InvalidInput
     {
         RecapCommand expected = line.equals("/resume")
                 ? RecapCommand.RevisionAction.RESUME
@@ -120,17 +120,17 @@ class RecapCommandParserTest
     @Test
     void checkpointRecoveryKeepsSyntaxAndOverflowErrorsDistinct()
     {
-        var malformed = assertThrows(RecapCommandParser.InvalidInput.class,
+        var malformed = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse("/recover save ١", matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_CHECKPOINT, malformed.problem());
+        assertEquals(InputProblem.INVALID_CHECKPOINT, malformed.problem());
 
-        var overflow = assertThrows(RecapCommandParser.InvalidInput.class,
+        var overflow = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse("/recover save 999999999999999999999", matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, overflow.problem());
+        assertEquals(InputProblem.INVALID_SESSION, overflow.problem());
     }
 
     @Test
-    void reviewCommandsPreserveTheirDecisionIds() throws RecapCommandParser.InvalidInput
+    void reviewCommandsPreserveTheirDecisionIds() throws InvalidInput
     {
         assertEquals(new RecapCommand.Review(
                         new StudyActivity.ReviewEnhancement(
@@ -143,7 +143,7 @@ class RecapCommandParserTest
     }
 
     @Test
-    void explorationPreservesBothEndsOfAReference() throws RecapCommandParser.InvalidInput
+    void explorationPreservesBothEndsOfAReference() throws InvalidInput
     {
         var expected = new SelectNote(new NoteReference(" note.md "));
         assertEquals(new RecapCommand.Lookup(expected),
@@ -151,7 +151,7 @@ class RecapCommandParserTest
     }
 
     @Test
-    void copiedReferencePreservesLeadingSpace() throws RecapCommandParser.InvalidInput
+    void copiedReferencePreservesLeadingSpace() throws InvalidInput
     {
         String row = displayedChoices()
                 .getFirst();
@@ -164,7 +164,7 @@ class RecapCommandParserTest
 
     @Test
     @ResourceLock(Resources.LOCALE)
-    void displayedNumberIsSelectableUnderArabicLocale() throws RecapCommandParser.InvalidInput
+    void displayedNumberIsSelectableUnderArabicLocale() throws InvalidInput
     {
         Locale previous = Locale.getDefault(Locale.Category.FORMAT);
         try {
@@ -186,9 +186,9 @@ class RecapCommandParserTest
     @ValueSource(strings = {"ref:", "ref: ", "ref:\t"})
     void rejectsBlankReferences(String command)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(command, matches, false));
-        assertEquals(RecapCommandParser.InputProblem.BLANK_REFERENCE, error.problem());
+        assertEquals(InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()
@@ -201,7 +201,7 @@ class RecapCommandParserTest
     }
 
     @Test
-    void onlyExactExplorationTokensAreReserved() throws RecapCommandParser.InvalidInput
+    void onlyExactExplorationTokensAreReserved() throws InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes("/backlog ideas")),
                 RecapCommandParser.parse("/backlog ideas", matches, true));

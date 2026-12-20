@@ -237,7 +237,7 @@ public final class RecapOutput
         out.flush();
     }
 
-    public void showInputError(@NotNull RecapCommandParser.InputProblem problem)
+    public void showInputError(@NotNull InputProblem problem)
     {
         out.println(messages.inputError(problem));
     }

@@ -31,7 +31,7 @@ public final class RecapInput
             try {
                 return readOnce(output, explore, displayedMatches);
             }
-            catch (RecapCommandParser.InvalidInput invalid) {
+            catch (InvalidInput invalid) {
                 output.showInputError(invalid.problem());
             }
         }
@@ -42,7 +42,7 @@ public final class RecapInput
         @NotNull RecapOutput output,
         boolean explore,
         @NotNull List<@NotNull NoteMatch> choices)
-            throws IOException, RecapCommandParser.InvalidInput
+            throws IOException, InvalidInput
     {
         if (choices.isEmpty()) {
             output.promptForTopic();

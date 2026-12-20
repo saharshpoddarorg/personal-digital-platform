@@ -12,7 +12,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -24,8 +23,6 @@ final class RecapCommandParser
 {
 
     private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\p{javaWhitespace}+");
-    private static final Pattern SESSION_NUMBER = Pattern.compile("[0-9]+");
-    private static final Pattern SELECTION_NUMBER = Pattern.compile("[+-]?[0-9]+");
 
     private RecapCommandParser()
     {
@@ -64,11 +61,8 @@ final class RecapCommandParser
                  RecapCommandSyntax.DELETE,
                  RecapCommandSyntax.RECOVER,
                  RecapCommandSyntax.REOPEN -> {
-                return parseCheckpointCommand(COMMAND_SEPARATOR.split(line.strip()));
+                return new CheckpointCommandParser(COMMAND_SEPARATOR.split(line.strip())).parse();
             }
-        }
-
-        switch (parts[0]) {
             case RecapCommandSyntax.PAUSE,
                  RecapCommandSyntax.RESTORE,
                  RecapCommandSyntax.DONE,
@@ -77,7 +71,7 @@ final class RecapCommandParser
             }
         }
 
-        return parseRevisionCommand(line, matches, parts);
+        return parseActionOrLookup(line, matches, parts);
     }
 
     @NotNull
@@ -96,17 +90,13 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand parseRevisionCommand(
+    private static RecapCommand parseActionOrLookup(
             @NotNull String line,
             @NotNull List<@NotNull NoteMatch> matches,
             @NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (RecapCommandSyntax.RESUME.equals(parts[0])) {
-            if (parts.length == 2) {
-                return new RecapCommand.ResumeRevision(sessionNumber(parts));
-            }
-            requireNoArguments(parts);
-            return RevisionAction.RESUME;
+        if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
+            return new RecapCommand.ResumeRevision(sessionNumber(parts));
         }
         switch (parts[0]) {
             case RecapCommandSyntax.ENHANCE -> {
@@ -140,8 +130,7 @@ final class RecapCommandParser
     @NotNull
     private static RecapCommand parseCloseSession(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length > 2 ||
-                (parts.length == 2 && !RecapCommandSyntax.CONFIRM.equals(parts[1]))) {
+        if (parts.length == 2 && !RecapCommandSyntax.CONFIRM.equals(parts[1])) {
             throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
         }
         var outcome =
@@ -201,61 +190,6 @@ final class RecapCommandParser
     }
 
     @NotNull
-    private static RecapCommand parseCheckpointCommand(@NotNull String @NotNull [] parts) throws InvalidInput
-    {
-        if (RecapCommandSyntax.SAVES.equals(parts[0]) ||
-                RecapCommandSyntax.INSPECT.equals(parts[0]) ||
-                RecapCommandSyntax.DELETE.equals(parts[0])) {
-            return parseCheckpointManagement(parts);
-        }
-        return parseCheckpointRecovery(parts);
-    }
-
-    @NotNull
-    private static RecapCommand parseCheckpointManagement(@NotNull String @NotNull [] parts) throws InvalidInput
-    {
-        if (RecapCommandSyntax.SAVES.equals(parts[0]) && parts.length == 1) {
-            return new RecapCommand.ListSaves();
-        }
-        if (RecapCommandSyntax.INSPECT.equals(parts[0]) && parts.length == 2) {
-            return new RecapCommand.Inspect(parts[1]);
-        }
-        if (RecapCommandSyntax.DELETE.equals(parts[0]) &&
-                (parts.length == 2 ||
-                        (parts.length == 3 && RecapCommandSyntax.CONFIRM.equals(parts[2])))) {
-            return new RecapCommand.Delete(parts[1], parts.length == 3);
-        }
-        throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
-    }
-
-    @NotNull
-    private static RecapCommand parseCheckpointRecovery(@NotNull String @NotNull [] parts) throws InvalidInput
-    {
-        if (parts.length == 4 &&
-                RecapCommandSyntax.OUTER.equals(parts[0]) &&
-                RecapCommandSyntax.WITHOUT_DRAFT.equals(parts[3]) &&
-                isSessionNumber(parts[2])) {
-            return new RecapCommand.Recover(
-                    parts[1],
-                    parseSessionNumber(parts[2]),
-                    StudyCheckpoints.RecoveryMode.OUTER_WITHOUT_DRAFT);
-        }
-        if (parts.length == 3 && isSessionNumber(parts[2])) {
-            var kind = switch (parts[0]) {
-                case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
-                case RecapCommandSyntax.RECOVER -> StudyCheckpoints.RecoveryMode.EXACT;
-                case RecapCommandSyntax.OUTER -> StudyCheckpoints.RecoveryMode.OUTER;
-                default -> throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
-            };
-            return new RecapCommand.Recover(
-                    parts[1],
-                    parseSessionNumber(parts[2]),
-                    kind);
-        }
-        throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
-    }
-
-    @NotNull
     private static RecapCommand parseActionWithArgument(@NotNull ExplorationAction action, @NotNull String argument)
             throws InvalidInput
     {
@@ -279,66 +213,10 @@ final class RecapCommandParser
 
     private static int sessionNumber(@NotNull String @NotNull [] parts) throws InvalidInput
     {
-        if (parts.length != 2 || !isSessionNumber(parts[1])) {
+        if (parts.length != 2 || !CommandNumber.SESSION.matches(parts[1])) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
-        return parseSessionNumber(parts[1]);
-    }
-
-    private static boolean isSessionNumber(@NotNull String token)
-    {
-        return SESSION_NUMBER.matcher(token)
-                .matches();
-    }
-
-    private static int parseSessionNumber(@NotNull String token) throws InvalidInput
-    {
-        return parseNumber(token, InputProblem.INVALID_SESSION);
-    }
-
-    private static int parseNumber(@NotNull String token, @NotNull InputProblem problem) throws InvalidInput
-    {
-        try {
-            return Integer.parseInt(token);
-        }
-        catch (NumberFormatException overflow) {
-            throw new InvalidInput(problem);
-        }
-    }
-
-    public enum InputProblem
-    {
-
-        BLANK_TOPIC,
-        BLANK_REFERENCE,
-        INVALID_SESSION,
-        INVALID_CHECKPOINT,
-        INVALID_RESTART,
-        INVALID_REVIEW,
-        MISSING_EDIT,
-        MISSING_ANSWER,
-        INVALID_SUGGESTIONS_SETTING,
-        UNEXPECTED_ARGUMENT,
-        INVALID_NUMBER
-    }
-
-    public static final class InvalidInput extends Exception
-    {
-
-        private static final long serialVersionUID = 1L;
-        private final InputProblem problem;
-
-        private InvalidInput(@NotNull InputProblem problem)
-        {
-            super(problem.name());
-            this.problem = problem;
-        }
-
-        @NotNull
-        public InputProblem problem()
-        {
-            return problem;
-        }
+        return CommandNumber.SESSION.parse(parts[1]);
     }
 
     /** Parse a raw input line. Only numbered selections depend on the current choices. */
@@ -356,7 +234,7 @@ final class RecapCommandParser
         if (token.isEmpty()) {
             throw new InvalidInput(InputProblem.BLANK_TOPIC);
         }
-        if (!displayedMatches.isEmpty() && SELECTION_NUMBER.matcher(token).matches()) {
+        if (!displayedMatches.isEmpty() && CommandNumber.SELECTION.matches(token)) {
             return selectionByNumber(token, displayedMatches);
         }
         return new SearchNotes(token);
@@ -377,7 +255,7 @@ final class RecapCommandParser
     private static SelectNote selectionByNumber(@NotNull String line, @NotNull List<@NotNull NoteMatch> displayedMatches)
             throws InvalidInput
     {
-        int number = parseNumber(line, InputProblem.INVALID_NUMBER);
+        int number = CommandNumber.SELECTION.parse(line);
         if (!NumberedChoices.contains(number, displayedMatches.size())) {
             throw new InvalidInput(InputProblem.INVALID_NUMBER);
         }

@@ -332,7 +332,7 @@ public final class ExplorationCommands
             output.showClosedSession(number, outcome.get());
             return;
         }
-        output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
+        output.showInputError(InputProblem.INVALID_SESSION);
     }
 
     private void showHistory()

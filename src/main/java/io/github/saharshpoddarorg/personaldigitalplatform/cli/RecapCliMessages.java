@@ -248,7 +248,7 @@ public final class RecapCliMessages
     }
 
     @NotNull
-    public String inputError(@NotNull RecapCommandParser.InputProblem problem)
+    public String inputError(@NotNull InputProblem problem)
     {
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";
