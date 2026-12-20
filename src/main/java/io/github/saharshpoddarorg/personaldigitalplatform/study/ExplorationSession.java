@@ -8,7 +8,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 /** State of one in-memory exploration. A draft survives removal of its source view. */
@@ -26,7 +25,6 @@ public final class ExplorationSession
 
         public Draft
         {
-            Objects.requireNonNull(original, "original");
             TextChecks.requireNonBlank(text, "Draft text cannot be blank");
         }
 

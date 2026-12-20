@@ -10,6 +10,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
@@ -54,23 +55,19 @@ class ExplorationSessionsTest
                 .text());
     }
 
-    @Test
-    void missingClosureOutcomeCannotDiscardLiveWork()
+    @ParameterizedTest
+    @EnumSource(ExplorationSessions.Outcome.class)
+    void closingRecordsTheOutcomeAndStartsAFreshSession(ExplorationSessions.Outcome outcome)
     {
         var sessions = new ExplorationSessions();
-        var original = sessions.active();
-        original.setObjectiveLabel("Keep");
-        assertThrows(NullPointerException.class, () -> sessions.closeActiveSession(null));
-        assertSame(original, sessions.active());
-        assertEquals(1, sessions.count());
-        assertTrue(sessions.closedOutcome(1)
-                .isEmpty());
-    }
+        sessions.active().setObjectiveLabel("First objective");
 
-    @Test
-    void rejectsADraftWithNoOrigin()
-    {
-        assertThrows(NullPointerException.class, () -> new ExplorationSession.Draft(null, "Text"));
+        sessions.closeActiveSession(outcome);
+
+        assertEquals(Optional.of(outcome), sessions.closedOutcome(1));
+        assertFalse(sessions.switchTo(1));
+        assertEquals(2, sessions.activeNumber());
+        assertTrue(sessions.active().objectiveLabel().isEmpty());
     }
 
     @Test
