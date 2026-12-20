@@ -26,10 +26,14 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFa
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapRecommendationProvider;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyWorkflowEngine;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.CloseSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.EditEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.NavigationActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.OpenEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ResumeRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SessionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SetObjective;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StartDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.RecoveryMode;
@@ -42,11 +46,17 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionClosed;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionRestarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.UnavailableSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
@@ -103,26 +113,27 @@ public final class ExplorationCommands
     {
         switch (command) {
             case CloseSessionCommand(var outcome, var confirmed) -> {
-                output.showSessionClosure(sessions.activeNumber(), outcome, confirmed);
                 if (confirmed) {
-                    sessions.closeActiveSession(outcome);
-                    output.showActiveSession(sessions);
+                    execute(new CloseSession(outcome));
+                }
+                else {
+                    output.showSessionClosure(sessions.activeNumber(), outcome, false);
                 }
             }
             case RevisionCommand action -> execute(revision.interpret(action));
-            case SetObjectiveCommand(var label) -> setObjectiveLabel(label);
+            case SetObjectiveCommand(var label) -> execute(new SetObjective(label));
             case ExplorationAction.SHOW_SUGGESTIONS_SETTING -> showSuggestionsSetting();
             case ExplorationAction.ENABLE_SUGGESTIONS -> setSuggestionsEnabled(true);
             case ExplorationAction.DISABLE_SUGGESTIONS -> setSuggestionsEnabled(false);
             case ExplorationAction.SHOW_OBJECTIVE -> showObjective();
             case ExplorationAction.PREVIEW_RESTART -> output.showRestartPreview();
-            case ExplorationAction.CONFIRM_RESTART -> restartActiveSession();
+            case ExplorationAction.CONFIRM_RESTART -> execute(SessionActivity.RESTART);
             case ReviewEnhancementCommand(var request) -> execute(request);
             case EnhanceCommand(var addition) -> execute(new OpenEnhancement(addition));
             case EditEnhancementCommand(var addition) -> execute(new EditEnhancement(addition));
-            case StartDraftCommand(var text) -> startDraft(text);
+            case StartDraftCommand(var text) -> execute(new StartDraft(text));
             case ExplorationAction.SHOW_DRAFT -> showDraft();
-            case ExplorationAction.DISCARD_DRAFT -> discardDraft();
+            case ExplorationAction.DISCARD_DRAFT -> execute(SessionActivity.DISCARD_DRAFT);
             case ExplorationAction.NEW -> execute(NavigationActivity.NEW_SESSION);
             case ResumeRevisionCommand(int number) -> execute(new ResumeRevision(number));
             case SwitchSessionCommand(int number) -> execute(new SwitchSession(number));
@@ -291,6 +302,21 @@ public final class ExplorationCommands
     public void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
     {
         switch (engine.execute(activity)) {
+            case SessionRestarted(int number, var objective) -> {
+                output.showRestarted(number);
+                output.showObjective(objective);
+            }
+            case SessionClosed(int number, var outcome, _) -> {
+                output.showSessionClosure(number, outcome, true);
+                output.showActiveSession(sessions);
+            }
+            case ObjectiveChanged(var label) -> output.showObjective(Optional.of(label));
+            case DraftStarted _ -> output.showDraftStart(DraftStartResult.STARTED, canSave());
+            case DraftDiscarded(var returningView) -> {
+                output.showDraftDiscarded();
+                showReturningFrame(returningView);
+            }
+            case RefreshTransition result -> presentRefresh(result);
             case ReviewTransition(var result, var preview) -> {
                 output.showEnhancement(preview);
                 output.showReviewResult(result);
@@ -314,11 +340,6 @@ public final class ExplorationCommands
         }
     }
 
-    private void startDraft(@NotNull String text)
-    {
-        output.showDraftStart(sessions.active().startDraft(text), canSave());
-    }
-
     private void showDraft()
     {
         var session = sessions.active();
@@ -328,37 +349,9 @@ public final class ExplorationCommands
         }
     }
 
-    private void discardDraft()
-    {
-        var session = sessions.active();
-        if (session.draft().isEmpty()) {
-            output.showNoDraft();
-            return;
-        }
-        boolean preview = session.currentView().orElse(null) instanceof EnhancementView;
-        session.discardDraft();
-        output.showDraftDiscarded();
-        if (preview) {
-            showReturningFrame(session.currentView());
-        }
-    }
-
-    private void setObjectiveLabel(@NotNull String label)
-    {
-        sessions.active().setObjectiveLabel(label);
-        showObjective();
-    }
-
     private void showObjective()
     {
         output.showObjective(sessions.active().objectiveLabel());
-    }
-
-    private void restartActiveSession()
-    {
-        sessions.restartActiveSession();
-        output.showRestarted(sessions.activeNumber());
-        showObjective();
     }
 
     private void showUnavailableSession(int number)
@@ -393,28 +386,31 @@ public final class ExplorationCommands
 
     private void refresh() throws NoteAccessFailure
     {
-        var session = sessions.active();
         try {
-            switch (session.refresh(source, mode)) {
-                case NOTHING_TO_REFRESH -> output.showNothingToRefresh();
-                case UNAVAILABLE -> output.showRefreshUnavailable();
-                case PINNED_ENHANCEMENT -> output.showPinnedEnhancement();
-                case PINNED_QUESTION -> output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
-                case MISSING -> {
-                    output.showUnknownReference();
-                    output.showRefreshUnavailable();
-                }
-                case UNCHANGED -> output.showUnchanged();
-                case UPDATED -> {
-                    output.showChanged();
-                    session.currentView()
-                            .ifPresent(this::display);
-                }
-            }
+            execute(SessionActivity.REFRESH);
         }
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
             output.showRefreshUnavailable();
+        }
+    }
+
+    private void presentRefresh(@NotNull RefreshTransition refresh)
+    {
+        switch (refresh.result()) {
+            case NOTHING_TO_REFRESH -> output.showNothingToRefresh();
+            case UNAVAILABLE -> output.showRefreshUnavailable();
+            case PINNED_ENHANCEMENT -> output.showPinnedEnhancement();
+            case PINNED_QUESTION -> output.showRevisionNotice(RevisionNotice.PINNED_QUESTION);
+            case MISSING -> {
+                output.showUnknownReference();
+                output.showRefreshUnavailable();
+            }
+            case UNCHANGED -> output.showUnchanged();
+            case UPDATED -> {
+                output.showChanged();
+                refresh.updatedView().ifPresent(this::display);
+            }
         }
     }
 }
