@@ -18,11 +18,12 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.WorkflowEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Optional;
 
 /** Coordinates exploration commands. Only a new or changed view adds a visit. */
-final class ExplorationCommands
+public final class ExplorationCommands
 {
 
     private ExplorationSessions sessions;
@@ -35,8 +36,11 @@ final class ExplorationCommands
     private final RecapOutput output;
     private final ExecutionMode mode;
 
-    ExplorationCommands(@NotNull StudySource source, @NotNull Optional<StudyCheckpoints> saves,
-                        @NotNull RecapOutput output, @NotNull ExecutionMode mode)
+    public ExplorationCommands(
+            @NotNull StudySource source,
+            @NotNull Optional<StudyCheckpoints> saves,
+            @NotNull RecapOutput output,
+            @NotNull ExecutionMode mode)
     {
         this.source = source;
         this.saves = mode == ExecutionMode.NON_AI ? saves : Optional.empty();
@@ -53,13 +57,13 @@ final class ExplorationCommands
     }
 
     @NotNull
-    List<@NotNull NoteMatch> currentChoices()
+    public List<@NotNull NoteMatch> currentChoices()
     {
         return sessions.active()
                 .currentChoices();
     }
 
-    void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
+    public void handle(@NotNull RecapCommand.Exploration command) throws NoteAccessFailure
     {
         switch (command) {
             case RecapCommand.CloseSession(var outcome, var confirmed) -> {
@@ -93,12 +97,12 @@ final class ExplorationCommands
         }
     }
 
-    boolean canSave()
+    public boolean canSave()
     {
         return saves.isPresent();
     }
 
-    boolean pause(@NotNull String name) throws NoteAccessFailure
+    public boolean pause(@NotNull String name) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
             output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
@@ -122,7 +126,7 @@ final class ExplorationCommands
         return false;
     }
 
-    void manageCheckpoint(@NotNull RecapCommand.CheckpointManagement command) throws NoteAccessFailure
+    public void manageCheckpoint(@NotNull RecapCommand.CheckpointManagement command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
             output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
@@ -146,12 +150,12 @@ final class ExplorationCommands
         catch (NoteAccessFailure failure) {
             reportRecoverableFailure(failure);
         }
-        catch (IOException | java.io.UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
+        catch (IOException | UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
             output.showCheckpointNotice(CheckpointNotice.MANAGEMENT_FAILED);
         }
     }
 
-    boolean restore(@NotNull RecapCommand.Recovery command) throws NoteAccessFailure
+    public boolean restore(@NotNull RecapCommand.Recovery command) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
             output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
@@ -248,7 +252,7 @@ final class ExplorationCommands
         }
     }
 
-    void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
+    public void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
     {
         switch (engine.execute(activity)) {
             case StudyTransition.Review(var result, var preview) -> {
@@ -328,7 +332,7 @@ final class ExplorationCommands
             output.showClosedSession(number, outcome.get());
             return;
         }
-        output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
+        output.showInputError(InputProblem.INVALID_SESSION);
     }
 
     private void showHistory()

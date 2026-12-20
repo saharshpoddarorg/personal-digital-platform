@@ -9,18 +9,18 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /** Translates CLI input and renders revision notices. */
-final class RevisionCommands
+public final class RevisionCommands
 {
 
     private final RecapOutput output;
 
-    RevisionCommands(@NotNull RecapOutput output)
+    public RevisionCommands(@NotNull RecapOutput output)
     {
         this.output = output;
     }
 
     @NotNull
-    StudyActivity interpret(@NotNull RecapCommand.Revision command)
+    public StudyActivity interpret(@NotNull RecapCommand.Revision command)
     {
         return switch (command) {
             case RevisionAction.RESUME -> StudyActivity.Revision.RESUME;
@@ -34,7 +34,7 @@ final class RevisionCommands
     }
 
     @NotNull
-    Optional<StudyView> present(@NotNull StudyTransition.Revision transition)
+    public Optional<StudyView> present(@NotNull StudyTransition.Revision transition)
     {
         return switch (transition.result()) {
             case UPDATED -> transition.view();

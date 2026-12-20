@@ -526,7 +526,9 @@ test dependencies from Maven Central. Gradle also runs the suite during
 checks startup defaults, argument order and invalid flags.
 [RecapCommandParserTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParserTest.java)
 covers copied references, blank identifiers and selectable numbers under
-an Arabic locale. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
+an Arabic locale. With choices on screen, `2147483648` is an overflowing
+selection. Without choices, the same input is a topic. Recovery commands
+distinguish malformed syntax from a session number that overflows. [RecapCliTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliTest.java)
 checks clean EOF and failed reads before and during a command.
 [RecapCommandLoopTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoopTest.java)
 uses temporary Markdown files to check selection, changing topics, missing material,
@@ -539,6 +541,13 @@ check state restoration and independent sessions.
 [MarkdownNoteTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteTest.java)
 covers authored sections and title fallback. [MarkdownNoteRepositoryTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/markdown/MarkdownNoteRepositoryTest.java)
 checks directory boundaries, ordering, suffixes and blocked file inspection.
+[StudyCheckpointSerializerTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpointSerializerTest.java)
+checks exact bytes for [all four layouts](#how-a-checkpoint-identifies-its-layout).
+The v3 and v4 fixtures come from the serializer at `28ac698`. An inactive
+review selects v4 for the entire save. Clearing the review while retaining
+the preview returns it to v3. The suite also checks trailing data and a
+successful retry after an oversized save.
+
 Open `build/reports/tests/test/index.html` for the test report.
 
 ## Check and update dependencies
@@ -708,11 +717,13 @@ For example, `/recover demo 2` travels through three packages.
 |---|---|
 | `text` | [TextChecks](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/TextChecks.java) checks required text without trimming it. [LineEndings](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/text/LineEndings.java) joins Markdown lines with LF and normalizes rendered recaps for the host |
 | `knowledge.search` | Search contract, source-scoped note references and note access failures; no filesystem types |
+| `storage` | [FileType](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/FileType.java) owns case-sensitive filename suffixes shared by discovery, publication and display |
 | `storage.study` | [StudyFileStore](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/storage/study/StudyFileStore.java) handles private files, bounded reads and no-overwrite publication |
-| `storage.markdown` | Read sample Markdown files and implement the search contract |
+| `storage.markdown` | Read sample notes and insert recap text while preserving line endings |
 | `sample` | [SampleStudy](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/sample/SampleStudy.java) wires the sample Markdown workflow and default save location |
 | `cli` | Interpret terminal input, dispatch commands and present results |
 | `study` | Manage explorations, revision detours, history, source permissions and checkpoint recovery |
+| `study.checkpoint` | [CheckpointLayout](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/CheckpointLayout.java) defines version capabilities and `CheckpointBuffer` bounds payload writes |
 | `revision` | [GuidedRevision](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/revision/GuidedRevision.java) owns question position, response and comparison state |
 | `recap` | Define the recap reader contract, check execution mode and dispatch requests |
 
@@ -734,6 +745,7 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 | [RecapCommandSyntax](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandSyntax.java) | Share spellings and render selectable references |
 | [RecapCommand](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommand.java) | Represent lookups, exploration actions, pause, restore and exit |
 | [RecapCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandParser.java) | Interpret input and report invalid arguments before dispatch |
+| [CheckpointCommandParser](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointCommandParser.java) | Parse management and recovery arguments using the same session number rules as navigation |
 | [NumberedChoices](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/NumberedChoices.java) | Validate note selections and format ASCII labels for notes and sessions |
 | [RecapCliMessages](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCliMessages.java) | Supply prompts, status messages, usage and diagnostics |
 | [RecapSessionFormatter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapSessionFormatter.java) | Format session lists, history, closed outcomes and checkpoint inspection |
@@ -744,9 +756,12 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 
 Start with `ExplorationSessions` for live work and `StudyCheckpoints` for
 saved work. Clients use `active().currentView()` to observe a session.
-The navigation stack, mutable exercise frame, serialized data and restorer
-stay package-private. The Java API rejects blank objectives and draft
-text. An empty optional represents a missing objective.
+The navigation stack and mutable exercise frame belong to the live session.
+Use `StudyCheckpointSerializer` for repeated saves. Each call creates a
+single-use writer that chooses a layout from the live sessions. Keep those
+sessions unchanged until writing finishes. The reader decodes the payload
+before the restorer verifies the source. The Java API rejects blank
+objectives and draft text. An empty optional represents a missing objective.
 
 The checkpoint reader rejects blank draft text, whitespace-only objectives,
 drafts or exercises attached to searches, and history entries inconsistent
@@ -762,7 +777,10 @@ A client displaying cached content must check
 |---|---|
 | [StudySource](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudySource.java) | Bind a workflow to its access check |
 | [StudyCheckpoints](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpoints.java) | Coordinate saving, inspection, deletion and recovery, including file checksums |
-| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpointSerializer.java) | Serialize live sessions to a bounded payload and deserialize it into SavedStudy |
+| [StudyCheckpointSerializer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyCheckpointSerializer.java) | Bind the sample root and create a fresh writer or reader for each payload |
+| [CheckpointWriter](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/CheckpointWriter.java) | Choose the oldest compatible layout and encode one bounded payload |
+| [CheckpointReader](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/CheckpointReader.java) | Decode one bounded payload according to its header and validate saved fields |
+| [EnhancementHandler](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/EnhancementHandler.java) | Open and edit the active preview and delegate review decisions to `EnhancementWorkflow` |
 | `SavedStudy` | Hold saved sessions and outcomes before checking the live source |
 | `CheckpointDigests` | Encode and compare version and integrity digests |
 | [CheckpointRestorer](src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/study/CheckpointRestorer.java) | Rebuild sessions from saved data and verify retained views against the live source |
@@ -791,9 +809,12 @@ must recompile after switching to `SampleStudy.saveDirectoryName()` for
 the name alone (`.pdp-study`) or `saveDirectory()` for the resolved path.
 Apply any display convention in the calling interface.
 
-Search topics must be non-null. Blank topics still raise
-`IllegalArgumentException`. Callers passing null to the sample repository
-or `SearchNotes` can now receive `NullPointerException` instead of
+Java callers must supply non-null values for parameters marked `@NotNull`.
+The Gradle build uses compile-only annotations. It does not guarantee
+a particular exception or a failure before mutation for null arguments.
+For example, supply a valid closure outcome before calling
+`closeActiveSession`. A null outcome can discard live work and cause
+later checkpoint operations to fail. Blank search topics still raise
 `IllegalArgumentException`.
 
 For a fixture change, `MarkdownNote` interprets headings and `MarkdownNoteRepository`
@@ -810,8 +831,7 @@ The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 more matches. `SelectNote` passes an opaque reference to the adapter and yields
 `NoteFound` or `NoteNotFound`. A found note may have no authored recap.
 Only the adapter knows that references currently match filenames.
-For Java callers, `new NoteReference(null)` now throws `NullPointerException`.
-Blank strings still raise `IllegalArgumentException`. Nonblank values retain
+Blank note references raise `IllegalArgumentException`. Nonblank values retain
 all whitespace. See [NoteReferenceTest](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/knowledge/search/NoteReferenceTest.java).
 Display paths are never used to open notes. References are local to these fixtures
 and have no version or rename guarantees.

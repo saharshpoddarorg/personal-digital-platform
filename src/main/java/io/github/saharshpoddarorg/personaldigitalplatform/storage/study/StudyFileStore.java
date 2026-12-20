@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Closeable;
@@ -38,11 +39,15 @@ public final class StudyFileStore
     }
 
     @FunctionalInterface
-    interface TemporaryFileCleanup
+    public interface TemporaryFileCleanup
     {
 
         void delete(Path file) throws IOException;
     }
+
+    private final TemporaryFileCleanup cleanup;
+    private final Path directory;
+    private final int maxFileBytes;
 
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             Set.copyOf(PosixFilePermissions.fromString("rwx------"));
@@ -51,18 +56,15 @@ public final class StudyFileStore
     private static final int MAX_SAVE_NAME_LENGTH = 48;
     private static final Pattern SAVE_NAME_PATTERN =
             Pattern.compile("[a-zA-Z0-9_-]{1," + MAX_SAVE_NAME_LENGTH + "}");
-    private static final String SAVE_FILE_EXTENSION = ".study";
-
-    private final TemporaryFileCleanup cleanup;
-    private final Path directory;
-    private final int maxFileBytes;
+    private static final String TEMP_FILE_PREFIX = ".saving-";
+    private static final String TEMP_FILE_EXTENSION = ".tmp";
 
     public StudyFileStore(@NotNull Path directory, int maxFileBytes)
     {
         this(directory, maxFileBytes, Files::deleteIfExists);
     }
 
-    StudyFileStore(Path directory, int maxFileBytes, TemporaryFileCleanup cleanup)
+    public StudyFileStore(@NotNull Path directory, int maxFileBytes, @NotNull TemporaryFileCleanup cleanup)
     {
         this.directory = directory.toAbsolutePath();
         if (this.directory.getParent() == null) {
@@ -92,7 +94,7 @@ public final class StudyFileStore
     {
         validateName(name);
         requirePrivateDirectory(createDirectoryIfMissing);
-        return directory.resolve(name + SAVE_FILE_EXTENSION);
+        return directory.resolve(FileType.STUDY.filename(name));
     }
 
     private void requirePrivateDirectory(boolean createDirectoryIfMissing) throws IOException
@@ -101,12 +103,13 @@ public final class StudyFileStore
             Files.createDirectory(directory, PosixFilePermissions.asFileAttribute(DIRECTORY_PERMISSIONS));
         }
         if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) ||
-                !Files.getPosixFilePermissions(directory).equals(DIRECTORY_PERMISSIONS) ||
+                !DIRECTORY_PERMISSIONS.equals(Files.getPosixFilePermissions(directory)) ||
                 !Files.getOwner(directory).equals(Files.getOwner(directory.getParent()))) {
             throw new IOException("Private directory required");
         }
     }
 
+    /** Return possible save names. Only a checked read establishes whether a save is usable. */
     @NotNull
     public List<String> candidates() throws IOException
     {
@@ -116,8 +119,7 @@ public final class StudyFileStore
         requirePrivateDirectory(false);
         try (var entries = Files.list(directory)) {
             return entries.map(path -> path.getFileName().toString())
-                    .filter(file -> file.endsWith(SAVE_FILE_EXTENSION))
-                    .map(file -> file.substring(0, file.length() - SAVE_FILE_EXTENSION.length()))
+                    .flatMap(file -> FileType.STUDY.baseName(file).stream())
                     .filter(SAVE_NAME_PATTERN.asMatchPredicate())
                     .sorted()
                     .toList();
@@ -152,21 +154,29 @@ public final class StudyFileStore
     }
 
     @NotNull
-    public SaveResult saveMarkdown(@NotNull String name, byte @NotNull [] contents,
-                                   @NotNull PublicationCheck beforePublish)
+    public SaveResult saveMarkdown(
+            @NotNull String name, byte @NotNull [] contents, @NotNull PublicationCheck beforePublish)
             throws IOException, NoteAccessFailure
     {
         checkSize(contents);
         validateName(name);
         requirePrivateDirectory(true);
-        return publish(directory.resolve(name + ".md"), contents, beforePublish);
+        return publish(
+                directory.resolve(FileType.MARKDOWN.filename(name)),
+                contents,
+                beforePublish);
     }
 
-    private SaveResult publish(Path file, byte[] contents, PublicationCheck beforePublish)
+    @NotNull
+    private SaveResult publish(@NotNull Path file, byte[] contents, @NotNull PublicationCheck beforePublish)
             throws IOException, NoteAccessFailure
     {
-        var temporaryFile = Files.createTempFile(directory, ".saving-", ".tmp",
-                PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
+        var temporaryFile =
+                Files.createTempFile(
+                        directory,
+                        TEMP_FILE_PREFIX,
+                        TEMP_FILE_EXTENSION,
+                        PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS));
         Closeable removeTemporaryFile = () -> cleanup.delete(temporaryFile);
         boolean published = false;
         try (removeTemporaryFile) {
@@ -196,7 +206,7 @@ public final class StudyFileStore
         }
     }
 
-    private void checkSize(byte[] contents) throws IOException
+    private void checkSize(byte @NotNull [] contents) throws IOException
     {
         if (contents.length > maxFileBytes) {
             throw new IOException("Save too large");
@@ -210,15 +220,25 @@ public final class StudyFileStore
 
     private byte @NotNull [] readPrivateFile(Path file) throws IOException
     {
-        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) ||
-                !Files.getOwner(file).equals(Files.getOwner(directory)) ||
-                !Files.getPosixFilePermissions(file).equals(FILE_PERMISSIONS)) {
+        if (!isPrivateSaveFile(file)) {
             throw new IOException("Private save required");
         }
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             var contents = input.readNBytes(maxFileBytes + 1);
             checkSize(contents);
             return contents;
+        }
+    }
+
+    private boolean isPrivateSaveFile(@NotNull Path file)
+    {
+        try {
+            return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) &&
+                    Files.getOwner(file).equals(Files.getOwner(directory)) &&
+                    Files.getPosixFilePermissions(file).equals(FILE_PERMISSIONS);
+        }
+        catch (IOException | SecurityException failure) {
+            return false;
         }
     }
 }

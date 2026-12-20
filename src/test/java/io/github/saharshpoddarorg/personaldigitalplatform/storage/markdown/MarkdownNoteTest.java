@@ -62,4 +62,39 @@ class MarkdownNoteTest
         var note = new MarkdownNote("example.md", List.of("## Recap", "Last line"));
         assertEquals(Optional.of("Last line"), note.authoredRecap());
     }
+
+    @Test
+    void recapAdditionPreservesCrLfAndExistingContent()
+    {
+        String original = "# Title\r\n## Recap\r\nExisting\r\n \r\n## Next\r\nBody\r\n";
+        var note = new MarkdownNote("example.md", original.lines()
+                .toList());
+
+        assertEquals(
+                "# Title\r\n## Recap\r\nExisting\r\nAddition\r\n \r\n## Next\r\nBody\r\n",
+                note.withAddition(original, "Addition"));
+    }
+
+    @Test
+    void recapAdditionUsesExistingSeparatorWhenAddingSection()
+    {
+        String original = "# Title\r\nBody";
+        var note = new MarkdownNote("example.md", original.lines()
+                .toList());
+
+        assertEquals(
+                "# Title\r\nBody\r\n## Recap\r\nAddition\r\n",
+                note.withAddition(original, "Addition"));
+    }
+
+    @Test
+    void recapAdditionDefaultsToLfWhenOriginalHasNoLineBreak()
+    {
+        String original = "# Title";
+        var note = new MarkdownNote("example.md", List.of(original));
+
+        assertEquals(
+                "# Title\n## Recap\nAddition\n",
+                note.withAddition(original, "Addition"));
+    }
 }

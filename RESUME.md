@@ -1,17 +1,37 @@
 # Resume Personal Digital Platform
 
-## 2026-12-20 · Activity return
+## Refactoring handoff · 2026-12-20
 
-Draft trial on `codex/activity-return` after 8539a45 and 385b473. Main still ends at 6146bb5 and a160035. Try `/enhance Idea` from a note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an explicit `/apply ID` publishes a private Markdown copy. Editing clears the decision. Source files stay unchanged.
-Use `/pause NAME` and `/restore NAME` across runs, `/resume` for a suspended question and `/enhance` for the proposal. Only NON_AI executes. Java 25 passed 250 tests twice, including simulated CRLF. Six packaged runs checked restart, exact copy bytes and both AI refusals.
-Next review the copy and return flow together. Decide how to reconcile source drift and retain decision history. Archive and personal closure review remain open. No merge requested.
+Implementation [#33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33)
+merged at `28ac698`. Planning #23 merged at `7388853`.
+[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
+and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+are open against their respective `main` branches. The implementation branch is
+`refactor/recap-study-review`.
+[Publication record](docs/sessions/2026-12-20-activity-return.md#publication-handoff) ·
+[Iteration 002](docs/iterations/iteration-002.md)
 
-[Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
+**Verified** — Java 25 and Gradle 9.9.4 passed all 267 tests with zero
+skips at source revision `1a0a668`. Two JVMs preserved a review across
+pause and restore. Run `./gradlew --offline build --rerun-tasks` with
+cached dependencies. The [test review](docs/sessions/2026-12-20-activity-return.md#refactoring-test-review)
+documents exact bytes for four checkpoint versions.
 
-[Activity trial](docs/sessions/2026-12-20-activity-return.md) on codex/activity-return. Implementation through #32 and planning through #22 merged.
-Integrated 6146bb5 and repaired four runtime validation failures. 234 tests passed twice.
-Try /resume N for direct revision return or /outer NAME N without-draft for a separate branch.
-Only NON_AI runs. Personal closure review remains open. Review archive needs before changing retention.
+The [input contract](docs/sessions/2026-12-20-activity-return.md#required-input-follow-up)
+supersedes earlier null-guard notes. Callers must respect `@NotNull`.
+Null arguments can reach mutable state. Blank input checks remain.
+
+**Next** — review the [writer and parser preconditions](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+and explicit enum constructor convention. No merge authorized. Recheck
+live PR status and local edits on resume.
+
+[Try the copy and return flow](README.md#review-and-apply-a-sample-enhancement)
+with fictional notes. Only NON_AI runs. Source drift handling, decision
+history and the personal closure versus archive review remain open.
+
+## Historical context
+
+Earlier instructions below describe their original checkpoints.
 
 ## Earlier review
 

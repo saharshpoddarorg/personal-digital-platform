@@ -2,7 +2,9 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointBuffer;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -24,7 +26,7 @@ public final class StudyCheckpoints
 
     public StudyCheckpoints(@NotNull Path directory, @NotNull Path sampleRoot)
     {
-        files = new StudyFileStore(directory, CHECKSUM_BYTES + StudyCheckpointSerializer.MAX_PAYLOAD_BYTES);
+        files = new StudyFileStore(directory, CHECKSUM_BYTES + CheckpointBuffer.MAX_PAYLOAD_BYTES);
         this.sampleRoot = sampleRoot;
     }
 
@@ -73,6 +75,7 @@ public final class StudyCheckpoints
     }
 
     @NotNull
+    @Unmodifiable
     public List<Entry> list(@NotNull StudySource source, @NotNull Instant now) throws IOException, NoteAccessFailure
     {
         source.requireAccess();
@@ -124,6 +127,7 @@ public final class StudyCheckpoints
     }
 
     @NotNull
+    @Unmodifiable
     public List<SessionStatus> inspect(@NotNull String name, @NotNull StudySource source)
             throws IOException, NoteAccessFailure
     {
@@ -165,7 +169,7 @@ public final class StudyCheckpoints
 
     @NotNull
     private ExplorationSessions recoverSession(
-            SavedStudy study, int number, RecoveryMode mode, StudySource source)
+            @NotNull SavedStudy study, int number, @NotNull RecoveryMode mode, @NotNull StudySource source)
             throws IOException, NoteAccessFailure
     {
         var selected = study.openSession(number);
@@ -181,7 +185,7 @@ public final class StudyCheckpoints
     }
 
     @NotNull
-    private SavedStudy readCheckpoint(byte[] contents) throws IOException
+    private SavedStudy readCheckpoint(byte @NotNull [] contents) throws IOException
     {
         if (contents.length < CHECKSUM_BYTES) {
             throw new IOException("Incomplete checkpoint");
@@ -192,8 +196,7 @@ public final class StudyCheckpoints
         if (!MessageDigest.isEqual(checksum, actualChecksum)) {
             throw new IOException("Invalid save");
         }
-        return checkpointSerializer()
-                .deserialize(payload);
+        return checkpointSerializer().deserialize(payload);
     }
 
     @NotNull

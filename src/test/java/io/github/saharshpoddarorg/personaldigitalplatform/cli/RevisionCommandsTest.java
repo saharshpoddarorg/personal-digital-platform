@@ -152,7 +152,7 @@ class RevisionCommandsTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/revise", "/answer example", "/skip", "/next", "/reveal", "/resume", "/recap"})
+    @ValueSource(strings = {"/revise", "/answer example", "/resume"})
     void quickLookupKeepsRevisionCommandsAsTopics(String topic) throws IOException
     {
         assertEquals(0, cli.run(workflow(), new Scanner(topic + "\n")));

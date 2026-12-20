@@ -6,6 +6,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Se
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints.RecoveryMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
@@ -27,15 +29,15 @@ class RecapCommandParserTest
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
 
     @ParameterizedTest
-    @ValueSource(strings = {"/draft", "/draft example", "/discard-draft"})
-    void draftCommandsStayOrdinaryTopicsInQuickLookup(String line) throws RecapCommandParser.InvalidInput
+    @ValueSource(strings = {"/refresh", "/draft example", "/switch 1", "/back now"})
+    void quickLookupTreatsCommandsAsTopicText(String line) throws InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
                 RecapCommandParser.parse(line, matches, false));
     }
 
     @Test
-    void selectionAcceptsAnExplicitPlusSign() throws RecapCommandParser.InvalidInput
+    void selectionAcceptsAnExplicitPlusSign() throws InvalidInput
     {
         var expected = new SelectNote(matches.getFirst()
                 .reference());
@@ -44,31 +46,121 @@ class RecapCommandParserTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/switch +1", "/switch ١"})
+    @ValueSource(strings = {"/switch +1", "/switch ١", "/resume abc", "/resume -1", "/resume 1 extra"})
     void sessionNumbersRequireUnsignedAsciiDigits(String line)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(line, matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, error.problem());
+        assertEquals(InputProblem.INVALID_SESSION, error.problem());
     }
 
     @Test
-    void switchAcceptsWhitespaceAndLeadingZeros() throws RecapCommandParser.InvalidInput
+    void switchAcceptsWhitespaceAndLeadingZeros() throws InvalidInput
     {
         assertEquals(new RecapCommand.SwitchSession(1),
                 RecapCommandParser.parse("  /switch\t 001  ", matches, true));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/switch 1", "/refresh"})
-    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandParser.InvalidInput
+    @Test
+    void optionalTextArgumentsAndMissingRequiredTextUseTypedErrors() throws InvalidInput
     {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
-                RecapCommandParser.parse(line, matches, false));
+        assertEquals(new RecapCommand.Pause("morning"),
+                RecapCommandParser.parse("/pause morning", matches, true));
+        assertEquals(new RecapCommand.Restore(""),
+                RecapCommandParser.parse("/restore", matches, true));
+        assertEquals(new RecapCommand.EditEnhancement("two  words"),
+                RecapCommandParser.parse("/edit two  words", matches, true));
+
+        var missingEdit = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse("/edit", matches, true));
+        assertEquals(InputProblem.MISSING_EDIT, missingEdit.problem());
+        var missingAnswer = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse("/answer", matches, true));
+        assertEquals(InputProblem.MISSING_ANSWER, missingAnswer.problem());
     }
 
     @Test
-    void explorationPreservesBothEndsOfAReference() throws RecapCommandParser.InvalidInput
+    void fixedRevisionCommandsRejectArguments() throws InvalidInput
+    {
+        assertEquals(RecapCommand.RevisionAction.NEXT,
+                RecapCommandParser.parse("/next", matches, true));
+
+        var unexpected = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse("/next now", matches, true));
+        assertEquals(InputProblem.UNEXPECTED_ARGUMENT, unexpected.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/complete now", "/abandon later"})
+    void closeSessionRejectsUnexpectedArguments(String line)
+    {
+        var error = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.UNEXPECTED_ARGUMENT, error.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/review extra", "/approve", "/reject", "/apply"})
+    void reviewCommandsRequireTheirSpecificShape(String line)
+    {
+        var error = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.INVALID_REVIEW, error.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/resume", "/resume 001"})
+    void resumeSupportsRevisionAndSessionRoutes(String line) throws InvalidInput
+    {
+        RecapCommand expected = line.equals("/resume")
+                ? RecapCommand.RevisionAction.RESUME
+                : new RecapCommand.ResumeRevision(1);
+        assertEquals(expected, RecapCommandParser.parse(line, matches, true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/recover", "/recover save ١", "/reopen save -1", "/outer save +1 without-draft"})
+    void malformedRecoveryArgumentsAreCheckpointErrors(String line)
+    {
+        var error = assertThrows(InvalidInput.class, () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.INVALID_CHECKPOINT, error.problem());
+    }
+
+    @Test
+    void recoverySeparatesSessionNumberOverflowFromSessionAvailability() throws InvalidInput
+    {
+        assertEquals(new RecapCommand.Recover("save", Integer.MAX_VALUE, RecoveryMode.EXACT),
+                RecapCommandParser.parse("/recover save 2147483647", matches, true));
+
+        var overflow = assertThrows(InvalidInput.class,
+                () -> RecapCommandParser.parse("/recover save 2147483648", matches, true));
+        assertEquals(InputProblem.INVALID_SESSION, overflow.problem());
+    }
+
+    @Test
+    void overflowingChoiceIsASelectionErrorOnlyWhenChoicesAreDisplayed() throws InvalidInput
+    {
+        String line = "2147483648";
+        var error = assertThrows(InvalidInput.class, () -> RecapCommandParser.parse(line, matches, true));
+        assertEquals(InputProblem.INVALID_NUMBER, error.problem());
+        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)), RecapCommandParser.parse(line, List.of(), true));
+    }
+
+    @Test
+    void reviewCommandsPreserveTheirDecisionIds() throws InvalidInput
+    {
+        assertEquals(new RecapCommand.Review(
+                        new StudyActivity.ReviewEnhancement(
+                                StudyActivity.Decision.REVIEW, "")),
+                RecapCommandParser.parse("/review", matches, true));
+        assertEquals(new RecapCommand.Review(
+                        new StudyActivity.ReviewEnhancement(
+                                StudyActivity.Decision.APPROVE, "A-1")),
+                RecapCommandParser.parse("/approve A-1", matches, true));
+    }
+
+    @Test
+    void explorationPreservesBothEndsOfAReference() throws InvalidInput
     {
         var expected = new SelectNote(new NoteReference(" note.md "));
         assertEquals(new RecapCommand.Lookup(expected),
@@ -76,7 +168,7 @@ class RecapCommandParserTest
     }
 
     @Test
-    void copiedReferencePreservesLeadingSpace() throws RecapCommandParser.InvalidInput
+    void copiedReferencePreservesLeadingSpace() throws InvalidInput
     {
         String row = displayedChoices()
                 .getFirst();
@@ -89,7 +181,7 @@ class RecapCommandParserTest
 
     @Test
     @ResourceLock(Resources.LOCALE)
-    void displayedNumberIsSelectableUnderArabicLocale() throws RecapCommandParser.InvalidInput
+    void displayedNumberIsSelectableUnderArabicLocale() throws InvalidInput
     {
         Locale previous = Locale.getDefault(Locale.Category.FORMAT);
         try {
@@ -111,9 +203,9 @@ class RecapCommandParserTest
     @ValueSource(strings = {"ref:", "ref: ", "ref:\t"})
     void rejectsBlankReferences(String command)
     {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
+        var error = assertThrows(InvalidInput.class,
                 () -> RecapCommandParser.parse(command, matches, false));
-        assertEquals(RecapCommandParser.InputProblem.BLANK_REFERENCE, error.problem());
+        assertEquals(InputProblem.BLANK_REFERENCE, error.problem());
     }
 
     private List<String> displayedChoices()
@@ -125,20 +217,11 @@ class RecapCommandParserTest
                 .toList();
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/objective", "/objective Sample", "/restart", "/restart confirm", "/suggestions off"})
-    void sessionManagementIsOrdinaryTopicTextInQuickLookup(String line) throws RecapCommandParser.InvalidInput
-    {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)), RecapCommandParser.parse(line, matches, false));
-    }
-
     @Test
-    void onlyExactExplorationTokensAreReserved() throws RecapCommandParser.InvalidInput
+    void onlyExactExplorationTokensAreReserved() throws InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes("/backlog ideas")),
                 RecapCommandParser.parse("/backlog ideas", matches, true));
-        assertEquals(new RecapCommand.Lookup(new SearchNotes("/back now")),
-                RecapCommandParser.parse("/back now", matches, false));
         assertEquals(new RecapCommand.StartDraft("two  words"),
                 RecapCommandParser.parse(" /draft\t two  words ", matches, true));
     }

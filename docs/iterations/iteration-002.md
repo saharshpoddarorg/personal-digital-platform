@@ -6,6 +6,20 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Refactoring review · 2026-12-20
+
+[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
+and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+are open against their respective `main` branches.
+The [review branch handoff](../sessions/2026-12-20-activity-return.md#publication-handoff)
+covers the CLI parser, Markdown insertion, save discovery and checkpoint
+reader and writer. The [test review](../sessions/2026-12-20-activity-return.md#refactoring-test-review)
+checks exact v1–v4 payloads and numeric boundaries. The [input contract follow-up](../sessions/2026-12-20-activity-return.md#required-input-follow-up)
+replaces runtime null tests with domain checks. All 267 tests passed
+at `1a0a668`. Review the
+[direct helper cases](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+before deciding on follow-up work. The personal walkthrough remains open.
+
 ## Review the decision lifecycle
 
 Follow the [decision walkthrough](../../README.md#review-and-apply-a-sample-enhancement). Pause after approval, switch activities, return and publish a separate sample copy. Verify an old ID fails after editing. Decide whether to add a guided conflict comparison next.

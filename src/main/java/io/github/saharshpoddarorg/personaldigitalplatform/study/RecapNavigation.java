@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -9,20 +10,21 @@ import java.util.List;
 import java.util.Optional;
 
 /** One exploration. Popping a snapshot leaves its visit in the history. */
-final class RecapNavigation
+public final class RecapNavigation
 {
 
-    private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
-    private final List<Visit> visits = new ArrayList<>();
+    @NotNull private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
+    @NotNull private final List<Visit> visits = new ArrayList<>();
 
     /** Version 1 persists the current frame first, then successive Back destinations. */
     @NotNull
-    List<StudyFrame> framesFromCurrent()
+    @Unmodifiable
+    public List<StudyFrame> framesFromCurrent()
     {
         return List.copyOf(path);
     }
 
-    void restore(@NotNull List<StudyFrame> frames, @NotNull List<Visit> history)
+    public void restore(@NotNull List<StudyFrame> frames, @NotNull List<Visit> history)
     {
         if (!path.isEmpty() || !visits.isEmpty() || frames.size() > history.size()) {
             throw new IllegalArgumentException("Invalid navigation state");
@@ -31,19 +33,19 @@ final class RecapNavigation
         visits.addAll(history);
     }
 
-    void removeEnhancements()
+    public void removeEnhancements()
     {
         path.removeIf(StudyFrame.Enhancement.class::isInstance);
     }
 
-    void visit(@NotNull StudyFrame frame)
+    public void visit(@NotNull StudyFrame frame)
     {
         path.push(frame);
         visits.add(Visit.from(frame));
     }
 
     @NotNull
-    Optional<StudyFrame> back()
+    public Optional<StudyFrame> back()
     {
         path.poll();
         return current();
@@ -51,7 +53,7 @@ final class RecapNavigation
 
     /** Unwind only after locating a revision. A failed resume must leave the path intact. */
     @NotNull
-    Optional<StudyFrame> resumeRevision()
+    public Optional<StudyFrame> resumeRevision()
     {
         if (path.stream().noneMatch(StudyFrame.Revision.class::isInstance)) {
             return Optional.empty();
@@ -63,13 +65,13 @@ final class RecapNavigation
     }
 
     @NotNull
-    Optional<StudyFrame> current()
+    public Optional<StudyFrame> current()
     {
         return Optional.ofNullable(path.peek());
     }
 
     @NotNull
-    List<@NotNull NoteMatch> currentChoices()
+    public List<@NotNull NoteMatch> currentChoices()
     {
         if (path.peek() instanceof RecapView.Search search) {
             return search.result().matches();
@@ -78,13 +80,14 @@ final class RecapNavigation
     }
 
     @NotNull
-    Optional<Visit> currentVisit()
+    public Optional<Visit> currentVisit()
     {
         return current().map(Visit::from);
     }
 
     @NotNull
-    List<@NotNull Visit> history()
+    @Unmodifiable
+    public List<@NotNull Visit> history()
     {
         return List.copyOf(visits);
     }

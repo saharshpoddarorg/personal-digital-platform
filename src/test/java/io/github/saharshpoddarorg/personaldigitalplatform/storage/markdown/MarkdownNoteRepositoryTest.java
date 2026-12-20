@@ -68,7 +68,8 @@ class MarkdownNoteRepositoryTest
     }
 
     @Test
-    void blockedFileInspectionDoesNotLookLikeAnEmptySource(@TempDir Path directory) throws IOException
+    void blockedFileInspectionDoesNotLookLikeAnEmptySource(@TempDir Path directory)
+            throws IOException, NoteAccessFailure
     {
         assumeTrue(Files.getFileAttributeView(directory, PosixFileAttributeView.class) != null);
         Path file = Files.writeString(directory.resolve("example.md"), "# Strategy");
@@ -78,6 +79,7 @@ class MarkdownNoteRepositoryTest
             Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("r--------"));
             assumeTrue(Files.isReadable(directory) && !Files.isExecutable(directory),
                     "This user must be able to list entries but not inspect them");
+            assertEquals(Optional.empty(), repository.read(new NoteReference("missing.md")));
             var search = assertThrows(NoteAccessFailure.class, () -> repository.find("strategy"));
             var lookup = assertThrows(NoteAccessFailure.class,
                     () -> repository.read(new NoteReference("example.md")));

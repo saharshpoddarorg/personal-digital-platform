@@ -5,32 +5,18 @@ See the [package guide](../README.md#code-organization) for responsibilities.
 
 ## Access and encapsulation
 
-Write access modifiers explicitly except for intentional package access and
-implicitly public interface members.
-Choose the narrowest access that lets the intended callers do their work.
+For new production code, write access explicitly. Use `private` for
+implementation details used only within the declaring type. Use `public`
+for types, constructors, methods and constants used by other classes,
+including callers in the same package. Avoid package-private and
+`protected` declarations. Check production and test callers first.
 
-| Access | Use | Project example |
-|---|---|---|
-| `private` | Fields, implementation details and construction controlled by the enclosing type | Only the parser creates `InvalidInput` |
-| Package-private (omit the modifier) | Collaboration inside one package | `RecapInput` reads `InvalidInput.problem()` |
-| `protected` | A deliberate extension point for subclasses | No current extension hook requires it |
-| `public` | Supported external contracts and cross-package entry points | `RecapCli.run(workflow, args)` |
+For example, `CheckpointReader.read` is public because the serializer
+calls it. Its `readSession` helper is private. Keep enum constructors
+explicitly private. Interface members and generated record members follow
+Java's implicit visibility rules. JUnit tests follow the test conventions below.
 
-Omit redundant `public` on methods, constants and types declared inside an
-interface. For example, `NoteSearch.find`, `NoteSearch.validateTopic` and
-`NoteSearch.NoteMatch` are implicitly public. Keep `private` on private helpers.
-Keep `public` on public top-level interfaces, public interfaces declared in
-classes such as `RecapWorkflow.RecapRequest`, and implementing methods in classes.
-
-Java has no package-private keyword. Subpackages are separate packages.
-Check callers before omitting a modifier. A helper such as
-`ExplorationSessions.isClosed` is private because only its owner uses it.
-`ExplorationSession.navigation()` has package access so checkpoint code
-can rebuild the path without giving clients a mutable stack. The CLI
-harness uses the package-access `RecapCli` constructor to supply test streams.
-A canonical record constructor must be at least as accessible as its record.
-
-Keep fields private by default. Share immutable constants at package scope when
+Keep fields private by default. Share immutable constants publicly when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
@@ -58,7 +44,7 @@ prefixes in `MarkdownNote`. Leave ordinary sentence fragments inline.
 Identical text can have independent owners. Changing the session
 formatter's English labels must never change the stored checkpoint tags.
 
-Name constants after the choice they control. `SESSION_STATUS_HEADER`
+Name constants after the choice they control. `CheckpointLayout.SESSION_STATUS`
 tells the reader to expect a status before each session. Keep the exact
 [checkpoint identifiers](../README.md#how-a-checkpoint-identifies-its-layout)
 visible together and independent of Java enum spelling. If a new layout
@@ -98,7 +84,7 @@ Method count and line count alone are poor reasons to add a class.
 Records are shallowly immutable. Copy mutable inputs at the boundary when callers
 must retain a stable snapshot. Use exhaustive switches on closed sets so that
 new variants prompt a review. Give an unexpected combination an explicit failure
-when validating data from two independent types. Keep package-private helpers
+when validating data from two independent types. Keep helpers
 near their callers and introduce an interface only for a concrete contract.
 
 ## Static and instance methods
@@ -148,6 +134,11 @@ results and immutable views. Keep mutable navigation and checkpoint internals
 inside `study`. Keep file operations under `storage` and example wiring in
 `sample`. Mirror the owning package for tests and keep transcript tests in
 `cli`. Java subpackages do not inherit package access.
+Keep binary headers and bounded output in `study.checkpoint`. The study
+reader and writer interpret the model and share `CheckpointFormat`
+tags. Keep sealed command variants nested when the parent defines their
+meaning. Extract independent roles such as the input error shared by
+parsing and presentation.
 
 ## Constants and contracts
 
@@ -159,8 +150,16 @@ inside `study`. Keep file operations under `storage` and example wiring in
   from the serializer constants so an accidental format change fails a test.
 
 - Name stable rules with `static final` and uppercase words separated by
-  underscores. Keep `MARKDOWN_FILE_EXTENSION` private to the repository. The CLI and
-  search contracts treat references as opaque. Avoid a constants-only interface.
+  underscores. Use `FileType.MARKDOWN.filename(id)` for a new copy and
+  `FileType.STUDY.baseName(filename)` for candidate names. Keep existing note
+  references opaque. Avoid a constants-only interface.
+- Keep slash-prefixed CLI tokens in `RecapCommandSyntax`, composed from its
+  `COMMAND_PREFIX` and a command name. This keeps complete tokens as compile-time
+  constants for parser switch labels and display text. Do not apply the command
+  prefix to argument keywords or other token types such as `ref:`.
+- Keep token-to-action lookups with their action enums. Map only enum values
+  that correspond directly to command tokens; argument-derived outcomes have
+  no direct token.
 - Share a grammar token such as `REFERENCE_PREFIX` between parsing and display.
   Keep one-off wording in the class that presents it.
 - Put method-level `@NotNull` on a line above the declaration. Annotate
@@ -168,17 +167,17 @@ inside `study`. Keep file operations under `storage` and example wiring in
   `List<@NotNull NoteMatch>` describes elements, while the return annotation
   describes the list. The Gradle build uses JetBrains
   annotations as `compileOnly`. They add no runtime checks.
-- Use `TextChecks.requireNonBlank` for required text. It rejects null with
-  `NullPointerException`, rejects empty or whitespace-only input with
-  `IllegalArgumentException` and returns the original text unchanged.
-  `NoteSearch.validateTopic` applies this rule to requests and direct
-  searches. Keep `@NotNull` and avoid a second null check before
-  `String.isBlank()`. Preserve absent optional values. Check their
-  contents only when present and when the field requires nonblank text.
-- Skip a separate null check when the first operation already rejects
-  null as required, as `List.copyOf` does for search results. Keep
-  `Objects.requireNonNull` if a null would otherwise be stored, captured
-  or silently accepted on an early return. Validate before mutation.
+- Treat `@NotNull` as a caller obligation. For recap requests and results,
+  draft origins and closure outcomes, rely on that declaration alone.
+  Avoid explicit `Objects.requireNonNull` checks and tests that pass null
+  to these parameters to assert a runtime exception. Invalid null inputs
+  can be stored or reach an early return. Validate untrusted external
+  input before calling these APIs.
+- Keep domain validation. `TextChecks.requireNonBlank` rejects empty and
+  whitespace-only text with `IllegalArgumentException` and preserves all
+  spaces in accepted text. Search topics and note references use this rule.
+  Keep tests for valid absence, including empty optionals and a missing
+  home property, and for unsupported modes and session transitions.
 
 ## Layout and tests
 

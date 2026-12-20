@@ -7,42 +7,42 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /** Reads the simple heading conventions used by the sample notes. */
-record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
+public record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lines)
 {
 
     private static final int LAST_QUESTION_HEADING_NUMBER = 3;
     private static final String TITLE_PREFIX = "# ";
     private static final String SECTION_PREFIX = "## ";
-    private static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
+    public static final String RECAP_HEADING = SECTION_PREFIX + "Recap";
     private static final String QUESTION_HEADING_PREFIX = SECTION_PREFIX + "Question ";
     private static final String ANSWER_HEADING_PREFIX = SECTION_PREFIX + "Answer ";
 
-    MarkdownNote
+    public MarkdownNote
     {
         lines = List.copyOf(lines);
     }
 
     @NotNull
-    String title()
+    public String title()
     {
         return lines.stream()
                 .filter(line -> line.startsWith(TITLE_PREFIX))
-                .map(line -> line.substring(TITLE_PREFIX.length())
-                        .strip())
+                .map(line -> line.substring(TITLE_PREFIX.length()).strip())
                 .findFirst()
                 .orElse(filename);
     }
 
     @NotNull
-    Optional<String> authoredRecap()
+    public Optional<String> authoredRecap()
     {
         return sectionText(RECAP_HEADING);
     }
 
     @NotNull
-    List<@NotNull RevisionQuestion> revisionQuestions()
+    public List<@NotNull RevisionQuestion> revisionQuestions()
     {
         var questions = new ArrayList<RevisionQuestion>();
         for (int number = 1; number <= LAST_QUESTION_HEADING_NUMBER; number++) {
@@ -68,36 +68,36 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     /** Insert only the new text. Leave every existing byte and line ending in place. */
-    String withAddition(String original, String addition)
+    @NotNull
+    public String withAddition(@NotNull String original, @NotNull String addition)
     {
-        if (addition.isBlank() || addition.codePoints().anyMatch(Character::isISOControl) ||
-                !java.nio.charset.StandardCharsets.UTF_8.newEncoder().canEncode(addition) ||
-                addition.startsWith(TITLE_PREFIX) || addition.startsWith(SECTION_PREFIX)) {
-            throw new IllegalArgumentException("Expected a single recap line");
-        }
-        var breaks = java.util.regex.Pattern.compile("\\r\\n|[\\r\\n]").matcher(original);
-        String newline = breaks.find() ? breaks.group() : "\n";
+        return new MarkdownRecapInsertion(this, original).insert(addition);
+    }
+
+    public boolean isSectionHeading(@NotNull String line)
+    {
+        return line.startsWith(TITLE_PREFIX) || line.startsWith(SECTION_PREFIX);
+    }
+
+    @NotNull
+    public OptionalInt recapEndLine()
+    {
         int heading = lines.indexOf(RECAP_HEADING);
         if (heading < 0) {
-            return original + newline + RECAP_HEADING + newline + addition + newline;
+            return OptionalInt.empty();
         }
         int end = nextSectionStart(heading + 1);
         while (end > heading + 1 && lines.get(end - 1).isBlank()) {
             end--;
         }
-        breaks.reset();
-        int offset = 0;
-        for (int line = 0; line < end; line++) {
-            offset = breaks.find() ? breaks.start() : original.length();
-        }
-        return original.substring(0, offset) + newline + addition + original.substring(offset);
+        return OptionalInt.of(end);
     }
 
     private int nextSectionStart(int start)
     {
         for (int end = start; end < lines.size(); end++) {
             String line = lines.get(end);
-            if (line.startsWith(TITLE_PREFIX) || line.startsWith(SECTION_PREFIX)) {
+            if (isSectionHeading(line)) {
                 return end;
             }
         }
@@ -105,7 +105,7 @@ record MarkdownNote(@NotNull String filename, @NotNull List<@NotNull String> lin
     }
 
     @NotNull
-    private static Optional<String> joinSectionWithoutOuterBlankLines(@NotNull List<@NotNull String> lines)
+    private Optional<String> joinSectionWithoutOuterBlankLines(@NotNull List<@NotNull String> lines)
     {
         int start = 0;
         int end = lines.size();

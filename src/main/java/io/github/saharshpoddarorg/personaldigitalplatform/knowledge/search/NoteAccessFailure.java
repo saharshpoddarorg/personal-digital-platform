@@ -10,6 +10,7 @@ public final class NoteAccessFailure extends Exception
 
     public enum Operation
     {
+
         CHECK_ACCESS,
         LIST_NOTES,
         READ_NOTE
@@ -17,6 +18,7 @@ public final class NoteAccessFailure extends Exception
 
     public enum Reason
     {
+
         ACCESS_DENIED,
         OTHER
     }

@@ -5,11 +5,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 /** Render only the visible stage of an authored question. */
-final class RevisionFormatter
+public final class RevisionFormatter
 {
 
     @NotNull
-    String format(@NotNull StudyView.Question question)
+    public String format(@NotNull StudyView.Question question)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Revision: " + question.title());
@@ -33,15 +33,16 @@ final class RevisionFormatter
     }
 
     @NotNull
-    String notice(@NotNull RevisionNotice notice)
+    public String notice(@NotNull RevisionNotice notice)
     {
         return switch (notice) {
             case NOTE_REQUIRED -> "Open a note before starting revision.";
             case NO_QUESTIONS -> "No authored questions for this note. You can keep exploring.";
             case NO_REVISION -> "No revision to resume in this session.";
             case NOT_IN_REVISION -> "No active question. Try " + RecapCommandSyntax.RESUME + " after a detour.";
-            case PINNED_QUESTION -> "Revision keeps its original question. Use " +
-                    RecapCommandSyntax.RECAP + " to refresh the note separately.";
+            case PINNED_QUESTION ->
+                    "Revision keeps its original question. Use " + RecapCommandSyntax.RECAP +
+                            " to refresh the note separately.";
             case MODE_UNAVAILABLE -> "Guided revision is unavailable in this mode.";
             case ALREADY_REVEALED -> "Answer already revealed. Use " + RecapCommandSyntax.NEXT + " to continue.";
             case ANSWER_OR_SKIP_FIRST -> "Answer, reveal or skip this question first.";

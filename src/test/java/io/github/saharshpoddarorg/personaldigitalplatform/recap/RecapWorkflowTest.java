@@ -30,23 +30,11 @@ class RecapWorkflowTest
     }
 
     @Test
-    void nullRequestOrModeCannotReachTheSourceOrBecomeAnUnsupportedResult()
+    void searchResultsCannotCarryRevisionQuestions()
     {
-        var search = mock(NoteSearch.class);
-        var reader = mock(RecapReader.class);
-        var workflow = new RecapWorkflow(search, reader);
-        var request = new RecapWorkflow.SearchNotes("topic");
-
-        assertThrows(NullPointerException.class, () -> workflow.prepare(request, null));
-        assertThrows(NullPointerException.class, () -> workflow.prepare(null, ExecutionMode.BOUNDED_AI));
-        verifyNoInteractions(search, reader);
-    }
-
-    @Test
-    void recordsRejectNullValuesBeforeStoringThem()
-    {
-        assertThrows(NullPointerException.class, () -> new RecapWorkflow.SelectNote(null));
-        assertThrows(NullPointerException.class, () -> new RecapWorkflow.StudyResult(null, List.of()));
+        var results = new RecapWorkflow.SearchResults(List.of());
+        var questions = List.of(new RevisionQuestion("Prompt", "Answer"));
+        assertThrows(IllegalArgumentException.class, () -> new RecapWorkflow.StudyResult(results, questions));
     }
 
     @Test

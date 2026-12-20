@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Wording for command syntax, prompts and diagnostics. */
-final class RecapCliMessages
+public final class RecapCliMessages
 {
 
     private static final String HOME_DIRECTORY_PREFIX = "~/";
@@ -25,14 +25,14 @@ final class RecapCliMessages
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
 
     @NotNull
-    String usage()
+    public String usage()
     {
         return "Usage: [" + RecapOptions.EXPLORE + "] [" + RecapOptions.MODE_PREFIX
                 + formatModes(EnumSet.allOf(ExecutionMode.class), "|") + "]";
     }
 
     @NotNull
-    private static String formatModes(@NotNull Set<@NotNull ExecutionMode> modes, @NotNull String separator)
+    private String formatModes(@NotNull Set<@NotNull ExecutionMode> modes, @NotNull String separator)
     {
         return modes.stream()
                 .sorted()
@@ -41,13 +41,13 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String executionMode(@NotNull ExecutionMode mode)
+    public String executionMode(@NotNull ExecutionMode mode)
     {
         return "Execution: " + mode + " | Sample fixtures only";
     }
 
     @NotNull
-    String unsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
+    public String unsupportedMode(@NotNull ExecutionMode mode, @NotNull Set<@NotNull ExecutionMode> available)
     {
         String names = formatModes(available, ", ");
         String details =
@@ -69,7 +69,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String checkpointNotice(@NotNull CheckpointNotice notice)
+    public String checkpointNotice(@NotNull CheckpointNotice notice)
     {
         return switch (notice) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
@@ -97,7 +97,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String explorationHelp()
+    public String explorationHelp()
     {
         String navigation = "Exploration (in memory by default): " + RecapCommandSyntax.BACK +
                 " returns, " + RecapCommandSyntax.REFRESH +
@@ -123,7 +123,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String draftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
+    public String draftStart(@NotNull ExplorationSession.DraftStart result, boolean canSave)
     {
         return switch (result) {
             case STARTED -> canSave ?
@@ -136,7 +136,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String suggestion(@NotNull Suggestion suggestion)
+    public String suggestion(@NotNull Suggestion suggestion)
     {
         String action = switch (suggestion.action()) {
             case EXPLAIN_IN_OWN_WORDS ->
@@ -147,7 +147,7 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String suggestionsSetting(boolean enabled)
+    public String suggestionsSetting(boolean enabled)
     {
         String status = enabled ? RecapCommandSyntax.ON : RecapCommandSyntax.OFF;
         String toggle = enabled ? RecapCommandSyntax.OFF : RecapCommandSyntax.ON;
@@ -156,99 +156,99 @@ final class RecapCliMessages
     }
 
     @NotNull
-    String objective(@NotNull Optional<String> label)
+    public String objective(@NotNull Optional<String> label)
     {
         return label.map(text -> "Objective: " + text)
                 .orElse("No objective in this session.");
     }
 
     @NotNull
-    String restartPreview()
+    public String restartPreview()
     {
         return "To clear this session's draft, choices, history and return path while keeping its objective, type " +
                 RecapCommandSyntax.RESTART + " " + RecapCommandSyntax.CONFIRM + ".";
     }
 
     @NotNull
-    String restarted(int number)
+    public String restarted(int number)
     {
         return "Restarted session " + number + ".";
     }
 
     @NotNull
-    String noDraft()
+    public String noDraft()
     {
         return "No draft in this session.";
     }
 
     @NotNull
-    String draftDiscarded()
+    public String draftDiscarded()
     {
         return "Draft discarded.";
     }
 
     @NotNull
-    String draftWarning()
+    public String draftWarning()
     {
         return "The displayed note differs from your draft's original snapshot. Draft kept unchanged.";
     }
 
     @NotNull
-    String snapshotNotice()
+    public String snapshotNotice()
     {
         return "Restored snapshot. Use " + RecapCommandSyntax.REFRESH + " to check the source.";
     }
 
     @NotNull
-    String nothingToRefresh()
+    public String nothingToRefresh()
     {
         return "Open a note or search first.";
     }
 
     @NotNull
-    String unchanged()
+    public String unchanged()
     {
         return "No change to the displayed result.";
     }
 
     @NotNull
-    String changed()
+    public String changed()
     {
         return "Result changed. Use " + RecapCommandSyntax.BACK + " to compare with the previous view.";
     }
 
     @NotNull
-    String refreshUnavailable()
+    public String refreshUnavailable()
     {
         return "Could not refresh. Keeping the previous snapshot.";
     }
 
     @NotNull
-    String activeSession(int number, int count)
+    public String activeSession(int number, int count)
     {
         return "Active session " + number + " of " + count + ".";
     }
 
     @NotNull
-    String topicPrompt()
+    public String topicPrompt()
     {
         return "Topic" + REFERENCE_OPTION;
     }
 
     @NotNull
-    String selectionPrompt()
+    public String selectionPrompt()
     {
         return "Number, other topic" + REFERENCE_OPTION;
     }
 
     @NotNull
-    String otherTopicPrompt()
+    public String otherTopicPrompt()
     {
         return "Other topic: ";
     }
 
     @NotNull
-    String inputError(@NotNull RecapCommandParser.InputProblem problem)
+    public String inputError(@NotNull InputProblem problem)
     {
         return switch (problem) {
             case BLANK_TOPIC -> "Enter a non-blank topic.";

@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
@@ -12,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /** Formats the return path's current focus separately from chronological visits. */
-final class RecapSessionFormatter
+public final class RecapSessionFormatter
 {
 
     private static final String ACTIVE_MARKER = "* ";
@@ -20,7 +21,7 @@ final class RecapSessionFormatter
     private static final String ABANDONED_LABEL = "ABANDONED";
 
     @NotNull
-    String formatInspection(@NotNull StudyCheckpoints.SessionStatus status)
+    public String formatInspection(@NotNull StudyCheckpoints.SessionStatus status)
     {
         String description = switch (status.verification()) {
             case VERIFIED -> "verified";
@@ -28,17 +29,19 @@ final class RecapSessionFormatter
             case COMPLETED -> COMPLETED_LABEL;
             case ABANDONED -> ABANDONED_LABEL;
         };
-        return "Session " + status.number() + (status.active() ? " (active)" : "") + " | " + description;
+        return "Session " + status.number() +
+                (status.active() ? " (active)" : "") +
+                " | " + description;
     }
 
     @NotNull
-    String formatClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
+    public String formatClosedSession(int number, @NotNull ExplorationSessions.Outcome outcome)
     {
         return "Session " + number + " is closed (" + outcomeLabel(outcome) + ").";
     }
 
     @NotNull
-    private static String outcomeLabel(ExplorationSessions.Outcome outcome)
+    private String outcomeLabel(ExplorationSessions.Outcome outcome)
     {
         return switch (outcome) {
             case COMPLETED -> COMPLETED_LABEL;
@@ -47,32 +50,44 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatEnhancement(@NotNull StudyView.Enhancement preview)
+    public String formatEnhancement(@NotNull StudyView.Enhancement preview)
     {
-        String proposed = preview.original()
-                .map(original -> LineEndings.SYSTEM.join(original, preview.addition()))
-                .orElse(preview.addition());
+        String proposed =
+                preview.original()
+                        .map(original -> LineEndings.SYSTEM.join(original, preview.addition()))
+                        .orElse(preview.addition());
         return LineEndings.SYSTEM.join(
                 "Enhancement preview for " + preview.title() + " [" +
                         RecapCommandSyntax.formatReference(preview.request().reference()) + "]",
-                "Original recap", preview.original().orElse("(no recap)"),
-                "Proposed recap", proposed, "Original snapshot. " + RecapCommandSyntax.BACK + " keeps the draft.",
-                preview.review().map(review -> {
-                    String id = review.id();
-                    String file = RecapCliMessages.SAVE_DIRECTORY_LABEL + "/" + id + ".md";
-                    return switch (review.status()) {
-                        case REVIEWED -> "Reviewed " + id + ". Copy destination " + file + ". " +
-                                RecapCommandSyntax.APPROVE + " " + id + " or " + RecapCommandSyntax.REJECT + " " + id;
-                        case APPROVED -> "Approved " + id + ". " + RecapCommandSyntax.APPLY + " " + id +
-                                " creates " + file + " or revoke with " + RecapCommandSyntax.REJECT + " " + id;
-                        case REJECTED -> "Rejected " + id + ". Edit to start a new version.";
-                        case APPLIED -> "Applied as a separate copy at " + file + ".";
-                    };
-                }).orElse("Draft. Use " + RecapCommandSyntax.REVIEW + " to check this version."));
+                "Original recap",
+                preview.original().orElse("(no recap)"),
+                "Proposed recap",
+                proposed, "Original snapshot. " + RecapCommandSyntax.BACK + " keeps the draft.",
+                preview.review()
+                        .map(review -> {
+                            String id = review.id();
+                            String file =
+                                    RecapCliMessages.SAVE_DIRECTORY_LABEL +
+                                            "/" +
+                                            FileType.MARKDOWN.filename(id);
+                            return switch (review.status()) {
+                                case REVIEWED ->
+                                        "Reviewed " + id + ". Copy destination " + file + ". " +
+                                                RecapCommandSyntax.APPROVE + " " + id + " or " +
+                                                RecapCommandSyntax.REJECT + " " + id;
+                                case APPROVED ->
+                                        "Approved " + id + ". " + RecapCommandSyntax.APPLY + " " + id + " creates " +
+                                                file + " or revoke with " +
+                                                RecapCommandSyntax.REJECT + " " + id;
+                                case REJECTED -> "Rejected " + id + ". Edit to start a new version.";
+                                case APPLIED -> "Applied as a separate copy at " + file + ".";
+                            };
+                        })
+                        .orElse("Draft. Use " + RecapCommandSyntax.REVIEW + " to check this version."));
     }
 
     @NotNull
-    String reviewNotice(StudyTransition.ReviewResult result)
+    public String reviewNotice(StudyTransition.ReviewResult result)
     {
         return switch (result) {
             case WRONG_VERSION -> "Review the draft and use its exact ID. No decision changed.";
@@ -86,7 +101,7 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatDraft(@NotNull ExplorationSession.Draft draft)
+    public String formatDraft(@NotNull ExplorationSession.Draft draft)
     {
         var original = draft.original();
         String heading =
@@ -99,7 +114,7 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatHistory(@NotNull List<@NotNull Visit> visits)
+    public String formatHistory(@NotNull List<@NotNull Visit> visits)
     {
         if (visits.isEmpty()) {
             return "No visits yet.";
@@ -113,7 +128,7 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    String formatSessions(@NotNull ExplorationSessions sessions)
+    public String formatSessions(@NotNull ExplorationSessions sessions)
     {
         var lines = LineEndings.SYSTEM.newJoiner();
         lines.add("Sessions:");
@@ -121,11 +136,11 @@ final class RecapSessionFormatter
         for (var visit : sessions.currentVisitsBySession()) {
             String marker = number == sessions.activeNumber() ? ACTIVE_MARKER : " ".repeat(ACTIVE_MARKER.length());
             String title =
-                    visit.map(RecapSessionFormatter::label)
+                    visit.map(this::label)
                             .orElse("Topic prompt");
             String description =
                     sessions.closedOutcome(number)
-                            .map(RecapSessionFormatter::outcomeLabel)
+                            .map(this::outcomeLabel)
                             .orElse(title);
             lines.add(marker + NumberedChoices.label(number, description));
             number++;
@@ -135,7 +150,7 @@ final class RecapSessionFormatter
     }
 
     @NotNull
-    private static String label(@NotNull Visit visit)
+    private String label(@NotNull Visit visit)
     {
         return switch (visit.kind()) {
             case SEARCH -> "Search: " + visit.subject();

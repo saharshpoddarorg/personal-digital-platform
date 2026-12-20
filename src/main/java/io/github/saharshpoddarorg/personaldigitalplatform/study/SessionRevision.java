@@ -9,6 +9,7 @@ import java.util.function.Function;
 /** Applies exercise transitions to one session's return path. */
 public final class SessionRevision
 {
+
     public enum Result
     {
 
@@ -23,9 +24,9 @@ public final class SessionRevision
         ANSWER_OR_SKIP_FIRST
     }
 
-    private final RecapNavigation navigation;
+    @NotNull private final RecapNavigation navigation;
 
-    SessionRevision(@NotNull RecapNavigation navigation)
+    public SessionRevision(@NotNull RecapNavigation navigation)
     {
         this.navigation = navigation;
     }
@@ -91,7 +92,7 @@ public final class SessionRevision
     }
 
     @NotNull
-    private Result advance(Function<GuidedRevision, GuidedRevision.Step> action)
+    private Result advance(@NotNull Function<GuidedRevision, GuidedRevision.Step> action)
     {
         if (!(navigation.current().orElse(null) instanceof StudyFrame.Revision revision)) {
             return Result.NOT_IN_REVISION;

@@ -10,19 +10,19 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /** Both checkpoint versions hash the encoded payload and each retained view separately. */
-final class CheckpointDigests
+public final class CheckpointDigests
 {
 
     // Both persisted layouts use this algorithm for file and view digests.
     private static final String DIGEST_ALGORITHM = "SHA-256";
-    static final int VIEW_VERSION_BYTES = 32;
+    public static final int VIEW_VERSION_BYTES = 32;
 
     private CheckpointDigests()
     {
     }
 
     @NotNull
-    static MessageDigest digest()
+    public static MessageDigest digest()
     {
         try {
             return MessageDigest.getInstance(DIGEST_ALGORITHM);
@@ -33,7 +33,7 @@ final class CheckpointDigests
     }
 
     /** Hash length-delimited visible fields, including unrevealed guidance and result ordering. */
-    static byte[] version(RecapView view) throws IOException
+    public static byte[] version(@NotNull RecapView view) throws IOException
     {
         var digest = digest();
         var out = new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest));

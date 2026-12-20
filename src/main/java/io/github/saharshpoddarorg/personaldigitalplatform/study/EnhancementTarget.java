@@ -8,9 +8,13 @@ import java.io.IOException;
 /** An optional ability to prepare and publish a separate copy without replacing the source. */
 public interface EnhancementTarget
 {
+
     enum Result
     {
-        PUBLISHED, CLEANUP_WARNING, CONFLICT
+
+        PUBLISHED,
+        CLEANUP_WARNING,
+        CONFLICT
     }
 
     @NotNull

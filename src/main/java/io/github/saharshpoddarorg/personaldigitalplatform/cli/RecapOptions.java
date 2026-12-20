@@ -6,14 +6,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /** Startup flags for a single CLI invocation. */
-record RecapOptions(@NotNull ExecutionMode mode, boolean explore)
+public record RecapOptions(@NotNull ExecutionMode mode, boolean explore)
 {
 
-    static final String EXPLORE = "--explore";
-    static final String MODE_PREFIX = "--mode=";
+    public static final String EXPLORE = "--explore";
+    public static final String MODE_PREFIX = "--mode=";
 
     @NotNull
-    static Optional<RecapOptions> parse(@NotNull String @NotNull [] args)
+    public static Optional<RecapOptions> parse(@NotNull String @NotNull [] args)
     {
         boolean explore = false;
         ExecutionMode selected = null;
@@ -33,6 +33,9 @@ record RecapOptions(@NotNull ExecutionMode mode, boolean explore)
                 return Optional.empty();
             }
         }
-        return Optional.of(new RecapOptions(selected == null ? ExecutionMode.NON_AI : selected, explore));
+        return Optional.of(
+                new RecapOptions(
+                        selected == null ? ExecutionMode.NON_AI : selected,
+                        explore));
     }
 }

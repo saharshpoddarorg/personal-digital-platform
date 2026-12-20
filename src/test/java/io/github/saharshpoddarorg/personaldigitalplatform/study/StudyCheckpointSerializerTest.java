@@ -1,7 +1,11 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions.Outcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +19,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +50,22 @@ class StudyCheckpointSerializerTest
             "001573616d706c652d73747564792f322f4e4f4e5f4149000673616d706c650000000300"
             + "0000030009434f4d504c4554454400094142414e444f4e454400044f50454e0000000000"
             + "000000000000");
+
+    // Frozen at 28ac698. Session 1 has a preview, session 2 is active and empty.
+    private static final byte[] V3_PREVIEW = HexFormat.of().parseHex(
+            "001573616d706c652d73747564792f332f4e4f4e5f4149000673616d706c65000000020000000200044f5045"
+            + "4e0000010000066f6e652e6d6412b849351c2246c98494ad0d87fe7e8712329223a9a66f5b34f01814135a52"
+            + "0700084164646974696f6e000000010200000001000b454e48414e43454d454e540000066f6e652e6d640003"
+            + "4f6e6500044f50454e0000000000000000000000");
+
+    // Same sessions after approving a fixed review identity.
+    private static final byte[] V4_APPROVED = HexFormat.of().parseHex(
+            "001573616d706c652d73747564792f342f4e4f4e5f4149000673616d706c65000000020000000200044f5045"
+            + "4e0000010000066f6e652e6d6412b849351c2246c98494ad0d87fe7e8712329223a9a66f5b34f01814135a52"
+            + "0700084164646974696f6e010008415050524f56454400103031323334353637383961626364656600406161"
+            + "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+            + "616161616161616161616161616161616161000000010200000001000b454e48414e43454d454e540000066f"
+            + "6e652e6d6400034f6e6500044f50454e0000000000000000000000");
 
     private final StudyCheckpointSerializer serializer = new StudyCheckpointSerializer("sample");
 
@@ -84,6 +105,49 @@ class StudyCheckpointSerializerTest
     }
 
     @Test
+    void inactiveEnhancementAndReviewSelectTheOldestCompatibleLayout() throws IOException
+    {
+        var sessions = new ExplorationSessions();
+        var first = sessions.active();
+        var request = new SelectNote(new NoteReference("one.md"));
+        var note = new RecapNote("One", "sample", Optional.empty());
+        var origin = new RecapView.Note(request, new NoteFound(note), List.of());
+        first.setDraft(new ExplorationSession.Draft(origin, "Addition"));
+        first.navigation().visit(new StudyFrame.Enhancement(origin));
+        sessions.startNewSession();
+
+        assertArrayEquals(V3_PREVIEW, serializer.serialize(sessions));
+        var preview = serializer.deserialize(V3_PREVIEW);
+        assertEquals(2, preview.activeNumber());
+        assertEquals(Optional.empty(), preview.openSession(1).draft().orElseThrow().review());
+
+        var review = new EnhancementReview(EnhancementReview.Status.APPROVED, "0123456789abcdef", "a".repeat(64));
+        first.setDraft(new ExplorationSession.Draft(origin, "Addition", Optional.of(review)));
+        assertArrayEquals(V4_APPROVED, serializer.serialize(sessions));
+        var approved = serializer.deserialize(V4_APPROVED).openSession(1).draft().orElseThrow();
+        assertEquals(Optional.of(review), approved.review());
+
+        first.setDraft(new ExplorationSession.Draft(origin, "Addition"));
+        assertArrayEquals(V3_PREVIEW, serializer.serialize(sessions));
+    }
+
+    @Test
+    void rejectsTrailingDataAfterACompleteCheckpoint()
+    {
+        var padded = Arrays.copyOf(V4_APPROVED, V4_APPROVED.length + 1);
+        var failure = assertThrows(IOException.class, () -> serializer.deserialize(padded));
+        assertEquals("Trailing checkpoint data", failure.getMessage());
+    }
+
+    @Test
+    void writerRejectsAppendingAnotherPayload() throws IOException
+    {
+        var writer = new CheckpointWriter(new ExplorationSessions());
+        writer.write("sample");
+        assertThrows(IllegalStateException.class, () -> writer.write("sample"));
+    }
+
+    @Test
     void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
     {
         var sessions = new ExplorationSessions();
@@ -103,6 +167,10 @@ class StudyCheckpointSerializerTest
         sessions.active()
                 .setObjectiveLabel("b".repeat(remaining + 1));
         assertThrows(IOException.class, () -> serializer.serialize(sessions));
+
+        sessions.active().setObjectiveLabel("Recovered");
+        var saved = serializer.deserialize(serializer.serialize(sessions));
+        assertEquals(Optional.of("Recovered"), saved.openSession(saved.activeNumber()).objective());
     }
 
     @ParameterizedTest
