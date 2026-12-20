@@ -2,7 +2,8 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.*;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
@@ -136,9 +137,9 @@ public final class ExplorationSession
         }
         var study = source.prepareForStudy(view.request(), mode);
         return switch (study.result()) {
-            case NoteNotFound _ -> RefreshResult.MISSING;
-            case UnsupportedMode _ -> RefreshResult.UNAVAILABLE;
-            case SearchResults _, NoteFound _ -> {
+            case RecapWorkflow.NoteNotFound _ -> RefreshResult.MISSING;
+            case RecapWorkflow.UnsupportedMode _ -> RefreshResult.UNAVAILABLE;
+            case RecapWorkflow.SearchResults _, RecapWorkflow.NoteFound _ -> {
                 var refreshed = RecapView.of(view.request(), study);
                 if (view.equals(refreshed)) {
                     yield RefreshResult.UNCHANGED;
