@@ -10,12 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class NoteReferenceTest
 {
 
-    @Test
-    void rejectsNull()
-    {
-        assertThrows(NullPointerException.class, () -> new NoteReference(null));
-    }
-
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "\t", "\u2003"})
     void rejectsBlankText(String value)

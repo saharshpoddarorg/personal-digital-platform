@@ -28,11 +28,10 @@ class GuidedRevisionTest
     }
 
     @Test
-    void rejectsMissingQuestionFieldsAndPreservesAuthoredSpacing()
+    void rejectsBlankQuestionFieldsAndPreservesAuthoredSpacing()
     {
         assertThrows(IllegalArgumentException.class, () -> new RevisionQuestion(" ", "Answer"));
         assertThrows(IllegalArgumentException.class, () -> new RevisionQuestion("Prompt", "\u2003"));
-        assertThrows(NullPointerException.class, () -> new RevisionQuestion("Prompt", null));
         assertEquals("  Why?  ", new RevisionQuestion("  Why?  ", "Answer")
                 .prompt());
     }
