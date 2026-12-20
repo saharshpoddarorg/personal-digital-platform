@@ -1,7 +1,10 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
@@ -11,6 +14,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.RecapResu
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.StudyResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

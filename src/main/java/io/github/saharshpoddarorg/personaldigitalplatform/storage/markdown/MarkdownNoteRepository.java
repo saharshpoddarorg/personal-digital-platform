@@ -1,14 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,9 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.recap;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
@@ -11,6 +16,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFo
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.StudyResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

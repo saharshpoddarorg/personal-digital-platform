@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessReason;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

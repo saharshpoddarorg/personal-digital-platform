@@ -1,14 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessOperation;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessReason;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapReader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

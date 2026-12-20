@@ -1,14 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.PublicationCheck;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.EnhancementPublicationResult;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.EnhancementTarget;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ReviewStatus;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.SessionDraft;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.ReviewStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.EnhancementPublicationResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.EnhancementTarget;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 

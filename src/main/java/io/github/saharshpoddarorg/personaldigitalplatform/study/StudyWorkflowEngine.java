@@ -1,7 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
@@ -16,15 +15,23 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewE
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.EnhancementHandler;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.EnhancementWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.UnavailableSession;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.EnhancementFrame;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.WorkflowEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;

@@ -1,12 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.RecapOptions;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

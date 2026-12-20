@@ -3,11 +3,13 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.AnswerCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.AnswerQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.StudyView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;

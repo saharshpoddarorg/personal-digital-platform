@@ -7,5 +7,5 @@ import java.nio.file.Path;
 public interface TemporaryFileCleanup
 {
 
-    public void delete(Path file) throws IOException;
+    void delete(Path file) throws IOException;
 }

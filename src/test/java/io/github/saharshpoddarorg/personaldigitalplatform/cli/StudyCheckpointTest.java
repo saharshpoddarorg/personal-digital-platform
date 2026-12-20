@@ -1,15 +1,17 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapCliMessages;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyNote;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

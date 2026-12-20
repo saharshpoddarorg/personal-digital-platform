@@ -6,17 +6,20 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.Exploratio
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.LookupCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.PauseCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecoveryCommand;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.RecapOptions;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.LookupActivity;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

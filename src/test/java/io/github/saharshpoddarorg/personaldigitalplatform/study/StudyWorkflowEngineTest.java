@@ -1,8 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
@@ -16,12 +15,18 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewD
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.QuestionView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.NoteView;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.view.QuestionView;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.WorkflowEngine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

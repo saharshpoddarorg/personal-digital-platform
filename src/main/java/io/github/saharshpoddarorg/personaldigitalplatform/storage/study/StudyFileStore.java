@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli.command;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import org.jetbrains.annotations.NotNull;
 
 /** The command language shared by terminal input, prompts and displayed references. */

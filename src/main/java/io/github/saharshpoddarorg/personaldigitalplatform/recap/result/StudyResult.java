@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.recap.result;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

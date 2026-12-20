@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
