@@ -20,10 +20,12 @@ Keep fields private by default. Share immutable constants publicly when
 several collaborators need the same spelling. Prefer final fields for references
 that never change and final classes when subclassing has no intended role.
 
-Keep an enum with the type that gives its values meaning, for example
-`StudyCheckpoints.RecoveryMode`. Prefer a top-level enum when the
-concept stands alone across collaborators, as `CheckpointNotice` does
-in the CLI. Moving a public nested enum changes its Java and binary name.
+Use one top-level production type per file. Choose names that remain clear
+without an enclosing class. For example, `CommandLoopOutcome` describes
+why the CLI stopped and `SessionOutcome` records how a session closed.
+Moving a public type changes its Java and binary name. Update imports,
+examples and callers together. Keep JUnit `@Nested` groups when they share
+the enclosing fixture and lifecycle.
 
 ## Choosing names at the call site
 
@@ -78,8 +80,8 @@ Method count and line count alone are poor reasons to add a class.
 | Final class | A component coordinates work, holds dependencies or changes over time | `RecapCommandLoop` runs one conversation. `ExplorationSessions` manages the active exploration. |
 | Record | Named components define a value and its equality | `SearchResults` snapshots the match list. `Visit` keeps the kind, subject and originating request. |
 | Interface | Callers need a contract independent of its implementation | `NoteSearch` and `RecapReader` isolate the workflow from storage. |
-| Sealed interface | A closed set of variants carries different data | `RecapView.Search` and `RecapView.Note` each pair a typed request with its matching result. |
-| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `Visit.Kind` identifies history entries and `RecapCommandLoop.Outcome` reports why the conversation ended. |
+| Sealed interface | A closed set of variants carries different data | `SearchView` and `NoteView` each pair a typed request with its matching result. |
+| Enum | The alternatives are fixed and need no per-invocation data | `ExplorationAction` names fixed exploration commands, `VisitKind` identifies history entries and `CommandLoopOutcome` reports why the conversation ended. |
 
 Records are shallowly immutable. Copy mutable inputs at the boundary when callers
 must retain a stable snapshot. Use exhaustive switches on closed sets so that
@@ -128,23 +130,28 @@ helper when several steps express one rule. Keep its constants with it.
 
 ## Package boundaries
 
-Keep command grammar and presentation inside `cli`. A study operation should
-be usable from a Java test with no terminal or command parser. Return typed
-results and immutable views. Keep mutable navigation and checkpoint internals
-inside `study`. Keep file operations under `storage` and example wiring in
-`sample`. Mirror the owning package for tests and keep transcript tests in
-`cli`. Java subpackages do not inherit package access.
-Keep binary headers and bounded output in `study.checkpoint`. The study
-reader and writer interpret the model and share `CheckpointFormat`
-tags. Keep sealed command variants nested when the parent defines their
-meaning. Extract independent roles such as the input error shared by
-parsing and presentation.
+Group types by the behavior that changes together. Trace one request
+across the [package map](../README.md#code-organization) before moving a type.
+`cli.input` parses the command, `cli` drives the conversation and
+`cli.output` presents the result. Native CLI numbering belongs to the
+command language. Keep sample configuration under `sample`.
+
+A Java caller can execute study activities without the terminal. Keep
+the retained model in `study.model` and live navigation in `study.session`.
+Use `study.checkpoint.codec` for saved data, layouts, tags and bounded
+encoding. Use `study.checkpoint` for source verification and recovery.
+Filesystem operations belong under `storage`. Avoid dependency cycles.
+Mirror the owning package for tests and keep transcript tests in `cli`.
+Java subpackages do not inherit package access. Keep each sealed interface and its direct variants in the same
+package and list the variants in its `permits` clause. For example,
+`cli.command` owns `LookupCommand`, `study.activity` owns `LookupActivity`,
+and `study.transition` owns `LookupTransition`.
 
 ## Constants and contracts
 
 - Keep a rule with its owner. `StudyFileStore` defines the save name limit
   and exposes it for help text. `RecapCommandSyntax` owns confirmation tokens.
-  `StudyCheckpoints.Entry` owns the retention reminder threshold.
+  `CheckpointEntry` owns the retention reminder threshold.
 - Separate rules can share a number. The Markdown heading limit and exercise
   length evolve independently. Keep fixed checkpoint expectations independent
   from the serializer constants so an accidental format change fails a test.

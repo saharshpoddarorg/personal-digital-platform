@@ -1,5 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,10 +25,5 @@ public interface NoteSearch
     static void validateTopic(@NotNull String topic)
     {
         TextChecks.requireNonBlank(topic, "Search topic must not be blank.");
-    }
-
-    // sourceDescription is for display, not a value to parse into a file path.
-    record NoteMatch(@NotNull NoteReference reference, @NotNull String title, @NotNull String sourceDescription)
-    {
     }
 }

@@ -579,3 +579,179 @@ Verified the published heads at opening against the local commits
 `2757bb0` and `89d6558`, respectively. The implementation includes the
 local edits and tests through `1a0a668`. Subsequent changes cover documentation only.
 Next review writer lifetime and parser inputs before deciding on follow-up work.
+
+## Top-level Java types · 2026-12-20
+
+The requested extraction supersedes the earlier preference for nesting.
+For example, a note search returns a NoteMatch and can share it with a
+recap result without importing a member of NoteSearch. Give ambiguous
+types role names, keep sealed variants in the package of their interface
+and declare permitted types explicitly. Java consumers must update imports
+and recompile. Keeping aliases would duplicate the closed variants.
+Preserve CLI text, wire tags and validation. JUnit @Nested groups rely
+on their enclosing fixture. Keep those groups and extract ordinary helpers.
+
+Starting at implementation #34 (1d298e6) and planning #24 (f2eb217),
+both open against the unchanged main branches. Next migrate callers and
+verify the complete build, including the checkpoint fixtures.
+
+The first compile exposed a misplaced RecapWorkflow and missing imports
+for same-package callers of moved types. Correct package mapping and rerun.
+
+After correcting package mappings the offline Gradle build passed all
+267 tests with no skips or errors. Next check extracted names in isolation
+and verify imports, formatting and a CLI round trip.
+
+The user clarified that names should stand alone after extraction.
+Use AnswerQuestion for the activity and RecoverSessionCommand for a
+single session, distinct from the RecoveryCommand family. Keep precise
+names such as NoteMatch and RecapNote. Next rerun the suite and CLI.
+
+The renamed types compiled and all 267 tests passed again without skips.
+Next run pause and restore with a fresh home.
+
+The two-JVM trial restored the same review ID and text from example.study.
+All Java string literals matched the starting tree, including test fixtures.
+The review found unused static imports on InterruptedLine. Removed them and
+made visibility explicit on extracted interface methods. Next verify again.
+
+The final build again passed all 267 tests. A trailing space on a shell
+heredoc caused the smoke harness to fail after assertions. Rerun the harness
+in a fresh temporary home.
+
+The corrected smoke check passed in a fresh home. Only example.study
+was created in the save directory. The build has 88 additional production
+source files, one per extracted type. InterruptedLine also moved to its
+own test file. Only the Drafts and Suggestions JUnit groups remain nested.
+The CLI command, activity and transition families now distinguish
+LookupCommand, LookupActivity and LookupTransition. The sealed frame
+and view families share study.view because RecapView implements both.
+The two formerly private Markdown helpers are public Java types under
+storage.markdown. Their implementation role is unchanged.
+
+Local only on top of #34 and #24. Next review the public names and obtain
+publication authorization. No change to the deferred writer or parser review.
+
+An external Java client compiled against the built JAR and ran the README
+search and study examples. The client selected the first match and received
+FocusTransition after resuming session 1. All changed Markdown links and
+anchors resolved in both checkouts. No named production types remain nested.
+
+## Package review · 2026-12-20
+
+Both #34 and planning #24 have merged. Their main trees (44d5ebf and
+35c25e4) match the previous review tips. The verified top-level extraction
+is local only. No named production types remain nested.
+
+The user requested a whole-project review by responsibility after extraction.
+Trace a selected note from terminal grammar through a request to a view,
+then save it and return in a new process. Keep numbering and slash syntax
+at the terminal boundary. Reusable note identities and failures serve direct
+reads as well as search. Sample wiring belongs in SampleStudy. Group the
+state retained in an exploration separately from operations that navigate
+it. Separate interpreting saved bytes from recovery against live notes.
+Avoid generic utility packages and splitting a sealed family across packages.
+Check the compiled dependency graph for cycles, run the full suite and
+compare terminal behavior. External Java clients must recompile.
+
+Package migration passed 267 tests without skips. JDK jdeps showed a
+recap/result cycle in the previous build. The migrated graph is acyclic.
+Next move the sample storage setup out of RecapCli. Resolve the optional
+destination once per sample launch so both writers share one directory.
+An invalid home must still allow reading. Keep the read-only workflow
+factory independent of the save destination.
+
+The SampleStudy constructor now binds the workflow, checkpoints and
+optional copy destination. All 268 tests passed, including a new direct
+Java test proving reads still work without a home while both writers
+stay unavailable. Next compare packaged CLI runs and verify the final
+graph and linked examples.
+
+Compared packaged builds before and after the package changes. Six CLI
+cases matched stdout, stderr and exit status, including invalid options,
+a rejected mode, missing recovery and revision navigation. Each build
+restored a reviewed draft saved by the other. A paused answer produced
+identical bytes. Next rerun from a clean copy and validate public examples.
+
+The isolated offline build used a fresh output directory and passed
+268 tests with no failures, errors or skips. Its source tree matched the
+workspace. An external client compiled against the JAR, selected a match,
+started an exercise and received FocusTransition after returning to it.
+Preserved the concurrent edit to TemporaryFileCleanup.delete, which is
+implicitly public in an interface.
+
+### Ownership and alternatives
+
+- NoteReference and access failures serve direct reads as well as search.
+  Keep them in knowledge. Matching and topic rules stay in knowledge.search.
+  Recap note contracts carry authored questions. Moving RevisionQuestion
+  into the exercise implementation would tie note reading to a running exercise.
+- WorkflowEngine and ExecutionMode define the shared execution contract.
+  Keeping ExecutionMode beside the dispatcher made recap.result depend
+  back on recap. The shared contract and recap.note remove that cycle.
+  Recommendation rules depend only on a note.
+- Keep RecapInput with the conversation loop because it coordinates
+  prompts and retries. Isolate parsing in cli.input and formatting in
+  cli.output. NumberedChoices stays with command grammar because rendered
+  ASCII numbers must round-trip through the parser. Moving all of
+  ExplorationCommands into study would bring terminal confirmation and
+  messages along. The study engine, sessions and checkpoints already own
+  the operations a second client would need.
+- Retained frames, views, visits, review identities and draft values form
+  study.model. RecapView implements both sealed frame and view contracts,
+  so splitting these hierarchies across packages is invalid in this
+  unnamed module. Separate mutable navigation, source access, enhancement
+  decisions and checkpoint restoration. The codec can read a payload
+  without file access or any terminal dependency. Keep recovery in
+  study.checkpoint because it needs the current source.
+- The new boundaries expose setDraft and restoreOutcomes to collaborators
+  in other packages. These low-level operations assume validated data.
+  Clients restoring saves should use StudyCheckpoints. Keep existing
+  direct writer and parser preconditions under review.
+
+The compiled JAR has 28 application packages including the entry point.
+JDK jdeps with -verbose:package -filter:package and a topological sort of
+the internal edges found no cycles. No study code depends on cli or
+sample. See the [package map](../../README.md#code-organization).
+
+All 155 production and 24 test Java files matched their declared package
+paths. Markdown checks passed for six implementation and seven planning
+files. Local branches refactor/study-package-boundaries and
+docs/study-package-boundaries are based on the merged mains. Changes
+include untracked Java files and unstaged edits. Next review the public
+API migration before committing and opening new PRs with authorization.
+
+## Publishing the package review · 2026-12-20
+
+The user requested a final review, cohesive commits, regression checks and
+two PRs. The merged bases remain 44d5ebf and 35c25e4. No open PRs or
+stashes were found. Include the latest interface edits. Verify each code
+tree from a fresh archive before committing it. Compare the final JAR
+directly with the current main build, including two-way restore.
+
+Main, the extraction commit and the package migration each passed all
+267 tests independently. The tree check initially compared empty folders
+that Git omits. Checking every file by relative path and bytes confirmed
+the archive matched. Next verify the sample wiring and its new regression test.
+
+Java 25.0.5 and Gradle 9.9.4 passed offline build --rerun-tasks from
+fresh Git archives for 44d5ebf, de7839a and 30d96ae (267 tests each)
+and 7a747c1 (268 tests). No skips, errors or failures. Matched test
+names after removing package prefixes. All original cases remain and
+the missing-home sample test is new. Six CLI transcripts, stderr and
+exit codes matched main. Each JAR restored a reviewed draft written by
+the other. Answer checkpoint bytes matched. The Java caller example
+returned FocusTransition. The final 28-package graph remains acyclic.
+
+No blocking regression found. Java names changed and consumers must
+recompile. The new public setDraft and restoreOutcomes are intended for
+validated state. Preserve the deferred parser and writer reviews. Next
+publish the two branches and verify PR bases and heads.
+
+[Implementation #35](https://github.com/saharshpoddarorg/personal-digital-platform/pull/35)
+and [planning #25](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/25)
+are open against their respective `main` branches.
+The published code ends at `7a747c1` and the client guide at `386bc8d`.
+The planning rationale is in `e64e39c`. These PRs include the earlier
+local-only changes described above. Review the import migration and
+validated-state methods before any merge decision.

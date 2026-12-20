@@ -1,8 +1,9 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteReference;
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteSearch.NoteMatch;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteMatch;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,7 +85,7 @@ class MarkdownNoteRepositoryTest
             var lookup = assertThrows(NoteAccessFailure.class,
                     () -> repository.read(new NoteReference("example.md")));
             for (var failure : List.of(search, lookup)) {
-                assertEquals(NoteAccessFailure.Operation.READ_NOTE, failure.operation());
+                assertEquals(NoteAccessOperation.READ_NOTE, failure.operation());
                 assertEquals(file.toString(), failure.source());
                 assertTrue(failure.isAccessDenied());
             }

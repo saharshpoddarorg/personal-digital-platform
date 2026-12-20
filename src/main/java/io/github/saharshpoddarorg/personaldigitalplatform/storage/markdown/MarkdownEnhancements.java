@@ -1,11 +1,14 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.PublicationCheck;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.EnhancementReview;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.EnhancementTarget;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession.Draft;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.ReviewStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDraft;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.EnhancementPublicationResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.EnhancementTarget;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,13 +38,9 @@ public final class MarkdownEnhancements implements EnhancementTarget
         copies = new StudyFileStore(destination, LIMIT);
     }
 
-    private record Copy(String version, byte[] contents)
-    {
-    }
-
     @Override
     @NotNull
-    public String version(@NotNull Draft draft) throws IOException, NoteAccessFailure
+    public String version(@NotNull SessionDraft draft) throws IOException, NoteAccessFailure
     {
         return prepare(draft)
                 .version();
@@ -49,40 +48,36 @@ public final class MarkdownEnhancements implements EnhancementTarget
 
     @Override
     @NotNull
-    public Result publish(@NotNull Draft draft, @NotNull StudySource source) throws IOException, NoteAccessFailure
+    public EnhancementPublicationResult publish(@NotNull SessionDraft draft, @NotNull StudySource source)
+            throws IOException, NoteAccessFailure
     {
         source.requireAccess();
         var review = draft.review().orElseThrow();
-        if (review.status() != EnhancementReview.Status.APPROVED) {
+        if (review.status() != ReviewStatus.APPROVED) {
             throw new IOException("Approval required");
         }
         var copy = prepare(draft);
         if (!copy.version().equals(review.version())) {
-            return Result.CONFLICT;
+            return EnhancementPublicationResult.CONFLICT;
         }
         try {
-            StudyFileStore.PublicationCheck publicationCheck = () -> {
+            PublicationCheck publicationCheck = () -> {
                 source.requireAccess();
                 if (!version(draft).equals(review.version())) {
-                    throw new ChangedSource();
+                    throw new MarkdownSourceChangedException();
                 }
                 source.requireAccess();
             };
             var result = copies.saveMarkdown(review.id(), copy.contents(), publicationCheck);
-            return result == StudyFileStore.SaveResult.PUBLISHED ? Result.PUBLISHED : Result.CLEANUP_WARNING;
+            return result == SaveResult.PUBLISHED ?
+                    EnhancementPublicationResult.PUBLISHED : EnhancementPublicationResult.CLEANUP_WARNING;
         }
-        catch (ChangedSource changed) {
-            return Result.CONFLICT;
+        catch (MarkdownSourceChangedException changed) {
+            return EnhancementPublicationResult.CONFLICT;
         }
     }
 
-    private static final class ChangedSource extends IOException
-    {
-
-        private static final long serialVersionUID = 1L;
-    }
-
-    private Copy prepare(Draft draft) throws IOException, NoteAccessFailure
+    private MarkdownCopy prepare(SessionDraft draft) throws IOException, NoteAccessFailure
     {
         var reference =
                 draft.original()
@@ -96,7 +91,7 @@ public final class MarkdownEnhancements implements EnhancementTarget
         var note = new MarkdownNote(reference.value(), original.lines().toList());
         validateCaptured(draft, file, note);
         byte[] contents = prepareContents(draft, note, original);
-        return new Copy(version(file.toString().getBytes(StandardCharsets.UTF_8), bytes, contents), contents);
+        return new MarkdownCopy(version(file.toString().getBytes(StandardCharsets.UTF_8), bytes, contents), contents);
     }
 
     private byte @NotNull [] readNote(@NotNull Path file) throws IOException
@@ -119,8 +114,8 @@ public final class MarkdownEnhancements implements EnhancementTarget
                 .toString();
     }
 
-    private void validateCaptured(@NotNull Draft draft, @NotNull Path file, @NotNull MarkdownNote note)
-            throws ChangedSource
+    private void validateCaptured(@NotNull SessionDraft draft, @NotNull Path file, @NotNull MarkdownNote note)
+            throws MarkdownSourceChangedException
     {
         var captured =
                 draft.original()
@@ -130,11 +125,12 @@ public final class MarkdownEnhancements implements EnhancementTarget
                 !note.authoredRecap().equals(captured.authoredRecap()) ||
                 !note.revisionQuestions().equals(draft.original().questions()) ||
                 !file.toString().equals(captured.source())) {
-            throw new ChangedSource();
+            throw new MarkdownSourceChangedException();
         }
     }
 
-    private byte @NotNull [] prepareContents(@NotNull Draft draft, @NotNull MarkdownNote note, @NotNull String original)
+    private byte @NotNull [] prepareContents(
+            @NotNull SessionDraft draft, @NotNull MarkdownNote note, @NotNull String original)
             throws IOException
     {
         String enhanced = getEnhanced(draft, note, original);
@@ -153,7 +149,7 @@ public final class MarkdownEnhancements implements EnhancementTarget
     }
 
     @NotNull
-    private String getEnhanced(@NotNull Draft draft, @NotNull MarkdownNote note, @NotNull String original)
+    private String getEnhanced(@NotNull SessionDraft draft, @NotNull MarkdownNote note, @NotNull String original)
             throws IOException
     {
         String enhanced;

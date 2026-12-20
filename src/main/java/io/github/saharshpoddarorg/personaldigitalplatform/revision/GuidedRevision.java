@@ -1,8 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.revision;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -13,16 +13,6 @@ public final class GuidedRevision
 {
 
     public static final int MAX_QUESTIONS = 3;
-
-    public enum Step
-    {
-
-        SHOW_QUESTION,
-        SHOW_COMPARISON,
-        ALREADY_REVEALED,
-        ANSWER_OR_SKIP_FIRST,
-        FINISHED
-    }
 
     private final List<RevisionQuestion> questions;
     private int index;
@@ -56,32 +46,20 @@ public final class GuidedRevision
         };
     }
 
-    /** Only an open question can be suspended. The caller must verify its source version. */
-    public record Position(int number, boolean revealed, @NotNull Optional<String> response)
-    {
-        public Position
-        {
-            response.ifPresent(GuidedRevision::validateResponse);
-            if (number < 1 || number > MAX_QUESTIONS || (!revealed && response.isPresent())) {
-                throw new IllegalArgumentException("Invalid revision position");
-            }
-        }
-    }
-
     @NotNull
-    public Position position()
+    public RevisionPosition position()
     {
         if (finished) {
             throw new IllegalStateException("Revision is complete");
         }
-        return new Position(number(), revealed, response);
+        return new RevisionPosition(number(), revealed, response);
     }
 
     @NotNull
     public static GuidedRevision restore(
         @NotNull ExecutionMode mode,
         @NotNull List<@NotNull RevisionQuestion> questions,
-        @NotNull Position position)
+        @NotNull RevisionPosition position)
     {
         var exercise = new GuidedRevision(mode, questions);
         if (position.number() > exercise.count()) {
@@ -127,66 +105,66 @@ public final class GuidedRevision
                         .guidance());
     }
 
-    private static void validateResponse(@NotNull String text)
+    public static void validateResponse(@NotNull String text)
     {
         TextChecks.requireNonBlank(text, "A response cannot be blank");
     }
 
     @NotNull
-    public Step answer(@NotNull String text)
+    public RevisionStep answer(@NotNull String text)
     {
         if (finished) {
-            return Step.FINISHED;
+            return RevisionStep.FINISHED;
         }
         validateResponse(text);
         if (revealed) {
-            return Step.ALREADY_REVEALED;
+            return RevisionStep.ALREADY_REVEALED;
         }
         response = Optional.of(text);
         return reveal();
     }
 
     @NotNull
-    public Step reveal()
+    public RevisionStep reveal()
     {
         if (finished) {
-            return Step.FINISHED;
+            return RevisionStep.FINISHED;
         }
         revealed = true;
-        return Step.SHOW_COMPARISON;
+        return RevisionStep.SHOW_COMPARISON;
     }
 
     @NotNull
-    public Step next()
+    public RevisionStep next()
     {
         if (finished) {
-            return Step.FINISHED;
+            return RevisionStep.FINISHED;
         }
         if (revealed) {
             return advance();
         }
-        return Step.ANSWER_OR_SKIP_FIRST;
+        return RevisionStep.ANSWER_OR_SKIP_FIRST;
     }
 
     @NotNull
-    public Step skip()
+    public RevisionStep skip()
     {
         if (finished) {
-            return Step.FINISHED;
+            return RevisionStep.FINISHED;
         }
         return advance();
     }
 
     @NotNull
-    private Step advance()
+    private RevisionStep advance()
     {
         response = Optional.empty();
         revealed = false;
         if (number() == count()) {
             finished = true;
-            return Step.FINISHED;
+            return RevisionStep.FINISHED;
         }
         index++;
-        return Step.SHOW_QUESTION;
+        return RevisionStep.SHOW_QUESTION;
     }
 }

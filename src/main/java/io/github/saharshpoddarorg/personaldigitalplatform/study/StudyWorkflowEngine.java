@@ -1,12 +1,37 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.ExecutionMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.NoteNotFound;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchResults;
-import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.UnsupportedMode;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition.Rejected;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.UnsupportedMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.AnswerQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.EditEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.LookupActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.NavigationActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.OpenEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ResumeRevision;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SwitchSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.EnhancementHandler;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.enhancement.EnhancementWorkflow;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementFrame;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.StudyTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.UnavailableSession;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.WorkflowEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -36,25 +61,25 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     public StudyTransition execute(@NotNull StudyActivity request) throws NoteAccessFailure
     {
         if (mode != ExecutionMode.NON_AI || !source.availableModes().contains(mode)) {
-            return Rejected.MODE_UNAVAILABLE;
+            return RejectedActivity.MODE_UNAVAILABLE;
         }
         // StudySource checks both sides of a blocking lookup. Cached operations need a fresh check too.
-        if (!(request instanceof StudyActivity.Lookup)) {
+        if (!(request instanceof LookupActivity)) {
             source.requireAccess();
         }
         var active = sessions.active();
         return switch (request) {
-            case StudyActivity.Lookup activity -> lookup(active, activity);
-            case StudyActivity.ReviewEnhancement review -> enhancements.review(review);
-            case StudyActivity.Enhance(var addition) -> enhancements.open(addition);
-            case StudyActivity.EditEnhancement(var text) -> enhancements.edit(text);
-            case StudyActivity.Answer(var text) ->
+            case LookupActivity activity -> lookup(active, activity);
+            case ReviewEnhancement review -> enhancements.review(review);
+            case OpenEnhancement(var addition) -> enhancements.open(addition);
+            case EditEnhancement(var text) -> enhancements.edit(text);
+            case AnswerQuestion(var text) ->
                     revisionTransition(active, active.revision().answer(text));
-            case StudyActivity.Revision action -> revisionAction(active, action);
-            case StudyActivity.SwitchSession(int number) -> switchSession(number);
-            case StudyActivity.ResumeRevision(int number) -> resumeRevision(number);
-            case StudyActivity.Navigation.BACK -> new StudyTransition.Focus(sessions.activeNumber(), active.back());
-            case StudyActivity.Navigation.NEW_SESSION -> {
+            case RevisionActivity action -> revisionAction(active, action);
+            case SwitchSession(int number) -> switchSession(number);
+            case ResumeRevision(int number) -> resumeRevision(number);
+            case NavigationActivity.BACK -> new FocusTransition(sessions.activeNumber(), active.back());
+            case NavigationActivity.NEW_SESSION -> {
                 sessions.startNewSession();
                 yield sessions.focus();
             }
@@ -62,34 +87,34 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     }
 
     @NotNull
-    private StudyTransition lookup(@NotNull ExplorationSession active, @NotNull StudyActivity.Lookup activity)
+    private StudyTransition lookup(@NotNull ExplorationSession active, @NotNull LookupActivity activity)
             throws NoteAccessFailure
     {
         var request = activity.request();
         var study = source.prepareForStudy(request, mode);
         return switch (study.result()) {
-            case UnsupportedMode _ -> Rejected.MODE_UNAVAILABLE;
-            case NoteNotFound _ -> Rejected.NOTE_MISSING;
+            case UnsupportedMode _ -> RejectedActivity.MODE_UNAVAILABLE;
+            case NoteNotFound _ -> RejectedActivity.NOTE_MISSING;
             case SearchResults _, NoteFound _ -> {
                 var view = RecapView.of(request, study);
                 active.visit(view);
-                yield new StudyTransition.Lookup(view);
+                yield new LookupTransition(view);
             }
         };
     }
 
     @NotNull
-    private StudyTransition revisionAction(@NotNull ExplorationSession active, @NotNull StudyActivity.Revision action)
+    private StudyTransition revisionAction(@NotNull ExplorationSession active, @NotNull RevisionActivity action)
     {
-        if (action == StudyActivity.Revision.REVISIT_NOTE &&
+        if (action == RevisionActivity.REVISIT_NOTE &&
                 active.navigation()
                         .current()
-                        .orElse(null) instanceof StudyFrame.Enhancement(RecapView.Note origin)) {
+                        .orElse(null) instanceof EnhancementFrame(NoteView origin)) {
             active.visit(origin);
             return sessions.focus();
         }
         var exercise = active.revision();
-        SessionRevision.Result result = switch (action) {
+        RevisionResult result = switch (action) {
             case START -> exercise.start(mode);
             case REVEAL -> exercise.reveal();
             case NEXT -> exercise.next();
@@ -106,27 +131,27 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         if (sessions.switchTo(number)) {
             return sessions.focus();
         }
-        return new StudyTransition.UnavailableSession(number);
+        return new UnavailableSession(number);
     }
 
     @NotNull
     private StudyTransition resumeRevision(int number)
     {
         return switch (sessions.resumeRevision(number)) {
-            case UNAVAILABLE_SESSION -> new StudyTransition.UnavailableSession(number);
-            case NO_REVISION -> Rejected.NO_REVISION;
+            case UNAVAILABLE_SESSION -> new UnavailableSession(number);
+            case NO_REVISION -> RejectedActivity.NO_REVISION;
             case RESUMED -> sessions.focus();
         };
     }
 
     @NotNull
-    private StudyTransition.Revision revisionTransition(
+    private RevisionTransition revisionTransition(
             @NotNull ExplorationSession active,
-            @NotNull SessionRevision.Result result)
+            @NotNull RevisionResult result)
     {
         return switch (result) {
-            case UPDATED, FINISHED -> new StudyTransition.Revision(result, active.currentView());
-            default -> new StudyTransition.Revision(result, Optional.empty());
+            case UPDATED, FINISHED -> new RevisionTransition(result, active.currentView());
+            default -> new RevisionTransition(result, Optional.empty());
         };
     }
 }

@@ -1,8 +1,9 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;

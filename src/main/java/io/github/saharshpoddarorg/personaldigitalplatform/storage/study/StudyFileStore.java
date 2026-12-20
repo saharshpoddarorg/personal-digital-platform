@@ -1,6 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,27 +23,6 @@ import java.util.regex.Pattern;
 /** Explicit, immutable local saves. Require owner-only POSIX storage and atomic no-clobber links. */
 public final class StudyFileStore
 {
-
-    @FunctionalInterface
-    public interface PublicationCheck
-    {
-
-        void verify() throws IOException, NoteAccessFailure;
-    }
-
-    public enum SaveResult
-    {
-
-        PUBLISHED,
-        PUBLISHED_WITH_CLEANUP_WARNING
-    }
-
-    @FunctionalInterface
-    public interface TemporaryFileCleanup
-    {
-
-        void delete(Path file) throws IOException;
-    }
 
     private final TemporaryFileCleanup cleanup;
     private final Path directory;

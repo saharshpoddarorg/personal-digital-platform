@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.study;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessReason;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,9 +21,9 @@ class StudyFileStoreTest
 {
 
     private final NoteAccessFailure denial = new NoteAccessFailure(
-            NoteAccessFailure.Operation.CHECK_ACCESS, "test",
-            NoteAccessFailure.Reason.ACCESS_DENIED, new SecurityException());
-    private final StudyFileStore.PublicationCheck denyAccess = () -> {
+            NoteAccessOperation.CHECK_ACCESS, "test",
+            NoteAccessReason.ACCESS_DENIED, new SecurityException());
+    private final PublicationCheck denyAccess = () -> {
         throw denial;
     };
 
@@ -61,7 +63,7 @@ class StudyFileStoreTest
             throw cleanupError;
         });
         var result = store.save("one", new byte[]{1}, () -> {});
-        assertEquals(StudyFileStore.SaveResult.PUBLISHED_WITH_CLEANUP_WARNING, result);
+        assertEquals(SaveResult.PUBLISHED_WITH_CLEANUP_WARNING, result);
         assertArrayEquals(new byte[]{1}, store.read("one"));
 
         var original = new IOException("changed");

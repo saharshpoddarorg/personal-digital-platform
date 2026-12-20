@@ -1,0 +1,21 @@
+package io.github.saharshpoddarorg.personaldigitalplatform.knowledge;
+
+import io.github.saharshpoddarorg.personaldigitalplatform.text.TextChecks;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * An opaque reference within the configured note source. Callers preserve the
+ * value rather than interpreting it as a path. This experiment does not promise
+ * stable identity across moves, renames, or different sources.
+ */
+public record NoteReference(@NotNull String value)
+{
+
+    /**
+     * @throws IllegalArgumentException if the value is empty or contains only whitespace
+     */
+    public NoteReference
+    {
+        TextChecks.requireNonBlank(value, "NoteReference requires a non-blank value.");
+    }
+}

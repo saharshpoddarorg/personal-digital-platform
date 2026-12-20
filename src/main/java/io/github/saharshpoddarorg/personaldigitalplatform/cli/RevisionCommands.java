@@ -1,9 +1,15 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.RecapCommand.RevisionAction;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.AnswerCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionAction;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionCommand;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
+import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RevisionNotice;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.AnswerQuestion;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -20,21 +26,21 @@ public final class RevisionCommands
     }
 
     @NotNull
-    public StudyActivity interpret(@NotNull RecapCommand.Revision command)
+    public StudyActivity interpret(@NotNull RevisionCommand command)
     {
         return switch (command) {
-            case RevisionAction.RESUME -> StudyActivity.Revision.RESUME;
-            case RevisionAction.REVISE -> StudyActivity.Revision.START;
-            case RevisionAction.RECAP -> StudyActivity.Revision.REVISIT_NOTE;
-            case RecapCommand.Answer(var text) -> new StudyActivity.Answer(text);
-            case RevisionAction.NEXT -> StudyActivity.Revision.NEXT;
-            case RevisionAction.SKIP -> StudyActivity.Revision.SKIP;
-            case RevisionAction.REVEAL -> StudyActivity.Revision.REVEAL;
+            case RevisionAction.RESUME -> RevisionActivity.RESUME;
+            case RevisionAction.REVISE -> RevisionActivity.START;
+            case RevisionAction.RECAP -> RevisionActivity.REVISIT_NOTE;
+            case AnswerCommand(var text) -> new AnswerQuestion(text);
+            case RevisionAction.NEXT -> RevisionActivity.NEXT;
+            case RevisionAction.SKIP -> RevisionActivity.SKIP;
+            case RevisionAction.REVEAL -> RevisionActivity.REVEAL;
         };
     }
 
     @NotNull
-    public Optional<StudyView> present(@NotNull StudyTransition.Revision transition)
+    public Optional<StudyView> present(@NotNull RevisionTransition transition)
     {
         return switch (transition.result()) {
             case UPDATED -> transition.view();
