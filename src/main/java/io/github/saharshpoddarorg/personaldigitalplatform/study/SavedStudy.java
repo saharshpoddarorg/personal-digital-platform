@@ -29,6 +29,11 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
         @NotNull List<@NotNull Frame> frames,
         @NotNull List<@NotNull Visit> history)
     {
+        @NotNull
+        Session withoutDraft()
+        {
+            return new Session(objective, Optional.empty(), frames, history);
+        }
     }
 
     record Draft(@NotNull View origin, @NotNull String text)

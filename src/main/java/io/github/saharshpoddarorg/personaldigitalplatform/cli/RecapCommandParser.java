@@ -66,7 +66,10 @@ final class RecapCommandParser
                 return new RecapCommand.Done();
             }
             if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
-                return parseSwitchSession(parts);
+                return new SwitchSession(sessionNumber(parts));
+            }
+            if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
+                return new RecapCommand.ResumeRevision(sessionNumber(parts));
             }
             if (RecapCommandSyntax.ANSWER.equals(parts[0])) {
                 if (parts.length == 1) {
@@ -107,6 +110,11 @@ final class RecapCommandParser
                         (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
+        if (parts.length == 4 && RecapCommandSyntax.OUTER.equals(parts[0])
+                && RecapCommandSyntax.WITHOUT_DRAFT.equals(parts[3]) && SESSION_NUMBER.matcher(parts[2]).matches()) {
+            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION),
+                    StudyCheckpoints.RecoveryMode.OUTER_WITHOUT_DRAFT);
+        }
         if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
             var kind = switch (parts[0]) {
                 case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
@@ -141,13 +149,12 @@ final class RecapCommandParser
         };
     }
 
-    @NotNull
-    private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    private static int sessionNumber(@NotNull String @NotNull [] parts) throws InvalidInput
     {
         if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
-        return new SwitchSession(parseNumber(parts[1], InputProblem.INVALID_SESSION));
+        return parseNumber(parts[1], InputProblem.INVALID_SESSION);
     }
 
     private static int parseNumber(@NotNull String token, @NotNull InputProblem problem) throws InvalidInput

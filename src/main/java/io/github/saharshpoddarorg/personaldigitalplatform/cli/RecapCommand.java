@@ -56,6 +56,10 @@ sealed interface RecapCommand
     {
     }
 
+    record ResumeRevision(int number) implements Exploration
+    {
+    }
+
     record SwitchSession(int number) implements Exploration
     {
     }

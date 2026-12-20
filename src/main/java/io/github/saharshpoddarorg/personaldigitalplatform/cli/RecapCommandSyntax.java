@@ -35,6 +35,7 @@ final class RecapCommandSyntax
     static final String SESSIONS = "/sessions";
     static final String COMPLETE = "/complete";
     static final String ABANDON = "/abandon";
+    static final String WITHOUT_DRAFT = "without-draft";
     static final String OUTER = "/outer";
     static final String SAVES = "/saves";
     static final String INSPECT = "/inspect";

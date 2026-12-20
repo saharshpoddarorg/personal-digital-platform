@@ -549,4 +549,53 @@ class StudyCheckpointTest
         assertFalse(cli.transcript()
                 .contains("is closed"));
     }
+
+    @Test
+    void resumeByNumberReturnsToNearestComparisonAndPreservesOtherSession()
+    {
+        explore("alpha\n1\n/revise\n/skip\n/answer ParentResponse\nbeta\n1\n/revise\n"
+                + "/answer NestedResponse\n/recap\n/new\nalpha\n/pause nested\n");
+        String text = explore("/restore nested\n/resume 1\n/next\n/resume\n/switch 2\n1\n");
+        assertTrue(text.contains("Your response: NestedResponse"));
+        assertTrue(text.contains("Your response: ParentResponse"));
+        assertTrue(text.contains("Second key"));
+        assertTrue(text.contains("Summary"));
+    }
+
+    @Test
+    void failedResumeLeavesActiveSelectionAndTargetHistoryIntact()
+    {
+        explore("beta\n1\n/new\n/complete confirm\nalpha\n/pause selections\n");
+        String text = explore("/restore selections\n/resume 1\n/resume 2\n/resume 999\n1\n/switch 1\n/history\n");
+        assertTrue(text.contains("Summary"));
+        assertTrue(text.contains("Note: Beta"));
+        assertTrue(text.contains("No revision"));
+    }
+
+    @Test
+    void explicitOuterBranchLeavesStaleDraftOnlyInOriginalSave() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer RetainedAnswer\nbeta\n1\n/draft DetachedText\n/pause saved\n");
+        Path beta = notes.resolve("b.md");
+        String original = Files.readString(beta);
+        Files.writeString(beta, original.replace("Nested key", "Updated"));
+        String text = explore("/outer saved 1\n/outer saved 1 without-draft\n/draft\n/pause branch\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Your response: RetainedAnswer"));
+        assertTrue(text.contains("No draft in this session."));
+        assertFalse(text.contains("DetachedText"));
+        assertTrue(explore("/restore branch\n").contains("RetainedAnswer"));
+        Files.writeString(beta, original);
+        assertTrue(explore("/restore saved\n/draft\n").contains("DetachedText"));
+    }
+
+    @Test
+    void omittingDraftStillVerifiesTheEnclosingQuestion() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer PrivateAnswer\n/recap\n/pause saved\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("First key", "Changed"));
+        String text = explore("/outer saved 1 without-draft\n");
+        assertTrue(text.contains("Restore failed"));
+        assertFalse(text.contains("PrivateAnswer"));
+    }
 }

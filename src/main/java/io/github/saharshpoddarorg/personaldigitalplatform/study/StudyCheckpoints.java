@@ -106,7 +106,8 @@ public final class StudyCheckpoints
 
         EXACT,
         FRESH,
-        OUTER
+        OUTER,
+        OUTER_WITHOUT_DRAFT
     }
 
     public enum VerificationStatus
@@ -172,6 +173,7 @@ public final class StudyCheckpoints
         var recovered = switch (mode) {
             case EXACT -> restorer.restoreSingleSession(selected);
             case OUTER -> restorer.restoreOuterRevision(selected);
+            case OUTER_WITHOUT_DRAFT -> restorer.restoreOuterRevision(selected.withoutDraft());
             case FRESH -> restorer.reopenFocus(selected);
         };
         restorer.recheckRetainedViews();

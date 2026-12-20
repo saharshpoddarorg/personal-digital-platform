@@ -68,6 +68,7 @@ final class ExplorationCommands
             case ExplorationAction.SHOW_DRAFT -> showDraft();
             case ExplorationAction.DISCARD_DRAFT -> discardDraft();
             case ExplorationAction.NEW -> startSession();
+            case RecapCommand.ResumeRevision(int number) -> resumeRevision(number);
             case RecapCommand.SwitchSession(int number) -> switchSession(number);
             case ExplorationAction.BACK -> back();
             case ExplorationAction.REFRESH -> refresh();
@@ -160,6 +161,7 @@ final class ExplorationCommands
                 case EXACT -> CheckpointNotice.RECOVERED;
                 case FRESH -> CheckpointNotice.REOPENED;
                 case OUTER -> CheckpointNotice.OUTER_RECOVERED;
+                case OUTER_WITHOUT_DRAFT -> CheckpointNotice.OUTER_WITHOUT_DRAFT;
             });
         }
         output.showActiveSession(sessions);
@@ -284,17 +286,36 @@ final class ExplorationCommands
         output.showActiveSession(sessions);
     }
 
-    private void switchSession(int number)
+    private void resumeRevision(int number)
+    {
+        switch (sessions.resumeRevision(number)) {
+            case UNAVAILABLE_SESSION -> showUnavailableSession(number);
+            case NO_REVISION -> output.showRevisionNotice(RevisionNotice.NO_REVISION);
+            case RESUMED -> showActiveFocus();
+        }
+    }
+
+    private void showUnavailableSession(int number)
     {
         var outcome = sessions.closedOutcome(number);
         if (outcome.isPresent()) {
             output.showClosedSession(number, outcome.get());
             return;
         }
+        output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
+    }
+
+    private void switchSession(int number)
+    {
         if (!sessions.switchTo(number)) {
-            output.showInputError(RecapCommandParser.InputProblem.INVALID_SESSION);
+            showUnavailableSession(number);
             return;
         }
+        showActiveFocus();
+    }
+
+    private void showActiveFocus()
+    {
         output.showActiveSession(sessions);
         showReturningFrame(sessions.active().currentView());
     }
