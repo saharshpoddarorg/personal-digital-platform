@@ -263,6 +263,15 @@ public final class RecapOutput
         err.println(messages.inputReadError());
     }
 
+    /** Report a retryable read failure. Propagate denial to the CLI exit handler. */
+    public void showRecoverableFailure(@NotNull NoteAccessFailure failure) throws NoteAccessFailure
+    {
+        if (failure.isAccessDenied()) {
+            throw failure;
+        }
+        showAccessFailure(failure);
+    }
+
     public void showAccessFailure(@NotNull NoteAccessFailure failure)
     {
         err.println(messages.accessError(failure));

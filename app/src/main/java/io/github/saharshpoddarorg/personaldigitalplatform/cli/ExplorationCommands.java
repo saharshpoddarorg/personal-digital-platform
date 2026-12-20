@@ -2,16 +2,12 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.CheckpointManagementCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.CloseSessionCommand;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.DeleteSaveCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.EditEnhancementCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.EnhanceCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ExplorationAction;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ExplorationCommand;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.InspectSaveCommand;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ListSavesCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecoverSessionCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecoveryCommand;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RestoreStudyCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ResumeRevisionCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.ReviewEnhancementCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RevisionCommand;
@@ -19,7 +15,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.SetObjecti
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.StartDraftCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.SwitchSessionCommand;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.InputProblem;
-import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RevisionNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
@@ -63,8 +58,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.WorkflowEngine;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -78,7 +71,7 @@ public final class ExplorationCommands
     private boolean suggestionsEnabled = true;
     private final RevisionCommands revision;
     private final StudySource source;
-    private final Optional<StudyCheckpoints> saves;
+    @NotNull private final CheckpointCommands checkpoints;
     private final RecapOutput output;
     private final ExecutionMode mode;
 
@@ -89,7 +82,7 @@ public final class ExplorationCommands
             @NotNull ExecutionMode mode)
     {
         this.source = source;
-        this.saves = mode == ExecutionMode.NON_AI ? saves : Optional.empty();
+        this.checkpoints = new CheckpointCommands(source, saves, output, mode);
         this.output = output;
         this.mode = mode;
         this.revision = new RevisionCommands(output);
@@ -146,92 +139,26 @@ public final class ExplorationCommands
 
     public boolean canSave()
     {
-        return saves.isPresent();
+        return checkpoints.canSave();
     }
 
     public boolean pause(@NotNull String name) throws NoteAccessFailure
     {
-        if (saves.isEmpty()) {
-            output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
-            return false;
-        }
-        try {
-            var result = saves.get().pause(name, source, sessions);
-            output.showCheckpointNotice(switch (result) {
-                case PUBLISHED -> CheckpointNotice.PAUSED;
-                case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
-            });
-            return true;
-        }
-        catch (NoteAccessFailure failure) {
-            reportRecoverableFailure(failure);
-        }
-        catch (IOException | UnsupportedOperationException | SecurityException failure) {
-            // File paths and saved data stay out of terminal diagnostics.
-        }
-        output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
-        return false;
+        return checkpoints.pause(name, sessions);
     }
 
     public void manageCheckpoint(@NotNull CheckpointManagementCommand command) throws NoteAccessFailure
     {
-        if (saves.isEmpty()) {
-            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
-            return;
-        }
-        var checkpoints = saves.get();
-        try {
-            switch (command) {
-                case ListSavesCommand _ -> output.showSaves(checkpoints.list(source, java.time.Instant.now()));
-                case InspectSaveCommand(var name) -> output.showInspection(checkpoints.inspect(name, source));
-                case DeleteSaveCommand(var name, var confirmed) -> {
-                    if (!confirmed) {
-                        output.showCheckpointNotice(CheckpointNotice.DELETE_PREVIEW);
-                        return;
-                    }
-                    checkpoints.delete(name, source);
-                    output.showCheckpointNotice(CheckpointNotice.DELETED);
-                }
-            }
-        }
-        catch (NoteAccessFailure failure) {
-            reportRecoverableFailure(failure);
-        }
-        catch (IOException | UncheckedIOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointNotice(CheckpointNotice.MANAGEMENT_FAILED);
-        }
+        checkpoints.manage(command);
     }
 
     public boolean restore(@NotNull RecoveryCommand command) throws NoteAccessFailure
     {
-        if (saves.isEmpty()) {
-            output.showCheckpointNotice(CheckpointNotice.RESTORE_UNAVAILABLE);
+        var restored = checkpoints.restore(command);
+        if (restored.isEmpty()) {
             return false;
         }
-        try {
-            var restored = switch (command) {
-                case RestoreStudyCommand(var name) -> saves.get().restore(name, source);
-                case RecoverSessionCommand recovery ->
-                        saves.get().recover(recovery.name(), recovery.number(), recovery.kind(), source);
-            };
-            bind(restored);
-        }
-        catch (NoteAccessFailure failure) {
-            reportRecoverableFailure(failure);
-            return false;
-        }
-        catch (IOException | UnsupportedOperationException | SecurityException failure) {
-            output.showCheckpointNotice(CheckpointNotice.RESTORE_FAILED);
-            return false;
-        }
-        if (command instanceof RecoverSessionCommand recovery) {
-            output.showCheckpointNotice(switch (recovery.kind()) {
-                case EXACT -> CheckpointNotice.RECOVERED;
-                case FRESH -> CheckpointNotice.REOPENED;
-                case OUTER -> CheckpointNotice.OUTER_RECOVERED;
-                case OUTER_WITHOUT_DRAFT -> CheckpointNotice.OUTER_WITHOUT_DRAFT;
-            });
-        }
+        bind(restored.get());
         output.showActiveSession(sessions);
         var current = sessions.active().currentView();
         if (command instanceof RecoverSessionCommand recovery &&
@@ -242,15 +169,6 @@ public final class ExplorationCommands
             showReturningFrame(current);
         }
         return true;
-    }
-
-    private void reportRecoverableFailure(@NotNull NoteAccessFailure failure) throws NoteAccessFailure
-    {
-        // Denial must end the run before any cached view can be displayed.
-        if (failure.isAccessDenied()) {
-            throw failure;
-        }
-        output.showAccessFailure(failure);
     }
 
     private void setSuggestionsEnabled(boolean enabled)
@@ -390,7 +308,7 @@ public final class ExplorationCommands
             execute(SessionActivity.REFRESH);
         }
         catch (NoteAccessFailure failure) {
-            reportRecoverableFailure(failure);
+            output.showRecoverableFailure(failure);
             output.showRefreshUnavailable();
         }
     }
