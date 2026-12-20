@@ -23,9 +23,11 @@ import java.util.Optional;
 /** Publish only a new private copy of a reviewed sample. */
 public final class MarkdownEnhancements implements EnhancementTarget
 {
+
+    @NotNull private final MarkdownNoteRepository notes;
+    @NotNull private final StudyFileStore copies;
+
     private static final int LIMIT = 1024 * 1024;
-    private final MarkdownNoteRepository notes;
-    private final StudyFileStore copies;
 
     public MarkdownEnhancements(@NotNull Path root, @NotNull Path destination)
     {
@@ -41,7 +43,8 @@ public final class MarkdownEnhancements implements EnhancementTarget
     @NotNull
     public String version(@NotNull Draft draft) throws IOException, NoteAccessFailure
     {
-        return prepare(draft).version();
+        return prepare(draft)
+                .version();
     }
 
     @Override
@@ -58,13 +61,14 @@ public final class MarkdownEnhancements implements EnhancementTarget
             return Result.CONFLICT;
         }
         try {
-            var result = copies.saveMarkdown(review.id(), copy.contents(), () -> {
+            StudyFileStore.PublicationCheck publicationCheck = () -> {
                 source.requireAccess();
                 if (!version(draft).equals(review.version())) {
                     throw new ChangedSource();
                 }
                 source.requireAccess();
-            });
+            };
+            var result = copies.saveMarkdown(review.id(), copy.contents(), publicationCheck);
             return result == StudyFileStore.SaveResult.PUBLISHED ? Result.PUBLISHED : Result.CLEANUP_WARNING;
         }
         catch (ChangedSource changed) {
@@ -74,13 +78,29 @@ public final class MarkdownEnhancements implements EnhancementTarget
 
     private static final class ChangedSource extends IOException
     {
+
         private static final long serialVersionUID = 1L;
     }
 
     private Copy prepare(Draft draft) throws IOException, NoteAccessFailure
     {
-        var reference = draft.original().request().reference();
-        Path file = notes.resolveReference(reference).orElseThrow(() -> new IOException("Missing note"));
+        var reference =
+                draft.original()
+                        .request()
+                        .reference();
+        Path file =
+                notes.resolveReference(reference)
+                        .orElseThrow(() -> new IOException("Missing note"));
+        byte[] bytes = readNote(file);
+        String original = decode(bytes);
+        var note = new MarkdownNote(reference.value(), original.lines().toList());
+        validateCaptured(draft, file, note);
+        byte[] contents = prepareContents(draft, note, original);
+        return new Copy(version(file.toString().getBytes(StandardCharsets.UTF_8), bytes, contents), contents);
+    }
+
+    private byte @NotNull [] readNote(@NotNull Path file) throws IOException
+    {
         byte[] bytes;
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             bytes = input.readNBytes(LIMIT + 1);
@@ -88,14 +108,54 @@ public final class MarkdownEnhancements implements EnhancementTarget
         if (bytes.length > LIMIT) {
             throw new IOException("Note too large");
         }
-        String original = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
-        var note = new MarkdownNote(reference.value(), original.lines().toList());
-        var captured = draft.original().result().note();
-        if (!note.title().equals(captured.title()) || !note.authoredRecap().equals(captured.authoredRecap())
-                || !note.revisionQuestions().equals(draft.original().questions())
-                || !file.toString().equals(captured.source())) {
+        return bytes;
+    }
+
+    @NotNull
+    private String decode(byte [] bytes) throws IOException
+    {
+        return StandardCharsets.UTF_8.newDecoder()
+                .decode(ByteBuffer.wrap(bytes))
+                .toString();
+    }
+
+    private void validateCaptured(@NotNull Draft draft, @NotNull Path file, @NotNull MarkdownNote note)
+            throws ChangedSource
+    {
+        var captured =
+                draft.original()
+                        .result()
+                        .note();
+        if (!note.title().equals(captured.title()) ||
+                !note.authoredRecap().equals(captured.authoredRecap()) ||
+                !note.revisionQuestions().equals(draft.original().questions()) ||
+                !file.toString().equals(captured.source())) {
             throw new ChangedSource();
         }
+    }
+
+    private byte @NotNull [] prepareContents(@NotNull Draft draft, @NotNull MarkdownNote note, @NotNull String original)
+            throws IOException
+    {
+        String enhanced = getEnhanced(draft, note, original);
+        var parsed = new MarkdownNote(note.filename(), enhanced.lines().toList());
+        String expected =
+                note.authoredRecap()
+                        .map(text -> LineEndings.LF.join(text, draft.text()))
+                        .orElse(draft.text());
+        byte[] contents = enhanced.getBytes(StandardCharsets.UTF_8);
+        if (contents.length > LIMIT ||
+                !parsed.authoredRecap().equals(Optional.of(expected)) ||
+                !parsed.revisionQuestions().equals(note.revisionQuestions())) {
+            throw new IOException("Unexpected change");
+        }
+        return contents;
+    }
+
+    @NotNull
+    private String getEnhanced(@NotNull Draft draft, @NotNull MarkdownNote note, @NotNull String original)
+            throws IOException
+    {
         String enhanced;
         try {
             enhanced = note.withAddition(original, draft.text());
@@ -103,25 +163,22 @@ public final class MarkdownEnhancements implements EnhancementTarget
         catch (IllegalArgumentException invalid) {
             throw new IOException("Invalid addition", invalid);
         }
-        var parsed = new MarkdownNote(reference.value(), enhanced.lines().toList());
-        String expected = note.authoredRecap().map(text -> LineEndings.LF.join(text, draft.text())).orElse(draft.text());
-        byte[] contents = enhanced.getBytes(StandardCharsets.UTF_8);
-        if (contents.length > LIMIT || !parsed.authoredRecap().equals(Optional.of(expected))
-                || !parsed.revisionQuestions().equals(note.revisionQuestions())) {
-            throw new IOException("Unexpected change");
-        }
-        return new Copy(version(file.toString().getBytes(StandardCharsets.UTF_8), bytes, contents), contents);
+        return enhanced;
     }
 
-    private static String version(byte[]... fields)
+    private static String version(byte @NotNull []... fields)
     {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
             for (var field : fields) {
-                digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(field.length).array());
+                digest.update(
+                        ByteBuffer.allocate(Integer.BYTES)
+                                .putInt(field.length)
+                                .array());
                 digest.update(field);
             }
-            return HexFormat.of().formatHex(digest.digest());
+            return HexFormat.of()
+                    .formatHex(digest.digest());
         }
         catch (NoSuchAlgorithmException unavailable) {
             throw new IllegalStateException(unavailable);
