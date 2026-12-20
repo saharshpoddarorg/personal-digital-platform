@@ -315,3 +315,190 @@ Recommendations pending authorization, in priority order:
 No planning policy changed. Personal closure, archive and copy/return review
 remain deferred. Local commits only. The planning handoff's draft labels
 predate the verified merges.
+
+## Parser test cleanup
+
+2026-12-20 · Local follow-up to `f190e79`. The user requested removal of
+redundant tests. Quick lookup bypasses exploration dispatch, so use examples
+of bare commands, text, session numbers and an unexpected argument instead
+of repeating the same assertion for every spelling. Combine identical invalid
+session assertions while retaining the distinct malformed inputs. Keep both
+failing session tests because they protect separate runtime invariants.
+
+Consolidated three quick-lookup methods and the separate /back example,
+merged the /switch and /resume error tables, and reduced the end-to-end
+revision examples to /revise, /answer with text and /resume. This removes
+ten runs and trades exhaustive token examples for representative coverage.
+Both focused CLI classes passed on Java 25. The full offline suite passed
+259 of 261, with only the two previously recorded ExplorationSessionsTest
+failures. No production changes. Next review the runtime guard restoration.
+
+## Responsibility review
+
+2026-12-20 · Local over f190e79. The user selected reference lookup,
+save candidate discovery and the CLI filename dependency. The earlier
+null and visibility recommendations are declined. Preserve the two
+known failing tests and prior test cleanup. No new publication authority.
+
+An absent reference must stay absent even when another entry cannot be
+inspected. Match listed names before checking attributes. Discover save
+names without reading them and keep privacy checks on read and deletion.
+Use a file type enum for suffix matching and construction so storage and
+display agree without importing the repository into presentation.
+
+Storage verification passed all 97 selected cases after adding the checked
+exception declaration to the new missing-reference assertion. Next split
+checkpoint grammar and input problems from parser dispatch. Keep typed
+command variants with their sealed parent. Separate numeric syntax from
+range conversion so invalid checkpoint tokens and overflow keep distinct errors.
+
+All 169 CLI tests passed after extracting CheckpointCommandParser,
+CommandNumber, InputProblem and InvalidInput. Next group preview navigation
+in EnhancementHandler. It needs the current session on every request,
+while EnhancementWorkflow owns decision and publication policy. Leave
+single-operation lookups and revision routing as methods. Keep Markdown
+section boundaries with the note and move byte-preserving insertion into
+a per-operation helper with the original text.
+
+A partial Markdown method edit failed compilation. Corrected it and kept
+the section predicate and end-line calculation on MarkdownNote. All 102
+selected workflow, enhancement, Markdown, revision and checkpoint tests
+passed. Next extract the reader and bounded buffer. The format package
+must have no dependencies on live study state. Moving the whole reader
+there would introduce a cycle, as discussed in the earlier package review.
+
+The checkpoint split passed all 76 selected tests, including frozen v1
+and v2 payloads. Next exercise header selection for an inactive session
+with an enhancement (v3) and then a review (v4), and check package edges.
+
+Final Java 25 verification passed 260 of 262 with no new failures.
+The new inactive-session test checked exact v3 and v4 headers and review
+round trips. The only failures remain missingClosureOutcomeCannotDiscardLiveWork
+and rejectsADraftWithNoOrigin in ExplorationSessionsTest. Those expectations
+are unchanged per scope. Java dependency inspection showed study.checkpoint
+depends only on java.io and java.lang. FileType has no repository dependency.
+
+The original four extractions were methods. The new class boundaries group
+checkpoint commands, enhancement previews, recap insertion and per-payload
+decoding. InputProblem, InvalidInput and CheckpointBuffer are top-level.
+Keep the sealed command variants nested and avoid a separate class for
+every dispatch branch. The former branch-only repository suffix constant
+is replaced by FileType. No change to private planning policy, permissions,
+or the wire format. All follow-up edits are uncommitted on the review branch.
+Next review the local diff before seeking commit authorization.
+
+## Session validation and explicit access
+
+2026-12-20 · Local over f190e79. The user requested deletion only for
+redundant failures and fixes otherwise, superseding the earlier deferral
+for these two cases. Only missingClosureOutcomeCannotDiscardLiveWork checks
+that a missing outcome leaves the active session intact. Only
+rejectsADraftWithNoOrigin checks the draft's source at construction.
+Blank text and invalid session numbers cover different inputs. Retain
+both tests and validate before mutation or construction. The Gradle build
+does not enforce @NotNull at runtime. Leave unrelated contracts alone.
+
+For newly extracted production types the user wants explicit private
+access for owner-only code and public access for cross-class callers,
+including callers in the same package. Check the compiled declarations.
+
+Restored checks for outcome before map insertion and original in the
+canonical draft constructor. All 10 ExplorationSessionsTest cases passed
+on Java 25. Next apply explicit access to the 11 new production types
+and new members called by those types. Leave existing JUnit conventions
+unchanged. Use a final class for insertion so its original text stays
+private instead of gaining a public record accessor.
+
+Java 25 reran all 262 tests with zero failures, errors or skips.
+Compiled access inspection with javap -private confirmed all 11 new
+production types use only public or private declarations. Also made the
+new Markdown and session collaborators public. The public checkpoint
+command parser snapshots its input array to keep later edits by a caller
+from changing the command. Updated the Java conventions. No planning
+or wire format changes. Changes remain unstaged and untracked on
+refactor/recap-study-review. Next review the local diff before committing.
+
+## Checkpoint writer proposal
+
+2026-12-20 · Discussion only. A separate study.CheckpointWriter could own
+layout selection and encoding with one bounded output stream per save.
+Five helpers currently take that stream. An inactive reviewed draft still
+requires v4 for the whole payload. Keep this choice with the writer, the
+header definitions in CheckpointLayout and the read checks in CheckpointReader.
+Keeping the existing methods saves a class but mixes the entry point with
+wire encoding. A thin StudyCheckpointSerializer would retain the sample
+root and the existing API used for save followed by verification.
+Inspected the current code and v1–v4 tests. No implementation authorized
+by this question. If accepted, verify frozen bytes, layout selection,
+payload limits and independent consecutive saves with one serializer.
+
+## Checkpoint writer extraction
+
+2026-12-20 · Accepted by the user for local implementation and full
+verification on refactor/recap-study-review over f190e79. Keep the sample
+root on the reusable serializer. Create a fresh writer per payload, as
+with the reader. A failed oversized save must leave the next save clean.
+A shared output stream would risk appending old bytes. Keep file checksums
+and publication in StudyCheckpoints and the persisted tags unchanged.
+
+Before the move, all 19 serializer cases passed including the extended
+size-limit test that immediately saves and reads a corrected session.
+Next compare after moving the write methods.
+
+After extraction, all 20 serializer cases passed. The extra case covers
+the public writer's single-use guard against appending another payload.
+Next separate draft and review encoding to mirror the reader and run
+the full suite.
+
+The first full run passed 261 of 263. All 20 serializer tests passed,
+but both session validation failures recurred. The current session sources
+had different imports and lacked both guards from the previous green run.
+Reapply only the previously requested outcome and draft-origin checks
+while retaining the local import and type qualification edits.
+
+Final offline Java 25 Gradle test rerun passed 263 of 263 with no skips.
+The serializer delegates to a new CheckpointWriter or CheckpointReader per
+call. Frozen v1 and v2 bytes, v3 and v4 layout selection, size limits and
+retry after a failed save passed. javap confirmed only the constructor and
+write method are public on the writer. Live sessions must stay unchanged
+during encoding. No publication, policy or format change. Review the local
+diff including the new untracked writer before committing.
+
+## Committed refactoring review
+
+2026-12-20 · The user authorized cohesive local commits and review.
+Implementation main remains 28ac698 and planning main 7388853. Both
+latest PRs target main and are merged, with no open PRs. The planning
+checkout and separate guided worktree were clean and unchanged.
+
+On refactor/recap-study-review after f190e79, a0c813c and 699c565 restore
+validation and isolate import cleanup. 1fd8afc and f593fad consolidate CLI
+tests and extract parsing. 7c1035d and 3a2ba07 restore lookup and listing
+behavior. 87ceb67 and c67921a separate filename and insertion rules.
+8e7daa6 handles preview routing. 00ccc33 splits reading and writing and
+moves the payload limit to CheckpointBuffer. 167902f updates the guides.
+All 31 pending source and test files matched the pre-commit contents.
+
+Verified every code commit in an independent Git archive using Java 25
+and offline Gradle test --rerun-tasks. The first two passed 271 tests,
+the next seven passed 261 and the final code tree passed 263, with no
+skips. No regression observed through the normal serializer and CLI.
+
+Follow-up proposals from direct Java probes, pending authorization:
+
+1. CheckpointWriter selects a layout in its constructor but reads mutable
+   session contents later. Adding an enhancement between construction
+   and writing violated the documented stability requirement and produced
+   an unreadable payload. Immediate serialization worked. Consider moving
+   layout selection and session capture into write, or snapshot all fields.
+2. CheckpointCommandParser.parse indexed an empty token array and threw
+   ArrayIndexOutOfBoundsException. Return INVALID_CHECKPOINT instead.
+   CommandNumber.SESSION.parse accepted +1, -1 and Arabic-Indic 1 while
+   matches rejected them. Enforce the grammar during parsing while keeping
+   checkpoint syntax and overflow errors distinct. Current callers precheck.
+3. CommandNumber, FileType and CheckpointLayout constructors are implicitly
+   private in the supplied sources. Spell out private to match the convention.
+
+This review supersedes earlier uncommitted state notes. No follow-up code
+edits, pushes, PRs or merges were authorized by this review. Personal
+closure and archive evaluation remain deferred.

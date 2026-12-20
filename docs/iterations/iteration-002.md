@@ -6,6 +6,14 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+The [local responsibility review](../sessions/2026-12-20-activity-return.md#responsibility-review)
+covers reference lookup, save discovery, copy filenames and checkpoint
+compatibility. The [session validation follow-up](../sessions/2026-12-20-activity-return.md#session-validation-and-explicit-access)
+passed all 262 tests locally. The [writer extraction](../sessions/2026-12-20-activity-return.md#checkpoint-writer-extraction)
+then passed 263 tests including the single-use check. See the
+[committed review](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+for verification and remaining proposals. Personal evaluation remains open.
+
 ## Review the decision lifecycle
 
 Follow the [decision walkthrough](../../README.md#review-and-apply-a-sample-enhancement). Pause after approval, switch activities, return and publish a separate sample copy. Verify an old ID fails after editing. Decide whether to add a guided conflict comparison next.

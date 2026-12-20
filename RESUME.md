@@ -8,10 +8,15 @@ had no open PRs at reconciliation. Planning #23 merged at `7388853`; its
 clean local main remains six commits behind at `a160035`. The separate
 guided-refactoring worktree is clean at `a373a42`.
 
-**Next** — review [the findings](docs/sessions/2026-12-20-activity-return.md#local-refactoring-review)
-before further changes. Java 25 passed 271 tests at `97681b1`. Removing
-runtime guards in `ea9af05` caused two failures. Restore those guards first
-if authorized. API visibility and storage behavior still need review.
+The [committed refactoring review](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+covers the local series after `f190e79`, including the
+[writer extraction](docs/sessions/2026-12-20-activity-return.md#checkpoint-writer-extraction).
+All ten code commits passed independently. The final code at `00ccc33`
+passed all 263 tests on Java 25. The remaining commits update documentation.
+The series is local only, including the earlier test and access changes.
+
+**Next** — decide whether to address the public writer and parser edge
+cases before publication. No further implementation or push authorized.
 The following notes describe earlier steps and their test results.
 
 ## 2026-12-20 · Activity return
