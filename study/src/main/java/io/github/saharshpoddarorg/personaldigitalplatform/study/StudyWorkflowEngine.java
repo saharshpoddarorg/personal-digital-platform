@@ -145,9 +145,7 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
     }
 
     @NotNull
-    private RevisionTransition revisionTransition(
-            @NotNull ExplorationSession active,
-            @NotNull RevisionResult result)
+    private RevisionTransition revisionTransition(@NotNull ExplorationSession active, @NotNull RevisionResult result)
     {
         return switch (result) {
             case UPDATED, FINISHED -> new RevisionTransition(result, active.currentView());
