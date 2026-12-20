@@ -8,9 +8,18 @@ of the full application is still pending.
 
 ## Refactoring review · 2026-12-20
 
-[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
-and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
+[Implementation #35](https://github.com/saharshpoddarorg/personal-digital-platform/pull/35)
+and [planning #25](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/25)
 are open against their respective `main` branches.
+The [type extraction](../sessions/2026-12-20-activity-return.md#top-level-java-types--2026-12-20)
+and [package review](../sessions/2026-12-20-activity-return.md#package-review--2026-12-20)
+passed all 268 tests at `7a747c1`, including the missing-home sample.
+See the [migration guide](../../README.md#updating-java-imports) and
+[verification record](../sessions/2026-12-20-activity-return.md#publishing-the-package-review--2026-12-20).
+Review the exposed session operations and caller migration next.
+
+### Merged baseline from implementation #34 and planning #24
+
 The [review branch handoff](../sessions/2026-12-20-activity-return.md#publication-handoff)
 covers the CLI parser, Markdown insertion, save discovery and checkpoint
 reader and writer. The [test review](../sessions/2026-12-20-activity-return.md#refactoring-test-review)

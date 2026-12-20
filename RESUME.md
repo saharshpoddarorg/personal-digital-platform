@@ -2,27 +2,33 @@
 
 ## Refactoring handoff · 2026-12-20
 
-Implementation [#33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33)
-merged at `28ac698`. Planning #23 merged at `7388853`.
-[Implementation PR #34](https://github.com/saharshpoddarorg/personal-digital-platform/pull/34)
-and [planning PR #24](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/24)
-are open against their respective `main` branches. The implementation branch is
-`refactor/recap-study-review`.
-[Publication record](docs/sessions/2026-12-20-activity-return.md#publication-handoff) ·
+[Implementation #35](https://github.com/saharshpoddarorg/personal-digital-platform/pull/35)
+and [planning #25](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/25)
+are open against their respective `main` branches. The review branches
+are `refactor/study-package-boundaries` and `docs/study-package-boundaries`.
+The preceding implementation #34 and planning #24 merged at `44d5ebf`
+and `35c25e4`. The package changes remain under review.
+
+**Next** — review the [Java migration guide](https://github.com/saharshpoddarorg/personal-digital-platform/blob/386bc8dd4c4db74ab2ec2fd60426398846a4c2f7/README.md#updating-java-imports)
+and the public methods for installing validated session state. Neither
+PR is authorized for merge.
+
+[Type extraction](docs/sessions/2026-12-20-activity-return.md#top-level-java-types--2026-12-20) ·
+[Package review](docs/sessions/2026-12-20-activity-return.md#package-review--2026-12-20) ·
+[Verification and PRs](docs/sessions/2026-12-20-activity-return.md#publishing-the-package-review--2026-12-20) ·
 [Iteration 002](docs/iterations/iteration-002.md)
 
-**Verified** — Java 25 and Gradle 9.9.4 passed all 267 tests with zero
-skips at source revision `1a0a668`. Two JVMs preserved a review across
-pause and restore. Run `./gradlew --offline build --rerun-tasks` with
-cached dependencies. The [test review](docs/sessions/2026-12-20-activity-return.md#refactoring-test-review)
-documents exact bytes for four checkpoint versions.
+**Verified** — Java 25 and Gradle 9.9.4 passed all 268 tests at `7a747c1`
+without skips. Six CLI scenarios matched main. Reviewed drafts restored
+in both directions. No compiled package cycles were found. Reproduce
+with `./gradlew --offline --console=plain build --rerun-tasks` using cached dependencies.
 
 The [input contract](docs/sessions/2026-12-20-activity-return.md#required-input-follow-up)
 supersedes earlier null-guard notes. Callers must respect `@NotNull`.
 Null arguments can reach mutable state. Blank input checks remain.
 
-**Next** — review the [writer and parser preconditions](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
-and explicit enum constructor convention. No merge authorized. Recheck
+**Deferred** — review the [writer and parser preconditions](docs/sessions/2026-12-20-activity-return.md#committed-refactoring-review)
+and the implicit FileType enum constructor. Recheck
 live PR status and local edits on resume.
 
 [Try the copy and return flow](README.md#review-and-apply-a-sample-enhancement)
