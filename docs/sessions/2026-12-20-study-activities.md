@@ -86,3 +86,8 @@ A fresh clean build and independent full test run each passed all
 All ten launcher comparisons, both directions of draft and session
 restore, and the session save byte comparison passed again. No blocking
 regressions found. The Java switch compatibility note above still applies.
+
+[Implementation #37](https://github.com/saharshpoddarorg/personal-digital-platform/pull/37)
+and [planning #27](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/27)
+opened against main. See the current checkpoint for review order.
+Verify both PR states and reconcile the main trees after any merge.
