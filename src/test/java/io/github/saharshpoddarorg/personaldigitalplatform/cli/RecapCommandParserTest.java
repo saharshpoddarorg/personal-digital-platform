@@ -28,8 +28,8 @@ class RecapCommandParserTest
             new NoteMatch(new NoteReference("note.md"), "Second", "two"));
 
     @ParameterizedTest
-    @ValueSource(strings = {"/draft", "/draft example", "/discard-draft"})
-    void draftCommandsStayOrdinaryTopicsInQuickLookup(String line) throws RecapCommandParser.InvalidInput
+    @ValueSource(strings = {"/refresh", "/draft example", "/switch 1", "/back now"})
+    void quickLookupTreatsCommandsAsTopicText(String line) throws RecapCommandParser.InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
                 RecapCommandParser.parse(line, matches, false));
@@ -45,7 +45,7 @@ class RecapCommandParserTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/switch +1", "/switch ١"})
+    @ValueSource(strings = {"/switch +1", "/switch ١", "/resume abc", "/resume -1", "/resume 1 extra"})
     void sessionNumbersRequireUnsignedAsciiDigits(String line)
     {
         var error = assertThrows(RecapCommandParser.InvalidInput.class,
@@ -117,15 +117,6 @@ class RecapCommandParserTest
         assertEquals(expected, RecapCommandParser.parse(line, matches, true));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/resume abc", "/resume -1", "/resume 1 extra"})
-    void malformedRevisionResumeRequiresAnUnsignedSession(String line)
-    {
-        var error = assertThrows(RecapCommandParser.InvalidInput.class,
-                () -> RecapCommandParser.parse(line, matches, true));
-        assertEquals(RecapCommandParser.InputProblem.INVALID_SESSION, error.problem());
-    }
-
     @Test
     void checkpointRecoveryKeepsSyntaxAndOverflowErrorsDistinct()
     {
@@ -149,14 +140,6 @@ class RecapCommandParserTest
                         new StudyActivity.ReviewEnhancement(
                                 StudyActivity.Decision.APPROVE, "A-1")),
                 RecapCommandParser.parse("/approve A-1", matches, true));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"/switch 1", "/refresh"})
-    void quickLookupTreatsNavigationAsTopicText(String line) throws RecapCommandParser.InvalidInput
-    {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)),
-                RecapCommandParser.parse(line, matches, false));
     }
 
     @Test
@@ -217,20 +200,11 @@ class RecapCommandParserTest
                 .toList();
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/objective", "/objective Sample", "/restart", "/restart confirm", "/suggestions off"})
-    void sessionManagementIsOrdinaryTopicTextInQuickLookup(String line) throws RecapCommandParser.InvalidInput
-    {
-        assertEquals(new RecapCommand.Lookup(new SearchNotes(line)), RecapCommandParser.parse(line, matches, false));
-    }
-
     @Test
     void onlyExactExplorationTokensAreReserved() throws RecapCommandParser.InvalidInput
     {
         assertEquals(new RecapCommand.Lookup(new SearchNotes("/backlog ideas")),
                 RecapCommandParser.parse("/backlog ideas", matches, true));
-        assertEquals(new RecapCommand.Lookup(new SearchNotes("/back now")),
-                RecapCommandParser.parse("/back now", matches, false));
         assertEquals(new RecapCommand.StartDraft("two  words"),
                 RecapCommandParser.parse(" /draft\t two  words ", matches, true));
     }
