@@ -90,3 +90,10 @@ combined report passed. The installed command matched all five scenarios
 and restored reviewed drafts both ways. Root run found the Strategy
 sample. No Java content or behavior differences found. Keep the source
 moves and build wiring together so the first commit builds on its own.
+
+[Implementation #36](https://github.com/saharshpoddarorg/personal-digital-platform/pull/36)
+and [planning #26](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/26)
+were opened against main. Commit `9d084be` contains the build and moves,
+`0386549` the implementation guides and `697e99c` the planning rationale.
+Review both branches before any separately authorized merge. Reconcile
+the main trees and restart records after a change in PR status.
