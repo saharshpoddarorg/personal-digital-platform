@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.StudyReader;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +54,155 @@ class StudyCheckpointTest
         sampleWorkflow = new RecapWorkflow(repository, repository);
         source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+    }
+
+    private String review(String commands)
+    {
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, saves)));
+        var output = explore(commands + "\n/review\n/pause reviewed\n");
+        var match = java.util.regex.Pattern.compile("Reviewed ([0-9a-f]{16})").matcher(output);
+        assertTrue(match.find(), output);
+        assertTrue(output.contains("Paused."), output);
+        return match.group(1);
+    }
+
+    @Test
+    void approvedCopySurvivesSessionSwitchAndReturnsToTheExactQuestion() throws IOException
+    {
+        var id = review("ref:a.md\n/revise\n/skip\n/answer Original\n/enhance Example");
+        Path copy = saves.resolve(id + ".md");
+        var approved = explore("/restore reviewed\n/approve " + id + "\n/new\n/pause approved\n");
+        assertTrue(approved.contains("Approved " + id), approved);
+        assertFalse(Files.exists(copy));
+        var result = explore("/restore approved\n/switch 1\n/apply " + id + "\n/resume\n/pause applied\n");
+        assertTrue(result.contains("Applied as a separate copy"), result);
+        assertTrue(result.contains("Original"), result);
+        assertTrue(result.contains("Second key"), result);
+        assertEquals(ALPHA, Files.readString(notes.resolve("a.md")));
+        assertEquals(ALPHA.replace("Summary", "Summary\nExample"), Files.readString(copy));
+        assertTrue(explore("/restore applied\n/enhance\n/apply " + id + "\n").contains("Decision unavailable"));
+        Files.writeString(copy, "Existing");
+        assertTrue(explore("/restore approved\n/switch 1\n/apply " + id + "\n").contains("No overwrite"));
+        assertEquals("Existing", Files.readString(copy));
+    }
+
+    @Test
+    void editingOrRejectingRevokesApprovalAcrossRestart()
+    {
+        var id = review("ref:a.md\n/enhance Idea");
+        String rejected = explore("/restore reviewed\n/apply " + id + "\n/approve " + id + "\n/reject " + id +
+                "\n/pause rejected\n");
+        assertTrue(rejected.contains("Decision unavailable"), rejected);
+        assertTrue(rejected.contains("Rejected " + id), rejected);
+        String result = explore("/restore rejected\n/apply " + id +
+                "\n/edit Another idea\n/review\n/approve " + id + "\n");
+        assertTrue(result.contains("Decision unavailable"), result);
+        assertTrue(result.contains("exact ID"), result);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+        var edited = explore("/restore reviewed\n/approve " + id + "\n/edit New\n/apply " + id + "\n");
+        assertTrue(edited.contains("exact ID"), edited);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void detectsSourceChangesOutsideTheStudyViewAfterApproval() throws IOException
+    {
+        String id = review("ref:a.md\n/enhance Example");
+        explore("/restore reviewed\n/approve " + id + "\n/pause approved\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA + "\n## Other\nNew detail");
+        var result = explore("/restore approved\n/apply " + id + "\n");
+        assertTrue(result.contains("Source changed"), result);
+        assertFalse(Files.exists(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void addsMissingRecapAndPreservesWindowsLineEndings() throws IOException
+    {
+        String before = "# Beta\r\n## Question 1\r\nWhy?\r\n## Answer 1\r\nBecause";
+        Files.writeString(notes.resolve("b.md"), before);
+        var id = review("ref:b.md\n/enhance New recap");
+        explore("/restore reviewed\n/approve " + id + "\n/apply " + id + "\n");
+        assertEquals(before + "\r\n## Recap\r\nNew recap\r\n", Files.readString(saves.resolve(id + ".md")));
+    }
+
+    @Test
+    void returnFromDetourDoesNotTransferReviewToAnotherSessionsDraft()
+    {
+        var id = review("ref:a.md\n/enhance Original");
+        var paused = explore("/restore reviewed\n/recap\n/revise\n/new\nref:b.md\n/enhance Other\n/pause both\n");
+        assertTrue(paused.contains("Paused."), paused);
+        var result = explore("/restore both\n/approve " + id + "\n/switch 1\n/back\n/back\n/approve " + id + "\n");
+        assertTrue(result.contains("exact ID"), result);
+        assertTrue(result.contains("First prompt"), result);
+        assertTrue(result.contains("Approved " + id), result);
+    }
+
+    @Test
+    void rejectsMissingIdsAndSectionInjection()
+    {
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, saves)));
+        var result = explore("ref:a.md\n/enhance ## Answer 1\n/review\n/approve\n/reject\n/apply\n");
+        assertTrue(result.contains("Could not prepare"), result);
+        assertTrue(result.contains("displayed ID"), result);
+        assertFalse(Files.exists(saves));
+    }
+
+    @Test
+    void enhancementRestoresBothAnEditedPreviewAndTheSuspendedComparison() throws IOException
+    {
+        assertTrue(explore("ref:a.md\n/revise\n/skip\n/answer Outer\n/enhance First idea\n/edit Better idea\n"
+                + "/new\nref:b.md\n/enhance Independent\n/pause edits\n").contains("Paused."));
+        var result = explore("/restore edits\n/switch 1\n/resume\n/enhance\n");
+        assertTrue(result.contains("Independent"), result);
+        assertTrue(result.contains("Second key"), result);
+        assertTrue(result.contains("Outer"), result);
+        assertTrue(result.contains("Summary" + System.lineSeparator() + "Better idea"), result);
+        assertFalse(result.contains("First idea"));
+        assertEquals(ALPHA, Files.readString(notes.resolve("a.md")));
+    }
+
+    @Test
+    void explanationCanBePreviewedAndRevisitedUnderNestedRevision()
+    {
+        explore("ref:b.md\n/draft Idea\n/enhance\n/recap\n/revise\n/pause buried\n");
+        var result = explore("/restore buried\n/back\n/back\n/enhance Replacement\n/edit Revised\n/back\n/enhance\n");
+        assertTrue(result.contains("Nested prompt"), result);
+        assertTrue(result.contains("(no recap)"), result);
+        assertTrue(result.contains("Draft unchanged"), result);
+        assertTrue(result.contains("Revised"), result);
+        assertFalse(result.contains("Replacement"));
+    }
+
+    @Test
+    void discardClearsSuspendedPreviewsAndKeepsHistory()
+    {
+        explore("ref:a.md\n/enhance Private\nref:b.md\n/discard-draft\n/pause discarded\n");
+        var result = explore("/restore discarded\n/back\n/history\n/enhance\n");
+        assertTrue(result.contains("Enhancement: Alpha"), result);
+        assertTrue(result.contains("Summary"), result);
+        assertTrue(result.contains("No draft"), result);
+        assertFalse(result.contains("Private"));
+    }
+
+    @Test
+    void explicitOuterRecoveryCanOmitTheDraftAndItsReturnPoints()
+    {
+        explore("ref:a.md\n/enhance Addition\n/recap\n/revise\nref:b.md\n/pause branch\n");
+        var result = explore("/outer branch 1 without-draft\n/back\n/back\n/enhance\n");
+        assertTrue(result.contains("First prompt"), result);
+        assertTrue(result.contains("No draft"), result);
+        assertFalse(result.contains("Addition"));
+        assertTrue(explore("/restore branch\n/enhance\n").contains("Addition"));
+    }
+
+    @Test
+    void changedOriginBlocksPreviewRestore() throws IOException
+    {
+        assertTrue(explore("ref:a.md\n/enhance Pinned\n/pause original\n").contains("Paused."));
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("Summary", "Changed"));
+        var result = explore("/restore original\n");
+        assertTrue(result.contains("Restore failed"), result);
+        assertFalse(result.contains("Pinned"));
     }
 
     @Test
@@ -548,5 +698,54 @@ class StudyCheckpointTest
         assertEquals(2, cli.run(blocked, checkpoints, input, "--explore", "--mode=" + mode));
         assertFalse(cli.transcript()
                 .contains("is closed"));
+    }
+
+    @Test
+    void resumeByNumberReturnsToNearestComparisonAndPreservesOtherSession()
+    {
+        explore("alpha\n1\n/revise\n/skip\n/answer ParentResponse\nbeta\n1\n/revise\n"
+                + "/answer NestedResponse\n/recap\n/new\nalpha\n/pause nested\n");
+        String text = explore("/restore nested\n/resume 1\n/next\n/resume\n/switch 2\n1\n");
+        assertTrue(text.contains("Your response: NestedResponse"));
+        assertTrue(text.contains("Your response: ParentResponse"));
+        assertTrue(text.contains("Second key"));
+        assertTrue(text.contains("Summary"));
+    }
+
+    @Test
+    void failedResumeLeavesActiveSelectionAndTargetHistoryIntact()
+    {
+        explore("beta\n1\n/new\n/complete confirm\nalpha\n/pause selections\n");
+        String text = explore("/restore selections\n/resume 1\n/resume 2\n/resume 999\n1\n/switch 1\n/history\n");
+        assertTrue(text.contains("Summary"));
+        assertTrue(text.contains("Note: Beta"));
+        assertTrue(text.contains("No revision"));
+    }
+
+    @Test
+    void explicitOuterBranchLeavesStaleDraftOnlyInOriginalSave() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer RetainedAnswer\nbeta\n1\n/draft DetachedText\n/pause saved\n");
+        Path beta = notes.resolve("b.md");
+        String original = Files.readString(beta);
+        Files.writeString(beta, original.replace("Nested key", "Updated"));
+        String text = explore("/outer saved 1\n/outer saved 1 without-draft\n/draft\n/pause branch\n");
+        assertTrue(text.contains("Restore failed"));
+        assertTrue(text.contains("Your response: RetainedAnswer"));
+        assertTrue(text.contains("No draft in this session."));
+        assertFalse(text.contains("DetachedText"));
+        assertTrue(explore("/restore branch\n").contains("RetainedAnswer"));
+        Files.writeString(beta, original);
+        assertTrue(explore("/restore saved\n/draft\n").contains("DetachedText"));
+    }
+
+    @Test
+    void omittingDraftStillVerifiesTheEnclosingQuestion() throws IOException
+    {
+        explore("alpha\n1\n/revise\n/answer PrivateAnswer\n/recap\n/pause saved\n");
+        Files.writeString(notes.resolve("a.md"), ALPHA.replace("First key", "Changed"));
+        String text = explore("/outer saved 1 without-draft\n");
+        assertTrue(text.contains("Restore failed"));
+        assertFalse(text.contains("PrivateAnswer"));
     }
 }

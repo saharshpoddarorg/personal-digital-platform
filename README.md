@@ -60,7 +60,7 @@ character after `ref:` belongs to the identifier, including spaces. A blank
 identifier is invalid. Topics still ignore surrounding whitespace.
 
 In exploration, try `/back extra` after a search. The CLI rejects the extra
-argument and keeps the numbered choices. Commands taking arguments are `/draft`,
+argument and keeps the numbered choices. Commands taking arguments include `/draft`, `/enhance`, `/edit`, `/approve`, `/reject`, `/apply`,
 `/switch`, `/objective`, `/suggestions`, `/answer` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
@@ -166,10 +166,11 @@ and comparison. The last `/next` returns to the Strategy note.
 | `/next` or `/skip` | Advance after comparison or skip directly. This drops the current response. |
 | `/recap` | Inspect the original note while keeping the exercise on the return path. |
 | `/resume` | Unwind detours to the nearest check in the active session. No source reread. |
+| `/resume N` | Return directly to the nearest open check in session N. A closed or missing session or absent check leaves both positions unchanged. |
 | `/back` | Return one level. From the exercise itself this leaves that check and drops its answer. |
 
-A normal topic or reference also starts a detour. Use `/switch N` first if the
-check belongs to another session. A changed note can be refreshed separately
+A normal topic or reference also starts a detour. Use `/switch N` to see the exact
+focus in another session or `/resume N` to unwind its detours to a check. A changed note can be refreshed separately
 from its captured question. A draft stays separate from a revision response.
 History and session lists omit responses. Terminal scrollback can still contain
 them. Avoid private data in this sample.
@@ -237,6 +238,68 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   inaccessible source or incompatible save blocks recovery of the whole set.
   The file stays available. No prior commands are replayed. Only NON_AI runs.
 
+### Study workflow engine
+
+The CLI interprets a command as a `StudyActivity`. The shared
+`WorkflowEngine<StudyActivity, StudyTransition>` accepts one request at
+a time. `StudyWorkflowEngine` checks the mode and access, delegates to
+recap, revision or navigation, then returns a typed result for display.
+The caller decides when to continue. Recommendations do not execute requests.
+
+For example, given a permitted `StudySource source` and an open note in
+session 1, a Java caller can use the same transitions as the CLI.
+
+```java
+WorkflowEngine<StudyActivity, StudyTransition> engine =
+        new StudyWorkflowEngine(source, ExecutionMode.NON_AI, sessions);
+engine.execute(StudyActivity.Revision.START);
+engine.execute(StudyActivity.Navigation.NEW_SESSION);
+StudyTransition result = engine.execute(new StudyActivity.ResumeRevision(1));
+```
+
+Handle `NoteAccessFailure` and inspect each result before continuing in
+an interactive client. See the [round-trip test](src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/StudyWorkflowEngineTest.java) for a complete example.
+Use one source and one session set per engine on a single thread.
+After verified restore, bind a new engine to the returned sessions.
+Never reuse cached sessions with a different source. Checkpoint storage,
+closure confirmation, standalone draft management, refresh and display are separate operations.
+Only NON_AI executes. BOUNDED_AI and AGENT_LED reject before source access.
+
+### Preview a recap addition
+
+In sample exploration, try the following with a fresh save name.
+
+```text
+ref:strategy-pattern.md
+/revise
+/skip
+/answer Try a new pricing algorithm
+/enhance Add a pricing example
+/edit Show fixed and percentage discounts
+/pause preview
+```
+
+Restart exploration and enter `/restore preview`. Compare the original recap with the proposed recap. Use `/resume` to recover the question and answer, then `/enhance` to reopen the latest edit. From the preview, `/recap` opens the pinned note and `/back` returns. Use `/refresh` on that note to check the source.
+
+Each session has one draft. An existing `/draft` can be opened with `/enhance`. Only `/edit TEXT` in the preview replaces its single-line addition. Back keeps the draft. Discarding it removes all preview return points in this session and leaves earlier saves intact. The preview never writes the note. Pause stores the draft unencrypted. Use sample text only.
+
+### Review and apply a sample enhancement
+
+From the preview run `/review`. Check the original and proposed recap and the destination. Replace `ID` below with the displayed 16-character identifier.
+
+| Command | Effect |
+|---|---|
+| `/approve ID` | Approve this version. No file is created. |
+| `/reject ID` | Reject a reviewed or approved proposal and retain its text. |
+| `/edit TEXT` | Start a fresh draft from any stage. Review again to obtain a new ID. |
+| `/apply ID` | Publish an approved full Markdown copy to `~/.pdp-study/ID.md` without overwriting anything. |
+
+Pause after approval with `/pause approved` using a fresh name. In another run, `/restore approved` restores the decision. If you left the preview, use `/enhance`. Restore never publishes a copy. After application, use `/resume` to return to a suspended question. Pause again to save the applied state.
+
+Approval covers the exact source path, bytes and proposed bytes. A changed source blocks publication. Check the current note in a new session and reconcile manually. A changed study view can also block exact restore. Use `/inspect` and the recovery options below. A prior checkpoint remains independent of later edits or rejection.
+
+Only the sample launcher wires this destination by default. Use single-line sample text without controls or section headings. Source and copy are limited to 1 MiB each. Copies are unencrypted owner-only files. They remain separate from the sample search index and from checkpoint listing and deletion. Remove copies separately when finished. A restored applied status records past publication even if the copy was subsequently removed.
+
 ### Session lifecycle and returning to an outer question
 
 In `--explore`, `/new` starts another session. `/switch N` resumes that
@@ -249,8 +312,7 @@ active session, discards its live work including drafts and objective, and
 starts a new numbered session. The closed number keeps only its outcome.
 Earlier saves remain available. Use `/pause NAME` before closing if you want
 to preserve the work. Closing does not record learning progress. Saves
-containing closed slots use version 2 and require this newer reader.
-Open-only saves still use version 1.
+with a review decision use version 4. Other saves with enhancement visits use version 3. Otherwise closed slots select version 2 and open-only saves use version 1.
 
 #### Compare completion and abandonment
 
@@ -285,12 +347,14 @@ directory. The reader checks both fields before reading sessions.
 
 | Header | When written | How to read each session |
 |---|---|---|
-| `sample-study/1/NON_AI` | All sessions are open, including suspended sessions | Read the session directly |
-| `sample-study/2/NON_AI` | At least one session was closed | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
+| `sample-study/1/NON_AI` | All sessions open without enhancement history | Read the session directly |
+| `sample-study/2/NON_AI` | Closed slots without enhancement history | Read the status first. Only `OPEN` has a session body. `COMPLETED` and `ABANDONED` preserve just the outcome |
+| `sample-study/3/NON_AI` | Enhancement history without a retained decision | Read statuses as in v2. Frame tag 2 references the session draft. History stores the ENHANCEMENT visit even after discard |
+| `sample-study/4/NON_AI` | Any retained review decision | As v3 with an optional status, review ID and content version after each draft text |
 
 For example, `/new` followed by `/pause open` uses v1. In a fresh run,
 `/complete confirm` followed by `/pause closed` uses v2. Older readers
-can still open the first file. Both headers are fixed compatibility
+can still open the first file. All headers are fixed compatibility
 identifiers. Changing a Java enum name must leave the stored text intact.
 
 #### Try returning to an outer question
@@ -318,6 +382,13 @@ the remaining path and draft, keeps the objective and rebuilds history only
 from retained frames. It omits the detour and other sessions. The original
 save remains intact. A missing or changed parent, stale draft or invalid
 remaining path blocks this operation. It never searches past a failed parent.
+
+If the detour has a draft whose source changed, try
+`/outer nested 1 without-draft` at the initial prompt. This creates a branch
+without importing any draft, even a valid one. The original file retains
+the draft. The enclosing question, response and remaining path must still
+verify. Use a new pause name to keep the branch. In a later run, restoring
+the original sources lets you retry the original save.
 
 ### Manage checkpoints and changed notes
 
@@ -732,7 +803,7 @@ and recompile. The `NoteSearch` and `RecapReader` contracts are unchanged by thi
 
 Gradle launches `Application`. Both `RecapCli.runSamples` and
 `Application.createSampleWorkflow` use `SampleStudy.workflow` to configure
-the Markdown adapter. The command loop calls `StudySource.prepareForStudy`,
+the Markdown adapter. Quick lookup and the exploration engine use `StudySource.prepareForStudy`,
 which checks access before and after the workflow reads notes. For recap-only callers, use `RecapWorkflow.prepare`.
 The workflow takes a `RecapRequest` and an `ExecutionMode` and returns a
 `RecapResult`. In `NON_AI`, `SearchNotes` yields `SearchResults` with zero or

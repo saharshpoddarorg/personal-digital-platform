@@ -32,7 +32,7 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull Outcome outcome)
     {
-        closedSessions.put(activeNumber, outcome);
+        closedSessions.put(activeNumber, Objects.requireNonNull(outcome, "outcome"));
         sessions.set(activeNumber - 1, new ExplorationSession());
         startNewSession();
     }
@@ -87,9 +87,35 @@ public final class ExplorationSessions
         return 1 <= number && number <= count;
     }
 
+    public enum RevisionReturn
+    {
+        RESUMED,
+        UNAVAILABLE_SESSION,
+        NO_REVISION
+    }
+
+    /** Leave both sessions untouched if the requested exercise is unavailable. */
+    @NotNull
+    public RevisionReturn resumeRevision(int number)
+    {
+        if (!canActivate(number)) {
+            return RevisionReturn.UNAVAILABLE_SESSION;
+        }
+        if (sessions.get(number - 1).revision().resume() != SessionRevision.Result.UPDATED) {
+            return RevisionReturn.NO_REVISION;
+        }
+        activeNumber = number;
+        return RevisionReturn.RESUMED;
+    }
+
+    private boolean canActivate(int number)
+    {
+        return !isClosed(number) && containsSessionNumber(number, sessions.size());
+    }
+
     public boolean switchTo(int number)
     {
-        if (isClosed(number) || !containsSessionNumber(number, sessions.size())) {
+        if (!canActivate(number)) {
             return false;
         }
         activeNumber = number;

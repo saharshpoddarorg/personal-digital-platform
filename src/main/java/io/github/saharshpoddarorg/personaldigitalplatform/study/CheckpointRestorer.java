@@ -89,7 +89,10 @@ final class CheckpointRestorer
             if (path.get(index).position().isPresent()) {
                 var branch = new ExplorationSessions();
                 restoreContext(saved, branch.active());
-                var frames = restoreFrames(path.subList(index, path.size()));
+                var retained = path.subList(index, path.size()).stream()
+                        .filter(frame -> saved.draft().isPresent() || !frame.enhancement())
+                        .toList();
+                var frames = restoreFrames(retained);
                 var navigation = branch.active().navigation();
                 frames.reversed().forEach(navigation::visit);
                 return branch;
@@ -104,7 +107,7 @@ final class CheckpointRestorer
         saved.objective().ifPresent(session::setObjectiveLabel);
         if (saved.draft().isPresent()) {
             var draft = saved.draft().get();
-            session.restoreDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text()));
+            session.setDraft(new ExplorationSession.Draft(verifiedNote(draft.origin()), draft.text(), draft.review()));
         }
     }
 
@@ -114,6 +117,10 @@ final class CheckpointRestorer
     {
         var frames = new ArrayList<StudyFrame>();
         for (var frame : path) {
+            if (frame.enhancement()) {
+                frames.add(new StudyFrame.Enhancement(verifiedNote(frame.view())));
+                continue;
+            }
             if (frame.position().isEmpty()) {
                 frames.add(verifiedView(frame.view()));
                 continue;

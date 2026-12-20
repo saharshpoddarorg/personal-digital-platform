@@ -2,8 +2,11 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.RecapRequest;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** Typed input for the conversation, independent of command spellings. */
 sealed interface RecapCommand
@@ -56,7 +59,23 @@ sealed interface RecapCommand
     {
     }
 
+    record ResumeRevision(int number) implements Exploration
+    {
+    }
+
     record SwitchSession(int number) implements Exploration
+    {
+    }
+
+    record Review(@NotNull StudyActivity.ReviewEnhancement request) implements Exploration
+    {
+    }
+
+    record Enhance(@NotNull Optional<String> addition) implements Exploration
+    {
+    }
+
+    record EditEnhancement(@NotNull String addition) implements Exploration
     {
     }
 

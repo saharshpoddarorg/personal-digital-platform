@@ -10,6 +10,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Un
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -100,6 +101,10 @@ final class RecapCommandLoop
             }
 
             restoreAllowed = false;
+            if (options.explore()) {
+                exploration.execute(new StudyActivity.Lookup(request));
+                continue;
+            }
             var study = source.prepareForStudy(request, options.mode());
             switch (study.result()) {
                 case UnsupportedMode _ -> {
@@ -107,28 +112,14 @@ final class RecapCommandLoop
                 }
                 case NoteNotFound _ -> output.showUnknownReference();
                 case SearchResults search -> {
-                    present(RecapView.of(request, study));
-                    if (!options.explore()) {
-                        quickChoices = search.matches();
-                    }
+                    output.showView(RecapView.of(request, study));
+                    quickChoices = search.matches();
                 }
                 case NoteFound _ -> {
-                    present(RecapView.of(request, study));
-                    if (!options.explore()) {
-                        return Outcome.COMPLETE;
-                    }
+                    output.showView(RecapView.of(request, study));
+                    return Outcome.COMPLETE;
                 }
             }
-        }
-    }
-
-    private void present(@NotNull RecapView view)
-    {
-        if (options.explore()) {
-            exploration.presentLookup(view);
-        }
-        else {
-            output.showView(view);
         }
     }
 }

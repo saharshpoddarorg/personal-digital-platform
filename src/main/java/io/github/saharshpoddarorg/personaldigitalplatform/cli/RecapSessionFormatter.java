@@ -3,6 +3,8 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
@@ -41,6 +43,45 @@ final class RecapSessionFormatter
         return switch (outcome) {
             case COMPLETED -> COMPLETED_LABEL;
             case ABANDONED -> ABANDONED_LABEL;
+        };
+    }
+
+    @NotNull
+    String formatEnhancement(@NotNull StudyView.Enhancement preview)
+    {
+        String proposed = preview.original()
+                .map(original -> LineEndings.SYSTEM.join(original, preview.addition()))
+                .orElse(preview.addition());
+        return LineEndings.SYSTEM.join(
+                "Enhancement preview for " + preview.title() + " [" +
+                        RecapCommandSyntax.formatReference(preview.request().reference()) + "]",
+                "Original recap", preview.original().orElse("(no recap)"),
+                "Proposed recap", proposed, "Original snapshot. " + RecapCommandSyntax.BACK + " keeps the draft.",
+                preview.review().map(review -> {
+                    String id = review.id();
+                    String file = RecapCliMessages.SAVE_DIRECTORY_LABEL + "/" + id + ".md";
+                    return switch (review.status()) {
+                        case REVIEWED -> "Reviewed " + id + ". Copy destination " + file + ". " +
+                                RecapCommandSyntax.APPROVE + " " + id + " or " + RecapCommandSyntax.REJECT + " " + id;
+                        case APPROVED -> "Approved " + id + ". " + RecapCommandSyntax.APPLY + " " + id +
+                                " creates " + file + " or revoke with " + RecapCommandSyntax.REJECT + " " + id;
+                        case REJECTED -> "Rejected " + id + ". Edit to start a new version.";
+                        case APPLIED -> "Applied as a separate copy at " + file + ".";
+                    };
+                }).orElse("Draft. Use " + RecapCommandSyntax.REVIEW + " to check this version."));
+    }
+
+    @NotNull
+    String reviewNotice(StudyTransition.ReviewResult result)
+    {
+        return switch (result) {
+            case WRONG_VERSION -> "Review the draft and use its exact ID. No decision changed.";
+            case WRONG_STAGE -> "Decision unavailable at this stage. Edit for a new proposal.";
+            case SOURCE_CHANGED -> "Source changed or missing. No copy created. Reopen the current note to reconcile.";
+            case UNAVAILABLE -> "This source has no copy destination.";
+            case COPY_FAILED -> "Could not prepare or publish copy. Check the text and destination. No overwrite.";
+            case CLEANUP_WARNING -> "Copy published. A temporary copy may remain.";
+            case UPDATED -> "";
         };
     }
 
@@ -98,6 +139,7 @@ final class RecapSessionFormatter
     {
         return switch (visit.kind()) {
             case SEARCH -> "Search: " + visit.subject();
+            case ENHANCEMENT -> "Enhancement: " + visit.subject();
             case REVISION -> "Revision: " + visit.subject();
             case NOTE -> "Note: " + visit.subject();
         };

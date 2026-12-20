@@ -1,5 +1,20 @@
 # Development checkpoint
 
+## 2026-12-20 · Activity return
+
+Draft trial on `codex/activity-return` after 8539a45 and 385b473. Main still ends at 6146bb5 and a160035. Try `/enhance Idea` from a note or revision, `/review`, then `/approve ID` or `/reject ID`. Only an explicit `/apply ID` publishes a private Markdown copy. Editing clears the decision. Source files stay unchanged.
+Use `/pause NAME` and `/restore NAME` across runs, `/resume` for a suspended question and `/enhance` for the proposal. Only NON_AI executes. Java 25 passed 250 tests twice, including simulated CRLF. Six packaged runs checked restart, exact copy bytes and both AI refusals.
+Next review the copy and return flow together. Decide how to reconcile source drift and retain decision history. Archive and personal closure review remain open. No merge requested.
+
+[Implementation #33](https://github.com/saharshpoddarorg/personal-digital-platform/pull/33) · [Planning #23](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/23)
+
+[Activity trial](../sessions/2026-12-20-activity-return.md) on codex/activity-return. Implementation through #32 and planning through #22 merged.
+Integrated 6146bb5 and repaired four runtime validation failures. 234 tests passed twice.
+Try /resume N for direct revision return or /outer NAME N without-draft for a separate branch.
+Only NON_AI runs. Personal closure review remains open. Review archive needs before changing retention.
+
+## Earlier review
+
 ## 2026-12-20 · Return to iteration 002
 
 [Implementation #31](https://github.com/saharshpoddarorg/personal-digital-platform/pull/31)

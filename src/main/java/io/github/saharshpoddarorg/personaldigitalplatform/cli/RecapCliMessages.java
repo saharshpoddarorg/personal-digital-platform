@@ -19,7 +19,7 @@ final class RecapCliMessages
 {
 
     private static final String HOME_DIRECTORY_PREFIX = "~/";
-    private static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
+    static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
     private static final String PAUSE_CONFIRMATION = "Paused. Saved all sessions.";
     private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
@@ -62,7 +62,8 @@ final class RecapCliMessages
     {
         return RecapCommandSyntax.SAVES + " lists saves. " + RecapCommandSyntax.INSPECT + " NAME checks sessions. "
                 + RecapCommandSyntax.RECOVER + " NAME N restores one verified session. "
-                + RecapCommandSyntax.OUTER + " NAME N branches at the enclosing revision. "
+                + RecapCommandSyntax.OUTER + " NAME N branches at the enclosing revision. Append "
+                + RecapCommandSyntax.WITHOUT_DRAFT + " to omit the draft from this branch. "
                 + RecapCommandSyntax.REOPEN + " NAME N starts fresh at the current source without saved answers or drafts. "
                 + RecapCommandSyntax.DELETE + " NAME explains removal.";
     }
@@ -80,6 +81,7 @@ final class RecapCliMessages
             case DELETED -> "Deleted the named checkpoint. Live sessions are unchanged.";
             case MANAGEMENT_FAILED -> "Checkpoint operation failed. Check name, scope and permissions.";
             case REOPENED -> "Opened current material as a fresh lookup. No saved work was imported.";
+            case OUTER_WITHOUT_DRAFT -> "Returned to the enclosing revision as session 1 without importing a draft. Original save unchanged.";
             case OUTER_RECOVERED -> "Returned to the enclosing revision as session 1. History rebuilt from the retained path.";
             case RECOVERED -> "Recovered the selected session as session 1. Original save unchanged.";
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
@@ -111,8 +113,13 @@ final class RecapCliMessages
         String objectives = RecapCommandSyntax.OBJECTIVE + " [text] shows or sets the objective. " +
                 RecapCommandSyntax.RESTART + " previews a fresh start under that objective.";
         String revision = RecapCommandSyntax.REVISE + " starts a check on an open note. " +
-                RecapCommandSyntax.RESUME + " returns to the nearest check after a detour.";
-        return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision);
+                RecapCommandSyntax.RESUME + " returns to the nearest check after a detour. " +
+                RecapCommandSyntax.RESUME + " N returns directly to the nearest check in session N.";
+        String enhancement = RecapCommandSyntax.ENHANCE + " <text> previews an addition from a note or question. " +
+                RecapCommandSyntax.ENHANCE + " opens your draft. " + RecapCommandSyntax.EDIT +
+                " <text> replaces the addition. " + RecapCommandSyntax.REVIEW +
+                " checks the source before approval. Application creates a separate Markdown copy.";
+        return LineEndings.SYSTEM.join(navigation, drafts, objectives, revision, enhancement);
     }
 
     @NotNull
@@ -248,6 +255,8 @@ final class RecapCliMessages
             case BLANK_REFERENCE -> "A note reference must not be blank.";
             case INVALID_SUGGESTIONS_SETTING -> "Use " + RecapCommandSyntax.SUGGESTIONS + " " +
                     RecapCommandSyntax.ON + " or " + RecapCommandSyntax.OFF + ".";
+            case INVALID_REVIEW -> "Use " + RecapCommandSyntax.REVIEW + " then supply the displayed ID with a decision.";
+            case MISSING_EDIT -> "Use " + RecapCommandSyntax.EDIT + " <replacement text>.";
             case MISSING_ANSWER -> "Use " + RecapCommandSyntax.ANSWER + " <text> or " + RecapCommandSyntax.REVEAL + ".";
             case INVALID_CHECKPOINT -> checkpointCommands();
             case INVALID_RESTART -> restartPreview();

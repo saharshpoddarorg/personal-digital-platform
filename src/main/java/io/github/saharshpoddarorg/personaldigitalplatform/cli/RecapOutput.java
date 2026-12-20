@@ -7,6 +7,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessi
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.Visit;
 import org.jetbrains.annotations.NotNull;
@@ -57,6 +58,29 @@ final class RecapOutput
     void showExplorationHelp()
     {
         out.println(messages.explorationHelp());
+    }
+
+    void showEnhancement(@NotNull StudyView.Enhancement preview)
+    {
+        out.println(sessionFormatter.formatEnhancement(preview));
+    }
+
+    void showReviewResult(@NotNull StudyTransition.ReviewResult result)
+    {
+        if (result != StudyTransition.ReviewResult.UPDATED) {
+            out.println(sessionFormatter.reviewNotice(result));
+        }
+    }
+
+    void showEnhancementRequired()
+    {
+        out.println("Open the draft with " + RecapCommandSyntax.ENHANCE + " before editing.");
+    }
+
+    void showPinnedEnhancement()
+    {
+        out.println("This preview keeps the original recap. Use " + RecapCommandSyntax.RECAP + " then " +
+                RecapCommandSyntax.REFRESH + " to check the source.");
     }
 
     void showRevision(@NotNull StudyView.Question revision)

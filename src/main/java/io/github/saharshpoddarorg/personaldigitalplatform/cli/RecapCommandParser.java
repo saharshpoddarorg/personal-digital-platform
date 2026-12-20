@@ -10,10 +10,12 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.Re
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** Parses one line against the choices displayed for this prompt. */
@@ -35,6 +37,21 @@ final class RecapCommandParser
         if (explore) {
             String[] parts = COMMAND_SEPARATOR.split(line.strip(), 2);
             switch (parts[0]) {
+                case RecapCommandSyntax.REVIEW, RecapCommandSyntax.APPROVE,
+                     RecapCommandSyntax.REJECT, RecapCommandSyntax.APPLY -> {
+                    var decision = switch (parts[0]) {
+                        case RecapCommandSyntax.REVIEW -> StudyActivity.Decision.REVIEW;
+                        case RecapCommandSyntax.APPROVE -> StudyActivity.Decision.APPROVE;
+                        case RecapCommandSyntax.REJECT -> StudyActivity.Decision.REJECT;
+                        case RecapCommandSyntax.APPLY -> StudyActivity.Decision.APPLY;
+                        default -> throw new InvalidInput(InputProblem.INVALID_REVIEW);
+                    };
+                    if (decision == StudyActivity.Decision.REVIEW ? parts.length != 1 : parts.length != 2) {
+                        throw new InvalidInput(InputProblem.INVALID_REVIEW);
+                    }
+                    return new RecapCommand.Review(new StudyActivity.ReviewEnhancement(
+                            decision, parts.length == 2 ? parts[1] : ""));
+                }
                 case RecapCommandSyntax.COMPLETE, RecapCommandSyntax.ABANDON -> {
                     if (parts.length == 2 && !parts[1].equals(RecapCommandSyntax.CONFIRM)) {
                         throw new InvalidInput(InputProblem.UNEXPECTED_ARGUMENT);
@@ -66,7 +83,19 @@ final class RecapCommandParser
                 return new RecapCommand.Done();
             }
             if (RecapCommandSyntax.SWITCH.equals(parts[0])) {
-                return parseSwitchSession(parts);
+                return new SwitchSession(sessionNumber(parts));
+            }
+            if (RecapCommandSyntax.RESUME.equals(parts[0]) && parts.length == 2) {
+                return new RecapCommand.ResumeRevision(sessionNumber(parts));
+            }
+            if (RecapCommandSyntax.ENHANCE.equals(parts[0])) {
+                return new RecapCommand.Enhance(parts.length == 1 ? Optional.empty() : Optional.of(parts[1]));
+            }
+            if (RecapCommandSyntax.EDIT.equals(parts[0])) {
+                if (parts.length == 1) {
+                    throw new InvalidInput(InputProblem.MISSING_EDIT);
+                }
+                return new RecapCommand.EditEnhancement(parts[1]);
             }
             if (RecapCommandSyntax.ANSWER.equals(parts[0])) {
                 if (parts.length == 1) {
@@ -107,6 +136,11 @@ final class RecapCommandParser
                         (parts.length == 3 && parts[2].equals(RecapCommandSyntax.CONFIRM)))) {
             return new RecapCommand.Delete(parts[1], parts.length == 3);
         }
+        if (parts.length == 4 && RecapCommandSyntax.OUTER.equals(parts[0])
+                && RecapCommandSyntax.WITHOUT_DRAFT.equals(parts[3]) && SESSION_NUMBER.matcher(parts[2]).matches()) {
+            return new RecapCommand.Recover(parts[1], parseNumber(parts[2], InputProblem.INVALID_SESSION),
+                    StudyCheckpoints.RecoveryMode.OUTER_WITHOUT_DRAFT);
+        }
         if (parts.length == 3 && SESSION_NUMBER.matcher(parts[2]).matches()) {
             var kind = switch (parts[0]) {
                 case RecapCommandSyntax.REOPEN -> StudyCheckpoints.RecoveryMode.FRESH;
@@ -141,13 +175,12 @@ final class RecapCommandParser
         };
     }
 
-    @NotNull
-    private static SwitchSession parseSwitchSession(@NotNull String @NotNull [] parts) throws InvalidInput
+    private static int sessionNumber(@NotNull String @NotNull [] parts) throws InvalidInput
     {
         if (parts.length != 2 || !SESSION_NUMBER.matcher(parts[1]).matches()) {
             throw new InvalidInput(InputProblem.INVALID_SESSION);
         }
-        return new SwitchSession(parseNumber(parts[1], InputProblem.INVALID_SESSION));
+        return parseNumber(parts[1], InputProblem.INVALID_SESSION);
     }
 
     private static int parseNumber(@NotNull String token, @NotNull InputProblem problem) throws InvalidInput
@@ -168,6 +201,8 @@ final class RecapCommandParser
         INVALID_SESSION,
         INVALID_CHECKPOINT,
         INVALID_RESTART,
+        INVALID_REVIEW,
+        MISSING_EDIT,
         MISSING_ANSWER,
         INVALID_SUGGESTIONS_SETTING,
         UNEXPECTED_ARGUMENT,

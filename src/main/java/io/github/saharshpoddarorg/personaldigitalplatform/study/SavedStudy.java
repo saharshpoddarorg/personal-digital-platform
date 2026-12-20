@@ -29,14 +29,23 @@ record SavedStudy(int activeNumber, @NotNull List<@NotNull Session> sessions,
         @NotNull List<@NotNull Frame> frames,
         @NotNull List<@NotNull Visit> history)
     {
+        @NotNull
+        Session withoutDraft()
+        {
+            return new Session(objective, Optional.empty(), frames, history);
+        }
     }
 
-    record Draft(@NotNull View origin, @NotNull String text)
+    record Draft(@NotNull View origin, @NotNull String text, @NotNull Optional<EnhancementReview> review)
     {
     }
 
-    record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position)
+    record Frame(@NotNull View view, @NotNull Optional<GuidedRevision.Position> position, boolean enhancement)
     {
+        Frame(View view, Optional<GuidedRevision.Position> position)
+        {
+            this(view, position, false);
+        }
     }
 
     record View(@NotNull RecapRequest request, @NotNull String version)

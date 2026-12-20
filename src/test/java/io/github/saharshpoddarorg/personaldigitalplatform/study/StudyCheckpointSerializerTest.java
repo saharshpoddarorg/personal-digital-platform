@@ -106,7 +106,7 @@ class StudyCheckpointSerializerTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"other/1/NON_AI", "sample-study/3/NON_AI", "sample-study/1/BOUNDED_AI"})
+    @ValueSource(strings = {"other/1/NON_AI", "sample-study/5/NON_AI", "sample-study/1/BOUNDED_AI"})
     void rejectsUnsupportedHeadersBeforeReadingSessionData(String header) throws IOException
     {
         var bytes = new ByteArrayOutputStream();
@@ -115,6 +115,24 @@ class StudyCheckpointSerializerTest
 
         var failure = assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
         assertEquals("Unsupported checkpoint header", failure.getMessage());
+    }
+
+    @Test
+    void rejectsAnEnhancementFrameWithoutItsSessionDraft() throws IOException
+    {
+        var bytes = new ByteArrayOutputStream();
+        var out = new DataOutputStream(bytes);
+        out.writeUTF("sample-study/3/NON_AI");
+        out.writeUTF("sample");
+        out.writeInt(1);
+        out.writeInt(1);
+        out.writeUTF("OPEN");
+        out.writeUTF("");
+        out.writeBoolean(false);
+        out.writeInt(1);
+        out.writeByte(2);
+        var failure = assertThrows(IOException.class, () -> serializer.deserialize(bytes.toByteArray()));
+        assertEquals("Invalid frame or missing enhancement draft", failure.getMessage());
     }
 
     @Test

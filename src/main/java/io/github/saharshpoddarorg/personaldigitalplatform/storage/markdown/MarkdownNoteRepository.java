@@ -70,7 +70,7 @@ public final class MarkdownNoteRepository implements NoteSearch, StudyReader
     }
 
     @NotNull
-    private Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure
+    Optional<Path> resolveReference(@NotNull NoteReference reference) throws NoteAccessFailure
     {
         // Compare against current entries. Never resolve user text as a path.
         for (Path file : listMarkdownEntries()) {

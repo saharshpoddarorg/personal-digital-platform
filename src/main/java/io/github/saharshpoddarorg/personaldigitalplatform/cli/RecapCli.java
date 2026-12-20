@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -56,7 +57,10 @@ public final class RecapCli
     public static int runSamples(@NotNull Path root, @NotNull String @NotNull [] args)
     {
         var workflow = SampleStudy.workflow(root);
-        return launch(new StudySource(workflow, () -> true), sampleCheckpoints(root), args);
+        var checkpoints = sampleCheckpoints(root);
+        var source = new StudySource(workflow, () -> true,
+                checkpoints.map(_ -> new MarkdownEnhancements(root, SampleStudy.saveDirectory())));
+        return launch(source, checkpoints, args);
     }
 
     @NotNull
