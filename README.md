@@ -633,52 +633,66 @@ Preview the latest stable releases without editing files.
 ./gradlew dependencyUpdates
 ```
 
-To apply all newer releases on macOS or Linux, refresh the wrapper and run
-the full build including tests, use the existing Bash helper.
+On macOS or Linux, choose **one** preparation command. Preparation stops
+before the application build so you can inspect generated files.
 
 ```sh
 ./scripts/update-toolchain.sh --latest
+./scripts/update-toolchain.sh --latest junit
+./scripts/update-toolchain.sh --latest mockito
+./scripts/update-toolchain.sh --latest jetbrainsAnnotations
+./scripts/update-toolchain.sh --latest gradle
 ```
 
-The [update tasks](gradle/dependency-updates.gradle) query the Gradle release
-service and Maven Central for directly managed modules, including BOMs. They
-compare numeric `major.minor.patch` releases, skip prereleases and never
-downgrade pins. Major upgrades are eligible. Review the preview for compatibility
-before applying. Java stays on the selected major. No JDK or Maven installation
-is performed. Normal builds never invoke the release check.
-
-All metadata must resolve before the registry is replaced. A Gradle upgrade
-updates the binary ZIP checksum with the version. If a later wrapper refresh
-or build fails, inspect the retained diff and correct the pins before retrying.
-Nothing is automatically staged or committed. When the helper changes library
-pins, it refreshes locks and verification metadata before the build. Review
-the diff for unexpected artifacts, alternate hashes or obsolete versions.
-Never refresh trust data merely to silence a failed verification.
+[Discovery](gradle/dependency-updates.gradle) considers stable numeric
+`major.minor.patch` versions. Libraries use the newest eligible release
+within the current major by default. Gradle checks the current release
+endpoint and skips a different major by default. Preview just one target
+with `./gradlew dependencyUpdates -PupdateTarget=junit`. For an intentional
+major upgrade, preview with `-PallowMajor=true` and explicitly opt in with
+`./scripts/update-toolchain.sh --latest junit --allow-major`. Review
+compatibility first. Discovery never downgrades or installs a JDK.
 
 ### Refresh after an intentional library change
 
-After editing library versions or declarations manually, use a trusted
-network and inspect the changes to all three lockfiles and the verification
-metadata. A refresh is explicit maintenance, separate from normal builds.
+After a manual pin edit, a dependency declaration change or an interrupted
+upgrade, use the already selected versions. Running `--latest` again can
+discover different releases.
 
 ```sh
-./gradlew --refresh-dependencies --write-locks --write-verification-metadata sha256 :notes:dependencies :study:dependencies :app:dependencies
-./gradlew clean build installDist
-./gradlew --offline --no-build-cache clean build installDist
+./scripts/update-toolchain.sh --prepare
+git diff -- gradle.properties gradle/ gradlew gradlew.bat notes/gradle.lockfile study/gradle.lockfile app/gradle.lockfile
 ```
 
-Check the dependency reports for unresolved entries even if the reporting
-task succeeds. Include the registry, reviewed metadata and locks together.
-A new wrapper JAR requires checking the official wrapper checksum separately
-using `./scripts/verify-wrapper.sh --refresh`. This uses curl over HTTPS and
-updates the local checksum only if the published value matches the JAR.
+Preparation resolves external artifacts on the four locked classpaths of
+each project in a temporary build. It checks resolution offline, rejects
+alternate hashes and compares build inputs before replacing changed
+outputs. Repeat preparation with unchanged inputs to get the same files.
+Inspect any partial changes after interruption. Restore a missing verification
+file from a trusted version. Never regenerate trust data to bypass a failure.
 
-For Windows or individual steps, run `gradlew.bat updateDependencyVersions`.
-This updates the registry only. When Gradle changes, run
-`gradlew.bat wrapper --rerun-tasks` twice. Verify the wrapper JAR against the
-[Gradle release checksums](https://gradle.org/release-checksums/) and
-update its checksum file if changed. For library changes run the refresh
-and build commands above with `gradlew.bat`.
+Independently check new hashes against trusted publisher information.
+Review new transitive libraries and obsolete entries. Check the wrapper
+JAR and distribution against [Gradle release checksums](https://gradle.org/release-checksums/).
+After review, run the following command to verify the toolchain and rebuild
+all projects and tests without updating locks or verification metadata.
+
+```sh
+./scripts/update-toolchain.sh --verify
+```
+
+Both `--prepare` and `--verify` accept `--offline` with a warm cache and a
+matching wrapper. A wrapper upgrade requires online verification. Run
+`./scripts/test-toolchain-updates.sh` after a build to exercise repeat runs,
+interrupted updates, selected releases and digest conflicts in a disposable
+checkout. No automatic staging, commits or changes to shell and IDE settings.
+
+For Windows or individual steps, `gradlew.bat updateDependencyVersions`
+updates the registry only. Select a target with `-PupdateTarget=junit`.
+After a Gradle change run `gradlew.bat wrapper --rerun-tasks` twice, checking
+the JAR before each use and updating its checksum after independent review.
+For libraries run `gradlew.bat --write-locks --write-verification-metadata sha256 resolveLockedLibraries`.
+Review the diff before `gradlew.bat verifyToolchain build --rerun-tasks`.
 
 ## Change Java or Gradle versions
 
@@ -698,7 +712,7 @@ Edit the root [gradle.properties](gradle.properties), then run on macOS/Linux:
 The build reads these three settings directly from this file. The script uses
 the existing `JAVA_HOME` (or Java on `PATH`) to bootstrap Gradle, validates the
 settings and locates the installed application JDK, regenerates the wrapper
-twice, verifies the running Gradle version and runs `build --rerun-tasks`,
+twice when the distribution URL or checksum changes, verifies the running Gradle version and runs `build --rerun-tasks`,
 including the tests. It skips the interactive CLI. It works from
 outside the repository too, when invoked by its path.
 
@@ -717,8 +731,8 @@ Normal Java compilation also checks that the running Gradle and generated wrappe
 URL/checksum agree with the central settings. If they disagree, run the updater.
 Review generated changes to `gradlew`, `gradlew.bat` and `gradle/wrapper/`
 alongside `gradle.properties`. On failure, the script reports the failed phase
-and current tooling Git status; partial changes remain for inspection, with no
-automatic rollback, staging or commit. Correct the error and rerun. IntelliJ
+and leaves any published changes for inspection without automatic rollback,
+staging or commit. Correct the error and rerun. IntelliJ
 and global shell settings are not modified. Windows users can perform the same
 Gradle tasks with `gradlew.bat`; this helper script requires Bash.
 
@@ -769,7 +783,7 @@ require revisiting that test-wide setting.
 ./gradlew :app:dependencies --configuration runtimeClasspath
 ```
 
-Only Java or Gradle changes need the [toolchain updater](scripts/update-toolchain.sh).
+Use the [updater](scripts/update-toolchain.sh) to prepare and verify changes.
 The generated wrapper configuration contains resolved bootstrap values.
 Historical verification records retain the versions actually checked.
 
