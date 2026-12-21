@@ -1,0 +1,33 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read project Java version
+        run: grep '^projectJavaVersion=' gradle.properties >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.projectJavaVersion }}
+      - name: Build study independently
+        run: ./gradlew :study:build
+      - name: Verify all projects and install the launcher
+        run: ./gradlew clean verifyToolchain build installDist --warning-mode all
+      - name: Check installed sample lookup
+        run: |
+          export JAVA_OPTS="-Duser.home=$(mktemp -d)"
+          printf 'strategy\n' | app/build/install/personal-digital-platform/bin/personal-digital-platform > sample.txt
+          grep -F 'ref:strategy-pattern.md' sample.txt
+          grep -F 'ref:strategy-pattern-java.md' sample.txt

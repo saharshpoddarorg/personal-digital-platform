@@ -72,3 +72,5 @@ tasks.named('check') {
 tasks.named('assemble') {
     dependsOn ':app:assemble'
 }
+
+apply from: 'gradle/architecture.gradle'
