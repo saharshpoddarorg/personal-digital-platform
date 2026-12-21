@@ -55,13 +55,13 @@ public final class StudyCheckpoints
         var payload = serializer.serialize(sessions);
         // A pinned exercise or detached draft may already be stale.
         var savedStudy = serializer.deserialize(payload);
-        restorer.restore(savedStudy);
+        var beforePublish = restorer.preparePublication(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
         var checksum = CheckpointDigests.digest().digest(payload);
         contents.put(checksum)
                 .put(payload);
-        return files.save(name, contents.array(), restorer::recheckRetainedViews);
+        return files.save(name, contents.array(), beforePublish);
     }
 
     @NotNull
@@ -71,9 +71,7 @@ public final class StudyCheckpoints
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
         var restorer = new CheckpointRestorer(source);
-        var restored = restorer.restore(study);
-        restorer.recheckRetainedViews();
-        return restored;
+        return restorer.restore(study);
     }
 
     @NotNull
@@ -157,14 +155,12 @@ public final class StudyCheckpoints
     {
         var selected = study.openSession(number);
         var restorer = new CheckpointRestorer(source);
-        var recovered = switch (mode) {
+        return switch (mode) {
             case EXACT -> restorer.restoreSingleSession(selected);
             case OUTER -> restorer.restoreOuterRevision(selected);
             case OUTER_WITHOUT_DRAFT -> restorer.restoreOuterRevision(selected.withoutDraft());
             case FRESH -> restorer.reopenFocus(selected);
         };
-        restorer.recheckRetainedViews();
-        return recovered;
     }
 
     @NotNull
