@@ -1,8 +1,20 @@
 # Development checkpoint
 
+## Architecture review · 2026-12-21
+
+[Review and alternatives](../architecture/2026-12-21-review.md) · [Verification](../sessions/2026-12-21-architecture.md)
+
+**Ready for review** — capacity, destination labels, recovery validation,
+package direction, CI configuration and earlier writer and parser fixes.
+The clean build passed all 293 tests. The standalone study build and
+installed launcher passed separately. See the [Work stack](../architecture/work-stack.md).
+Both review branches use `docs/architecture-review-2026-12-21` over
+merged #38 and #28. Publication authorized. Verify hosted checks before
+any separately authorized merge.
+
 ## CLI separation · 2026-12-20
 
-**In review** — [checkpoint commands and transition presentation](../sessions/2026-12-20-cli-presentation.md).
+**Merged** — [checkpoint commands and transition presentation](../sessions/2026-12-20-cli-presentation.md).
 CheckpointCommands receives the current sessions on pause.
 ExplorationCommands binds the engine after verified restore.
 StudyTransitionPresenter handles transition and recovery display.
@@ -11,13 +23,10 @@ Fifteen CLI comparisons and two-way recovery matched the merged code.
 
 [Implementation #38](https://github.com/saharshpoddarorg/personal-digital-platform/pull/38)
 and [planning #28](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/28)
-are open against main from `refactor/cli-checkpoints-and-presentation`.
-Review the tests in `adf796d`, checkpoint handling in `432a786`,
-presenter in `2477321`, verification in `97e078d` and rationale in `c1077b8`.
-
-**Next** — verify the live heads and review both PRs before any
-separately authorized merge. IntelliJ import and Windows execution
-remain unverified. Further architectural work is deferred.
+merged on 2026-12-21 at `40552c2` and `e2f21a1`. Both main trees match
+the reviewed heads. No open PRs remained. The merge review passed 280
+tests, 15 CLI comparisons, two-way recovery and an isolated study build.
+IntelliJ and Windows remain unverified.
 
 ## Session activities · 2026-12-20
 
