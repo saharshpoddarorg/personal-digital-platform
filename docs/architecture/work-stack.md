@@ -9,20 +9,35 @@ items closed. The stack records intent and does not grant publication rights.
 
 [Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
 and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
-are open against their respective main branches.
+merged at 04f8be8 and 8139fb6. Main passed [Linux CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50735495827).
+The [post-merge review](after-39.md) records probes, alternatives and acceptance criteria.
+[Follow-up verification](../sessions/2026-12-21-checkpoints-and-build.md)
+covers the changes on `docs/post-merge-architecture-39`.
 
-1. Review both PRs and confirm the latest checks. Reconcile both default
-   branches before any separately authorized merge or new work.
-2. **Proposed** — distinguish byte, field and history limits from other
-   pause failures. The new guard protects slot count only. Exercise oversized
-   responses and long history before choosing error types. Preserve the last
-   good file and avoid printing private content.
-3. **Personal review pending** — [walk through session closure](../../README.md#compare-completion-and-abandonment)
+1. **Review pending** — inspect both PRs and the latest hosted wrapper,
+   caching and offline build checks. Merge needs separate approval.
+2. **Personal review pending** — [walk through session closure](../../README.md#compare-completion-and-abandonment)
    and decide whether an explicit archive is needed. Stable slot numbers
    preclude silent pruning.
 
+## Verified locally, ready for review
+
+1. Typed checkpoint diagnostics for oversized fields, paths, history,
+   sessions and payloads. Retained live state and existing saves.
+2. Shared compiler selection for jdeps. Verified both SDKMAN JDKs and
+   conflicting overrides without changing shell or IDE settings.
+3. SHA-256 metadata for 33 files, compared against fresh downloads.
+4. Strict dependency locks for four classpaths in each Gradle project.
+   A deliberate library version change was tested in a disposable copy.
+5. Repository and published wrapper JAR checks, isolated cache and
+   offline builds passed. CI cache and validation changes await a hosted run.
+
 ## Conditional
 
+- Revisit a managed artifact proxy for recurring rate limits or restricted
+  networks. Keep generated artifacts and libraries out of Git.
+- Consider earlier warnings or explicit history management only after
+  reviewing the new notices. No implicit pruning.
 - [Module alternatives](module-review.md) need another consumer. Consider
   a narrower access callback when adding another publisher. Profile repeated
   reads before indexing. Keep the three Gradle projects for now.
@@ -30,7 +45,7 @@ are open against their respective main branches.
   These records reconcile the available conversation and repository history.
   Add newly recovered proposals with their original context.
 
-## Verified locally · 2026-12-21
+## Merged · 2026-12-21
 
 1. New and recovered checkpoint collections enforce the format's slot
    capacity. Memory-only exploration stays independent.

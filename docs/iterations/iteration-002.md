@@ -6,19 +6,28 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
+## Checkpoint and build review · 2026-12-21
+
+[Checkpoint and build verification](../sessions/2026-12-21-checkpoints-and-build.md) covers typed pause
+limits, SDKMAN JDK consistency, SHA-256 metadata, strict dependency locks
+and wrapper checks. Clean and offline builds passed 298 tests. Existing
+dependency versions are unchanged. Review branches in both repositories use
+`docs/post-merge-architecture-39` over the merged baseline below.
+Review the paired changes and check hosted CI before any separately
+authorized merge. Personal lifecycle and archive evaluation remains pending.
+
 ## Architecture review · 2026-12-21
 
 [Review and alternatives](../architecture/2026-12-21-review.md) · [Verification](../sessions/2026-12-21-architecture.md)
 
-**Ready for review** — capacity, destination labels, recovery validation,
+**Merged** — capacity, destination labels, recovery validation,
 package direction, CI configuration and earlier writer and parser fixes.
 The clean build passed all 293 tests. The standalone study build and
 installed launcher passed separately. See the [Work stack](../architecture/work-stack.md).
 [Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
 and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
-are open against main on `docs/architecture-review-2026-12-21`.
-Check the latest implementation CI result and both diffs before any
-separately authorized merge. Further improvements remain queued.
+merged at 04f8be8 and 8139fb6. Both main trees matched the reviewed
+heads. Linux CI passed on implementation main.
 
 ## CLI separation · 2026-12-20
 
