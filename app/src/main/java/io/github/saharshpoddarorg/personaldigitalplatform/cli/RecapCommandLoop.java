@@ -56,9 +56,7 @@ public final class RecapCommandLoop
         List<@NotNull NoteMatch> quickChoices = List.of();
         if (options.explore()) {
             output.showExplorationHelp();
-            if (exploration.canSave()) {
-                output.showCheckpointNotice(CheckpointNotice.HELP);
-            }
+            exploration.showCheckpointHelp();
         }
         boolean restoreAllowed = true;
         while (true) {

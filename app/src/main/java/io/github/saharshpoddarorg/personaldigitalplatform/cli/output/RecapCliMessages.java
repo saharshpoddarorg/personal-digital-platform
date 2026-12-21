@@ -5,7 +5,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.InputProblem
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.RecapOptions;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapSuggestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
@@ -21,8 +20,6 @@ import java.util.stream.Collectors;
 public final class RecapCliMessages
 {
 
-    private static final String HOME_DIRECTORY_PREFIX = "~/";
-    public static final String SAVE_DIRECTORY_LABEL = HOME_DIRECTORY_PREFIX + SampleStudy.saveDirectoryName();
     private static final String PAUSE_CONFIRMATION = "Paused. Saved all sessions.";
     private static final String TECHNICAL_FAILURE = "Technical failure: ";
     private static final String REFERENCE_OPTION = " or " + RecapCommandSyntax.REFERENCE_PREFIX + "<id>: ";
@@ -72,11 +69,11 @@ public final class RecapCliMessages
     }
 
     @NotNull
-    public String checkpointNotice(@NotNull CheckpointNotice notice)
+    public String checkpointNotice(@NotNull CheckpointNotice notice, @NotNull String directory)
     {
         return switch (notice) {
             case HELP -> RecapCommandSyntax.PAUSE + " NAME saves all sessions including drafts, history and current responses"
-                    + " unencrypted in " + SAVE_DIRECTORY_LABEL + " until manually deleted, then exits."
+                    + " unencrypted in " + directory + " until manually deleted, then exits."
                     + " Use a new name each time."
                     + " Start with " + RecapCommandSyntax.RESTORE + " NAME to reopen. " + checkpointCommands();
             case DELETE_PREVIEW -> "Remove one saved file permanently with " + RecapCommandSyntax.DELETE
@@ -90,7 +87,7 @@ public final class RecapCliMessages
             case RESTORE_TOO_LATE -> "Restore only at the start of a new exploration.";
             case PAUSED -> PAUSE_CONFIRMATION;
             case PAUSED_WITH_CLEANUP_WARNING ->
-                    PAUSE_CONFIRMATION + " A temporary copy may remain in " + SAVE_DIRECTORY_LABEL + ".";
+                    PAUSE_CONFIRMATION + " A temporary copy may remain in " + directory + ".";
             case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-"
                     + StudyFileStore.maximumNameLength() + " ASCII letters, digits, _ or -).";
             case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources. Try "

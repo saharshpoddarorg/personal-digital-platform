@@ -44,6 +44,12 @@ public final class StudyCheckpoints
     }
 
     @NotNull
+    public String directoryLabel()
+    {
+        return files.directoryLabel();
+    }
+
+    @NotNull
     public SaveResult pause(
         @NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure

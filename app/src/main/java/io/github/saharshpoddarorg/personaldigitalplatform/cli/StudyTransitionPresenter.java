@@ -13,10 +13,12 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.Enhancemen
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.QuestionView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.ReviewStatus;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDraft;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.source.EnhancementTarget;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
@@ -24,6 +26,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.Looku
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ReviewTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionClosed;
@@ -41,14 +44,29 @@ public final class StudyTransitionPresenter
     @NotNull private final RecapOutput output;
     @NotNull private final RevisionCommands revision;
     @NotNull private final RecapRecommendationProvider recommendations = new RecapRecommendationProvider();
+    @NotNull private final Optional<EnhancementTarget> target;
     private final boolean canSave;
     private boolean suggestionsEnabled = true;
 
-    public StudyTransitionPresenter(@NotNull RecapOutput output, @NotNull RevisionCommands revision, boolean canSave)
+    public StudyTransitionPresenter(
+            @NotNull RecapOutput output,
+            @NotNull RevisionCommands revision,
+            boolean canSave,
+            @NotNull Optional<EnhancementTarget> target)
     {
         this.output = output;
         this.revision = revision;
         this.canSave = canSave;
+        this.target = target;
+    }
+
+    private void showEnhancement(@NotNull EnhancementView preview, boolean updated)
+    {
+        // Replayed approvals describe a future copy. Past publications have no stored path.
+        var destination = preview.review()
+                .filter(review -> review.status() != ReviewStatus.APPLIED || updated)
+                .flatMap(review -> target.flatMap(adapter -> adapter.copyDestination(review.id())));
+        output.showEnhancement(preview, destination);
     }
 
     public void present(
@@ -74,7 +92,7 @@ public final class StudyTransitionPresenter
             }
             case RefreshTransition result -> presentRefresh(result, draft);
             case ReviewTransition(var result, var preview) -> {
-                output.showEnhancement(preview);
+                showEnhancement(preview, result == ReviewResult.UPDATED || result == ReviewResult.CLEANUP_WARNING);
                 output.showReviewResult(result);
             }
             case LookupTransition(var view) -> presentLookup(view, draft);
@@ -142,7 +160,7 @@ public final class StudyTransitionPresenter
     private void display(@NotNull StudyView frame, @NotNull Optional<SessionDraft> draft)
     {
         switch (frame) {
-            case EnhancementView preview -> output.showEnhancement(preview);
+            case EnhancementView preview -> showEnhancement(preview, false);
             case QuestionView revision -> output.showRevision(revision);
             case RecapView view -> {
                 output.showView(view);

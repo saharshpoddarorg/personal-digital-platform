@@ -62,7 +62,8 @@ public final class ExplorationCommands
         this.output = output;
         this.mode = mode;
         this.revision = new RevisionCommands(output);
-        this.presenter = new StudyTransitionPresenter(output, revision, checkpoints.canSave());
+        this.presenter = new StudyTransitionPresenter(
+                output, revision, checkpoints.canSave(), source.enhancementTarget());
         bind(checkpoints.canSave() ? StudyCheckpoints.newSessions() : new ExplorationSessions());
     }
 
@@ -113,9 +114,9 @@ public final class ExplorationCommands
         }
     }
 
-    public boolean canSave()
+    public void showCheckpointHelp()
     {
-        return checkpoints.canSave();
+        checkpoints.showHelp();
     }
 
     public boolean pause(@NotNull String name) throws NoteAccessFailure
