@@ -28,13 +28,13 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOut
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.session.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
@@ -79,6 +79,10 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         // StudySource checks both sides of a blocking lookup. Cached operations need a fresh check too.
         if (!(request instanceof LookupActivity)) {
             source.requireAccess();
+        }
+        boolean needsSlot = request == NavigationActivity.NEW_SESSION || request instanceof CloseSession;
+        if (needsSlot && !sessions.canStartSession()) {
+            return RejectedActivity.SESSION_LIMIT;
         }
         var active = sessions.active();
         return switch (request) {

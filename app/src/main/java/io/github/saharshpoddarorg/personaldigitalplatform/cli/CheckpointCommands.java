@@ -45,6 +45,11 @@ public final class CheckpointCommands
         return saves.isPresent();
     }
 
+    public void showHelp()
+    {
+        saves.ifPresent(store -> output.showCheckpointNotice(CheckpointNotice.HELP, store.directoryLabel()));
+    }
+
     public boolean pause(@NotNull String name, @NotNull ExplorationSessions sessions) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
@@ -56,7 +61,7 @@ public final class CheckpointCommands
             output.showCheckpointNotice(switch (result) {
                 case PUBLISHED -> CheckpointNotice.PAUSED;
                 case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
-            });
+            }, saves.get().directoryLabel());
             return true;
         }
         catch (NoteAccessFailure failure) {

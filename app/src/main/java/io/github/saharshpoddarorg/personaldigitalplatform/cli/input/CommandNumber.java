@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.regex.Pattern;
 
-/** Syntax errors depend on the command. Overflow depends on the kind of number. */
+/** Callers can check syntax first when the command has a specific error for malformed input. */
 public enum CommandNumber
 {
 
@@ -12,12 +12,12 @@ public enum CommandNumber
     SELECTION("[+-]?[0-9]+", InputProblem.INVALID_NUMBER);
 
     private final Pattern syntax;
-    private final InputProblem overflow;
+    private final InputProblem problem;
 
-    private CommandNumber(@NotNull String expression, @NotNull InputProblem overflow)
+    CommandNumber(@NotNull String expression, @NotNull InputProblem problem)
     {
         syntax = Pattern.compile(expression);
-        this.overflow = overflow;
+        this.problem = problem;
     }
 
     public boolean matches(@NotNull String token)
@@ -27,11 +27,14 @@ public enum CommandNumber
 
     public int parse(@NotNull String token) throws InvalidInput
     {
+        if (!matches(token)) {
+            throw new InvalidInput(problem);
+        }
         try {
             return Integer.parseInt(token);
         }
         catch (NumberFormatException failure) {
-            throw new InvalidInput(overflow);
+            throw new InvalidInput(problem);
         }
     }
 }

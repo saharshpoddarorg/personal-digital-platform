@@ -238,4 +238,20 @@ class RecapCommandParserTest
         assertEquals(new StartDraftCommand("two  words"),
                 RecapCommandParser.parse(" /draft\t two  words ", matches, true));
     }
+
+    @Test
+    void directCheckpointParsingRejectsAnEmptyCommand()
+    {
+        var parser = new CheckpointCommandParser(new String[0]);
+        var failure = assertThrows(InvalidInput.class, parser::parse);
+        assertEquals(InputProblem.INVALID_CHECKPOINT, failure.problem());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"+1", "-1", "١"})
+    void directSessionParsingRequiresUnsignedAsciiDigits(String token)
+    {
+        var failure = assertThrows(InvalidInput.class, () -> CommandNumber.SESSION.parse(token));
+        assertEquals(InputProblem.INVALID_SESSION, failure.problem());
+    }
 }

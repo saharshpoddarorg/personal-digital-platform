@@ -2,7 +2,6 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli.output;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.NumberedChoices;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RecapCommandSyntax;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointSessionStatus;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDraft;
@@ -14,6 +13,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Formats the return path's current focus separately from chronological visits. */
 public final class RecapSessionFormatter
@@ -53,7 +53,7 @@ public final class RecapSessionFormatter
     }
 
     @NotNull
-    public String formatEnhancement(@NotNull EnhancementView preview)
+    public String formatEnhancement(@NotNull EnhancementView preview, @NotNull Optional<String> destination)
     {
         String proposed =
                 preview.original()
@@ -69,21 +69,19 @@ public final class RecapSessionFormatter
                 preview.review()
                         .map(review -> {
                             String id = review.id();
-                            String file =
-                                    RecapCliMessages.SAVE_DIRECTORY_LABEL +
-                                            "/" +
-                                            FileType.MARKDOWN.filename(id);
                             return switch (review.status()) {
                                 case REVIEWED ->
-                                        "Reviewed " + id + ". Copy destination " + file + ". " +
+                                        "Reviewed " + id + ". " +
+                                                destination.map(file -> "Copy destination " + file + ". ").orElse("") +
                                                 RecapCommandSyntax.APPROVE + " " + id + " or " +
                                                 RecapCommandSyntax.REJECT + " " + id;
                                 case APPROVED ->
                                         "Approved " + id + ". " + RecapCommandSyntax.APPLY + " " + id + " creates " +
-                                                file + " or revoke with " +
+                                                destination.orElse("a separate copy") + " or revoke with " +
                                                 RecapCommandSyntax.REJECT + " " + id;
                                 case REJECTED -> "Rejected " + id + ". Edit to start a new version.";
-                                case APPLIED -> "Applied as a separate copy at " + file + ".";
+                                case APPLIED -> "Applied as a separate copy" +
+                                        destination.map(file -> " at " + file).orElse("") + ".";
                             };
                         })
                         .orElse("Draft. Use " + RecapCommandSyntax.REVIEW + " to check this version."));

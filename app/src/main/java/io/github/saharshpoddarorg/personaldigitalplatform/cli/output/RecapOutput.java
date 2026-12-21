@@ -58,7 +58,17 @@ public final class RecapOutput
 
     public void showCheckpointNotice(@NotNull CheckpointNotice notice)
     {
-        out.println(messages.checkpointNotice(notice));
+        showCheckpointNotice(notice, "the configured save directory");
+    }
+
+    public void showCheckpointNotice(@NotNull CheckpointNotice notice, @NotNull String directory)
+    {
+        out.println(messages.checkpointNotice(notice, directory));
+    }
+
+    public void showSessionLimit()
+    {
+        out.println("Session limit reached. Nothing changed. Continue here, switch sessions or pause.");
     }
 
     public void showExplorationHelp()
@@ -66,9 +76,9 @@ public final class RecapOutput
         out.println(messages.explorationHelp());
     }
 
-    public void showEnhancement(@NotNull EnhancementView preview)
+    public void showEnhancement(@NotNull EnhancementView preview, @NotNull Optional<String> destination)
     {
-        out.println(sessionFormatter.formatEnhancement(preview));
+        out.println(sessionFormatter.formatEnhancement(preview, destination));
     }
 
     public void showReviewResult(@NotNull ReviewResult result)

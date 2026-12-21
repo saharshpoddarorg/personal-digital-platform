@@ -8,6 +8,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.StudyReader;
+import io.github.saharshpoddarorg.personaldigitalplatform.sample.SampleStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownEnhancements;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown.MarkdownNoteRepository;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -57,6 +59,60 @@ class StudyCheckpointTest
         sampleWorkflow = new RecapWorkflow(repository, repository);
         source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/new", "/complete confirm", "/abandon confirm"})
+    void fullCheckpointRejectsGrowthWithoutLosingWork(String command) throws Exception
+    {
+        String full = "/new\n".repeat(1023) + "/objective Keep\nref:a.md\n/draft Retain\n" + command + "\n/pause full\n";
+        String first = explore(full);
+        assertTrue(first.contains("Session limit reached"));
+        assertTrue(first.contains("Paused."));
+        String restored = explore("/restore full\n" + command + "\n/pause next\n");
+        assertTrue(restored.contains("Session limit reached"), restored);
+        assertTrue(restored.contains("Paused."), restored);
+        var saved = checkpoints.orElseThrow().restore("next", source);
+        byte[] original = Files.readAllBytes(saves.resolve("full.study"));
+        assertArrayEquals(original, Files.readAllBytes(saves.resolve("next.study")));
+        assertEquals("Retain", saved.active().draft().orElseThrow().text());
+        assertEquals(1024, saved.count());
+        assertEquals(1024, saved.activeNumber());
+        assertEquals(Optional.of("Keep"), saved.active().objectiveLabel());
+        assertTrue(saved.outcomes().isEmpty());
+    }
+
+    @Test
+    void reportsSeparateCheckpointAndCopyLocationsAcrossRestore()
+    {
+        var copies = directory.resolve("copies");
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, copies)));
+        String review = explore("ref:a.md\n/enhance Example\n/review\n/pause original\n");
+        var match = java.util.regex.Pattern.compile("Reviewed ([0-9a-f]{16})").matcher(review);
+        assertTrue(match.find(), review);
+        String id = match.group(1);
+        var copy = copies.resolve(id + ".md");
+        assertTrue(review.contains("unencrypted in " + saves + " until manually deleted"), review);
+        assertTrue(review.contains("Copy destination " + copy), review);
+        assertTrue(Files.exists(saves.resolve("original.study")));
+        String applied = explore("/restore original\n/approve " + id + "\n/apply " + id + "\n/pause published\n");
+        assertTrue(applied.contains("creates " + copy), applied);
+        assertTrue(applied.contains("Applied as a separate copy at " + copy), applied);
+        assertTrue(Files.exists(copy));
+
+        source = new StudySource(sampleWorkflow, () -> true, Optional.of(new MarkdownEnhancements(notes, saves)));
+        String replay = explore("/restore published\n/enhance\n/done\n");
+        assertTrue(replay.contains("Applied as a separate copy."), replay);
+        assertFalse(replay.contains(saves.resolve(id + ".md").toString()), replay);
+    }
+
+    @Test
+    void memoryOnlyRunsDoNotInheritCheckpointCapacity()
+    {
+        checkpoints = Optional.empty();
+        String result = explore("/new\n".repeat(1024) + "/objective Memory\n/objective\n/done\n");
+        assertFalse(result.contains("Session limit reached"));
+        assertTrue(result.contains("Objective: Memory"));
     }
 
     private String review(String commands)
@@ -212,8 +268,9 @@ class StudyCheckpointTest
     void checkpointNoticesAbbreviateTheDefaultSaveDirectory()
     {
         var messages = new RecapCliMessages();
-        String help = messages.checkpointNotice(CheckpointNotice.HELP);
-        String warning = messages.checkpointNotice(CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING);
+        var label = new SampleStudy(notes).checkpoints().orElseThrow().directoryLabel();
+        String help = messages.checkpointNotice(CheckpointNotice.HELP, label);
+        String warning = messages.checkpointNotice(CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING, label);
 
         assertTrue(help.contains("unencrypted in ~/.pdp-study until manually deleted"));
         assertTrue(warning.contains("temporary copy may remain in ~/.pdp-study."));

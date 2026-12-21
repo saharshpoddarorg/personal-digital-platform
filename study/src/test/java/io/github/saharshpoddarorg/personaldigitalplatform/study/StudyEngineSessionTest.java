@@ -16,11 +16,11 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyAc
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SwitchSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOutcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.session.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.SessionClosed;

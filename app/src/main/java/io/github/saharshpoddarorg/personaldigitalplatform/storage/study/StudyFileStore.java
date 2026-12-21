@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -26,6 +27,7 @@ public final class StudyFileStore
 
     private final TemporaryFileCleanup cleanup;
     private final Path directory;
+    private final String directoryLabel;
     private final int maxFileBytes;
 
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
@@ -38,6 +40,29 @@ public final class StudyFileStore
     private static final String TEMP_FILE_PREFIX = ".saving-";
     private static final String TEMP_FILE_EXTENSION = ".tmp";
 
+    @NotNull
+    public String directoryLabel()
+    {
+        return directoryLabel;
+    }
+
+    @NotNull
+    private static String displayDirectory(@NotNull Path directory)
+    {
+        String label = directory.toString();
+        try {
+            var home = Path.of(System.getProperty("user.home", ""));
+            if (home.isAbsolute() && directory.startsWith(home)) {
+                label = directory.equals(home) ? "~" :
+                        "~/" + directory.subpath(home.getNameCount(), directory.getNameCount());
+            }
+        }
+        catch (InvalidPathException | SecurityException unavailable) {
+            // Explicit destinations still work without a usable home.
+        }
+        return label.replaceAll("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]", "?");
+    }
+
     public StudyFileStore(@NotNull Path directory, int maxFileBytes)
     {
         this(directory, maxFileBytes, Files::deleteIfExists);
@@ -46,6 +71,7 @@ public final class StudyFileStore
     public StudyFileStore(@NotNull Path directory, int maxFileBytes, @NotNull TemporaryFileCleanup cleanup)
     {
         this.directory = directory.toAbsolutePath();
+        directoryLabel = displayDirectory(this.directory);
         if (this.directory.getParent() == null) {
             throw new IllegalArgumentException("A save directory must have a parent");
         }

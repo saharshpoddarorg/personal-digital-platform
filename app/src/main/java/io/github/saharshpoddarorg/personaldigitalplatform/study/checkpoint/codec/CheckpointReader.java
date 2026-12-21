@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat.*;
@@ -83,7 +82,7 @@ public final class CheckpointReader
         if (in.available() != 0) {
             throw new IOException("Trailing checkpoint data");
         }
-        return new SavedStudy(active, List.copyOf(sessions), Map.copyOf(outcomes));
+        return new SavedStudy(active, sessions, outcomes);
     }
 
     @NotNull
@@ -129,7 +128,7 @@ public final class CheckpointReader
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             frames.add(readFrame(draft));
         }
-        return List.copyOf(frames);
+        return frames;
     }
 
     @NotNull
@@ -139,7 +138,7 @@ public final class CheckpointReader
         for (int left = validateItemCount(in.readInt()); left > 0; left--) {
             history.add(readVisit());
         }
-        return List.copyOf(history);
+        return history;
     }
 
     @NotNull

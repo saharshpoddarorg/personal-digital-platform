@@ -116,6 +116,7 @@ class StudyCheckpointSerializerTest
     void inactiveEnhancementAndReviewSelectTheOldestCompatibleLayout() throws IOException
     {
         var sessions = new ExplorationSessions();
+        var delayed = new CheckpointWriter(sessions);
         var first = sessions.active();
         var request = new SelectNote(new NoteReference("one.md"));
         var note = new RecapNote("One", "sample", Optional.empty());
@@ -132,6 +133,7 @@ class StudyCheckpointSerializerTest
         var review = new EnhancementReview(ReviewStatus.APPROVED, "0123456789abcdef", "a".repeat(64));
         first.setDraft(new SessionDraft(origin, "Addition", Optional.of(review)));
         assertArrayEquals(V4_APPROVED, serializer.serialize(sessions));
+        assertArrayEquals(V4_APPROVED, delayed.write("sample"));
         var approved = serializer.deserialize(V4_APPROVED).openSession(1).draft().orElseThrow();
         assertEquals(Optional.of(review), approved.review());
 

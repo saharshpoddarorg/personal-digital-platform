@@ -152,4 +152,16 @@ class ExplorationSessionsTest
                 .current()
                 .isPresent());
     }
+
+    @Test
+    void fullCollectionProtectsTheActiveSlotEvenForDirectCallers()
+    {
+        assertThrows(IllegalArgumentException.class, () -> new ExplorationSessions(0));
+        var sessions = new ExplorationSessions(1);
+        var active = sessions.active();
+        assertThrows(IllegalStateException.class, sessions::startNewSession);
+        assertThrows(IllegalStateException.class, () -> sessions.closeActiveSession(SessionOutcome.COMPLETED));
+        assertSame(active, sessions.active());
+        assertTrue(sessions.outcomes().isEmpty());
+    }
 }

@@ -1,0 +1,94 @@
+// Check declared project edges even when no bytecode currently uses them.
+def allowed = [':notes': [], ':study': [':notes'], ':app': [':study', ':notes']]
+def modules = subprojects
+def jdk = javaToolchains.compilerFor {
+    languageVersion = JavaLanguageVersion.of(projectJavaVersion.toInteger())
+}
+def processes = providers
+
+tasks.register('verifyArchitecture') {
+    group = 'verification'
+    description = 'Check project direction and production package cycles.'
+    dependsOn modules.collect { it.path + ':classes' }
+
+    doLast {
+        def packages = [:].withDefault { new TreeSet<String>() }
+        def classes = []
+        def imports = []
+        modules.each { module ->
+            if (!allowed.containsKey(module.path)) {
+                throw new GradleException("Define the allowed dependencies for $module.path")
+            }
+            module.configurations.each { configuration ->
+                configuration.dependencies.withType(ProjectDependency).each { dependency ->
+                    if (dependency.path != module.path && !allowed[module.path].contains(dependency.path)) {
+                        throw new GradleException("Unexpected project dependency $module.path -> $dependency.path")
+                    }
+                }
+            }
+            classes.addAll(module.sourceSets.main.output.classesDirs.files.findAll { it.isDirectory() })
+            // Include explicit imports of constants that javac may inline.
+            module.sourceSets.main.allJava.each { source ->
+                def owner
+                source.eachLine('UTF-8') { line ->
+                    def declaration = line =~ /^\s*package\s+([\w.]+);/
+                    def reference = line =~ /^\s*import\s+(?:static\s+)?([\w.]+)/
+                    if (declaration.find()) {
+                        owner = declaration.group(1)
+                        packages.get(owner)
+                    }
+                    if (owner && reference.find()) {
+                        imports.add([owner, reference.group(1)])
+                    }
+                }
+            }
+        }
+        imports.each { owner, reference ->
+            def target = reference
+            while (target.contains('.') && !packages.containsKey(target)) {
+                target = target.substring(0, target.lastIndexOf('.'))
+            }
+            if (owner != target && packages.containsKey(target)) {
+                packages[owner].add(target)
+            }
+        }
+        def executable = System.getProperty('os.name').startsWith('Windows') ? 'jdeps.exe' : 'jdeps'
+        def tool = jdk.get().metadata.installationPath.file("bin/$executable").asFile
+        def report = processes.exec {
+            commandLine([tool, '-verbose:package', '-filter:none'] + classes)
+        }.standardOutput.asText.get()
+        def edges = 0
+        report.eachLine { line ->
+            def pair = line.tokenize()
+            if (pair.size() >= 3 && pair[1] == '->' && pair[0] != pair[2] &&
+                    packages.containsKey(pair[0]) && packages.containsKey(pair[2])) {
+                packages[pair[0]].add(pair[2])
+                edges++
+            }
+        }
+        if (!edges) {
+            throw new GradleException('jdeps returned no internal package dependencies')
+        }
+
+        def done = [] as Set
+        def path = []
+        def visit
+        visit = { name ->
+            if (path.contains(name)) {
+                throw new GradleException('Package cycle: ' + (path.drop(path.indexOf(name)) + name).join(' -> '))
+            }
+            if (!done.contains(name)) {
+                path.add(name)
+                packages[name].each { visit(it) }
+                path.removeLast()
+                done.add(name)
+            }
+        }
+        packages.keySet().each { visit(it) }
+        logger.lifecycle("Verified ${modules.size()} projects and ${packages.size()} production packages")
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyArchitecture'
+}

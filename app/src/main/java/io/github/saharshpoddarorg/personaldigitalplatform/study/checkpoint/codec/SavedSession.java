@@ -13,6 +13,12 @@ public record SavedSession(
         @NotNull List<@NotNull Visit> history)
 {
 
+    public SavedSession
+    {
+        frames = List.copyOf(frames);
+        history = List.copyOf(history);
+    }
+
     @NotNull
     public SavedSession withoutDraft()
     {

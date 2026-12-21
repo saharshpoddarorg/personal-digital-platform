@@ -15,6 +15,22 @@ public record SavedStudy(
         @NotNull Map<Integer, SessionOutcome> outcomes)
 {
 
+    public SavedStudy
+    {
+        sessions = List.copyOf(sessions);
+        outcomes = Map.copyOf(outcomes);
+        int count = sessions.size();
+        if (count > CheckpointFormat.MAX_ITEMS || !ExplorationSessions.containsSessionNumber(activeNumber, count)
+                || outcomes.containsKey(activeNumber)) {
+            throw new IllegalArgumentException("Invalid active session or session count");
+        }
+        for (int number : outcomes.keySet()) {
+            if (!ExplorationSessions.containsSessionNumber(number, count)) {
+                throw new IllegalArgumentException("Unknown closed session");
+            }
+        }
+    }
+
     @NotNull
     public SavedSession openSession(int number) throws IOException
     {

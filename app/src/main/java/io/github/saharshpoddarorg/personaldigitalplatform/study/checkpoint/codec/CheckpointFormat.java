@@ -14,7 +14,7 @@ public final class CheckpointFormat
     public static final String VISIT_SEARCH = "SEARCH";
     public static final String VISIT_NOTE = "NOTE";
     public static final String VISIT_REVISION = "REVISION";
-    private static final int MAX_ITEMS = 1024;
+    public static final int MAX_ITEMS = 1024;
 
     public static final String STATUS_REVIEWED = "REVIEWED";
     public static final String STATUS_APPROVED = "APPROVED";

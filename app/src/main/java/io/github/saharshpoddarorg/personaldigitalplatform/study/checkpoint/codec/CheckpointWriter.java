@@ -23,24 +23,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Encodes one payload. Keep the live sessions unchanged until write completes. */
+/** Encodes one payload. Keep live sessions unchanged during write. */
 public final class CheckpointWriter
 {
 
     @NotNull private final CheckpointBuffer buffer = new CheckpointBuffer();
     @NotNull private final DataOutputStream out = new DataOutputStream(buffer);
-    @NotNull private final List<ExplorationSession> sessions;
-    @NotNull private final Map<Integer, SessionOutcome> outcomes;
-    @NotNull private final CheckpointLayout layout;
-    private final int activeNumber;
+    @NotNull private final ExplorationSessions source;
     private boolean started;
 
     public CheckpointWriter(@NotNull ExplorationSessions source)
     {
-        outcomes = source.outcomes();
-        sessions = source.allSessions();
-        activeNumber = source.activeNumber();
-        layout = layoutForSessions();
+        this.source = source;
     }
 
     public byte @NotNull [] write(@NotNull String sampleRootPath) throws IOException
@@ -49,9 +43,12 @@ public final class CheckpointWriter
             throw new IllegalStateException("A checkpoint writer can only write one payload");
         }
         started = true;
+        var sessions = source.allSessions();
+        var outcomes = source.outcomes();
+        var layout = layoutForSessions(sessions, outcomes);
         out.writeUTF(layout.header());
         out.writeUTF(sampleRootPath);
-        out.writeInt(activeNumber);
+        out.writeInt(source.activeNumber());
         out.writeInt(CheckpointFormat.validateItemCount(sessions.size()));
         int number = 0;
         for (var session : sessions) {
@@ -67,14 +64,15 @@ public final class CheckpointWriter
                     continue;
                 }
             }
-            writeSession(session);
+            writeSession(session, layout);
         }
         return buffer.toByteArray();
     }
 
     /** Use the oldest layout capable of representing all sessions. */
     @NotNull
-    private CheckpointLayout layoutForSessions()
+    private CheckpointLayout layoutForSessions(
+            @NotNull List<ExplorationSession> sessions, @NotNull Map<Integer, SessionOutcome> outcomes)
     {
         var selected = outcomes.isEmpty() ? CheckpointLayout.OPEN_SESSIONS : CheckpointLayout.SESSION_STATUS;
         for (var session : sessions) {
@@ -92,10 +90,10 @@ public final class CheckpointWriter
         return selected;
     }
 
-    private void writeSession(@NotNull ExplorationSession session) throws IOException
+    private void writeSession(@NotNull ExplorationSession session, @NotNull CheckpointLayout layout) throws IOException
     {
         out.writeUTF(session.objectiveLabel().orElse(""));
-        writeDraft(session.draft());
+        writeDraft(session.draft(), layout);
         var navigation = session.navigation();
         var frames = navigation.framesFromCurrent();
         out.writeInt(CheckpointFormat.validateItemCount(frames.size()));
@@ -109,7 +107,7 @@ public final class CheckpointWriter
         }
     }
 
-    private void writeDraft(@NotNull Optional<SessionDraft> draft) throws IOException
+    private void writeDraft(@NotNull Optional<SessionDraft> draft, @NotNull CheckpointLayout layout) throws IOException
     {
         out.writeBoolean(draft.isPresent());
         if (draft.isEmpty()) {

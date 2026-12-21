@@ -5,6 +5,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResu
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointBuffer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointDigests;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.StudyCheckpointSerializer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
@@ -26,6 +27,12 @@ import java.util.List;
 public final class StudyCheckpoints
 {
 
+    @NotNull
+    public static ExplorationSessions newSessions()
+    {
+        return new ExplorationSessions(CheckpointFormat.MAX_ITEMS);
+    }
+
     private static final int CHECKSUM_BYTES = 32;
     private final StudyFileStore files;
     private final Path sampleRoot;
@@ -34,6 +41,12 @@ public final class StudyCheckpoints
     {
         files = new StudyFileStore(directory, CHECKSUM_BYTES + CheckpointBuffer.MAX_PAYLOAD_BYTES);
         this.sampleRoot = sampleRoot;
+    }
+
+    @NotNull
+    public String directoryLabel()
+    {
+        return files.directoryLabel();
     }
 
     @NotNull
@@ -48,13 +61,13 @@ public final class StudyCheckpoints
         var payload = serializer.serialize(sessions);
         // A pinned exercise or detached draft may already be stale.
         var savedStudy = serializer.deserialize(payload);
-        restorer.restore(savedStudy);
+        var beforePublish = restorer.preparePublication(savedStudy);
         source.requireAccess();
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
         var checksum = CheckpointDigests.digest().digest(payload);
         contents.put(checksum)
                 .put(payload);
-        return files.save(name, contents.array(), restorer::recheckRetainedViews);
+        return files.save(name, contents.array(), beforePublish);
     }
 
     @NotNull
@@ -64,9 +77,7 @@ public final class StudyCheckpoints
         source.requireAccess();
         var study = readCheckpoint(files.read(name));
         var restorer = new CheckpointRestorer(source);
-        var restored = restorer.restore(study);
-        restorer.recheckRetainedViews();
-        return restored;
+        return restorer.restore(study);
     }
 
     @NotNull
@@ -150,14 +161,12 @@ public final class StudyCheckpoints
     {
         var selected = study.openSession(number);
         var restorer = new CheckpointRestorer(source);
-        var recovered = switch (mode) {
+        return switch (mode) {
             case EXACT -> restorer.restoreSingleSession(selected);
             case OUTER -> restorer.restoreOuterRevision(selected);
             case OUTER_WITHOUT_DRAFT -> restorer.restoreOuterRevision(selected.withoutDraft());
             case FRESH -> restorer.reopenFocus(selected);
         };
-        restorer.recheckRetainedViews();
-        return recovered;
     }
 
     @NotNull

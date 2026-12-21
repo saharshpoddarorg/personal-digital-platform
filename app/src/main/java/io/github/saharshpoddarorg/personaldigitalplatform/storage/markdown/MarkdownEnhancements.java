@@ -1,6 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.storage.markdown;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.FileType;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.PublicationCheck;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
@@ -36,6 +37,13 @@ public final class MarkdownEnhancements implements EnhancementTarget
     {
         notes = new MarkdownNoteRepository(root);
         copies = new StudyFileStore(destination, LIMIT);
+    }
+
+    @Override
+    @NotNull
+    public Optional<String> copyDestination(@NotNull String reviewId)
+    {
+        return Optional.of(copies.directoryLabel() + "/" + FileType.MARKDOWN.filename(reviewId));
     }
 
     @Override

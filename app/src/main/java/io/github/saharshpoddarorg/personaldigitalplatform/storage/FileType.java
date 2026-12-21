@@ -13,7 +13,7 @@ public enum FileType
 
     @NotNull private final String suffix;
 
-    FileType(@NotNull String suffix)
+    private FileType(@NotNull String suffix)
     {
         this.suffix = suffix;
     }
