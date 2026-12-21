@@ -1,9 +1,7 @@
 // Check declared project edges even when no bytecode currently uses them.
 def allowed = [':notes': [], ':study': [':notes'], ':app': [':study', ':notes']]
 def modules = subprojects
-def jdk = javaToolchains.compilerFor {
-    languageVersion = JavaLanguageVersion.of(projectJavaVersion.toInteger())
-}
+def jdk = rootProject.ext.projectCompiler
 def processes = providers
 
 tasks.register('verifyArchitecture') {

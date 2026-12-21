@@ -17,7 +17,7 @@ tasks.named('wrapper', Wrapper) {
     distributionSha256Sum = wrapperChecksum
 }
 
-def projectCompiler = javaToolchains.compilerFor {
+ext.projectCompiler = javaToolchains.compilerFor {
     languageVersion = JavaLanguageVersion.of(javaVersion)
 }
 
