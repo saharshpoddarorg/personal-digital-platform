@@ -24,3 +24,14 @@ java {
 tasks.named('compileJava') {
     dependsOn ':verifyToolchain'
 }
+
+// Keep application and test resolution reproducible without locking unrelated tooling.
+dependencyLocking {
+    lockMode = LockMode.STRICT
+}
+
+['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+    configurations.named(name) {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
