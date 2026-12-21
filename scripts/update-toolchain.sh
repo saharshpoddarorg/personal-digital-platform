@@ -25,7 +25,8 @@ report_result() {
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         echo 'Current tooling file status (includes any pre-existing changes):'
         git status --short -- gradle.properties settings.gradle build.gradle gradle/versions.gradle \
-            gradle/dependency-updates.gradle gradle/wrapper gradlew gradlew.bat scripts/update-toolchain.sh || true
+            gradle/dependency-updates.gradle gradle/verification-metadata.xml gradle/wrapper \
+            app/gradle.lockfile notes/gradle.lockfile study/gradle.lockfile gradlew gradlew.bat scripts/ || true
     fi
 }
 trap report_result EXIT
@@ -37,6 +38,13 @@ else
 fi
 "$bootstrap_java" -version
 
+phase='checking the existing wrapper before running Gradle'
+./scripts/verify-wrapper.sh
+
+library_pins() {
+    grep -E 'Version=' gradle.properties | grep -vE '^project(Java|Gradle)Version='
+}
+previous_libraries=$(library_pins)
 if [[ ${1:-} == --latest ]]; then
     phase='checking stable Gradle and library releases'
     run_project_gradle updateDependencyVersions
@@ -50,6 +58,18 @@ run_project_gradle wrapper --rerun-tasks
 
 phase='refreshing wrapper launchers with the requested Gradle'
 run_project_gradle wrapper --rerun-tasks
+
+phase='checking the refreshed wrapper'
+if ! ./scripts/verify-wrapper.sh >/dev/null 2>&1; then
+    ./scripts/verify-wrapper.sh --refresh
+fi
+
+if [[ $(library_pins) != "$previous_libraries" ]]; then
+    phase='refreshing dependency locks and verification metadata for changed libraries'
+    run_project_gradle --refresh-dependencies --write-locks --write-verification-metadata sha256 \
+        :notes:dependencies :study:dependencies :app:dependencies
+    echo 'Review updated locks and verify new artifact checksums before committing.'
+fi
 
 phase='verifying Gradle and running the full build'
 ./gradlew --version
