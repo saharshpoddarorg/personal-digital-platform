@@ -175,3 +175,7 @@ The [initial hosted run](https://github.com/saharshpoddarorg/personal-digital-pl
 stopped before compilation when Maven Central returned HTTP 429 for the
 JetBrains annotations POM. The follow-up handoff commit triggers a
 fresh run. Check the latest PR head for the outcome.
+
+[Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50734897196) passed on 4f36e87 without changes to dependencies or build settings.
+The 429 cleared on the next run. The follow-up documentation changes
+only record this result. Verify the current head before merging.

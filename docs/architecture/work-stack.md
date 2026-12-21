@@ -11,7 +11,7 @@ items closed. The stack records intent and does not grant publication rights.
 and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
 are open against their respective main branches.
 
-1. Review both branches and verify hosted Linux CI. Reconcile both default
+1. Review both PRs and confirm the latest checks. Reconcile both default
    branches before any separately authorized merge or new work.
 2. **Proposed** — distinguish byte, field and history limits from other
    pause failures. The new guard protects slot count only. Exercise oversized
@@ -40,7 +40,8 @@ are open against their respective main branches.
 4. RefreshResult moved beside RevisionResult. Neither the source nor the
    compiled graph has a package cycle.
 5. The isolated study build, architecture checks and installed launcher
-   passed locally. Both deliberately invalid graphs were rejected.
+   passed locally and in [Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50734897196) on 4f36e87.
+   Both deliberately invalid local graphs were rejected.
 6. [Earlier API review](../sessions/2026-12-20-activity-return.md#committed-refactoring-review)
    covered writer capture timing, direct parser grammar and explicit private
    enum constructors. All addressed. The delayed writer emits frozen v4 bytes.
