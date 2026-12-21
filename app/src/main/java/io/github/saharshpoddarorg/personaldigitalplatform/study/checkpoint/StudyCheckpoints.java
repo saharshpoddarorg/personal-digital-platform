@@ -30,7 +30,7 @@ public final class StudyCheckpoints
     @NotNull
     public static ExplorationSessions newSessions()
     {
-        return new ExplorationSessions(CheckpointFormat.MAX_ITEMS);
+        return new ExplorationSessions(CheckpointFormat.MAX_ITEMS, CheckpointFormat.MAX_ITEMS);
     }
 
     private static final int CHECKSUM_BYTES = 32;

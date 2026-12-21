@@ -7,23 +7,36 @@ items closed. The stack records intent and does not grant publication rights.
 
 ## Next
 
-[Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
-and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
-merged at 04f8be8 and 8139fb6. Main passed [Linux CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50735495827).
-The [post-merge review](after-39.md) records probes, alternatives and acceptance criteria.
-[Follow-up verification](../sessions/2026-12-21-checkpoints-and-build.md)
-covers the changes on `docs/post-merge-architecture-39`.
+[Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
+and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
+are open against main from `docs/architecture-after-40`.
+Check the latest CI and review both diffs before seeking merge approval.
+
 [Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
 and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
-are open against main.
-
-1. **Review pending** — inspect both PRs and the latest hosted wrapper,
-   caching and offline build checks. Merge needs separate approval.
-2. **Personal review pending** — [walk through session closure](../../README.md#compare-completion-and-abandonment)
-   and decide whether an explicit archive is needed. Stable slot numbers
-   preclude silent pruning.
+merged at 0259c01 and bc4b1c2. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441)
+passed for that baseline. Personal evaluation of the need for an archive remains open.
 
 ## In review · 2026-12-21
+
+[Original findings](after-40.md) · [Evidence and limits](../sessions/2026-12-21-recovery-and-updates.md#final-local-verification)
+
+1. Rechecked historical note titles before publication and recovery.
+2. Limited new visits in checkpoint-enabled sessions before state changes.
+3. Retained permission checks for old searches. Only retained results are
+   fetched again. Twenty popped queries now cause zero searches.
+4. [Dependency maintenance](../../README.md#check-and-update-dependencies)
+   separates discovery, repeatable preparation and verification after review.
+   No dependency upgrade was applied to this project.
+5. [Closure comparison](../../README.md#compare-completion-and-abandonment)
+   passed for both outcomes. An earlier explicit save preserves content.
+   Consider archival only if that workflow proves insufficient.
+
+## Merged checkpoint and build work · 2026-12-21
+
+The [previous review](after-39.md) followed #39 and #29.
+[Verification](../sessions/2026-12-21-checkpoints-and-build.md#merge-receipt)
+covers all five items in #40 and #30.
 
 1. Typed checkpoint diagnostics for oversized fields, paths, history,
    sessions and payloads. Retained live state and existing saves.
@@ -39,8 +52,8 @@ are open against main.
 
 - Revisit a managed artifact proxy for recurring rate limits or restricted
   networks. Keep generated artifacts and libraries out of Git.
-- Consider earlier warnings or explicit history management only after
-  reviewing the new notices. No implicit pruning.
+- The new notice explains history overflow. Item 2 addresses prevention.
+  Explicit history management remains deferred. No implicit pruning.
 - [Module alternatives](module-review.md) need another consumer. Consider
   a narrower access callback when adding another publisher. Profile repeated
   reads before indexing. Keep the three Gradle projects for now.

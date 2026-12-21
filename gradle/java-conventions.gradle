@@ -30,8 +30,22 @@ dependencyLocking {
     lockMode = LockMode.STRICT
 }
 
-['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+def lockedClasspaths = ['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath']
+lockedClasspaths.each { name ->
     configurations.named(name) {
         resolutionStrategy.activateDependencyLocking()
+    }
+}
+
+// Resolve artifacts strictly without compiling code or executing the candidate test libraries.
+tasks.register('resolveLockedLibraries') {
+    group = 'build setup'
+    notCompatibleWithConfigurationCache('Resolves the configured project classpaths during maintenance')
+    doLast {
+        lockedClasspaths.each { name ->
+            configurations.getByName(name).incoming.artifactView {
+                componentFilter { it instanceof ModuleComponentIdentifier }
+            }.files.files
+        }
     }
 }

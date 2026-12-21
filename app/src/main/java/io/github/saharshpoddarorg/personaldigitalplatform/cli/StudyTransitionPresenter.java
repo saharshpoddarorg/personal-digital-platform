@@ -104,6 +104,7 @@ public final class StudyTransitionPresenter
                 showReturningFrame(focus.view(), draft);
             }
             case UnavailableSession(int number) -> showUnavailableSession(number, sessions);
+            case RejectedActivity.VISIT_LIMIT -> output.showVisitLimit();
             case RejectedActivity.SESSION_LIMIT -> output.showSessionLimit();
             case RejectedActivity.NOTE_REQUIRED -> output.showDraftStart(DraftStartResult.NOTE_REQUIRED, canSave);
             case RejectedActivity.DRAFT_EXISTS -> output.showDraftStart(DraftStartResult.ALREADY_EXISTS, canSave);

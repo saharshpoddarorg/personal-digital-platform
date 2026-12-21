@@ -18,7 +18,7 @@ def compareReleases = { String left, String right ->
     (a[0] <=> b[0]) ?: (a[1] <=> b[1]) ?: (a[2] <=> b[2])
 }
 
-def latestLibraryVersion = { String module ->
+def libraryReleases = { String module ->
     def (group, artifact) = module.split(':')
     def path = group.replace('.', '/') + '/' + artifact
     def xml = fetchMetadata("https://repo.maven.apache.org/maven2/${path}/maven-metadata.xml")
@@ -27,32 +27,52 @@ def latestLibraryVersion = { String module ->
     if (versions.empty) {
         throw new GradleException("No stable major.minor.patch release found for ${module}")
     }
-    versions.max(compareReleases)
+    versions
 }
 
-def availableUpdates = {
+def availableUpdates = { ->
+    def options = gradle.startParameter.projectProperties
+    def target = options.getOrDefault('updateTarget', 'all')
+    def allowMajor = options.get('allowMajor') == 'true'
+    def libraries = managedLibraries.values().collectEntries { dependency ->
+        [(dependency.key - 'Version'): dependency]
+    }
+    if (!(target in ['all', 'gradle']) && !libraries.containsKey(target)) {
+        throw new GradleException("Unknown update target: $target. Choose all, gradle or ${libraries.keySet()}")
+    }
+
     def updates = [:]
-    def check = { String key, String candidate ->
+    def check = { String key, List releases ->
         def current = requiredVersion(key, releasePattern)
-        if (compareReleases(candidate, current) > 0) {
+        def newest = releases.max(compareReleases)
+        if (!allowMajor && compareReleases(newest, current) > 0 && newest.tokenize('.')[0] != current.tokenize('.')[0]) {
+            logger.lifecycle("$key: $newest requires explicit major upgrade approval")
+        }
+        def eligible = releases.findAll { allowMajor || it.tokenize('.')[0] == current.tokenize('.')[0] }
+        def candidate = eligible.max(compareReleases)
+        if (candidate && compareReleases(candidate, current) > 0) {
             updates[key] = candidate
-            logger.lifecycle("${key}: ${current} -> ${candidate}")
+            logger.lifecycle("$key: $current -> $candidate")
         } else {
-            logger.lifecycle("${key}: ${current} (no newer stable release)")
+            logger.lifecycle("$key: $current (no newer eligible release)")
         }
     }
 
-    def gradleRelease = new JsonSlurper().parseText(fetchMetadata('https://services.gradle.org/versions/current'))
-    if (!gradleRelease.current || !gradleRelease.final || gradleRelease.broken || !(gradleRelease.version ==~ releasePattern)
-            || !(gradleRelease.checksum ==~ sha256Pattern)) {
-        throw new GradleException('Invalid Gradle release metadata')
+    if (target in ['all', 'gradle']) {
+        def release = new JsonSlurper().parseText(fetchMetadata('https://services.gradle.org/versions/current'))
+        if (!release.current || !release.final || release.broken || !(release.version ==~ releasePattern)
+                || !(release.checksum ==~ sha256Pattern)) {
+            throw new GradleException('Invalid Gradle release metadata')
+        }
+        check('projectGradleVersion', [release.version])
+        if (updates.projectGradleVersion) {
+            updates.projectGradleSha256 = release.checksum
+        }
     }
-    check('projectGradleVersion', gradleRelease.version)
-    if (updates.projectGradleVersion) {
-        updates.projectGradleSha256 = gradleRelease.checksum
-    }
-    managedLibraries.values().each { dependency ->
-        check(dependency.key, latestLibraryVersion(dependency.module))
+    libraries.each { name, dependency ->
+        if (target == 'all' || target == name) {
+            check(dependency.key, libraryReleases(dependency.module))
+        }
     }
     updates
 }
@@ -94,7 +114,7 @@ def writeUpdates = { String original, Map updates ->
             def updates = availableUpdates()
             if (applyUpdates && updates) {
                 writeUpdates(original, updates)
-                logger.lifecycle('Versions updated. Verify with a fresh build and refresh the wrapper if Gradle changed.')
+                logger.lifecycle('Versions updated. Run scripts/update-toolchain.sh --prepare and review the diff.')
             }
         }
     }

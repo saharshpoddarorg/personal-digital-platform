@@ -34,6 +34,8 @@ jobs:
         run: ./gradlew clean verifyToolchain build installDist --warning-mode all
       - name: Rebuild offline from cached dependencies and check JDK selection
         run: ./gradlew --offline --no-build-cache -PprojectJavaVersion=invalid clean build installDist
+      - name: Check dependency maintenance in a disposable build
+        run: ./scripts/test-toolchain-updates.sh
       - name: Check installed sample lookup
         run: |
           export JAVA_OPTS="-Duser.home=$(mktemp -d)"

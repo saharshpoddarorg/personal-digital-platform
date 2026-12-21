@@ -1,16 +1,20 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint;
 
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedFrame;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedView;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.model.RecapView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOutcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -108,6 +113,68 @@ class StudyCheckpointsTest
         assertEquals("Second", restorer.reopenFocus(saved).active().history().getFirst().subject());
         changeDuringRead.set(true);
         assertThrows(IOException.class, () -> restorer.reopenFocus(saved));
+    }
+
+    @Test
+    void rechecksInactiveHistoryTitlesWithoutPinningOldBodies() throws Exception
+    {
+        var title = new AtomicReference<>("First");
+        var next = new AtomicReference<>("First");
+        var body = new AtomicReference<>("original");
+        var workflow = new RecapWorkflow(topic -> List.of(), ref -> {
+            var note = new RecapNote(title.getAndSet(next.get()), body.getAndSet("updated"), Optional.empty());
+            return Optional.of(note);
+        });
+        var source = new StudySource(workflow, () -> true);
+        var request = new SelectNote(new NoteReference("a.md"));
+        var sessions = StudyCheckpoints.newSessions();
+        sessions.active().visit(RecapView.of(request, source.prepareForStudy(request, ExecutionMode.NON_AI)));
+        sessions.active().back();
+        sessions.startNewSession();
+        var saves = new StudyCheckpoints(directory.resolve("saves"), directory);
+        body.set("another edit");
+        saves.pause("good", source, sessions);
+        next.set("Second");
+        assertThrows(IOException.class, () -> saves.pause("retry", source, sessions));
+        title.set("First");
+        assertThrows(IOException.class, () -> saves.restore("good", source));
+        title.set("First");
+        next.set("First");
+        saves.pause("retry", source, sessions);
+        assertEquals(2, saves.restore("good", source).activeNumber());
+    }
+
+    @Test
+    void onlyRetainedSearchesReadResultsAndAccessChecksStillApply() throws Exception
+    {
+        var calls = new AtomicInteger();
+        var allowed = new AtomicBoolean(true);
+        var source = new StudySource(new RecapWorkflow(topic -> {
+            calls.incrementAndGet();
+            return List.of();
+        }, ref -> Optional.empty()), allowed::get);
+        var sessions = StudyCheckpoints.newSessions();
+        for (String topic : List.of("one", "two", "one")) {
+            var request = new SearchNotes(topic);
+            sessions.active().visit(RecapView.of(request, source.prepareForStudy(request, ExecutionMode.NON_AI)));
+            sessions.active().back();
+        }
+        var saves = new StudyCheckpoints(directory.resolve("saves"), directory);
+        calls.set(0);
+        saves.pause("past", source, sessions);
+        saves.inspect("past", source);
+        assertEquals(3, saves.restore("past", source).active().history().size());
+        assertEquals(0, calls.get());
+        allowed.set(false);
+        assertThrows(NoteAccessFailure.class, () -> saves.restore("past", source));
+        allowed.set(true);
+        var request = new SearchNotes("one");
+        sessions.active().visit(RecapView.of(request, source.prepareForStudy(request, ExecutionMode.NON_AI)));
+        calls.set(0);
+        saves.pause("active", source, sessions);
+        assertEquals(2, calls.get());
+        saves.restore("active", source);
+        assertEquals(4, calls.get());
     }
 
     private SavedFrame focus()

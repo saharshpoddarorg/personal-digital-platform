@@ -72,6 +72,11 @@ public final class RecapOutput
         out.println(messages.checkpointLimit(failure));
     }
 
+    public void showVisitLimit()
+    {
+        out.println("Visit limit reached. Nothing changed. Back keeps history. Pause or switch to another session.");
+    }
+
     public void showSessionLimit()
     {
         out.println("Session limit reached. Nothing changed. Continue here, switch sessions or pause.");

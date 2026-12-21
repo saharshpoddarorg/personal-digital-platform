@@ -1,77 +1,125 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Resolve paths relative to this script, including repository paths with spaces.
-project_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-cd -- "$project_root"
-
-if [[ $# -gt 1 || ($# -eq 1 && $1 != --latest) ]]; then
-    echo 'Usage: ./scripts/update-toolchain.sh [--latest]' >&2
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+root=$PWD
+usage() {
+    echo "Usage: $0 [--latest [TARGET] [--allow-major] | --prepare | --verify] [--offline]" >&2
     exit 2
-fi
-
-run_project_gradle() {
-    ./gradlew --no-daemon --console=plain "$@"
 }
 
-phase='checking the bootstrap Java installation'
-report_result() {
+mode=toolchain
+target=all
+major=false
+offline=false
+case ${1:-} in
+    --latest)
+        mode=latest
+        shift
+        if [[ $# -gt 0 && $1 != --* ]]; then target=$1; shift; fi
+        if [[ ${1:-} == --allow-major ]]; then major=true; shift; fi
+        ;;
+    --prepare|--verify) mode=${1#--}; shift ;;
+esac
+if [[ ${1:-} == --offline && $mode != latest ]]; then offline=true; shift; fi
+[[ $# == 0 ]] || usage
+
+run_gradle() {
+    if $offline; then set -- --offline "$@"; fi
+    ./gradlew --console=plain -Dorg.gradle.java.installations.auto-download=false "$@"
+}
+
+phase='checking the wrapper'
+finish() {
     result=$?
-    if [[ $result -ne 0 ]]; then
-        printf '\nToolchain update failed while %s.\n' "$phase" >&2
-        echo 'Check the error above and JAVA_HOME/Gradle compatibility.' >&2
-        echo 'Files already generated are retained for review; no automatic rollback or commit.' >&2
+    if [[ $result != 0 ]]; then
+        echo "Failed while $phase. Inspect the diff before retrying with fixed pins." >&2
     fi
-    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        echo 'Current tooling file status (includes any pre-existing changes):'
-        git status --short -- gradle.properties settings.gradle build.gradle gradle/versions.gradle \
-            gradle/dependency-updates.gradle gradle/verification-metadata.xml gradle/wrapper \
-            app/gradle.lockfile notes/gradle.lockfile study/gradle.lockfile gradlew gradlew.bat scripts/ || true
-    fi
+    if [[ -n ${stage:-} ]]; then rm -rf -- "$stage"; fi
 }
-trap report_result EXIT
-
-if [[ -n "${JAVA_HOME:-}" ]]; then
-    bootstrap_java="$JAVA_HOME/bin/java"
-else
-    bootstrap_java=$(command -v java) || { echo 'Set JAVA_HOME to an installed JDK.' >&2; exit 1; }
-fi
-"$bootstrap_java" -version
-
-phase='checking the existing wrapper before running Gradle'
+stage=''
+trap finish EXIT
 ./scripts/verify-wrapper.sh
-
-library_pins() {
-    grep -E 'Version=' gradle.properties | grep -vE '^project(Java|Gradle)Version='
-}
-previous_libraries=$(library_pins)
-if [[ ${1:-} == --latest ]]; then
-    phase='checking stable Gradle and library releases'
-    run_project_gradle updateDependencyVersions
+if [[ ! -s gradle/verification-metadata.xml ]]; then
+    echo 'Restore the reviewed dependency verification file before continuing.' >&2
+    exit 1
+fi
+if [[ $mode == verify ]]; then
+    phase='verifying reviewed dependencies and running tests'
+    run_gradle verifyToolchain build --rerun-tasks
+    exit 0
+fi
+if [[ $mode == latest ]]; then
+    phase='discovering eligible releases'
+    run_gradle updateDependencyVersions "-PupdateTarget=$target" "-PallowMajor=$major"
 fi
 
-phase='validating settings and locating the installed Java toolchain'
-run_project_gradle -Dorg.gradle.java.installations.auto-download=false checkToolchain
-
-phase='generating the requested wrapper configuration with the current Gradle'
-run_project_gradle wrapper --rerun-tasks
-
-phase='refreshing wrapper launchers with the requested Gradle'
-run_project_gradle wrapper --rerun-tasks
-
-phase='checking the refreshed wrapper'
-if ! ./scripts/verify-wrapper.sh >/dev/null 2>&1; then
-    ./scripts/verify-wrapper.sh --refresh
+phase='checking the installed compiler'
+run_gradle checkToolchain
+version=$(sed -n 's/^projectGradleVersion=//p' gradle.properties)
+checksum=$(sed -n 's/^projectGradleSha256=//p' gradle.properties)
+wrapper=gradle/wrapper/gradle-wrapper.properties
+refresh=false
+if ! grep -Fxq "distributionUrl=https\\://services.gradle.org/distributions/gradle-$version-bin.zip" "$wrapper" ||
+        ! grep -Fxq "distributionSha256Sum=$checksum" "$wrapper"; then
+    refresh=true
+    if $offline; then echo 'Wrapper refresh requires online verification.' >&2; exit 1; fi
 fi
 
-if [[ $(library_pins) != "$previous_libraries" ]]; then
-    phase='refreshing dependency locks and verification metadata for changed libraries'
-    run_project_gradle --refresh-dependencies --write-locks --write-verification-metadata sha256 \
-        :notes:dependencies :study:dependencies :app:dependencies
-    echo 'Review updated locks and verify new artifact checksums before committing.'
+# Work against a snapshot. Never run application code while preparing new trust data.
+if $refresh || [[ $mode != toolchain ]]; then
+    phase='snapshotting build inputs'
+    mkdir -p build
+    stage=$(mktemp -d "$root/build/prepare.XXXXXXXX")
+    inputs=(gradle.properties settings.gradle build.gradle gradle/*.gradle scripts/verify-wrapper.sh)
+    libraries=(gradle/verification-metadata.xml)
+    for project in notes study app; do
+        inputs+=("$project/build.gradle")
+        libraries+=("$project/gradle.lockfile")
+    done
+    wrappers=(gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar.sha256 "$wrapper")
+    files=("${inputs[@]}" "${libraries[@]}" "${wrappers[@]}")
+    for file in "${files[@]}"; do
+        mkdir -p "$stage/base/$(dirname "$file")"
+        if [[ -f $file ]]; then cp -p "$file" "$stage/base/$file"; fi
+    done
+    cp -R "$stage/base" "$stage/work"
+    cd "$stage/work"
+    if $refresh; then
+        phase='refreshing and checking wrapper launchers'
+        run_gradle wrapper --rerun-tasks
+        # The bootstrap Gradle can still emit its own verified JAR on the first pass.
+        ./scripts/verify-wrapper.sh || ./scripts/verify-wrapper.sh --refresh
+        run_gradle wrapper --rerun-tasks
+        ./scripts/verify-wrapper.sh --refresh
+    fi
+    if [[ $mode != toolchain ]]; then
+        phase='preparing fixed library versions'
+        run_gradle --write-locks --write-verification-metadata sha256 resolveLockedLibraries
+        if grep -q '<also-trust' gradle/verification-metadata.xml; then
+            echo 'Conflicting artifact digests. Review the existing checksums independently.' >&2
+            exit 1
+        fi
+        run_gradle --offline resolveLockedLibraries
+    fi
+    cd "$root"
+    phase='checking for concurrent edits'
+    for file in "${files[@]}"; do
+        if [[ -e $file || -e $stage/base/$file ]]; then
+            cmp -s "$file" "$stage/base/$file" || { echo "Changed during preparation: $file" >&2; exit 1; }
+        fi
+    done
+    phase='publishing prepared build files'
+    for file in "${libraries[@]}" "${wrappers[@]}"; do
+        if [[ -f $stage/work/$file ]] && ! cmp -s "$file" "$stage/work/$file"; then
+            echo "Updating $file"
+            mv "$stage/work/$file" "$file"
+        fi
+    done
 fi
-
-phase='verifying Gradle and running the full build'
-./gradlew --version
-run_project_gradle -Dorg.gradle.java.installations.auto-download=false verifyToolchain build --rerun-tasks
-echo 'Toolchain update verified. Review the changes before committing.'
+if [[ $mode == toolchain ]]; then
+    phase='verifying the toolchain and running tests'
+    run_gradle verifyToolchain build --rerun-tasks
+else
+    echo 'Review pins, locks and independently verify new checksums. Then run ./scripts/update-toolchain.sh --verify.'
+fi

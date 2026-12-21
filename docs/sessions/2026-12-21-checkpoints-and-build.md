@@ -117,16 +117,44 @@ wrapper checksum, offline rebuild with an invalid override, package
 checks, installed sample, separate destinations, slot limits and size
 probes all passed. The five implementation steps are ready for review.
 
-## Published review branches
+## Published review branches (historical)
 
 [Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
 and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
 opened against main from `docs/post-merge-architecture-39`. The committed
-implementation archive also passed 298 tests. The next action is to
-review both PRs and check the latest implementation CI before any
-separately authorized merge. No architecture work started beyond this scope.
+implementation archive also passed 298 tests. Both PRs were subsequently
+reviewed and merged as recorded below.
 
 [Hosted Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50755179191) passed on
 implementation 0336ac0, including wrapper checks, standalone study,
 the full build, offline rebuild and installed launcher. This handoff
 update changes documentation only. Windows and IntelliJ remain unverified.
+
+## Merge receipt
+
+[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
+and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
+merged at 0259c01 and bc4b1c2. Both main trees matched their reviewed
+heads. No review threads or remaining open PRs. [Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50755406391)
+passed on e5068f1. Planning had no checks. Repeated the clean and offline
+builds on SDKMAN Java 25 with the invalid override, 298 tests passed,
+zero skips. Independent study build, wrapper check, 33 artifact digests,
+launcher probes and 398 local documentation references passed.
+
+[Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441)
+passed on 0259c01. The [post-merge review](../architecture/after-40.md)
+records the dependency inventory and three disposable probes. A title
+change escaped publication checks after Back, history overflow blocked
+a sibling save and 20 historical searches ran again on each operation.
+These are follow-up proposals. No runtime changes were made.
+
+Local handoff verification passed across both repositories. Checked 314
+relative links in 13 Markdown files and reviewed whitespace changes.
+
+## Dependency discussion
+
+The [item 4 proposal](../architecture/after-40.md#third-party-ownership-and-repeatable-updates)
+compares centralized dependency ownership with a separate infrastructure
+module. Static inspection found a retry gap after pin writes. No upgrades,
+implementation or tool installations. Rechecked both main revisions and
+merged PRs. No open PRs. The first recovery proposal remains next.
