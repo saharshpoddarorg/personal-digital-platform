@@ -7,11 +7,15 @@ items closed. The stack records intent and does not grant publication rights.
 
 ## Next
 
+[Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
+and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
+are open against main from `docs/architecture-after-40`.
+Check the latest CI and review both diffs before seeking merge approval.
+
 [Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
 and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
 merged at 0259c01 and bc4b1c2. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441)
-passed for that baseline. Review both branches and check hosted CI.
-Merging requires separate approval. Personal evaluation of the need for an archive remains open.
+passed for that baseline. Personal evaluation of the need for an archive remains open.
 
 ## In review · 2026-12-21
 

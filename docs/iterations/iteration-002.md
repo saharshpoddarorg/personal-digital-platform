@@ -6,17 +6,31 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
-## Checkpoint and build review · 2026-12-21
+## Recovery and dependency maintenance · 2026-12-21
 
-[Checkpoint and build verification](../sessions/2026-12-21-checkpoints-and-build.md) covers typed pause
-limits, SDKMAN JDK consistency, SHA-256 metadata, strict dependency locks
-and wrapper checks. Clean and offline builds passed 298 tests. Existing
-dependency versions are unchanged.
+[Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
+and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
+are open against main from `docs/architecture-after-40`.
+Review the latest diffs and implementation CI before a separately authorized
+merge. These changes are on the review branches. The merged baseline follows.
+
+[Session and verification](../sessions/2026-12-21-recovery-and-updates.md) · [Work stack](../architecture/work-stack.md)
+
+History checks, visit protection and dependency maintenance passed 304
+tests in each of three runs from the committed implementation archive.
+Existing pins and save formats remain unchanged. Both closure outcomes
+passed the walkthrough. Archive support awaits personal evaluation.
+
+## After #40 and #30 · 2026-12-21
+
 [Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
 and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
-are open against main from `docs/post-merge-architecture-39`.
-Review the paired changes and check hosted CI before any separately
-authorized merge. Personal lifecycle and archive evaluation remains pending.
+merged at 0259c01 and bc4b1c2. All 298 local tests and
+[main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441) passed.
+Typed pause limits, SDKMAN selection, dependency checksums, locks and
+wrapper checks are on main. Windows and IntelliJ remain unverified.
+
+[Review](../architecture/after-40.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-21-checkpoints-and-build.md#merge-receipt)
 
 ## Architecture review · 2026-12-21
 

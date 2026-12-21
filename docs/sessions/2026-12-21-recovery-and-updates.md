@@ -102,3 +102,10 @@ again through the offline verification command. The standalone study
 build, installed launcher probes and disposable update suite passed.
 The review found no blocking regressions. A live wrapper upgrade and
 personal archive evaluation remain outside this verification.
+
+## Paired review
+
+[Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
+and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
+are open against main from `docs/architecture-after-40`.
+Review the latest hosted checks and diffs before any separately authorized merge.
