@@ -23,6 +23,9 @@ public final class CheckpointCommandParser
     @NotNull
     public RecapCommand parse() throws InvalidInput
     {
+        if (parts.length == 0) {
+            throw new InvalidInput(InputProblem.INVALID_CHECKPOINT);
+        }
         if (RecapCommandSyntax.SAVES.equals(parts[0]) ||
                 RecapCommandSyntax.INSPECT.equals(parts[0]) ||
                 RecapCommandSyntax.DELETE.equals(parts[0])) {
