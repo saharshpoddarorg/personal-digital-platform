@@ -21,10 +21,19 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.projectJavaVersion }}
+      - name: Validate wrapper JARs and cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          validate-wrappers: true
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Verify the repository wrapper checksum
+        run: ./scripts/verify-wrapper.sh
       - name: Build study independently
         run: ./gradlew :study:build
       - name: Verify all projects and install the launcher
         run: ./gradlew clean verifyToolchain build installDist --warning-mode all
+      - name: Rebuild offline from cached dependencies and check JDK selection
+        run: ./gradlew --offline --no-build-cache -PprojectJavaVersion=invalid clean build installDist
       - name: Check installed sample lookup
         run: |
           export JAVA_OPTS="-Duser.home=$(mktemp -d)"
