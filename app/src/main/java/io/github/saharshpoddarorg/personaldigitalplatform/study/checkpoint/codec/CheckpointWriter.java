@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.UTFDataFormatException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,6 +32,7 @@ public final class CheckpointWriter
     @NotNull private final DataOutputStream out = new DataOutputStream(buffer);
     @NotNull private final ExplorationSessions source;
     private boolean started;
+    private int sessionNumber;
 
     public CheckpointWriter(@NotNull ExplorationSessions source)
     {
@@ -47,14 +49,13 @@ public final class CheckpointWriter
         var outcomes = source.outcomes();
         var layout = layoutForSessions(sessions, outcomes);
         out.writeUTF(layout.header());
-        out.writeUTF(sampleRootPath);
+        writeText(sampleRootPath, CheckpointLimit.SAMPLE_ROOT);
         out.writeInt(source.activeNumber());
-        out.writeInt(CheckpointFormat.validateItemCount(sessions.size()));
-        int number = 0;
+        writeCount(sessions.size(), CheckpointLimit.SESSIONS);
         for (var session : sessions) {
-            number++;
+            sessionNumber++;
             if (layout.includesSessionStatus()) {
-                var outcome = outcomes.get(number);
+                var outcome = outcomes.get(sessionNumber);
                 out.writeUTF(switch (outcome) {
                     case null -> CheckpointFormat.SESSION_OPEN;
                     case COMPLETED -> CheckpointFormat.SESSION_COMPLETED;
@@ -67,6 +68,24 @@ public final class CheckpointWriter
             writeSession(session, layout);
         }
         return buffer.toByteArray();
+    }
+
+    private void writeCount(int count, @NotNull CheckpointLimit limit) throws IOException
+    {
+        if (count > CheckpointFormat.MAX_ITEMS) {
+            throw new CheckpointLimitExceeded(limit, sessionNumber);
+        }
+        out.writeInt(count);
+    }
+
+    private void writeText(@NotNull String value, @NotNull CheckpointLimit field) throws IOException
+    {
+        try {
+            out.writeUTF(value);
+        }
+        catch (UTFDataFormatException tooLong) {
+            throw new CheckpointLimitExceeded(field, sessionNumber);
+        }
     }
 
     /** Use the oldest layout capable of representing all sessions. */
@@ -92,16 +111,16 @@ public final class CheckpointWriter
 
     private void writeSession(@NotNull ExplorationSession session, @NotNull CheckpointLayout layout) throws IOException
     {
-        out.writeUTF(session.objectiveLabel().orElse(""));
+        writeText(session.objectiveLabel().orElse(""), CheckpointLimit.OBJECTIVE);
         writeDraft(session.draft(), layout);
         var navigation = session.navigation();
         var frames = navigation.framesFromCurrent();
-        out.writeInt(CheckpointFormat.validateItemCount(frames.size()));
+        writeCount(frames.size(), CheckpointLimit.PATH);
         for (var frame : frames) {
             writeFrame(frame);
         }
         var history = navigation.history();
-        out.writeInt(CheckpointFormat.validateItemCount(history.size()));
+        writeCount(history.size(), CheckpointLimit.HISTORY);
         for (var visit : history) {
             writeVisit(visit);
         }
@@ -115,7 +134,7 @@ public final class CheckpointWriter
         }
         var value = draft.get();
         writeView(value.original());
-        out.writeUTF(value.text());
+        writeText(value.text(), CheckpointLimit.DRAFT);
         if (layout.includesReviews()) {
             writeReview(value.review());
         }
@@ -152,7 +171,7 @@ public final class CheckpointWriter
                 var position = revision.exercise().position();
                 out.writeInt(position.number());
                 out.writeBoolean(position.revealed());
-                out.writeUTF(position.response().orElse(""));
+                writeText(position.response().orElse(""), CheckpointLimit.RESPONSE);
             }
         }
     }
@@ -166,7 +185,7 @@ public final class CheckpointWriter
             case ENHANCEMENT -> CheckpointFormat.VISIT_ENHANCEMENT;
         });
         writeRequest(visit.request());
-        out.writeUTF(visit.subject());
+        writeText(visit.subject(), CheckpointLimit.SUBJECT);
     }
 
     private void writeRequest(@NotNull RecapRequest request) throws IOException
@@ -174,11 +193,11 @@ public final class CheckpointWriter
         switch (request) {
             case SearchNotes search -> {
                 out.writeBoolean(true);
-                out.writeUTF(search.topic());
+                writeText(search.topic(), CheckpointLimit.TOPIC);
             }
             case SelectNote selection -> {
                 out.writeBoolean(false);
-                out.writeUTF(selection.reference().value());
+                writeText(selection.reference().value(), CheckpointLimit.REFERENCE);
             }
         }
     }
@@ -186,6 +205,11 @@ public final class CheckpointWriter
     private void writeView(@NotNull RecapView view) throws IOException
     {
         writeRequest(view.request());
-        out.write(CheckpointDigests.version(view));
+        try {
+            out.write(CheckpointDigests.version(view));
+        }
+        catch (UTFDataFormatException tooLong) {
+            throw new CheckpointLimitExceeded(CheckpointLimit.SOURCE_FIELD, sessionNumber);
+        }
     }
 }

@@ -35,7 +35,7 @@ public final class CheckpointBuffer extends OutputStream
     private void requireSpace(int length) throws IOException
     {
         if (length > MAX_PAYLOAD_BYTES - bytes.size()) {
-            throw new IOException("Save too large");
+            throw new CheckpointLimitExceeded(CheckpointLimit.PAYLOAD, 0);
         }
     }
 }

@@ -6,6 +6,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.RecapOptions
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapSuggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
@@ -66,6 +68,29 @@ public final class RecapCliMessages
                 + RecapCommandSyntax.WITHOUT_DRAFT + " to omit the draft from this branch. "
                 + RecapCommandSyntax.REOPEN + " NAME N starts fresh at the current source without saved answers or drafts. "
                 + RecapCommandSyntax.DELETE + " NAME explains removal.";
+    }
+
+    @NotNull
+    public String checkpointLimit(@NotNull CheckpointLimitExceeded failure)
+    {
+        String session = "Session " + failure.sessionNumber() + " ";
+        String count = " exceeds " + CheckpointFormat.MAX_ITEMS + " entries.";
+        String bytes = " exceeds 65535 modified UTF-8 bytes.";
+        String reason = switch (failure.limit()) {
+            case PAYLOAD -> "The checkpoint exceeds 1 MiB. Shorten large drafts, responses or objectives.";
+            case SESSIONS -> "The session list" + count;
+            case PATH -> session + "navigation path" + count;
+            case HISTORY -> session + "visit history" + count + " Going back keeps the history.";
+            case SAMPLE_ROOT -> "The sample directory path" + bytes;
+            case SOURCE_FIELD -> session + "source field" + bytes;
+            case OBJECTIVE -> session + "objective" + bytes + " Shorten it with " + RecapCommandSyntax.OBJECTIVE + ".";
+            case DRAFT -> session + "draft" + bytes + " In the preview use " + RecapCommandSyntax.EDIT + ".";
+            case RESPONSE -> session + "response" + bytes;
+            case SUBJECT -> session + "visit label" + bytes;
+            case TOPIC -> session + "search topic" + bytes;
+            case REFERENCE -> session + "note reference" + bytes;
+        };
+        return "Pause failed. " + reason + " Live work kept.";
     }
 
     @NotNull
