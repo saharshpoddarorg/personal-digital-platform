@@ -179,3 +179,27 @@ fresh run. Check the latest PR head for the outcome.
 [Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50734897196) passed on 4f36e87 without changes to dependencies or build settings.
 The 429 cleared on the next run. The follow-up documentation changes
 only record this result. Verify the current head before merging.
+
+## Merge review and next assessment
+
+Both reviewed heads were clean against their respective main branches.
+No review threads. [Linux CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50735057241)
+passed for d0025ca. Planning reported no checks. Local clean build
+passed 293 tests without skips, independent study build, installed
+launcher, all three slot refusals and separate destination probes.
+Validated 991 local Markdown references. Implementation #39 merged at
+04f8be8 and planning #29 at 8139fb6. Both main trees matched the
+reviewed heads byte for byte. No open PRs remained. Next reassess
+architecture and ownership of build tools, third-party artifacts and
+generated outputs. Follow-up notes are local on docs/post-merge-architecture-39.
+
+The [main Linux run](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50735495827)
+passed at 04f8be8. The installed launcher reproduced three misleading
+pause failures in a temporary home. Overriding projectJavaVersion to 24
+made only the architecture check request 24 while the compiler used 25.
+A nonnumeric override broke configuration. The normal architecture task
+passed again. See the [post-merge review](../architecture/after-39.md).
+
+The local follow-up checked 299 relative Markdown references across
+13 records and both diffs passed whitespace checks. Only documentation
+changed after the merges. Next seek authorization for typed pause failures.

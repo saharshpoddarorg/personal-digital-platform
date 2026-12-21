@@ -372,12 +372,55 @@ class StudyCheckpointTest
         assertFalse(explore("/restore original\n").contains("After restore"));
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void distinguishesRetainedHistoryFromDeepNavigation(boolean back) throws IOException
+    {
+        explore("/objective Original\n/pause good\n");
+        var original = Files.readAllBytes(saves.resolve("good.study"));
+        String visit = back ? "alpha\n/back\n" : "alpha\n";
+        String result = explore(visit.repeat(1025) + "/pause large\n/restart confirm\n/pause retry\n");
+        String reason = back ? "visit history" : "navigation path";
+        assertTrue(result.contains("Session 1 " + reason + " exceeds 1024 entries"));
+        assertFalse(Files.exists(saves.resolve("large.study")));
+        assertTrue(Files.exists(saves.resolve("retry.study")));
+        assertArrayEquals(original, Files.readAllBytes(saves.resolve("good.study")));
+    }
+
+    @Test
+    void reportsOversizedFieldWithoutRepeatingItsContentsAndAllowsCorrection()
+    {
+        String secret = "漢".repeat(21846);
+        String result = explore("/new\n/objective " + secret + "\n/pause bad\n/objective Fixed\n/pause good\n");
+        int failure = result.indexOf("Pause failed");
+        assertTrue(failure >= 0);
+        String after = result.substring(failure);
+        assertTrue(after.contains("Session 2 objective exceeds 65535 modified UTF-8 bytes"), after);
+        assertFalse(after.contains("漢"));
+        assertTrue(after.contains("Paused."));
+        assertFalse(Files.exists(saves.resolve("bad.study")));
+        assertTrue(Files.exists(saves.resolve("good.study")));
+    }
+
+    @Test
+    void oversizedSourceDigestDoesNotDiscloseTheSourceInTheDiagnostic() throws IOException
+    {
+        Files.writeString(notes.resolve("a.md"), "# Alpha\n## Recap\n" + "private".repeat(10000));
+        String result = explore("ref:a.md\n/pause large\n");
+        int failure = result.indexOf("Pause failed");
+        assertTrue(failure >= 0);
+        String notice = result.substring(failure);
+        assertTrue(notice.contains("Session 1 source field exceeds 65535"), notice);
+        assertFalse(notice.contains("private"));
+        assertFalse(Files.exists(saves.resolve("large.study")));
+    }
+
     @Test
     void oversizedPauseRetainsLiveObjectiveAndPublishesNothing()
     {
         String largeSession = "/objective " + "a".repeat(65535) + "\n/new\n";
         String text = explore(largeSession.repeat(16) + "/objective Live\n/pause huge\n/objective\n");
-        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.contains("Pause failed. The checkpoint exceeds 1 MiB."));
         assertTrue(text.indexOf("Pause failed") < text.lastIndexOf("Objective: Live"));
         assertFalse(Files.exists(saves.resolve("huge.study")));
     }

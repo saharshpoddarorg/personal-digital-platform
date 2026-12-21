@@ -11,6 +11,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointN
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
@@ -63,6 +64,10 @@ public final class CheckpointCommands
                 case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
             }, saves.get().directoryLabel());
             return true;
+        }
+        catch (CheckpointLimitExceeded failure) {
+            output.showCheckpointLimit(failure);
+            return false;
         }
         catch (NoteAccessFailure failure) {
             output.showRecoverableFailure(failure);

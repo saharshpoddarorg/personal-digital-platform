@@ -158,6 +158,23 @@ class StudyCheckpointSerializerTest
     }
 
     @Test
+    void modifiedUtfLimitIsInclusiveAndReportsTheInactiveSession() throws IOException
+    {
+        var sessions = new ExplorationSessions();
+        var first = sessions.active();
+        String maximum = "漢".repeat(21845);
+        first.setObjectiveLabel(maximum);
+        sessions.startNewSession();
+        var saved = serializer.deserialize(serializer.serialize(sessions));
+        assertEquals(Optional.of(maximum), saved.openSession(1).objective());
+
+        first.setObjectiveLabel(maximum + "x");
+        var failure = assertThrows(CheckpointLimitExceeded.class, () -> serializer.serialize(sessions));
+        assertEquals(CheckpointLimit.OBJECTIVE, failure.limit());
+        assertEquals(1, failure.sessionNumber());
+    }
+
+    @Test
     void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
     {
         var sessions = new ExplorationSessions();
@@ -176,7 +193,8 @@ class StudyCheckpointSerializerTest
         assertEquals(limit, serializer.serialize(sessions).length);
         sessions.active()
                 .setObjectiveLabel("b".repeat(remaining + 1));
-        assertThrows(IOException.class, () -> serializer.serialize(sessions));
+        var failure = assertThrows(CheckpointLimitExceeded.class, () -> serializer.serialize(sessions));
+        assertEquals(CheckpointLimit.PAYLOAD, failure.limit());
 
         sessions.active().setObjectiveLabel("Recovered");
         var saved = serializer.deserialize(serializer.serialize(sessions));
