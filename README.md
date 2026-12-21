@@ -749,10 +749,14 @@ Packages under `io.github.saharshpoddarorg.personaldigitalplatform` follow the w
 Follow `/recover demo 2` from the prompt to the restored session.
 
 1. `cli.input` parses the name and session number into a `RecoverSessionCommand`.
-2. `study.checkpoint` reads the file through `storage.study`, checks its checksum
+2. `CheckpointCommands` calls `StudyCheckpoints`, which reads the file through
+   `storage.study`, checks its checksum
    and delegates decoding to `study.checkpoint.codec`. The restorer verifies
    session 2 against the current source.
-3. The CLI replaces the live session set only after success and renders the result.
+3. `ExplorationCommands` binds the returned sessions and engine only after
+   successful recovery. `StudyTransitionPresenter` shows the active session
+   and its retained view. A fresh `/reopen` skips the snapshot notice.
+   Neither recovery offers a lookup suggestion.
    A Java caller can use the [same recovery operation](app/src/test/java/io/github/saharshpoddarorg/personaldigitalplatform/study/checkpoint/StudyCheckpointsTest.java)
    without creating a command or terminal.
 
@@ -814,7 +818,9 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 | [RecapCli](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCli.java) | Check mode availability and map outcomes and failures to exit statuses |
 | [RecapOptions](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/input/RecapOptions.java) | Parse startup flags and supply the default execution settings |
 | [RecapCommandLoop](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RecapCommandLoop.java) | Read a command, check access and route lookup, exploration, checkpoint or exit |
-| [ExplorationCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Coordinate switching, restoring and refreshing views, including recovery from read failures |
+| [ExplorationCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/ExplorationCommands.java) | Route activities and bind the current sessions and engine together |
+| [CheckpointCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/CheckpointCommands.java) | Handle pause, listing, inspection, deletion and recovery without holding a session set |
+| [StudyTransitionPresenter](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/StudyTransitionPresenter.java) | Present transitions, recovered views, snapshot notices, draft warnings and lookup suggestions |
 | [CheckpointNotice](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/CheckpointNotice.java) | Identify checkpoint help, previews and outcomes rendered by RecapCliMessages |
 | [RevisionCommands](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/RevisionCommands.java) | Translate terminal commands into revision operations and render their outcomes |
 | [RevisionNotice](app/src/main/java/io/github/saharshpoddarorg/personaldigitalplatform/cli/output/RevisionNotice.java) | Identify revision feedback for the terminal |

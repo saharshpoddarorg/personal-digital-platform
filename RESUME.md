@@ -1,8 +1,27 @@
 # Resume Personal Digital Platform
 
+## CLI separation · 2026-12-20
+
+**In review** — [checkpoint commands and transition presentation](docs/sessions/2026-12-20-cli-presentation.md).
+CheckpointCommands receives the current sessions on pause.
+ExplorationCommands binds the engine after verified restore.
+StudyTransitionPresenter handles transition and recovery display.
+All 280 tests passed twice, including two additional regression cases.
+Fifteen CLI comparisons and two-way recovery matched the merged code.
+
+[Implementation #38](https://github.com/saharshpoddarorg/personal-digital-platform/pull/38)
+and [planning #28](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/28)
+are open against main from `refactor/cli-checkpoints-and-presentation`.
+Review the tests in `adf796d`, checkpoint handling in `432a786`,
+presenter in `2477321`, verification in `97e078d` and rationale in `c1077b8`.
+
+**Next** — verify the live heads and review both PRs before any
+separately authorized merge. IntelliJ import and Windows execution
+remain unverified. Further architectural work is deferred.
+
 ## Session activities · 2026-12-20
 
-**In review** — [session validation and engine separation](docs/sessions/2026-12-20-study-activities.md).
+**Merged** — [session validation and engine separation](docs/sessions/2026-12-20-study-activities.md).
 Invalid slot numbers now reject the whole outcome batch. Confirmed
 restart and closure, objectives, draft changes and refresh use the
 engine. All 278 tests passed twice, along with isolated study, ten
@@ -11,12 +30,8 @@ new cases. The earlier module review below is the merged baseline.
 
 [Implementation #37](https://github.com/saharshpoddarorg/personal-digital-platform/pull/37)
 and [planning #27](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/27)
-are open against main from `refactor/study-activities` in each repository.
-Review the validation fix in `049746d`, engine changes in `69630c8`,
-contract in `0fe4a41` and planning rationale in `a176c2e`.
-
-**Next** — check both PRs and reverify their heads before any separately
-authorized merge. Keep checkpoint dialogue and presenter extraction deferred.
+merged at `7b906dd` and `701fed0`. The main trees matched the reviewed
+heads. No PRs remained open at verification.
 
 ## Refactoring handoff · 2026-12-20
 

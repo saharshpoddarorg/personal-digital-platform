@@ -36,7 +36,9 @@ artifacts are needed. See [Gradle multi-project builds](https://docs.gradle.org/
 3. At startup, `SampleStudy.workflow` creates one `MarkdownNoteRepository` and passes it
    twice to the workflow. That one instance supplies both search and reading. At runtime
    the call reaches Markdown even though the workflow compiles without Markdown.
-4. When the user requests a pause, `ExplorationCommands` delegates to `StudyCheckpoints`.
+4. When the user requests a pause, `ExplorationCommands` passes the current
+   sessions to [CheckpointCommands](../sessions/2026-12-20-cli-presentation.md),
+   which delegates to `StudyCheckpoints`.
    The save service reads the live sessions and verifies the source. The study engine
    never opens the save file.
 
@@ -127,6 +129,9 @@ inside study.
 | Named Java modules or separate services | Strong export or deployment boundaries when required | No current deployment or package export requirement justifies this additional migration | Defer |
 
 ## What the class review found
+
+The counts below are historical. The [CLI follow-up](../sessions/2026-12-20-cli-presentation.md)
+separates checkpoint commands and presentation and verifies session rebinding.
 
 | Finding | Consequence | Recommendation |
 |---|---|---|
