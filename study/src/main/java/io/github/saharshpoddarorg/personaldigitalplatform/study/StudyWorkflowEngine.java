@@ -28,6 +28,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOut
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
@@ -84,7 +85,18 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         if (needsSlot && !sessions.canStartSession()) {
             return RejectedActivity.SESSION_LIMIT;
         }
-        var active = sessions.active();
+        try {
+            return dispatch(request, sessions.active());
+        }
+        catch (VisitLimitExceeded _) {
+            return RejectedActivity.VISIT_LIMIT;
+        }
+    }
+
+    @NotNull
+    private StudyTransition dispatch(@NotNull StudyActivity request, @NotNull ExplorationSession active)
+            throws NoteAccessFailure
+    {
         return switch (request) {
             case SessionActivity.RESTART -> restartSession();
             case CloseSession(var outcome) -> closeSession(outcome);

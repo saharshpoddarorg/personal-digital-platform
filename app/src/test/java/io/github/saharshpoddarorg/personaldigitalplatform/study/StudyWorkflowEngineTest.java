@@ -14,6 +14,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ResumeR
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewDecision;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ReviewEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.RevisionActivity;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.SessionActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.StudyActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
@@ -21,6 +22,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.QuestionVi
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionTransition;
@@ -76,6 +79,53 @@ class StudyWorkflowEngineTest
     private LookupActivity select(String name)
     {
         return new LookupActivity(new SelectNote(new NoteReference(name)));
+    }
+
+    @Test
+    void onlyActualVisitsConsumeCapacityAndRejectedPreviewsLeaveNoDraft() throws Exception
+    {
+        var bounded = new ExplorationSessions(2, 1);
+        var limited = new StudyWorkflowEngine(source, ExecutionMode.NON_AI, bounded);
+        var lookup = select("a.md");
+        limited.execute(lookup);
+        var initial = bounded.active().currentView();
+        var unchanged = assertInstanceOf(RefreshTransition.class, limited.execute(SessionActivity.REFRESH));
+        assertEquals(RefreshResult.UNCHANGED, unchanged.result());
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(RevisionActivity.START));
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(new OpenEnhancement(Optional.of("Idea"))));
+        assertEquals(Optional.empty(), bounded.active().draft());
+        Files.writeString(directory.resolve("a.md"), "# Changed");
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(SessionActivity.REFRESH));
+        assertEquals(initial, bounded.active().currentView());
+        limited.execute(NavigationActivity.BACK);
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(lookup));
+        limited.execute(SessionActivity.RESTART);
+        limited.execute(lookup);
+        assertEquals(1, bounded.active().history().size());
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(lookup));
+    }
+
+    @Test
+    void fullRevisionCanContinueAndFullPreviewCanBeEditedWithoutNewVisits() throws Exception
+    {
+        var bounded = new ExplorationSessions(2, 2);
+        var limited = new StudyWorkflowEngine(source, ExecutionMode.NON_AI, bounded);
+        limited.execute(select("a.md"));
+        limited.execute(RevisionActivity.START);
+        var question = bounded.active().currentView();
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(RevisionActivity.REVISIT_NOTE));
+        assertEquals(question, bounded.active().currentView());
+        assertInstanceOf(RevisionTransition.class, limited.execute(new AnswerQuestion("Still here")));
+
+        limited.execute(NavigationActivity.NEW_SESSION);
+        limited.execute(select("a.md"));
+        limited.execute(new OpenEnhancement(Optional.of("Original")));
+        assertInstanceOf(FocusTransition.class, limited.execute(new OpenEnhancement(Optional.empty())));
+        limited.execute(new EditEnhancement("Edited"));
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(RevisionActivity.REVISIT_NOTE));
+        limited.execute(NavigationActivity.BACK);
+        assertEquals(RejectedActivity.VISIT_LIMIT, limited.execute(new OpenEnhancement(Optional.empty())));
+        assertEquals("Edited", bounded.active().draft().orElseThrow().text());
     }
 
     @Test

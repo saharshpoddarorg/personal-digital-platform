@@ -36,6 +36,23 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class StudyCheckpointSerializerTest
 {
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void writerStillChecksUnboundedInMemoryVisits(boolean back)
+    {
+        var sessions = new ExplorationSessions();
+        var view = new SearchView(new SearchNotes("topic"), new SearchResults(List.of()));
+        for (int i = 0; i <= CheckpointFormat.MAX_ITEMS; i++) {
+            sessions.active().visit(view);
+            if (back) {
+                sessions.active().back();
+            }
+        }
+        var serializer = new StudyCheckpointSerializer("sample");
+        var failure = assertThrows(CheckpointLimitExceeded.class, () -> serializer.serialize(sessions));
+        assertEquals(back ? CheckpointLimit.HISTORY : CheckpointLimit.PATH, failure.limit());
+    }
+
     @Test
     void viewVersionMatchesThePersistedDigestWidth()
     {

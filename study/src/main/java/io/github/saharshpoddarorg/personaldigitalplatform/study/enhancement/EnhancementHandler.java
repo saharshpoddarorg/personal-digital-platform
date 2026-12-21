@@ -73,8 +73,10 @@ public final class EnhancementHandler
             if (origin == null) {
                 return RejectedActivity.NOTE_REQUIRED;
             }
-            active.setDraft(
-                    new SessionDraft(origin, addition.get()));
+            var draft = new SessionDraft(origin, addition.get());
+            active.navigation().visit(new EnhancementFrame(origin));
+            active.setDraft(draft);
+            return sessions.focus();
         }
         if (active.draft().isEmpty()) {
             return RejectedActivity.DRAFT_REQUIRED;

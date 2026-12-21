@@ -232,6 +232,10 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   refuses `/new`, `/complete confirm` and `/abandon confirm` without changing
   the active session. Switch, continue or pause. Other payload limits still apply.
   Memory-only runs have no checkpoint slot limit.
+- Each checkpoint-enabled session admits up to 1,024 visits. A new visit
+  beyond that limit leaves the current view, draft and exercise unchanged.
+  Back keeps history. You can still answer, edit, switch sessions or pause.
+  Memory-only exploration has no checkpoint visit limit.
 - A failed pause identifies an oversized field, navigation path, visit history
   or payload. A different save name cannot fix these limits. For example,
   shorten an objective in the indicated session and retry. Back reduces the

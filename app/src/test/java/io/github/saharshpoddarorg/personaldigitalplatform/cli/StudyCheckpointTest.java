@@ -374,17 +374,19 @@ class StudyCheckpointTest
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    void distinguishesRetainedHistoryFromDeepNavigation(boolean back) throws IOException
+    void refusesExcessVisitsAndKeepsSiblingSaveable(boolean back) throws Exception
     {
-        explore("/objective Original\n/pause good\n");
-        var original = Files.readAllBytes(saves.resolve("good.study"));
         String visit = back ? "alpha\n/back\n" : "alpha\n";
-        String result = explore(visit.repeat(1025) + "/pause large\n/restart confirm\n/pause retry\n");
-        String reason = back ? "visit history" : "navigation path";
-        assertTrue(result.contains("Session 1 " + reason + " exceeds 1024 entries"));
-        assertFalse(Files.exists(saves.resolve("large.study")));
-        assertTrue(Files.exists(saves.resolve("retry.study")));
-        assertArrayEquals(original, Files.readAllBytes(saves.resolve("good.study")));
+        String result = explore(visit.repeat(1024) + "alpha\n/pause full\n");
+        assertTrue(result.contains("Visit limit reached"));
+        assertTrue(result.contains("Paused."));
+        String restored = explore("/restore full\nalpha\n/new\n/objective Sibling\n/pause next\n");
+        assertTrue(restored.contains("Visit limit reached"));
+        var saved = checkpoints.orElseThrow().restore("next", source);
+        assertEquals(Optional.of("Sibling"), saved.active().objectiveLabel());
+        assertTrue(saved.switchTo(1));
+        assertEquals(1024, saved.active().history().size());
+        assertEquals(back ? 0 : 1024, saved.active().navigation().framesFromCurrent().size());
     }
 
     @Test

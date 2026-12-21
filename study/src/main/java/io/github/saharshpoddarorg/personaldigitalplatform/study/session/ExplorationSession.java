@@ -25,10 +25,21 @@ import java.util.Optional;
 public final class ExplorationSession
 {
 
-    @NotNull private final RecapNavigation navigation = new RecapNavigation();
-    @NotNull private final SessionRevision revision = new SessionRevision(navigation);
+    @NotNull private final RecapNavigation navigation;
+    @NotNull private final SessionRevision revision;
     @NotNull private Optional<SessionDraft> draft = Optional.empty();
     @NotNull private Optional<String> objectiveLabel = Optional.empty();
+
+    public ExplorationSession()
+    {
+        this(Integer.MAX_VALUE);
+    }
+
+    public ExplorationSession(int visitCapacity)
+    {
+        navigation = new RecapNavigation(visitCapacity);
+        revision = new SessionRevision(navigation);
+    }
 
     @NotNull
     public Optional<String> objectiveLabel()
