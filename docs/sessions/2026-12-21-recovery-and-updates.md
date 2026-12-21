@@ -138,3 +138,8 @@ relative links across both repositories and validated the skill and UI
 YAML via Ruby because the Python validator lacks PyYAML. Automatic skill
 discovery in a new IDE session remains unverified. No changes to runtime
 code, configuration or dependencies. Publication covers paired PRs only.
+
+[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
+`docs/architecture-after-41` against main on 2026-12-21.
+The first return action is to reconcile these PRs. Merge requires separate authorization.

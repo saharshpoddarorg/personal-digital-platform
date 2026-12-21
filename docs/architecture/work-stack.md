@@ -7,6 +7,11 @@ items closed. The stack records intent and does not grant publication rights.
 
 ## Next
 
+[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
+`docs/architecture-after-41` against main on 2026-12-21.
+Verify review status before taking the next engineering increment.
+
 [Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
 and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
 merged at 71742ca and c98e9dc. Both reviewed trees match main.

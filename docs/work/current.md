@@ -2,6 +2,11 @@
 
 [Resume](../../RESUME.md) · [Active iteration](../iterations/iteration-002.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-21-recovery-and-updates.md#merged-review)
 
+[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
+`docs/architecture-after-41` against main on 2026-12-21.
+Check the live PRs before starting new work.
+
 ## Working baseline
 
 Implementation #41 merged at 71742ca and planning #31 at c98e9dc.
@@ -60,5 +65,5 @@ Both clean offline runs passed all 304 tests with no skips. Independent
 study build, architecture checks, installed launcher, updater fixtures and
 [main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
 passed. CI reported action deprecations. See the [196-file inventory](../architecture/inventory-41.md)
-and [earlier work record](https://github.com/saharshpoddarorg/personal-digital-platform/blob/71742ca/docs/work/current.md)
+and [earlier work record](https://github.com/saharshpoddarorg/personal-digital-platform/blob/71742cad7724203a641c52aa3fdfe7976fe5f675/docs/work/current.md)
 for the historical baseline. No new application behavior was added at logout.
