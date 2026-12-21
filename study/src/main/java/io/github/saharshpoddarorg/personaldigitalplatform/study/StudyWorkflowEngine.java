@@ -80,6 +80,10 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         if (!(request instanceof LookupActivity)) {
             source.requireAccess();
         }
+        boolean needsSlot = request == NavigationActivity.NEW_SESSION || request instanceof CloseSession;
+        if (needsSlot && !sessions.canStartSession()) {
+            return RejectedActivity.SESSION_LIMIT;
+        }
         var active = sessions.active();
         return switch (request) {
             case SessionActivity.RESTART -> restartSession();

@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -57,6 +58,36 @@ class StudyCheckpointTest
         sampleWorkflow = new RecapWorkflow(repository, repository);
         source = new StudySource(sampleWorkflow, () -> true);
         checkpoints = Optional.of(new StudyCheckpoints(saves, notes));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/new", "/complete confirm", "/abandon confirm"})
+    void fullCheckpointRejectsGrowthWithoutLosingWork(String command) throws Exception
+    {
+        String full = "/new\n".repeat(1023) + "/objective Keep\nref:a.md\n/draft Retain\n" + command + "\n/pause full\n";
+        String first = explore(full);
+        assertTrue(first.contains("Session limit reached"));
+        assertTrue(first.contains("Paused."));
+        String restored = explore("/restore full\n" + command + "\n/pause next\n");
+        assertTrue(restored.contains("Session limit reached"), restored);
+        assertTrue(restored.contains("Paused."), restored);
+        var saved = checkpoints.orElseThrow().restore("next", source);
+        byte[] original = Files.readAllBytes(saves.resolve("full.study"));
+        assertArrayEquals(original, Files.readAllBytes(saves.resolve("next.study")));
+        assertEquals("Retain", saved.active().draft().orElseThrow().text());
+        assertEquals(1024, saved.count());
+        assertEquals(1024, saved.activeNumber());
+        assertEquals(Optional.of("Keep"), saved.active().objectiveLabel());
+        assertTrue(saved.outcomes().isEmpty());
+    }
+
+    @Test
+    void memoryOnlyRunsDoNotInheritCheckpointCapacity()
+    {
+        checkpoints = Optional.empty();
+        String result = explore("/new\n".repeat(1024) + "/objective Memory\n/objective\n/done\n");
+        assertFalse(result.contains("Session limit reached"));
+        assertTrue(result.contains("Objective: Memory"));
     }
 
     private String review(String commands)

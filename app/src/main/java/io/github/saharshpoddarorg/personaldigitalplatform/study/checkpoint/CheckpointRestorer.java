@@ -46,7 +46,7 @@ public final class CheckpointRestorer
     @NotNull
     public ExplorationSessions restore(@NotNull SavedStudy study) throws IOException, NoteAccessFailure
     {
-        var sessions = new ExplorationSessions();
+        var sessions = StudyCheckpoints.newSessions();
         var savedSessions = study.sessions();
         for (int index = 0; index < savedSessions.size(); index++) {
             if (index > 0) {
@@ -62,7 +62,7 @@ public final class CheckpointRestorer
     @NotNull
     public ExplorationSessions restoreSingleSession(SavedSession saved) throws IOException, NoteAccessFailure
     {
-        var sessions = new ExplorationSessions();
+        var sessions = StudyCheckpoints.newSessions();
         restoreSession(saved, sessions.active());
         return sessions;
     }
@@ -87,7 +87,7 @@ public final class CheckpointRestorer
         if (frames.isEmpty()) {
             throw new IOException("No focus to reopen");
         }
-        var sessions = new ExplorationSessions();
+        var sessions = StudyCheckpoints.newSessions();
         var focus =
                 frames.getFirst()
                         .view()
@@ -103,7 +103,7 @@ public final class CheckpointRestorer
         // Skip the focus. Never silently jump past a changed enclosing exercise.
         for (int index = 1; index < path.size(); index++) {
             if (path.get(index).position().isPresent()) {
-                var branch = new ExplorationSessions();
+                var branch = StudyCheckpoints.newSessions();
                 restoreContext(saved, branch.active());
                 var retained =
                         path.subList(index, path.size())

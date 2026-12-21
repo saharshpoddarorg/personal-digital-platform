@@ -61,6 +61,11 @@ public final class RecapOutput
         out.println(messages.checkpointNotice(notice));
     }
 
+    public void showSessionLimit()
+    {
+        out.println("Session limit reached. Nothing changed. Continue here, switch sessions or pause.");
+    }
+
     public void showExplorationHelp()
     {
         out.println(messages.explorationHelp());

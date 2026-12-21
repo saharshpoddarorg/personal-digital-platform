@@ -63,7 +63,7 @@ public final class ExplorationCommands
         this.mode = mode;
         this.revision = new RevisionCommands(output);
         this.presenter = new StudyTransitionPresenter(output, revision, checkpoints.canSave());
-        bind(new ExplorationSessions());
+        bind(checkpoints.canSave() ? StudyCheckpoints.newSessions() : new ExplorationSessions());
     }
 
     private void bind(@NotNull ExplorationSessions sessions)

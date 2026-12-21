@@ -18,6 +18,7 @@ public final class ExplorationSessions
 {
 
     @NotNull private final List<ExplorationSession> sessions = new ArrayList<>();
+    private final int capacity;
     private int activeNumber;
     @NotNull private final Map<Integer, SessionOutcome> closedSessions = new HashMap<>();
 
@@ -30,9 +31,10 @@ public final class ExplorationSessions
 
     public void closeActiveSession(@NotNull SessionOutcome outcome)
     {
+        requireSpace();
         closedSessions.put(activeNumber, outcome);
         sessions.set(activeNumber - 1, new ExplorationSession());
-        startNewSession();
+        appendSession();
     }
 
     /** Apply outcomes only after all referenced slots have been restored and the active one selected. */
@@ -62,7 +64,28 @@ public final class ExplorationSessions
 
     public ExplorationSessions()
     {
-        startNewSession();
+        this(Integer.MAX_VALUE);
+    }
+
+    public ExplorationSessions(int capacity)
+    {
+        if (capacity < 1) {
+            throw new IllegalArgumentException("A session collection needs an active slot");
+        }
+        this.capacity = capacity;
+        appendSession();
+    }
+
+    public boolean canStartSession()
+    {
+        return count() < capacity;
+    }
+
+    private void requireSpace()
+    {
+        if (!canStartSession()) {
+            throw new IllegalStateException("Session limit reached");
+        }
     }
 
     @NotNull
@@ -73,6 +96,12 @@ public final class ExplorationSessions
     }
 
     public void startNewSession()
+    {
+        requireSpace();
+        appendSession();
+    }
+
+    private void appendSession()
     {
         sessions.add(new ExplorationSession());
         activeNumber = sessions.size();
