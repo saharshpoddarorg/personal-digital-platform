@@ -1,5 +1,7 @@
 # Which code should be allowed to depend on which?
 
+See the [post-merge review](2026-12-21-review.md) for the current dependency inventory.
+
 This review records the migration baseline. For the later session activities,
 see the [engine contract](../../README.md#study-workflow-engine) and
 [verification](../sessions/2026-12-20-study-activities.md).

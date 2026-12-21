@@ -228,6 +228,10 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 - The sample requires a private POSIX directory and hard links. Limits are
   1 MiB of data, 1,024 entries per list and 65,535 modified UTF-8 bytes per
   field. Use only your own trusted files. The checksum detects corruption.
+- At 1,024 session slots, including closed slots, checkpoint-enabled exploration
+  refuses `/new`, `/complete confirm` and `/abandon confirm` without changing
+  the active session. Switch, continue or pause. Other payload limits still apply.
+  Memory-only runs have no checkpoint slot limit.
 - If cleanup fails after publication, the named save is usable. Check the
   private directory for a temporary copy when deleting sensitive material.
 - Pause and restore recheck distinct retained views before completing.
@@ -841,11 +845,21 @@ The terminal owns syntax, prompts and exit behavior. Changing a command spelling
 Start with `ExplorationSessions` for live work and `StudyCheckpoints` for
 saved work. Clients use `active().currentView()` to observe a session.
 The navigation stack and mutable exercise frame belong to the live session.
+Use `StudyCheckpoints.newSessions()` for checkpoint-enabled Java runs and
+`new ExplorationSessions()` for memory-only work. Check `canStartSession()`
+before calling `startNewSession()` or `closeActiveSession()`. At capacity
+these two mutations throw
+`IllegalStateException`. The engine returns `RejectedActivity.SESSION_LIMIT`.
+
+**Java migration** — import `RefreshResult` from `study.transition` and recompile.
+Direct `SavedStudy` construction rejects invalid slot selections. Saved records
+copy their collections. Each `CheckpointRestorer` operation verifies retained
+views before returning. Remove separate calls to `recheckRetainedViews()`.
 Use `StudyCheckpoints` for recovery. The newly public `setDraft` and
 `restoreOutcomes` methods let collaborators install already validated
 state. They do not verify a checkpoint or its source.
 Use `StudyCheckpointSerializer` for repeated saves. Each call creates a
-single-use writer that chooses a layout from the live sessions. Keep those
+single-use writer that selects its layout when writing starts. Keep those
 sessions unchanged until writing finishes. The reader decodes the payload
 before the restorer verifies the source. The Java API rejects blank
 objectives and draft text. An empty optional represents a missing objective.
@@ -890,7 +904,12 @@ Each `new SampleStudy(root)` resolves the directory once for both
 checkpoints and enhanced copies. If resolution fails, the sample keeps
 in-memory exploration available and disables both writers and recovery. It never falls back to the working directory.
 The CLI displays `~/.pdp-study` in help and cleanup warnings without
-printing the user's absolute path.
+printing the user's absolute path. Custom checkpoint and Markdown directories
+are reported independently, abbreviated under the home directory and otherwise
+shown as configured absolute paths. Control characters become question marks.
+A custom publisher can supply `EnhancementTarget.copyDestination(reviewId)`.
+Unknown locations and historical applied-copy paths are omitted. Use
+`RecapCli` to wire the updated output and presenter APIs.
 
 **Java migration** — callers of the former `SampleStudy.saveDirectoryLabel()`
 must recompile after switching to `SampleStudy.saveDirectoryName()` for
@@ -954,3 +973,15 @@ Only NON_AI runs today. No AI interpreter or remote endpoint is included.
 Read [RESUME.md](RESUME.md) for the current checkpoint, next small increment and working agreements. A link to this repository is an invitation to read that checkpoint before continuing.
 
 The [planning repository](https://github.com/saharshpoddarorg/personal-digital-platform-planning) contains the authoritative requirements and design records (access required).
+
+## Continuous verification
+
+[Verify](.github/workflows/verify.yml) builds study independently, runs
+`./gradlew clean verifyToolchain build installDist` and exercises the installed
+launcher with an isolated home. The root check includes
+`./gradlew verifyArchitecture`. Its [Gradle task](gradle/architecture.gradle)
+checks declared project dependencies and production package cycles using
+JDK jdeps and explicit imports, including inlined constants. Import scanning
+is a heuristic. Reflection and runtime loading are outside this check.
+
+See the [architecture work stack](docs/architecture/work-stack.md).
