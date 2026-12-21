@@ -28,13 +28,13 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOut
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.session.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftStarted;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.FocusTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.LookupTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.ObjectiveChanged;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RefreshTransition;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RejectedActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.RevisionResult;

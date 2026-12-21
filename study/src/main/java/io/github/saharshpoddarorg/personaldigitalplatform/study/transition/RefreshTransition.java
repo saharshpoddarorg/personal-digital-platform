@@ -1,7 +1,6 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study.transition;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.session.RefreshResult;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package io.github.saharshpoddarorg.personaldigitalplatform.study.session;
+package io.github.saharshpoddarorg.personaldigitalplatform.study.transition;
 
 public enum RefreshResult
 {
