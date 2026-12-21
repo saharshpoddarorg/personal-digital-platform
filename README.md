@@ -232,6 +232,13 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   refuses `/new`, `/complete confirm` and `/abandon confirm` without changing
   the active session. Switch, continue or pause. Other payload limits still apply.
   Memory-only runs have no checkpoint slot limit.
+- A failed pause identifies an oversized field, navigation path, visit history
+  or payload. A different save name cannot fix these limits. For example,
+  shorten an objective in the indicated session and retry. Back reduces the
+  path but keeps visit history. No failed pause removes visits or publishes
+  a partial save. Review the consequences before restarting a session.
+  Java clients can catch `CheckpointLimitExceeded` before `IOException` and
+  inspect `limit()` and `sessionNumber()` (zero for a run-wide limit).
 - If cleanup fails after publication, the named save is usable. Check the
   private directory for a temporary copy when deleting sensitive material.
 - Pause and restore recheck distinct retained views before completing.
@@ -581,6 +588,36 @@ For a single class, select its owning project. For example, run
 filter applies to every suite and fails in projects without a match.
 Use `:app:test` for integration tests such as `StudyWorkflowEngineTest`.
 
+## Verify and reproduce a build
+
+Use an existing JDK 25. With SDKMAN, select a compatible installed candidate
+for this shell or set JAVA_HOME per invocation. No machine path is stored
+in the Gradle configuration. The root compiler provider also selects jdeps.
+
+```sh
+./scripts/verify-wrapper.sh
+JAVA_HOME="$HOME/.sdkman/candidates/java/current" ./gradlew clean verifyToolchain build installDist
+JAVA_HOME="$HOME/.sdkman/candidates/java/current" ./gradlew --offline --no-build-cache clean build installDist
+```
+
+The first Gradle run needs access to any missing distribution and Maven
+Central artifacts. The second reuses the downloaded files. A cache miss
+offline needs an online warm-up. Do not disable verification to resolve it.
+
+- [Wrapper check](scripts/verify-wrapper.sh) compares the JAR with the
+  [repository checksum](gradle/wrapper/gradle-wrapper.jar.sha256) before
+  running it. The distribution ZIP has its own checksum. CI also validates
+  wrapper JARs against Gradle's known checksums and restores dependency
+  caches. PRs have read-only cache access.
+- [Verification metadata](gradle/verification-metadata.xml) pins SHA-256
+  digests for resolved libraries and metadata. Review new digests against
+  trusted upstream artifacts. Generation alone cannot establish provenance.
+- [Notes](notes/gradle.lockfile), [study](study/gradle.lockfile) and
+  [app](app/gradle.lockfile) lock the compile and runtime classpaths for
+  production and tests, including transitive libraries. Missing lock state
+  fails resolution. No extra runtime project or checked-in library directory
+  is required.
+
 ## Check and update dependencies
 
 Preview the latest stable releases without editing files.
@@ -606,13 +643,35 @@ is performed. Normal builds never invoke the release check.
 All metadata must resolve before the registry is replaced. A Gradle upgrade
 updates the binary ZIP checksum with the version. If a later wrapper refresh
 or build fails, inspect the retained diff and correct the pins before retrying.
-Nothing is automatically staged or committed.
+Nothing is automatically staged or committed. When the helper changes library
+pins, it refreshes locks and verification metadata before the build. Review
+the diff for unexpected artifacts, alternate hashes or obsolete versions.
+Never refresh trust data merely to silence a failed verification.
+
+### Refresh after an intentional library change
+
+After editing library versions or declarations manually, use a trusted
+network and inspect the changes to all three lockfiles and the verification
+metadata. A refresh is explicit maintenance, separate from normal builds.
+
+```sh
+./gradlew --refresh-dependencies --write-locks --write-verification-metadata sha256 :notes:dependencies :study:dependencies :app:dependencies
+./gradlew clean build installDist
+./gradlew --offline --no-build-cache clean build installDist
+```
+
+Check the dependency reports for unresolved entries even if the reporting
+task succeeds. Include the registry, reviewed metadata and locks together.
+A new wrapper JAR requires checking the official wrapper checksum separately
+using `./scripts/verify-wrapper.sh --refresh`. This uses curl over HTTPS and
+updates the local checksum only if the published value matches the JAR.
 
 For Windows or individual steps, run `gradlew.bat updateDependencyVersions`.
 This updates the registry only. When Gradle changes, run
-`gradlew.bat wrapper --rerun-tasks` twice. Then run `gradlew.bat build`.
-To update a single library manually, edit only its registry value and run
-`./gradlew build`.
+`gradlew.bat wrapper --rerun-tasks` twice. Verify the wrapper JAR against the
+[Gradle release checksums](https://gradle.org/release-checksums/) and
+update its checksum file if changed. For library changes run the refresh
+and build commands above with `gradlew.bat`.
 
 ## Change Java or Gradle versions
 
@@ -694,7 +753,7 @@ require revisiting that test-wide setting.
    `compileOnly` for compile-time tooling such as `libs.jetbrains.annotations`,
    `implementation` for application libraries or `testImplementation` for
    test libraries. A catalog entry alone adds nothing to a classpath.
-4. Compile and inspect the resolved dependencies. Run the affected examples
+4. [Refresh and review the locked dependencies](#refresh-after-an-intentional-library-change). Run the affected examples
    or tests.
 
 ```sh
