@@ -5,8 +5,10 @@
 [Checkpoint and build verification](../sessions/2026-12-21-checkpoints-and-build.md) covers typed pause
 limits, SDKMAN JDK consistency, SHA-256 metadata, strict dependency locks
 and wrapper checks. Clean and offline builds passed 298 tests. Existing
-dependency versions are unchanged. Review branches in both repositories use
-`docs/post-merge-architecture-39` over the merged baseline below.
+dependency versions are unchanged.
+[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
+and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
+are open against main from `docs/post-merge-architecture-39`.
 Review the paired changes and check hosted CI before any separately
 authorized merge. Personal lifecycle and archive evaluation remains pending.
 

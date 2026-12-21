@@ -91,14 +91,14 @@ The custom Java client reported the configured save and copy targets.
 Failed writes preserved the old file. Tests retain the v1–v4 fixtures.
 The scripts passed Bash syntax checks and the workflow parsed as YAML.
 CI now uses the pinned [Gradle setup action](https://github.com/gradle/actions/tree/e8fca55a592a1b6a1217db26eec54c8faaf5aceb/setup-gradle).
-Hosted CI, Windows and IntelliJ remain unverified for these changes.
+Hosted CI was pending at this point. Windows and IntelliJ remain unverified.
 
 The current checkout uses SDKMAN Temurin 25.0.5 for final validation.
 The isolated cache tests used the installed Gradle 9.9.4 executable
 and newly downloaded dependencies. They did not reinstall the JDK or
 download a fresh Gradle distribution. No actual dependency versions
 changed. See [maintenance](../../README.md#verify-and-reproduce-a-build)
-and the [work stack](../architecture/work-stack.md). Publication is pending.
+and the [work stack](../architecture/work-stack.md). Publication details follow below.
 
 Validated 398 local documentation links across 15 changed Markdown
 records. Both repositories passed diff whitespace checks. The wrapper
@@ -116,3 +116,17 @@ with no failures, errors or skips. Standalone study, clean distribution,
 wrapper checksum, offline rebuild with an invalid override, package
 checks, installed sample, separate destinations, slot limits and size
 probes all passed. The five implementation steps are ready for review.
+
+## Published review branches
+
+[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
+and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
+opened against main from `docs/post-merge-architecture-39`. The committed
+implementation archive also passed 298 tests. The next action is to
+review both PRs and check the latest implementation CI before any
+separately authorized merge. No architecture work started beyond this scope.
+
+[Hosted Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50755179191) passed on
+implementation 0336ac0, including wrapper checks, standalone study,
+the full build, offline rebuild and installed launcher. This handoff
+update changes documentation only. Windows and IntelliJ remain unverified.

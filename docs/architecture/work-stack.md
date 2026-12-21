@@ -13,6 +13,9 @@ merged at 04f8be8 and 8139fb6. Main passed [Linux CI](https://github.com/saharsh
 The [post-merge review](after-39.md) records probes, alternatives and acceptance criteria.
 [Follow-up verification](../sessions/2026-12-21-checkpoints-and-build.md)
 covers the changes on `docs/post-merge-architecture-39`.
+[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
+and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
+are open against main.
 
 1. **Review pending** — inspect both PRs and the latest hosted wrapper,
    caching and offline build checks. Merge needs separate approval.
@@ -20,7 +23,7 @@ covers the changes on `docs/post-merge-architecture-39`.
    and decide whether an explicit archive is needed. Stable slot numbers
    preclude silent pruning.
 
-## Verified locally, ready for review
+## In review · 2026-12-21
 
 1. Typed checkpoint diagnostics for oversized fields, paths, history,
    sessions and payloads. Retained live state and existing saves.
@@ -30,7 +33,7 @@ covers the changes on `docs/post-merge-architecture-39`.
 4. Strict dependency locks for four classpaths in each Gradle project.
    A deliberate library version change was tested in a disposable copy.
 5. Repository and published wrapper JAR checks, isolated cache and
-   offline builds passed. CI cache and validation changes await a hosted run.
+   offline builds passed. [Hosted Linux verification](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50755179191) passed on 0336ac0.
 
 ## Conditional
 
