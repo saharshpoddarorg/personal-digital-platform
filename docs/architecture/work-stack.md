@@ -7,6 +7,10 @@ items closed. The stack records intent and does not grant publication rights.
 
 ## Next
 
+[Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
+and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
+are open against their respective main branches.
+
 1. Review both branches and verify hosted Linux CI. Reconcile both default
    branches before any separately authorized merge or new work.
 2. **Proposed** — distinguish byte, field and history limits from other

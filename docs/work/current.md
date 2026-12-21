@@ -8,9 +8,11 @@
 package direction, CI configuration and earlier writer and parser fixes.
 The clean build passed all 293 tests. The standalone study build and
 installed launcher passed separately. See the [Work stack](../architecture/work-stack.md).
-Both review branches use `docs/architecture-review-2026-12-21` over
-merged #38 and #28. Publication authorized. Verify hosted checks before
-any separately authorized merge.
+[Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
+and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
+are open against main on `docs/architecture-review-2026-12-21`.
+Check the latest implementation CI result and both diffs before any
+separately authorized merge. Further improvements remain queued.
 
 ## CLI separation · 2026-12-20
 

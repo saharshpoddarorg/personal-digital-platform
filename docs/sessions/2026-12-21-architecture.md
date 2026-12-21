@@ -164,3 +164,14 @@ failures or errors. Independent study build, installed sample, 1,024-slot
 recovery probes and separate-destination Java client passed. Each of
 the eight code and build commits from 56e5a21 through fa828dc passed
 the test suite independently from a clean git archive.
+
+[Implementation #39](https://github.com/saharshpoddarorg/personal-digital-platform/pull/39)
+and [planning #29](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/29)
+opened against main. The Verify workflow runs on implementation pull
+requests. Check the latest run on #39 before merge. Planning changes
+are Markdown only. Neither PR has been merged at handoff.
+
+The [initial hosted run](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50734726845)
+stopped before compilation when Maven Central returned HTTP 429 for the
+JetBrains annotations POM. The follow-up handoff commit triggers a
+fresh run. Check the latest PR head for the outcome.
