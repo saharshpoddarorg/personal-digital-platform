@@ -1,8 +1,10 @@
 # Returning after a break? Start here
 
-See the [active checkpoint](docs/work/current.md) for current status and verification.
+**Resume** restores the [current handoff](RESUME.md). **PDP logout**
+runs the [two-repository checkpoint routine](.agents/skills/pdp-logout/SKILL.md). Add “commit, push
+and open paired PRs” to request publication. Merge is separate.
 
-In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+See the [active checkpoint](docs/work/current.md) for current status and verification.
 
 This is the five-minute orientation. Read [RESUME.md](RESUME.md) next for dated state and the next action.
 
@@ -26,7 +28,7 @@ For interrupted work, check [current work](docs/work/current.md) and [iteration 
 
 ## What can I run today?
 
-For the refactoring review, follow the [sample enhancement](README.md#review-and-apply-a-sample-enhancement)
+Start with the [tested return example](docs/work/current.md) and [architecture work stack](docs/architecture/work-stack.md). For the refactoring review, follow the [sample enhancement](README.md#review-and-apply-a-sample-enhancement)
 and [checkpoint layouts](README.md#how-a-checkpoint-identifies-its-layout).
 The [current work record](docs/work/current.md) lists the tested revision
 and remaining review questions.

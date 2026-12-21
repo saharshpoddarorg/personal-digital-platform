@@ -129,3 +129,15 @@ requests from the conversation and current checkpoint. Verify prior side
 effects before retrying. Finish pending authorized work before beginning
 new work unless the user changes priorities. Record any remaining blocker
 and the first unfinished step. A reset grants no new permissions.
+
+## PDP logout
+
+When the user says **PDP logout**, follow [the project skill](.agents/skills/pdp-logout/SKILL.md).
+If skill discovery or the link is unavailable, use the implementation
+continuity protocol and both repositories' instructions. Finish authorized
+work or record the interruption, reconcile live Git and active branches,
+resolve handoff conflicts, and check both the engineering stack and the
+planning checkpoint across product, redesign, capabilities and open decisions.
+Keep private material in planning. Verify both restart paths, state what is
+local or published and give the prompt **Resume**. This shorthand alone
+grants no commit, push or merge permission and does not sign out of accounts.
