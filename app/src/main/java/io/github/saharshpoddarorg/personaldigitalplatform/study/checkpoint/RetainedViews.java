@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.RecapRequest;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteNotFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.PublicationCheck;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointDigests;
@@ -44,9 +45,16 @@ public final class RetainedViews implements PublicationCheck
     @Override
     public void verify() throws IOException, NoteAccessFailure
     {
-        for (var request : retainedRequests) {
-            if (!observedViews.get(request).equals(readView(request))) {
-                throw new IOException("Source changed during verification");
+        for (var entry : observedViews.entrySet()) {
+            var request = entry.getKey();
+            var original = entry.getValue();
+            if (retainedRequests.contains(request)) {
+                if (!original.equals(readView(request))) {
+                    throw new IOException("Source changed during verification");
+                }
+            }
+            else if (original instanceof NoteView note) {
+                verifyTitle(readView(request), note.title());
             }
         }
         source.requireAccess();
@@ -72,9 +80,17 @@ public final class RetainedViews implements PublicationCheck
 
     public void verifyVisit(@NotNull Visit visit) throws IOException, NoteAccessFailure
     {
-        // Popped visits retain just a topic or title. Revalidate even inactive sessions.
-        var view = resolveView(visit.request());
-        if (view instanceof NoteView note && !note.title().equals(visit.subject())) {
+        // Visit validates the topic. Only retained search frames depend on current results.
+        if (visit.request() instanceof SearchNotes) {
+            source.requireAccess();
+            return;
+        }
+        verifyTitle(resolveView(visit.request()), visit.subject());
+    }
+
+    private void verifyTitle(@NotNull RecapView view, @NotNull String expected) throws IOException
+    {
+        if (!(view instanceof NoteView note) || !note.title().equals(expected)) {
             throw new IOException("Changed visit");
         }
     }

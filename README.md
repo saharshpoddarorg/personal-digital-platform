@@ -242,7 +242,10 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 - If cleanup fails after publication, the named save is usable. Check the
   private directory for a temporary copy when deleting sensitive material.
 - Pause and restore recheck distinct retained views before completing.
-  External edits can still occur after the last read.
+  After Back, historical notes retain only titles. Recovery rechecks that
+  each still exists with the same title. Historical searches keep a topic
+  and require source access without rerunning the search. A retained search
+  still checks its results. External edits can occur after the last read.
 - Restore rechecks the sample location, permissions and visible results for
   every retained view, including question text and guidance. A changed view,
   inaccessible source or incompatible save blocks recovery of the whole set.
