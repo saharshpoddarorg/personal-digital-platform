@@ -7,13 +7,16 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFa
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapSuggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.PauseFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointBuffer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SessionUsage;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.text.LineEndings;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -93,7 +96,7 @@ public final class RecapCliMessages
         String count = " exceeds " + CheckpointFormat.MAX_ITEMS + " entries.";
         String bytes = " exceeds 65535 modified UTF-8 bytes.";
         String reason = switch (failure.limit()) {
-            case PAYLOAD -> "The checkpoint exceeds 1 MiB. Shorten large drafts, responses or objectives.";
+            case PAYLOAD -> payloadLimit(failure);
             case SESSIONS -> "The session list" + count;
             case PATH -> session + "navigation path" + count;
             case HISTORY -> session + "visit history" + count + " Going back keeps the history.";
@@ -107,6 +110,32 @@ public final class RecapCliMessages
             case REFERENCE -> session + "note reference" + bytes;
         };
         return "Pause failed. " + reason + " Live work kept.";
+    }
+
+    @NotNull
+    private String payloadLimit(@NotNull CheckpointLimitExceeded failure)
+    {
+        String message = "The checkpoint exceeds 1 MiB.";
+        var usage = failure.usage();
+        if (usage.isEmpty()) {
+            return message;
+        }
+        var largest = usage.stream().max(Comparator.comparingLong(SessionUsage::bytes)).orElseThrow();
+        long excess = failure.payloadBytes() - CheckpointBuffer.MAX_PAYLOAD_BYTES;
+        message += " Over by " + excess + (excess == 1 ? " byte." : " bytes.")
+                + " Session " + largest.sessionNumber() + " uses " + largest.bytes()
+                + " bytes including " + largest.historyBytes() + " history bytes and " + largest.editableBytes()
+                + " editable text bytes.";
+        long history = usage.stream().mapToLong(SessionUsage::historyBytes).sum();
+        if (history > CheckpointBuffer.MAX_PAYLOAD_BYTES) {
+            return message + " History alone exceeds 1 MiB. Back keeps history. Preserve work before restarting.";
+        }
+        long editable = usage.stream().mapToLong(SessionUsage::editableBytes).sum();
+        if (editable < excess) {
+            return message + " Text edits alone cannot close the gap. Back can reduce the path but keeps history.";
+        }
+        var target = usage.stream().max(Comparator.comparingLong(SessionUsage::editableBytes)).orElseThrow();
+        return message + " Shorten drafts, responses or objectives starting in session " + target.sessionNumber() + ".";
     }
 
     @NotNull

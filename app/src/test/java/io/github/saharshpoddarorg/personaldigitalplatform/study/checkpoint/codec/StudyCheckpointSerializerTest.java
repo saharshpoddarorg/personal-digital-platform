@@ -2,6 +2,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.code
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteReference;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
+import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNotes;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
@@ -17,11 +18,15 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOut
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.VisitKind;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitFieldExceeded;
+import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -237,10 +242,31 @@ class StudyCheckpointSerializerTest
         assertEquals(1, failure.sessionNumber());
     }
 
-    @Test
-    void checkpointLimitAppliesAcrossIndividuallyValidFields() throws IOException
+    @ParameterizedTest
+    @EnumSource(CheckpointLayout.class)
+    void checkpointLimitAppliesAcrossIndividuallyValidFields(CheckpointLayout layout) throws IOException
     {
         var sessions = new ExplorationSessions();
+        if (layout.includesSessionStatus()) {
+            sessions.closeActiveSession(SessionOutcome.COMPLETED);
+        }
+        var first = sessions.active();
+        var request = new SelectNote(new NoteReference("one.md"));
+        var note = new RecapNote("One", "sample", Optional.empty());
+        var view = new NoteView(request, new NoteFound(note), List.of(new RevisionQuestion("Q", "A")));
+        first.visit(view);
+        first.revision().start(ExecutionMode.NON_AI);
+        first.revision().answer("漢");
+        if (layout.includesEnhancements()) {
+            var draft = new SessionDraft(view, "😀");
+            if (layout.includesReviews()) {
+                var review = new EnhancementReview(ReviewStatus.APPROVED, "0123456789abcdef", "a".repeat(64));
+                draft = new SessionDraft(view, "😀", Optional.of(review));
+            }
+            first.setDraft(draft);
+            first.navigation().visit(new EnhancementFrame(view));
+        }
+        sessions.startNewSession();
         for (int i = 0; i < 15; i++) {
             sessions.active()
                     .setObjectiveLabel("a".repeat(65535));
@@ -253,11 +279,26 @@ class StudyCheckpointSerializerTest
         assertEquals(limit - 1, serializer.serialize(sessions).length);
         sessions.active()
                 .setObjectiveLabel("b".repeat(remaining));
-        assertEquals(limit, serializer.serialize(sessions).length);
+        var exact = serializer.serialize(sessions);
+        assertEquals(limit, exact.length);
+        assertEquals(layout.header(), new DataInputStream(new ByteArrayInputStream(exact)).readUTF());
         sessions.active()
                 .setObjectiveLabel("b".repeat(remaining + 1));
         var failure = assertThrows(CheckpointLimitExceeded.class, () -> serializer.serialize(sessions));
         assertEquals(CheckpointLimit.PAYLOAD, failure.limit());
+        assertEquals(limit + 1, failure.payloadBytes());
+        assertEquals(sessions.count(), failure.usage().size());
+        // Two length-prefixed ASCII fields, active number and session count.
+        int header = 2 + layout.header().length() + 2 + "sample".length() + 2 * Integer.BYTES;
+        assertEquals(limit + 1 - header, failure.usage().stream().mapToLong(SessionUsage::bytes).sum());
+        if (layout.includesSessionStatus()) {
+            assertEquals(new SessionUsage(1, 11, 0, 0), failure.usage().getFirst());
+        }
+        var measured = failure.usage().get(layout.includesSessionStatus() ? 1 : 0);
+        assertEquals(layout.includesEnhancements() ? 9 : 3, measured.editableBytes());
+        // Each visit stores three UTF fields (kind, reference, title) and a request flag.
+        assertEquals(layout.includesEnhancements() ? 71 : 44, measured.historyBytes());
+        assertEquals(remaining + 1, failure.usage().getLast().editableBytes());
 
         sessions.active().setObjectiveLabel("Recovered");
         var saved = serializer.deserialize(serializer.serialize(sessions));

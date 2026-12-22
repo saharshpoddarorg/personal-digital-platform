@@ -259,6 +259,14 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   a partial save. Review the consequences before restarting a session.
   Java clients can catch `CheckpointLimitExceeded` before `IOException` and
   inspect `limit()` and `sessionNumber()` (zero for a run-wide limit).
+- If the combined payload exceeds 1 MiB, the diagnostic gives the excess,
+  the largest session and its history and editable text sizes. Shortening
+  objectives, draft text or current answers can help when the editable
+  total covers the gap. Back can free path space. If history alone exceeds
+  the limit, neither action is sufficient. Preserve important text before
+  restarting. Pause always saves all sessions together.
+  Java callers can inspect `payloadBytes()` (header included, checksum
+  excluded) and `usage()` for each slot when a complete count is available.
 - If cleanup fails after publication, the named save is usable. Check the
   private directory for a temporary copy when deleting sensitive material.
 - Pause and restore recheck distinct retained views before completing.
