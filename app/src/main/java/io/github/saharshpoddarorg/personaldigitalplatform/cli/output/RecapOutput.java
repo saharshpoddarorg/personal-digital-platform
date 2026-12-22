@@ -78,6 +78,11 @@ public final class RecapOutput
         out.println(messages.checkpointLimit(failure));
     }
 
+    public void showVisitFieldLimit()
+    {
+        out.println("Visit too large for checkpoint history. Nothing changed. Try a shorter topic or another note.");
+    }
+
     public void showVisitLimit()
     {
         out.println("Visit limit reached. Nothing changed. Back keeps history. Pause or switch to another session.");

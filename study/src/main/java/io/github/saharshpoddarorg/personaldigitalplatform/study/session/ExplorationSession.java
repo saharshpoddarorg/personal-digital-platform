@@ -37,7 +37,12 @@ public final class ExplorationSession
 
     public ExplorationSession(int visitCapacity)
     {
-        navigation = new RecapNavigation(visitCapacity);
+        this(new VisitLimits(visitCapacity));
+    }
+
+    public ExplorationSession(@NotNull VisitLimits limits)
+    {
+        navigation = new RecapNavigation(limits);
         revision = new SessionRevision(navigation);
     }
 

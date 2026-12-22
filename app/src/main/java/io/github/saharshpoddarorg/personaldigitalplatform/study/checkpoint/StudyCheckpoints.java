@@ -7,7 +7,6 @@ import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResu
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointBuffer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointDigests;
-import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.SavedStudy;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.StudyCheckpointSerializer;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
@@ -32,7 +31,7 @@ public final class StudyCheckpoints
     @NotNull
     public static ExplorationSessions newSessions()
     {
-        return new ExplorationSessions(CheckpointFormat.MAX_ITEMS, CheckpointFormat.MAX_ITEMS);
+        return CheckpointSessions.create();
     }
 
     private static final int CHECKSUM_BYTES = 32;

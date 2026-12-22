@@ -19,7 +19,7 @@ public final class ExplorationSessions
 
     @NotNull private final List<ExplorationSession> sessions = new ArrayList<>();
     private final int capacity;
-    private final int visitCapacity;
+    @NotNull private final VisitLimits limits;
     private int activeNumber;
     @NotNull private final Map<Integer, SessionOutcome> closedSessions = new HashMap<>();
 
@@ -34,7 +34,7 @@ public final class ExplorationSessions
     {
         requireSpace();
         closedSessions.put(activeNumber, outcome);
-        sessions.set(activeNumber - 1, new ExplorationSession(visitCapacity));
+        sessions.set(activeNumber - 1, new ExplorationSession(limits));
         appendSession();
     }
 
@@ -75,11 +75,16 @@ public final class ExplorationSessions
 
     public ExplorationSessions(int capacity, int visitCapacity)
     {
+        this(capacity, new VisitLimits(visitCapacity));
+    }
+
+    public ExplorationSessions(int capacity, @NotNull VisitLimits limits)
+    {
         if (capacity < 1) {
             throw new IllegalArgumentException("A session collection needs an active slot");
         }
         this.capacity = capacity;
-        this.visitCapacity = visitCapacity;
+        this.limits = limits;
         appendSession();
     }
 
@@ -110,14 +115,14 @@ public final class ExplorationSessions
 
     private void appendSession()
     {
-        sessions.add(new ExplorationSession(visitCapacity));
+        sessions.add(new ExplorationSession(limits));
         activeNumber = sessions.size();
     }
 
     /** Replace the whole session so new forms of retained state also start empty by default. */
     public void restartActiveSession()
     {
-        var fresh = new ExplorationSession(visitCapacity);
+        var fresh = new ExplorationSession(limits);
         active().objectiveLabel()
                 .ifPresent(fresh::setObjectiveLabel);
         sessions.set(activeNumber - 1, fresh);

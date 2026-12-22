@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SearchNo
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.request.SelectNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.NoteFound;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.result.SearchResults;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementFrame;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementReview;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.NoteView;
@@ -15,6 +16,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDra
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOutcome;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.VisitKind;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitFieldExceeded;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -35,6 +37,50 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class StudyCheckpointSerializerTest
 {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"a", "漢", "\0", "😀"})
+    void admissionMatchesWriteUtfAtTheExactBoundary(String unit) throws IOException
+    {
+        int width = switch (unit) {
+            case "a" -> 1;
+            case "漢" -> 3;
+            case "\0" -> 2;
+            default -> 6;
+        };
+        String topic = "a".repeat(65535 - width) + unit;
+        var sessions = StudyCheckpoints.newSessions();
+        sessions.startNewSession();
+        sessions.restartActiveSession();
+        var active = sessions.active();
+        var results = new SearchResults(List.of());
+        active.visit(new SearchView(new SearchNotes(topic), results));
+        var oversized = new SearchView(new SearchNotes(topic + "x"), results);
+        assertThrows(VisitFieldExceeded.class, () -> active.visit(oversized));
+        active.back();
+        assertEquals(1, active.history().size());
+        serializer.serialize(sessions);
+
+        var memory = new ExplorationSessions();
+        memory.active().visit(oversized);
+        memory.active().back();
+        var failure = assertThrows(CheckpointLimitExceeded.class, () -> serializer.serialize(memory));
+        assertEquals(CheckpointLimit.TOPIC, failure.limit());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void checksBothTitleAndReferenceBeforePushingANote(boolean title)
+    {
+        String large = "漢".repeat(21846);
+        var request = new SelectNote(new NoteReference(title ? "one.md" : large));
+        var note = new RecapNote(title ? large : "One", "sample", Optional.empty());
+        var view = new NoteView(request, new NoteFound(note), List.of());
+        var active = StudyCheckpoints.newSessions().active();
+        assertThrows(VisitFieldExceeded.class, () -> active.visit(view));
+        assertEquals(List.of(), active.history());
+        assertEquals(List.of(), active.navigation().framesFromCurrent());
+    }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})

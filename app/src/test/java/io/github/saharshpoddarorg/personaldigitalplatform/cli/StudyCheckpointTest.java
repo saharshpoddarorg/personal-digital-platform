@@ -425,6 +425,30 @@ class StudyCheckpointTest
     }
 
     @Test
+    void rejectedSearchAfterRestorePreservesTheDraftAndAllowsAnotherPause() throws Exception
+    {
+        explore("ref:a.md\n/draft Keep\n/pause first\n");
+        String topic = "x".repeat(65536);
+        String text = explore("/restore first\n" + topic + "\n/draft\n/pause next\n");
+        assertTrue(text.contains("Visit too large"));
+        assertFalse(text.contains(topic));
+        var active = checkpoints.orElseThrow().restore("next", source).active();
+        assertEquals("Keep", active.draft().orElseThrow().text());
+        assertEquals(1, active.history().size());
+        assertEquals(1, active.navigation().framesFromCurrent().size());
+    }
+
+    @Test
+    void reopeningAnOversizedNewTitleKeepsThePromptAvailable() throws IOException
+    {
+        explore("ref:a.md\n/pause first\n");
+        Files.writeString(notes.resolve("a.md"), "# " + "x".repeat(65536) + "\n");
+        String result = explore("/reopen first 1\n/objective Live\n");
+        assertTrue(result.contains("Objective: Live"));
+        assertFalse(result.contains("x".repeat(256)));
+    }
+
+    @Test
     void reportsOversizedFieldWithoutRepeatingItsContentsAndAllowsCorrection()
     {
         String secret = "漢".repeat(21846);
