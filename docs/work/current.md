@@ -1,19 +1,27 @@
 # Current work · 2026-12-22
 
-[Resume](../../RESUME.md) · [Active iteration](../iterations/iteration-002.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-22-exploration-recovery.md)
-
-[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
-and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32)
-merged at dddbd70 and 4bbf8bd. Both main trees matched their reviewed heads.
-[Implementation CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50988706398) passed for the merge. Planning had no configured checks.
+[Resume](../../RESUME.md) · [Active iteration](../iterations/iteration-002.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-22-checkpoint-capacity.md)
 
 [Implementation #43](https://github.com/saharshpoddarorg/personal-digital-platform/pull/43)
 and [planning #33](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/33)
-opened from `fix/exploration-recovery` against the respective main branches.
-Ordinary lookup errors now leave exploration and drafts available for retry.
+merged at 46cf1ee and 7ae6b9e. Both trees matched the reviewed heads.
+[Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50991925400)
+passed for the implementation merge. Planning had no configured checks.
+
+[Implementation #44](https://github.com/saharshpoddarorg/personal-digital-platform/pull/44)
+and [planning #34](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/34)
+opened from `fix/checkpoint-capacity` against their respective main branches.
+
+In steps 3 and 4, checkpoint-enabled navigation rejects oversized permanent
+fields before changing history. Failed pauses report the largest session
+and distinguish history from editable text. All 327 tests passed twice.
+Selected-session saving remains a proposal pending numbering, retention
+and confirmation decisions. See [Capacity checks](../sessions/2026-12-22-checkpoint-capacity.md).
+
+On main, ordinary lookup errors now leave exploration and drafts available for retry.
 Confirmed denial still ends the run. Pause identifies affected sessions
 when sources change or cannot be read and distinguishes name and storage errors.
-Two clean local builds passed all 314 tests. See [Recovery review](../sessions/2026-12-22-exploration-recovery.md).
+The merged baseline passed 314 tests. See [Recovery review](../sessions/2026-12-22-exploration-recovery.md).
 
 ## Working baseline
 
@@ -50,19 +58,20 @@ are unencrypted. Use fictional text and a unique name.
 
 ## What to do next
 
-Check both PRs, their current heads and CI. If still open, review both
-and obtain approval before merging. If merged, verify both main trees. The next proposed
-increment (3) checks encoded history fields before navigation changes state.
+Verify both PR heads, checks and live defaults. Review any open PRs
+before seeking merge approval. For merged PRs, confirm the reviewed changes
+reached main. Step 5 proposes updating hosted CI
+actions independently. Step 6 would enforce CLI storage boundaries.
 Personal review of iteration 002 remains open. Compare a prior named save
 with outcome-only closure before choosing archive behavior. Windows,
 IntelliJ import and live dependency upgrades remain unverified.
 
 See the [planning checkpoint](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/reviews/current-checkpoint.md)
-and the planning PR for product and redesign decisions.
+and planning PR #34 for product and redesign decisions.
 
 ## Evidence
 
-The installed launcher kept the draft and completed a queued pause after
-both a failed direct lookup and a failed search. See [Recovery review](../sessions/2026-12-22-exploration-recovery.md) for build
-and collision checks. The [inventory](../architecture/inventory-41.md)
-describes the earlier #41 baseline.
+In an isolated run, repeat a 512-byte ASCII topic and Back 1,024 times.
+Start a sibling and pause. The first session retains 1,061,888 history
+bytes. The launcher reports the excess without writing a file and accepts
+another command. See [capacity verification](../sessions/2026-12-22-checkpoint-capacity.md#final-verification).
