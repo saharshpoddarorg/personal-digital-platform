@@ -1,4 +1,4 @@
-# Resume Personal Digital Platform · 2026-12-21
+# Resume Personal Digital Platform · 2026-12-22
 
 Type **Resume**. Read [AGENTS](AGENTS.md), [START-HERE](START-HERE.md) and
 the [paired repository](https://github.com/saharshpoddarorg/personal-digital-platform-planning). Check local work, both live defaults
@@ -8,36 +8,27 @@ and PRs first. Follow newer branch handoffs if either main is behind.
 
 [Current example](docs/work/current.md) · [Work stack](docs/architecture/work-stack.md) · [Review](docs/architecture/after-41.md)
 
-Implementation [#41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41) merged at 71742ca and planning
-[#31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31) at c98e9dc. Both reviewed trees reached main.
-Iteration 002 remains in personal review. The Java trial supports returning
-to a draft and question after a detour, pausing and restoring sessions,
-and approving a separate Markdown copy. Only NON_AI runs.
-
-Two clean runs passed all 304 tests. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
-passed with action deprecation warnings. Windows, IntelliJ and live dependency
-upgrades remain unverified. The logout checkpoint changes records and the
-project handoff routine only.
-
-## First product and engineering decision
-
-The proposed next increment keeps an unsaved exploration alive if an
-ordinary lookup fails. A malformed neighboring note can currently end the
-run. Keep confirmed access denial fatal. Then improve pause diagnostics for
-stale sessions. Neither change is approved. If returning to product design,
-compare an earlier named save with outcome-only closure before deciding
-on an archive. No personal walkthrough is assumed complete.
-
-## Publication
-
 [Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
-and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
-`docs/architecture-after-41` against main on 2026-12-21.
-Check their live state first. If still open, read both heads and review
-the documentation and CI before requesting merge approval. If merged,
-use current main and return to the first decision above. If closed without
-merge, compare the branch contents before recovering anything. No merge
-or feature implementation is authorized by this checkpoint.
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32)
+merged at dddbd70 and 4bbf8bd. Both main trees matched their reviewed heads.
+[Implementation CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50988706398) passed for the merge. Planning had no configured checks.
+
+[Implementation #43](https://github.com/saharshpoddarorg/personal-digital-platform/pull/43)
+and [planning #33](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/33)
+opened from `fix/exploration-recovery` against the respective main branches.
+Ordinary lookup errors now leave exploration and drafts available for retry.
+Confirmed denial still ends the run. Pause identifies affected sessions
+when sources change or cannot be read and distinguishes name and storage errors.
+Two clean local builds passed all 314 tests. See [Recovery review](docs/sessions/2026-12-22-exploration-recovery.md).
+
+## Next action
+
+Check both PRs, their current heads and CI. If still open, review both
+and obtain approval before merging. If merged, verify both main trees. The next proposed
+increment (3) checks encoded history fields before navigation changes state.
+Personal review of iteration 002 remains open. Compare a prior named save
+with outcome-only closure before choosing archive behavior. Windows,
+IntelliJ import and live dependency upgrades remain unverified.
 
 ## Review guide
 

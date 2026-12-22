@@ -1,11 +1,19 @@
-# Current work · 2026-12-21
+# Current work · 2026-12-22
 
-[Resume](../../RESUME.md) · [Active iteration](../iterations/iteration-002.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-21-recovery-and-updates.md#merged-review)
+[Resume](../../RESUME.md) · [Active iteration](../iterations/iteration-002.md) · [Work stack](../architecture/work-stack.md) · [Verification](../sessions/2026-12-22-exploration-recovery.md)
 
 [Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
-and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
-`docs/architecture-after-41` against main on 2026-12-21.
-Check the live PRs before starting new work.
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32)
+merged at dddbd70 and 4bbf8bd. Both main trees matched their reviewed heads.
+[Implementation CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50988706398) passed for the merge. Planning had no configured checks.
+
+[Implementation #43](https://github.com/saharshpoddarorg/personal-digital-platform/pull/43)
+and [planning #33](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/33)
+opened from `fix/exploration-recovery` against the respective main branches.
+Ordinary lookup errors now leave exploration and drafts available for retry.
+Confirmed denial still ends the run. Pause identifies affected sessions
+when sources change or cannot be read and distinguishes name and storage errors.
+Two clean local builds passed all 314 tests. See [Recovery review](../sessions/2026-12-22-exploration-recovery.md).
 
 ## Working baseline
 
@@ -42,28 +50,19 @@ are unencrypted. Use fictional text and a unique name.
 
 ## What to do next
 
-1. Reconcile live heads, PRs and the two handoffs. Avoid replaying completed
-   merges or treating an earlier proposal as permission. If no change is
-   authorized, recap the options and request only the decision needed.
-2. Proposed first example from the [review](../architecture/after-41.md).
-   Use an isolated note directory, retain a draft, then search with a
-   malformed neighbor. Currently the application exits 1. If approved,
-   test keeping the exploration alive while quick lookup, broken input
-   and confirmed denial still terminate as documented.
-3. Then distinguish a stale retained frame from an invalid or duplicate
-   name and storage faults. Preserve prior files and do not expose private
-   data. Visit-field limits, aggregate size, CI maintenance and CLI coupling
-   follow in the [stack](../architecture/work-stack.md).
-4. Product and redesign questions live in the
-   [planning checkpoint](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/reviews/current-checkpoint.md).
-   Read its active review branch if newer. Personal review, Windows,
-   IntelliJ import and an actual version upgrade remain outstanding.
+Check both PRs, their current heads and CI. If still open, review both
+and obtain approval before merging. If merged, verify both main trees. The next proposed
+increment (3) checks encoded history fields before navigation changes state.
+Personal review of iteration 002 remains open. Compare a prior named save
+with outcome-only closure before choosing archive behavior. Windows,
+IntelliJ import and live dependency upgrades remain unverified.
+
+See the [planning checkpoint](https://github.com/saharshpoddarorg/personal-digital-platform-planning/blob/main/reviews/current-checkpoint.md)
+and the planning PR for product and redesign decisions.
 
 ## Evidence
 
-Both clean offline runs passed all 304 tests with no skips. Independent
-study build, architecture checks, installed launcher, updater fixtures and
-[main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
-passed. CI reported action deprecations. See the [196-file inventory](../architecture/inventory-41.md)
-and [earlier work record](https://github.com/saharshpoddarorg/personal-digital-platform/blob/71742cad7724203a641c52aa3fdfe7976fe5f675/docs/work/current.md)
-for the historical baseline. No new application behavior was added at logout.
+The installed launcher kept the draft and completed a queued pause after
+both a failed direct lookup and a failed search. See [Recovery review](../sessions/2026-12-22-exploration-recovery.md) for build
+and collision checks. The [inventory](../architecture/inventory-41.md)
+describes the earlier #41 baseline.

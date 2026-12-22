@@ -142,4 +142,4 @@ code, configuration or dependencies. Publication covers paired PRs only.
 [Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
 and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
 `docs/architecture-after-41` against main on 2026-12-21.
-The first return action is to reconcile these PRs. Merge requires separate authorization.
+Both subsequently merged with approval on December 22 at dddbd70 and 4bbf8bd.
