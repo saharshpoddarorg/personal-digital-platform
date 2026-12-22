@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -135,7 +136,10 @@ class StudyCheckpointsTest
         body.set("another edit");
         saves.pause("good", source, sessions);
         next.set("Second");
-        assertThrows(IOException.class, () -> saves.pause("retry", source, sessions));
+        var failure = assertThrows(PauseFailure.class, () -> saves.pause("retry", source, sessions));
+        assertEquals(PauseProblem.SOURCE_CHANGED, failure.problem());
+        assertEquals(1, failure.sessionNumber());
+        assertInstanceOf(IOException.class, failure.getCause());
         title.set("First");
         assertThrows(IOException.class, () -> saves.restore("good", source));
         title.set("First");

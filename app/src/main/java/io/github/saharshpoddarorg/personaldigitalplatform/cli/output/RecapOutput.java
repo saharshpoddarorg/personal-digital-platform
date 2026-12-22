@@ -6,6 +6,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFa
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapSuggestion;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointEntry;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.CheckpointSessionStatus;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.PauseFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.EnhancementView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.QuestionView;
@@ -65,6 +66,11 @@ public final class RecapOutput
     public void showCheckpointNotice(@NotNull CheckpointNotice notice, @NotNull String directory)
     {
         out.println(messages.checkpointNotice(notice, directory));
+    }
+
+    public void showPauseFailure(@NotNull PauseFailure failure)
+    {
+        out.println(messages.pauseFailure(failure));
     }
 
     public void showCheckpointLimit(@NotNull CheckpointLimitExceeded failure)

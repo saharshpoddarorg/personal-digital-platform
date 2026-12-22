@@ -8,6 +8,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
@@ -187,7 +188,7 @@ public final class StudyFileStore
         try (removeTemporaryFile) {
             writeContents(temporaryFile, contents);
             beforePublish.verify();
-            Files.createLink(file, temporaryFile);
+            publishLink(file, temporaryFile);
             published = true;
         }
         catch (IOException | RuntimeException failure) {
@@ -198,6 +199,16 @@ public final class StudyFileStore
             return SaveResult.PUBLISHED_WITH_CLEANUP_WARNING;
         }
         return SaveResult.PUBLISHED;
+    }
+
+    private static void publishLink(Path file, Path temporaryFile) throws IOException
+    {
+        try {
+            Files.createLink(file, temporaryFile);
+        }
+        catch (FileAlreadyExistsException collision) {
+            throw new SaveAlreadyExists(collision);
+        }
     }
 
     private static void writeContents(Path file, byte[] contents) throws IOException

@@ -243,6 +243,12 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   beyond that limit leaves the current view, draft and exercise unchanged.
   Back keeps history. You can still answer, edit, switch sessions or pause.
   Memory-only exploration has no checkpoint visit limit.
+- If a session source changed or disappeared, check the indicated session
+  before retrying. For an unreadable source, restore access first. Changing
+  the save name only helps with an invalid or already used name. A storage
+  failure calls for checking the save directory. Confirmed access denial
+  still ends exploration. Java clients can inspect `PauseFailure.problem()`
+  and `sessionNumber()` (zero for a run-wide error). Keep the cause private.
 - A failed pause identifies an oversized field, navigation path, visit history
   or payload. A different save name cannot fix these limits. For example,
   shorten an objective in the indicated session and retry. Back reduces the
