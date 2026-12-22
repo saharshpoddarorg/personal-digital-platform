@@ -1,0 +1,4 @@
+interface:
+  display_name: "PDP logout"
+  short_description: "Prepare a two-repository handoff for a long break"
+  default_prompt: "Use $pdp-logout to close this session and preserve the next action in both repositories."

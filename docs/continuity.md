@@ -104,3 +104,13 @@ checks. If the recorded action already succeeded, reconcile the record before
 continuing. If a requested external effect is uncertain, verify it before retrying.
 Files saved only on one machine remain local. A sudden stop can lose unsaved
 discussion. This protocol is independent of the sample application's runtime state.
+
+## Short logout request
+
+Use **PDP logout** or [`$pdp-logout`](../.agents/skills/pdp-logout/SKILL.md).
+This includes current product and design work in planning as well as
+architectural follow-ups, maintenance and working examples. If automatic
+discovery is unavailable, follow the linked instructions directly.
+Add **commit, push and open paired PRs** for remote publication. Check
+actual permission and existing PRs each time. A later **Resume** should
+work from either repository and must check review branches until merged.

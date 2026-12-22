@@ -107,5 +107,39 @@ personal archive evaluation remain outside this verification.
 
 [Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
 and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
-are open against main from `docs/architecture-after-40`.
-Review the latest hosted checks and diffs before any separately authorized merge.
+opened from `docs/architecture-after-40` and were subsequently approved for merge by the user.
+
+## Merged review
+
+Implementation #41 merged at 71742ca and planning #31 at c98e9dc.
+Both main trees matched the reviewed heads. No remaining open PRs.
+Two clean local runs passed 304 tests each. The installed launcher,
+maintenance fixtures, 428 documentation links and implementation CI
+passed. Planning had no hosted checks. Reassess the work stack on main.
+
+[Post-merge findings](../architecture/after-41.md) and the
+[updated work stack](../architecture/work-stack.md) record the independent
+launcher probes. Main CI passed with hosted action deprecation warnings.
+No application or build changes were made during this review.
+
+Validated 533 relative links across 15 changed Markdown files. The logout checkpoint supersedes this local snapshot.
+
+## Long-break handoff
+
+The user requested one logout phrase and a return point that works after
+months away. The [project skill](../../.agents/skills/pdp-logout/SKILL.md)
+and AGENTS fallback cover both repositories. The short RESUME and current
+work files link the previous full records at immutable commits, removing
+conflicting historical instructions from the live checklist.
+
+Ran the [detour example](../work/current.md) in a temporary home. It returned
+to question one in session one and displayed the original draft. Checked
+relative links across both repositories and validated the skill and UI
+YAML via Ruby because the Python validator lacks PyYAML. Automatic skill
+discovery in a new IDE session remains unverified. No changes to runtime
+code, configuration or dependencies. Publication covers paired PRs only.
+
+[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
+`docs/architecture-after-41` against main on 2026-12-21.
+The first return action is to reconcile these PRs. Merge requires separate authorization.

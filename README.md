@@ -1,6 +1,9 @@
 # personal-digital-platform
 
-In this project, type **Resume**. [Recovery instructions](AGENTS.md#resume-without-prior-chat) cover both repositories and active drafts.
+**Resume** restores the [current handoff](RESUME.md). **PDP logout**
+runs the [two-repository checkpoint routine](.agents/skills/pdp-logout/SKILL.md). Add “commit, push
+and open paired PRs” to request publication. Merge is separate.
+
 Personal Digital Platform — incremental development, starting with PKM and learning.
 
 ## Returning after a break

@@ -7,17 +7,30 @@ items closed. The stack records intent and does not grant publication rights.
 
 ## Next
 
+[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
+`docs/architecture-after-41` against main on 2026-12-21.
+Verify review status before taking the next engineering increment.
+
 [Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
 and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
-are open against main from `docs/architecture-after-40`.
-Check the latest CI and review both diffs before seeking merge approval.
+merged at 71742ca and c98e9dc. Both reviewed trees match main.
+[Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
+passed. [Review and acceptance examples](after-41.md) · [Java inventory](inventory-41.md)
 
-[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
-and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
-merged at 0259c01 and bc4b1c2. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441)
-passed for that baseline. Personal evaluation of the need for an archive remains open.
+Proposals awaiting approval. Start with the first two in separate increments.
 
-## In review · 2026-12-21
+1. Preserve live exploration on ordinary lookup errors. Keep confirmed denial fatal.
+2. Identify stale sessions, invalid names, collisions and storage failures on pause.
+3. Refuse unencodable history entries before mutating navigation.
+4. Explain aggregate payload usage and evaluate explicit selected-session saves.
+5. Refresh deprecated hosted actions independently of library upgrades.
+6. Guard the CLI against direct storage dependencies after item 2.
+
+## Merged recovery and dependency maintenance · 2026-12-21
+
+The following work shipped in #41 and #31. Personal evaluation of the
+need for an archive remains open.
 
 [Original findings](after-40.md) · [Evidence and limits](../sessions/2026-12-21-recovery-and-updates.md#final-local-verification)
 
@@ -33,6 +46,11 @@ passed for that baseline. Personal evaluation of the need for an archive remains
    Consider archival only if that workflow proves insufficient.
 
 ## Merged checkpoint and build work · 2026-12-21
+
+[Implementation #40](https://github.com/saharshpoddarorg/personal-digital-platform/pull/40)
+and [planning #30](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/30)
+merged at 0259c01 and bc4b1c2. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50756710441)
+passed for that baseline.
 
 The [previous review](after-39.md) followed #39 and #29.
 [Verification](../sessions/2026-12-21-checkpoints-and-build.md#merge-receipt)
@@ -52,7 +70,7 @@ covers all five items in #40 and #30.
 
 - Revisit a managed artifact proxy for recurring rate limits or restricted
   networks. Keep generated artifacts and libraries out of Git.
-- The new notice explains history overflow. Item 2 addresses prevention.
+- The visit count guard shipped in #41. Byte limits remain in items 3–4.
   Explicit history management remains deferred. No implicit pruning.
 - [Module alternatives](module-review.md) need another consumer. Consider
   a narrower access callback when adding another publisher. Profile repeated

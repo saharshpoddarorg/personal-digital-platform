@@ -6,20 +6,23 @@ Trial for review. The existing single-note behavior remains the default.
 The previous [iteration 001](iteration-001.md) is the baseline. Personal review
 of the full application is still pending.
 
-## Recovery and dependency maintenance · 2026-12-21
+## After #41 and #31 · 2026-12-21
 
 [Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
 and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
-are open against main from `docs/architecture-after-40`.
-Review the latest diffs and implementation CI before a separately authorized
-merge. These changes are on the review branches. The merged baseline follows.
+merged at 71742ca and c98e9dc. Both reviewed trees match main.
+History validation, visit protection and repeatable dependency preparation
+are merged. Both clean reruns passed 304 tests. [Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
+passed with hosted action deprecation warnings. No open PRs at review time.
 
-[Session and verification](../sessions/2026-12-21-recovery-and-updates.md) · [Work stack](../architecture/work-stack.md)
+[Review](../architecture/after-41.md) · [Inventory](../architecture/inventory-41.md) · [Work stack](../architecture/work-stack.md)
 
-History checks, visit protection and dependency maintenance passed 304
-tests in each of three runs from the committed implementation archive.
-Existing pins and save formats remain unchanged. Both closure outcomes
-passed the walkthrough. Archive support awaits personal evaluation.
+Next, seek approval to preserve exploration on ordinary lookup errors and
+distinguish stale sessions from name and storage failures on pause. Keep
+confirmed denial fatal. Personal archive evaluation remains open.
+The [current checkpoint](../work/current.md) owns the long-break example and pending
+work. Read [RESUME](../../RESUME.md) for publication
+and permissions. The following sections are historical.
 
 ## After #40 and #30 · 2026-12-21
 
