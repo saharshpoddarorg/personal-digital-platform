@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapCliMessages;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
@@ -26,6 +27,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -274,6 +276,39 @@ class StudyCheckpointTest
 
         assertTrue(help.contains("unencrypted in ~/.pdp-study until manually deleted"));
         assertTrue(warning.contains("temporary copy may remain in ~/.pdp-study."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ref:broken.md", "alpha"})
+    void failedExplorationLookupAllowsRetryAndPauseWithoutChangingHistory(String lookup) throws Exception
+    {
+        Files.write(notes.resolve("broken.md"), new byte[]{(byte) 0xff});
+        String commands = "ref:a.md\n/draft Keep\n/new\n" + lookup + "\nref:b.md\n/switch 1\n/draft\n/pause retry\n";
+        String text = explore(commands);
+        assertTrue(cli.diagnostics().contains("Could not read"));
+        assertTrue(text.contains("Paused."));
+        var saved = checkpoints.orElseThrow().restore("retry", source);
+        assertEquals("Keep", saved.active().draft().orElseThrow().text());
+        assertTrue(saved.switchTo(2));
+        assertEquals(1, saved.active().history().size());
+        assertEquals("Beta", saved.active().history().getFirst().subject());
+    }
+
+    @Test
+    void failedExplorationReadWithRevokedAccessCannotShowThePreviousDraft()
+    {
+        var allowed = new AtomicBoolean(true);
+        var workflow = new RecapWorkflow(topic -> {
+            allowed.set(false);
+            throw new NoteAccessFailure(NoteAccessOperation.LIST_NOTES, "private/path", new IOException());
+        }, ref -> Optional.of(new RecapNote("Alpha", "a.md", Optional.empty())));
+        var restricted = new StudySource(workflow, allowed::get);
+        var input = new Scanner("ref:a.md\n/draft Secret\nlookup\n/draft\n/pause denied\n");
+        assertEquals(1, cli.run(restricted, checkpoints, input, "--explore"));
+        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.diagnostics().contains("private/path"));
+        assertFalse(cli.transcript().contains("Secret"));
+        assertFalse(Files.exists(saves));
     }
 
     private String explore(String input)

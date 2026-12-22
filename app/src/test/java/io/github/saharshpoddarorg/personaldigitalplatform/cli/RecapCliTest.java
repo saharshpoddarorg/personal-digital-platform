@@ -169,14 +169,15 @@ class RecapCliTest
                 .contains("private/path"));
     }
 
-    @Test
-    void failedSearchRefreshAfterOtherRetainsDisplayedChoices() throws NoteAccessFailure
+    @ParameterizedTest
+    @ValueSource(strings = {"topic", "/refresh"})
+    void failedSearchOrRefreshAfterOtherRetainsDisplayedChoices(String action) throws NoteAccessFailure
     {
         when(search.find("topic"))
                 .thenReturn(List.of(FIRST_MATCH))
                 .thenThrow(new NoteAccessFailure(NoteAccessOperation.LIST_NOTES, "notes", new IOException()));
 
-        assertEquals(0, run(new Scanner("topic\nOther\n/refresh\n1\n/done\n"), "--explore"));
+        assertEquals(0, run(new Scanner("topic\nOther\n" + action + "\n1\n/done\n"), "--explore"));
         assertTrue(cli.diagnostics()
                 .contains("Could not list sample notes"));
         verify(reader)

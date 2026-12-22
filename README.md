@@ -66,8 +66,12 @@ argument and keeps the numbered choices. Commands taking arguments include `/dra
 `/switch`, `/objective`, `/suggestions`, `/answer` and `/restart`. Unknown slash-prefixed topics such as `/backlog` remain searchable.
 Quick lookup treats exploration commands as topics.
 
-EOF ends input successfully. A failed input or ordinary lookup read reports a technical error on stderr
-and exits with status 1. Only the [sample fixtures](samples/README.md) are used.
+EOF ends input successfully. In exploration, an ordinary search or note read
+error reports a diagnostic on stderr and returns to the current prompt.
+Choices, history and drafts remain available. Retry after correcting the
+source or use another reference. Confirmed access denial ends the entire run.
+Broken terminal input and quick lookup read failures still exit with status 1.
+Only the [sample fixtures](samples/README.md) are used.
 
 Execution defaults to `NON_AI`. To request it explicitly use
 `./gradlew run --args="--mode=NON_AI"`. The other recognized values,
