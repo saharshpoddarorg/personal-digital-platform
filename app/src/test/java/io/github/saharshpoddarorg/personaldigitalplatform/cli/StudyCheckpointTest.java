@@ -3,6 +3,7 @@ package io.github.saharshpoddarorg.personaldigitalplatform.cli;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapCliMessages;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessOperation;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.RecapWorkflow;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RecapNote;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.note.RevisionQuestion;
@@ -26,6 +27,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -276,6 +278,39 @@ class StudyCheckpointTest
         assertTrue(warning.contains("temporary copy may remain in ~/.pdp-study."));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"ref:broken.md", "alpha"})
+    void failedExplorationLookupAllowsRetryAndPauseWithoutChangingHistory(String lookup) throws Exception
+    {
+        Files.write(notes.resolve("broken.md"), new byte[]{(byte) 0xff});
+        String commands = "ref:a.md\n/draft Keep\n/new\n" + lookup + "\nref:b.md\n/switch 1\n/draft\n/pause retry\n";
+        String text = explore(commands);
+        assertTrue(cli.diagnostics().contains("Could not read"));
+        assertTrue(text.contains("Paused."));
+        var saved = checkpoints.orElseThrow().restore("retry", source);
+        assertEquals("Keep", saved.active().draft().orElseThrow().text());
+        assertTrue(saved.switchTo(2));
+        assertEquals(1, saved.active().history().size());
+        assertEquals("Beta", saved.active().history().getFirst().subject());
+    }
+
+    @Test
+    void failedExplorationReadWithRevokedAccessCannotShowThePreviousDraft()
+    {
+        var allowed = new AtomicBoolean(true);
+        var workflow = new RecapWorkflow(topic -> {
+            allowed.set(false);
+            throw new NoteAccessFailure(NoteAccessOperation.LIST_NOTES, "private/path", new IOException());
+        }, ref -> Optional.of(new RecapNote("Alpha", "a.md", Optional.empty())));
+        var restricted = new StudySource(workflow, allowed::get);
+        var input = new Scanner("ref:a.md\n/draft Secret\nlookup\n/draft\n/pause denied\n");
+        assertEquals(1, cli.run(restricted, checkpoints, input, "--explore"));
+        assertTrue(cli.diagnostics().contains("Access denied"));
+        assertFalse(cli.diagnostics().contains("private/path"));
+        assertFalse(cli.transcript().contains("Secret"));
+        assertFalse(Files.exists(saves));
+    }
+
     private String explore(String input)
     {
         assertEquals(0, cli.run(source, checkpoints, new Scanner(input), "--explore"));
@@ -439,6 +474,62 @@ class StudyCheckpointTest
         assertFalse(Files.exists(saves.resolve("changed.study")));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "/draft Hidden draft\n/back\n"})
+    void staleInactiveFrameOrDetachedDraftReportsItsSession(String draft)
+    {
+        source = changingSource(new AtomicInteger(), 1);
+        String result = explore("/new\nref:a.md\n" + draft + "/switch 1\n/pause stale\n/objective Live\n");
+        assertTrue(result.contains("Pause failed. Session 2 source changed or missing"), result);
+        String after = result.substring(result.indexOf("Pause failed"));
+        assertFalse(after.contains("Alpha"));
+        assertFalse(after.contains("Hidden draft"));
+        assertTrue(after.contains("Objective: Live"));
+        assertFalse(Files.exists(saves.resolve("stale.study")));
+    }
+
+    @Test
+    void finalRecheckNamesTheFullViewOwnerEvenWhenHistoryWasReadFirst() throws IOException
+    {
+        var reads = new AtomicInteger();
+        source = changingSource(reads, 3);
+        String result = explore("ref:a.md\n/back\n/new\nref:a.md\n/new\n/pause race\n");
+        assertTrue(result.contains("Pause failed. Session 2 source changed or missing"), result);
+        assertEquals(4, reads.get());
+        try (var files = Files.list(saves)) {
+            assertEquals(0, files.count());
+        }
+    }
+
+    @Test
+    void unavailableStorageDoesNotSuggestRenamingOrDisclosePaths() throws IOException
+    {
+        Files.writeString(saves, "existing file");
+        String result = explore("/pause blocked\n/objective Live\n");
+        assertTrue(result.contains("Pause failed. Check save storage"), result);
+        String after = result.substring(result.indexOf("Pause failed"));
+        assertFalse(after.contains(saves.toString()));
+        assertFalse(after.contains("new name"));
+        assertTrue(after.contains("Objective: Live"));
+        assertEquals("existing file", Files.readString(saves));
+    }
+
+    @Test
+    void temporarySourceFailureOnPauseIsPrivateAndRetryable()
+    {
+        var reads = new AtomicInteger();
+        source = new StudySource(new RecapWorkflow(topic -> List.of(), reference -> {
+            if (reads.incrementAndGet() == 2) {
+                throw new NoteAccessFailure(NoteAccessOperation.READ_NOTE, "private/path", new IOException());
+            }
+            return Optional.of(new RecapNote("Alpha", "a.md", Optional.empty()));
+        }), () -> true);
+        String result = explore("ref:a.md\n/pause retry\n/pause retry\n");
+        assertTrue(result.contains("Pause failed. Session 1 source unavailable"), result);
+        assertTrue(result.contains("Paused."));
+        assertFalse((result + cli.diagnostics()).contains("private/path"));
+    }
+
     @Test
     void restoreRechecksRetainedContentBeforeDisplayingAnything()
     {
@@ -519,7 +610,7 @@ class StudyCheckpointTest
         source = new StudySource(workflow, () -> true);
 
         String output = explore("ref:a.md\n/pause ../invalid\n");
-        assertTrue(output.contains("Pause failed"));
+        assertTrue(output.contains("Pause failed. Invalid name"));
         assertTrue(output.contains("1-48 ASCII letters"));
         assertEquals(1, reads.get());
         assertFalse(Files.exists(saves));
@@ -533,7 +624,7 @@ class StudyCheckpointTest
         explore("/objective Original\n/pause one\n");
         String text = explore("/objective Live\n/restore one\n/pause one\n/objective\n");
         assertTrue(text.contains("Restore only"));
-        assertTrue(text.contains("Pause failed"));
+        assertTrue(text.contains("Pause failed. Name already in use"));
         assertTrue(text.contains("Live"));
         assertTrue(explore("/restore one\n/objective\n")
                 .contains("Original"));

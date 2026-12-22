@@ -5,23 +5,29 @@ After each increment, record evidence, reassess open items against the
 current design and move completed work to history. Keep user-declined
 items closed. The stack records intent and does not grant publication rights.
 
-## Next
+## In review · 2026-12-22
 
 [Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
-and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32) opened from
-`docs/architecture-after-41` against main on 2026-12-21.
-Verify review status before taking the next engineering increment.
+and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32)
+merged at dddbd70 and 4bbf8bd. Both main trees matched their reviewed heads.
+[Implementation CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50988706398) passed for the merge. Planning had no configured checks.
 
-[Implementation #41](https://github.com/saharshpoddarorg/personal-digital-platform/pull/41)
-and [planning #31](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/31)
-merged at 71742ca and c98e9dc. Both reviewed trees match main.
-[Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50761844600)
-passed. [Review and acceptance examples](after-41.md) · [Java inventory](inventory-41.md)
+[Original review](after-41.md) · [Implementation and checks](../sessions/2026-12-22-exploration-recovery.md)
 
-Proposals awaiting approval. Start with the first two in separate increments.
+1. Preserved live exploration on ordinary lookup errors. Confirmed denial stays fatal.
+2. Distinguished stale and unavailable sources, invalid names, collisions and storage failures on pause.
 
-1. Preserve live exploration on ordinary lookup errors. Keep confirmed denial fatal.
-2. Identify stale sessions, invalid names, collisions and storage failures on pause.
+Both steps passed two clean 314-test runs on `fix/exploration-recovery`.
+[Implementation #43](https://github.com/saharshpoddarorg/personal-digital-platform/pull/43)
+and [planning #33](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/33)
+opened from `fix/exploration-recovery` against the respective main branches.
+Check live PR status and CI before seeking merge approval.
+
+## Next proposals awaiting approval
+
+The next case is a visit that fits the count limit but exceeds an encoded
+field limit. Reject it before changing the current view or history.
+
 3. Refuse unencodable history entries before mutating navigation.
 4. Explain aggregate payload usage and evaluate explicit selected-session saves.
 5. Refresh deprecated hosted actions independently of library upgrades.

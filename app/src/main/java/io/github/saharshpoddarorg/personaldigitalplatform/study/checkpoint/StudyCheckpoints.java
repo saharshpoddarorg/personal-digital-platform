@@ -1,6 +1,8 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint;
 
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.PublicationCheck;
+import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveAlreadyExists;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.SaveResult;
 import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointBuffer;
@@ -49,25 +51,64 @@ public final class StudyCheckpoints
         return files.directoryLabel();
     }
 
+    public static int maximumNameLength()
+    {
+        return StudyFileStore.maximumNameLength();
+    }
+
     @NotNull
     public SaveResult pause(
         @NotNull String name, @NotNull StudySource source, @NotNull ExplorationSessions sessions)
             throws IOException, NoteAccessFailure
     {
         source.requireAccess();
-        StudyFileStore.validateName(name);
-        var serializer = checkpointSerializer();
+        var serializer = pauseSerializer(name);
         var restorer = new CheckpointRestorer(source);
         var payload = serializer.serialize(sessions);
         // A pinned exercise or detached draft may already be stale.
         var savedStudy = serializer.deserialize(payload);
         var beforePublish = restorer.preparePublication(savedStudy);
         source.requireAccess();
+        return publish(name, payload, beforePublish);
+    }
+
+    @NotNull
+    private StudyCheckpointSerializer pauseSerializer(@NotNull String name) throws PauseFailure
+    {
+        try {
+            StudyFileStore.validateName(name);
+        }
+        catch (IOException invalid) {
+            throw new PauseFailure(PauseProblem.INVALID_NAME, 0, invalid);
+        }
+        try {
+            return checkpointSerializer();
+        }
+        catch (IOException | SecurityException unavailable) {
+            throw new PauseFailure(PauseProblem.SOURCE_UNAVAILABLE, 0, unavailable);
+        }
+    }
+
+    @NotNull
+    private SaveResult publish(@NotNull String name, byte[] payload, @NotNull PublicationCheck beforePublish)
+            throws PauseFailure, NoteAccessFailure
+    {
         var contents = ByteBuffer.allocate(CHECKSUM_BYTES + payload.length);
         var checksum = CheckpointDigests.digest().digest(payload);
         contents.put(checksum)
                 .put(payload);
-        return files.save(name, contents.array(), beforePublish);
+        try {
+            return files.save(name, contents.array(), beforePublish);
+        }
+        catch (PauseFailure failure) {
+            throw failure;
+        }
+        catch (SaveAlreadyExists collision) {
+            throw new PauseFailure(PauseProblem.NAME_IN_USE, 0, collision);
+        }
+        catch (IOException | UnsupportedOperationException | SecurityException storage) {
+            throw new PauseFailure(PauseProblem.STORAGE, 0, storage);
+        }
     }
 
     @NotNull

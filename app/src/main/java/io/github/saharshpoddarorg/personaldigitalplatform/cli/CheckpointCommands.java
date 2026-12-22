@@ -10,6 +10,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.command.RestoreStu
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.CheckpointNotice;
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.output.RecapOutput;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.PauseFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
@@ -54,7 +55,7 @@ public final class CheckpointCommands
     public boolean pause(@NotNull String name, @NotNull ExplorationSessions sessions) throws NoteAccessFailure
     {
         if (saves.isEmpty()) {
-            output.showCheckpointNotice(CheckpointNotice.PAUSE_FAILED);
+            output.showCheckpointNotice(CheckpointNotice.PAUSE_UNAVAILABLE);
             return false;
         }
         try {
@@ -64,6 +65,10 @@ public final class CheckpointCommands
                 case PUBLISHED_WITH_CLEANUP_WARNING -> CheckpointNotice.PAUSED_WITH_CLEANUP_WARNING;
             }, saves.get().directoryLabel());
             return true;
+        }
+        catch (PauseFailure failure) {
+            output.showPauseFailure(failure);
+            return false;
         }
         catch (CheckpointLimitExceeded failure) {
             output.showCheckpointLimit(failure);

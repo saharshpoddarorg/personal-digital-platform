@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -14,6 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -72,6 +74,21 @@ class StudyFileStoreTest
         }));
         assertSame(original, failure);
         assertSame(cleanupError, failure.getSuppressed()[0]);
+    }
+
+    @Test
+    void competingSaveDuringFinalCheckWinsWithoutBeingOverwritten() throws Exception
+    {
+        var saves = directory.resolve("saves");
+        var store = new StudyFileStore(saves, 4);
+        var winner = new byte[]{2};
+        PublicationCheck competingSave = () -> store.save("one", winner, () -> {});
+        var failure = assertThrows(SaveAlreadyExists.class, () -> store.save("one", new byte[]{1}, competingSave));
+        assertInstanceOf(FileAlreadyExistsException.class, failure.getCause());
+        assertArrayEquals(winner, store.read("one"));
+        try (var files = Files.list(saves)) {
+            assertEquals(1, files.count());
+        }
     }
 
     @Test

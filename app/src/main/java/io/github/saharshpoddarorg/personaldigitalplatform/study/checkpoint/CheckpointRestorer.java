@@ -45,8 +45,7 @@ public final class CheckpointRestorer
     public PublicationCheck preparePublication(@NotNull SavedStudy study) throws IOException, NoteAccessFailure
     {
         var views = new RetainedViews(source);
-        rebuild(study, views);
-        return views;
+        return views.preparePublication(() -> rebuild(study, views));
     }
 
     @NotNull
@@ -59,6 +58,7 @@ public final class CheckpointRestorer
             if (index > 0) {
                 sessions.startNewSession();
             }
+            views.beginSession(index + 1);
             restoreSession(savedSessions.get(index), sessions.active(), views);
         }
         if (!sessions.switchTo(study.activeNumber())) {

@@ -19,6 +19,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.search.NoteM
 import io.github.saharshpoddarorg.personaldigitalplatform.study.StudyWorkflowEngine;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.CloseSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.EditEnhancement;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.LookupActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.NavigationActivity;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.OpenEnhancement;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.activity.ResumeRevision;
@@ -108,7 +109,7 @@ public final class ExplorationCommands
             case ResumeRevisionCommand(int number) -> execute(new ResumeRevision(number));
             case SwitchSessionCommand(int number) -> execute(new SwitchSession(number));
             case ExplorationAction.BACK -> execute(NavigationActivity.BACK);
-            case ExplorationAction.REFRESH -> refresh();
+            case ExplorationAction.REFRESH -> execute(SessionActivity.REFRESH);
             case ExplorationAction.HISTORY -> output.showHistory(sessions.active().history());
             case ExplorationAction.SESSIONS -> output.showSessions(sessions);
         }
@@ -142,18 +143,20 @@ public final class ExplorationCommands
 
     public void execute(@NotNull StudyActivity activity) throws NoteAccessFailure
     {
-        var transition = engine.execute(activity);
-        presenter.present(activity, transition, sessions);
-    }
-
-    private void refresh() throws NoteAccessFailure
-    {
+        StudyTransition transition;
         try {
-            execute(SessionActivity.REFRESH);
+            transition = engine.execute(activity);
         }
         catch (NoteAccessFailure failure) {
+            if (!(activity instanceof LookupActivity) && activity != SessionActivity.REFRESH) {
+                throw failure;
+            }
             output.showRecoverableFailure(failure);
-            output.showRefreshUnavailable();
+            if (activity == SessionActivity.REFRESH) {
+                output.showRefreshUnavailable();
+            }
+            return;
         }
+        presenter.present(activity, transition, sessions);
     }
 }

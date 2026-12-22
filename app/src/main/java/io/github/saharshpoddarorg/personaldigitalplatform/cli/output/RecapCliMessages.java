@@ -5,7 +5,8 @@ import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.InputProblem
 import io.github.saharshpoddarorg.personaldigitalplatform.cli.input.RecapOptions;
 import io.github.saharshpoddarorg.personaldigitalplatform.knowledge.NoteAccessFailure;
 import io.github.saharshpoddarorg.personaldigitalplatform.recap.recommendation.RecapSuggestion;
-import io.github.saharshpoddarorg.personaldigitalplatform.storage.study.StudyFileStore;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.PauseFailure;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.StudyCheckpoints;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointFormat;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec.CheckpointLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.DraftStartResult;
@@ -71,6 +72,21 @@ public final class RecapCliMessages
     }
 
     @NotNull
+    public String pauseFailure(@NotNull PauseFailure failure)
+    {
+        String session = failure.sessionNumber() == 0 ? "Study " : "Session " + failure.sessionNumber() + " ";
+        String reason = switch (failure.problem()) {
+            case INVALID_NAME -> "Invalid name. Use 1-" + StudyCheckpoints.maximumNameLength()
+                    + " ASCII letters, digits, _ or -.";
+            case NAME_IN_USE -> "Name already in use. Choose a new name.";
+            case SOURCE_CHANGED -> session + "source changed or missing. Restore the original material and retry.";
+            case SOURCE_UNAVAILABLE -> session + "source unavailable. Check read access and retry.";
+            case STORAGE -> "Check save storage, permissions and free space.";
+        };
+        return "Pause failed. " + reason + " Live work kept.";
+    }
+
+    @NotNull
     public String checkpointLimit(@NotNull CheckpointLimitExceeded failure)
     {
         String session = "Session " + failure.sessionNumber() + " ";
@@ -113,8 +129,8 @@ public final class RecapCliMessages
             case PAUSED -> PAUSE_CONFIRMATION;
             case PAUSED_WITH_CLEANUP_WARNING ->
                     PAUSE_CONFIRMATION + " A temporary copy may remain in " + directory + ".";
-            case PAUSE_FAILED -> "Pause failed. Check source and storage. Use a new name (1-"
-                    + StudyFileStore.maximumNameLength() + " ASCII letters, digits, _ or -).";
+            case PAUSE_UNAVAILABLE -> "Pause unavailable for this source or mode. Live work kept.";
+            case PAUSE_FAILED -> "Pause failed. Could not prepare the checkpoint. Live work kept.";
             case RESTORE_FAILED -> "Restore failed. Check name, permissions, format and unchanged sample sources. Try "
                     + RecapCommandSyntax.INSPECT + " NAME.";
             case RESTORE_UNAVAILABLE -> "Restore unavailable for this source or mode.";
