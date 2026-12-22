@@ -425,6 +425,30 @@ class StudyCheckpointTest
     }
 
     @Test
+    void rejectedSearchAfterRestorePreservesTheDraftAndAllowsAnotherPause() throws Exception
+    {
+        explore("ref:a.md\n/draft Keep\n/pause first\n");
+        String topic = "x".repeat(65536);
+        String text = explore("/restore first\n" + topic + "\n/draft\n/pause next\n");
+        assertTrue(text.contains("Visit too large"));
+        assertFalse(text.contains(topic));
+        var active = checkpoints.orElseThrow().restore("next", source).active();
+        assertEquals("Keep", active.draft().orElseThrow().text());
+        assertEquals(1, active.history().size());
+        assertEquals(1, active.navigation().framesFromCurrent().size());
+    }
+
+    @Test
+    void reopeningAnOversizedNewTitleKeepsThePromptAvailable() throws IOException
+    {
+        explore("ref:a.md\n/pause first\n");
+        Files.writeString(notes.resolve("a.md"), "# " + "x".repeat(65536) + "\n");
+        String result = explore("/reopen first 1\n/objective Live\n");
+        assertTrue(result.contains("Objective: Live"));
+        assertFalse(result.contains("x".repeat(256)));
+    }
+
+    @Test
     void reportsOversizedFieldWithoutRepeatingItsContentsAndAllowsCorrection()
     {
         String secret = "漢".repeat(21846);
@@ -453,11 +477,40 @@ class StudyCheckpointTest
     }
 
     @Test
+    void shorteningThePathCanMakeTheSameNameSaveableWithoutTrimmingHistory() throws Exception
+    {
+        String topic = "x".repeat(60000);
+        String text = explore((topic + "\n").repeat(6) + "/pause retry\n/back\n/pause retry\n");
+        assertTrue(text.contains("Text edits alone cannot close the gap"));
+        assertTrue(text.contains("Paused."));
+        var active = checkpoints.orElseThrow().restore("retry", source).active();
+        assertEquals(6, active.history().size());
+        assertEquals(5, active.navigation().framesFromCurrent().size());
+    }
+
+    @Test
+    void retainedHistoryAloneCanExceedTheBudgetAfterBack()
+    {
+        String topic = "sensitive".repeat(7000);
+        String commands = (topic + "\n/back\n").repeat(9);
+        String text = explore(commands + "/new\n/objective Live\n/pause huge\n/objective\n");
+        String notice = text.substring(text.indexOf("Pause failed"));
+        assertTrue(notice.contains("Session 1 uses"));
+        assertTrue(notice.contains("History alone exceeds 1 MiB"));
+        assertFalse(notice.contains("Shorten"));
+        assertFalse(notice.contains("sensitive"));
+        assertTrue(notice.contains("Objective: Live"));
+        assertFalse(Files.exists(saves.resolve("huge.study")));
+    }
+
+    @Test
     void oversizedPauseRetainsLiveObjectiveAndPublishesNothing()
     {
         String largeSession = "/objective " + "a".repeat(65535) + "\n/new\n";
         String text = explore(largeSession.repeat(16) + "/objective Live\n/pause huge\n/objective\n");
         assertTrue(text.contains("Pause failed. The checkpoint exceeds 1 MiB."));
+        assertTrue(text.contains("65535 editable text bytes"));
+        assertTrue(text.contains("Shorten"));
         assertTrue(text.indexOf("Pause failed") < text.lastIndexOf("Objective: Live"));
         assertFalse(Files.exists(saves.resolve("huge.study")));
     }

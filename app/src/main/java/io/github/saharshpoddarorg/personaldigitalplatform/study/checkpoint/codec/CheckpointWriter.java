@@ -28,8 +28,8 @@ import java.util.Optional;
 public final class CheckpointWriter
 {
 
-    @NotNull private final CheckpointBuffer buffer = new CheckpointBuffer();
-    @NotNull private final DataOutputStream out = new DataOutputStream(buffer);
+    @NotNull private final PayloadMeter meter = new PayloadMeter();
+    @NotNull private final DataOutputStream out = new DataOutputStream(meter);
     @NotNull private final ExplorationSessions source;
     private boolean started;
     private int sessionNumber;
@@ -54,6 +54,7 @@ public final class CheckpointWriter
         writeCount(sessions.size(), CheckpointLimit.SESSIONS);
         for (var session : sessions) {
             sessionNumber++;
+            meter.beginSession();
             if (layout.includesSessionStatus()) {
                 var outcome = outcomes.get(sessionNumber);
                 out.writeUTF(switch (outcome) {
@@ -62,12 +63,13 @@ public final class CheckpointWriter
                     case ABANDONED -> CheckpointFormat.SESSION_ABANDONED;
                 });
                 if (outcome != null) {
+                    meter.endSession(0);
                     continue;
                 }
             }
             writeSession(session, layout);
         }
-        return buffer.toByteArray();
+        return meter.finish();
     }
 
     private void writeCount(int count, @NotNull CheckpointLimit limit) throws IOException
@@ -81,7 +83,12 @@ public final class CheckpointWriter
     private void writeText(@NotNull String value, @NotNull CheckpointLimit field) throws IOException
     {
         try {
+            long start = meter.size();
             out.writeUTF(value);
+            if (field == CheckpointLimit.OBJECTIVE || field == CheckpointLimit.DRAFT
+                    || field == CheckpointLimit.RESPONSE) {
+                meter.recordText(start);
+            }
         }
         catch (UTFDataFormatException tooLong) {
             throw new CheckpointLimitExceeded(field, sessionNumber);
@@ -121,9 +128,11 @@ public final class CheckpointWriter
         }
         var history = navigation.history();
         writeCount(history.size(), CheckpointLimit.HISTORY);
+        long start = meter.size();
         for (var visit : history) {
             writeVisit(visit);
         }
+        meter.endSession(meter.size() - start);
     }
 
     private void writeDraft(@NotNull Optional<SessionDraft> draft, @NotNull CheckpointLayout layout) throws IOException

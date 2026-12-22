@@ -21,7 +21,7 @@ public final class RecapNavigation
     @NotNull private final ArrayDeque<StudyFrame> path = new ArrayDeque<>();
     @NotNull private final List<Visit> visits = new ArrayList<>();
 
-    private final int visitCapacity;
+    @NotNull private final VisitLimits limits;
 
     public RecapNavigation()
     {
@@ -30,10 +30,12 @@ public final class RecapNavigation
 
     public RecapNavigation(int visitCapacity)
     {
-        if (visitCapacity < 1) {
-            throw new IllegalArgumentException("Visit capacity must be positive");
-        }
-        this.visitCapacity = visitCapacity;
+        this(new VisitLimits(visitCapacity));
+    }
+
+    public RecapNavigation(@NotNull VisitLimits limits)
+    {
+        this.limits = limits;
     }
 
     /** Version 1 persists the current frame first, then successive Back destinations. */
@@ -47,7 +49,7 @@ public final class RecapNavigation
     public void restore(@NotNull List<StudyFrame> frames, @NotNull List<Visit> history)
     {
         if (!path.isEmpty() || !visits.isEmpty() || frames.size() > history.size()
-                || history.size() > visitCapacity) {
+                || history.size() > limits.capacity() || !history.stream().allMatch(limits::accepts)) {
             throw new IllegalArgumentException("Invalid navigation state");
         }
         path.addAll(frames);
@@ -61,11 +63,15 @@ public final class RecapNavigation
 
     public void visit(@NotNull StudyFrame frame)
     {
-        if (visits.size() >= visitCapacity) {
+        if (visits.size() >= limits.capacity()) {
             throw new VisitLimitExceeded();
         }
+        var visit = Visit.from(frame);
+        if (!limits.accepts(visit)) {
+            throw new VisitFieldExceeded();
+        }
         path.push(frame);
-        visits.add(Visit.from(frame));
+        visits.add(visit);
     }
 
     @NotNull

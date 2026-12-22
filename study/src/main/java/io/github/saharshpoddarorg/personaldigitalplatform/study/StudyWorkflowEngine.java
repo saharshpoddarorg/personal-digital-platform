@@ -28,6 +28,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionOut
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyView;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitFieldExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitLimitExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.transition.DraftDiscarded;
@@ -87,6 +88,9 @@ public final class StudyWorkflowEngine implements WorkflowEngine<StudyActivity, 
         }
         try {
             return dispatch(request, sessions.active());
+        }
+        catch (VisitFieldExceeded _) {
+            return RejectedActivity.VISIT_FIELD_LIMIT;
         }
         catch (VisitLimitExceeded _) {
             return RejectedActivity.VISIT_LIMIT;

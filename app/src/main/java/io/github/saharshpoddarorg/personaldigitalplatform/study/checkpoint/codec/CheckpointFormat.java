@@ -1,5 +1,7 @@
 package io.github.saharshpoddarorg.personaldigitalplatform.study.checkpoint.codec;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.IOException;
 
 /** Shared wire tags and collection limits for the study model. */
@@ -23,6 +25,20 @@ public final class CheckpointFormat
 
     private CheckpointFormat()
     {
+    }
+
+    /** DataOutput.writeUTF counts UTF-16 units independently, including each half of a surrogate pair. */
+    public static boolean fitsText(@NotNull String value)
+    {
+        int remaining = 65535;
+        for (int i = 0; i < value.length(); i++) {
+            char unit = value.charAt(i);
+            remaining -= unit >= 1 && unit <= 127 ? 1 : unit <= 2047 ? 2 : 3;
+            if (remaining < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static int validateItemCount(int size) throws IOException

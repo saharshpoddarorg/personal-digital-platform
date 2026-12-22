@@ -242,7 +242,10 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
 - Each checkpoint-enabled session admits up to 1,024 visits. A new visit
   beyond that limit leaves the current view, draft and exercise unchanged.
   Back keeps history. You can still answer, edit, switch sessions or pause.
-  Memory-only exploration has no checkpoint visit limit.
+  Before adding history, the session also checks that the topic, reference
+  and note title each fit the 65,535-byte field limit. A supplementary
+  character takes six bytes in modified UTF-8. Try a shorter topic or a
+  different note after rejection. Memory-only runs have neither limit.
 - If a session source changed or disappeared, check the indicated session
   before retrying. For an unreadable source, restore access first. Changing
   the save name only helps with an invalid or already used name. A storage
@@ -256,6 +259,14 @@ A normal launch always starts fresh. No automatic save occurs on EOF or crash.
   a partial save. Review the consequences before restarting a session.
   Java clients can catch `CheckpointLimitExceeded` before `IOException` and
   inspect `limit()` and `sessionNumber()` (zero for a run-wide limit).
+- If the combined payload exceeds 1 MiB, the diagnostic gives the excess,
+  the largest session and its history and editable text sizes. Shortening
+  objectives, draft text or current answers can help when the editable
+  total covers the gap. Back can free path space. If history alone exceeds
+  the limit, neither action is sufficient. Preserve important text before
+  restarting. Pause always saves all sessions together.
+  Java callers can inspect `payloadBytes()` (header included, checksum
+  excluded) and `usage()` for each slot when a complete count is available.
 - If cleanup fails after publication, the named save is usable. Check the
   private directory for a temporary copy when deleting sensitive material.
 - Pause and restore recheck distinct retained views before completing.
@@ -943,6 +954,11 @@ Use `StudyCheckpoints.newSessions()` for checkpoint-enabled Java runs and
 before calling `startNewSession()` or `closeActiveSession()`. At capacity
 these two mutations throw
 `IllegalStateException`. The engine returns `RejectedActivity.SESSION_LIMIT`.
+
+A rejected visit raises `VisitLimitExceeded` for count or `VisitFieldExceeded`
+for field size. The engine reports `VISIT_LIMIT` or `VISIT_FIELD_LIMIT`.
+The app supplies the encoding rule through `VisitLimits` on both fresh and
+restored sessions. The writer still validates all fields independently.
 
 **Java migration** — import `RefreshResult` from `study.transition` and recompile.
 Direct `SavedStudy` construction rejects invalid slot selections. Saved records

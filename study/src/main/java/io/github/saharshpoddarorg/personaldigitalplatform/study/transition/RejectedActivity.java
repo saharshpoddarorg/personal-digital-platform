@@ -6,6 +6,7 @@ public enum RejectedActivity implements StudyTransition
     MODE_UNAVAILABLE,
     SESSION_LIMIT,
     VISIT_LIMIT,
+    VISIT_FIELD_LIMIT,
     NOTE_MISSING,
     NO_REVISION,
     NOTE_REQUIRED,

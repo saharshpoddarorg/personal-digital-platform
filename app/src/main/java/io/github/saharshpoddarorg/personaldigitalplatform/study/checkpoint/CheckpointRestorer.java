@@ -12,6 +12,7 @@ import io.github.saharshpoddarorg.personaldigitalplatform.study.model.SessionDra
 import io.github.saharshpoddarorg.personaldigitalplatform.study.model.StudyFrame;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSession;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.session.ExplorationSessions;
+import io.github.saharshpoddarorg.personaldigitalplatform.study.session.VisitFieldExceeded;
 import io.github.saharshpoddarorg.personaldigitalplatform.study.source.StudySource;
 import io.github.saharshpoddarorg.personaldigitalplatform.workflow.ExecutionMode;
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +53,7 @@ public final class CheckpointRestorer
     private ExplorationSessions rebuild(@NotNull SavedStudy study, @NotNull RetainedViews views)
             throws IOException, NoteAccessFailure
     {
-        var sessions = StudyCheckpoints.newSessions();
+        var sessions = CheckpointSessions.create();
         var savedSessions = study.sessions();
         for (int index = 0; index < savedSessions.size(); index++) {
             if (index > 0) {
@@ -71,7 +72,7 @@ public final class CheckpointRestorer
     @NotNull
     public ExplorationSessions restoreSingleSession(SavedSession saved) throws IOException, NoteAccessFailure
     {
-        var sessions = StudyCheckpoints.newSessions();
+        var sessions = CheckpointSessions.create();
         var views = new RetainedViews(source);
         restoreSession(saved, sessions.active(), views);
         views.verify();
@@ -99,13 +100,18 @@ public final class CheckpointRestorer
         if (frames.isEmpty()) {
             throw new IOException("No focus to reopen");
         }
-        var sessions = StudyCheckpoints.newSessions();
+        var sessions = CheckpointSessions.create();
         var focus =
                 frames.getFirst()
                         .view()
                         .request();
         var views = new RetainedViews(source);
-        sessions.active().visit(views.currentView(focus));
+        try {
+            sessions.active().visit(views.currentView(focus));
+        }
+        catch (VisitFieldExceeded failure) {
+            throw new IOException("Reopened visit too large", failure);
+        }
         views.verify();
         return sessions;
     }
@@ -117,7 +123,7 @@ public final class CheckpointRestorer
         // Skip the focus. Never silently jump past a changed enclosing exercise.
         for (int index = 1; index < path.size(); index++) {
             if (path.get(index).position().isPresent()) {
-                var branch = StudyCheckpoints.newSessions();
+                var branch = CheckpointSessions.create();
                 var views = new RetainedViews(source);
                 restoreContext(saved, branch.active(), views);
                 var retained =

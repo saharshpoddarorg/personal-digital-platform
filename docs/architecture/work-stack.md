@@ -5,33 +5,33 @@ After each increment, record evidence, reassess open items against the
 current design and move completed work to history. Keep user-declined
 items closed. The stack records intent and does not grant publication rights.
 
-## In review · 2026-12-22
+## Capacity checks · 2026-12-22
 
-[Implementation #42](https://github.com/saharshpoddarorg/personal-digital-platform/pull/42)
-and [planning #32](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/32)
-merged at dddbd70 and 4bbf8bd. Both main trees matched their reviewed heads.
-[Implementation CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50988706398) passed for the merge. Planning had no configured checks.
-
-[Original review](after-41.md) · [Implementation and checks](../sessions/2026-12-22-exploration-recovery.md)
-
-1. Preserved live exploration on ordinary lookup errors. Confirmed denial stays fatal.
-2. Distinguished stale and unavailable sources, invalid names, collisions and storage failures on pause.
-
-Both steps passed two clean 314-test runs on `fix/exploration-recovery`.
 [Implementation #43](https://github.com/saharshpoddarorg/personal-digital-platform/pull/43)
 and [planning #33](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/33)
-opened from `fix/exploration-recovery` against the respective main branches.
-Check live PR status and CI before seeking merge approval.
+merged at 46cf1ee and 7ae6b9e. Both trees matched the reviewed heads.
+[Main CI](https://github.com/saharshpoddarorg/personal-digital-platform/actions/runs/50991925400)
+passed for the implementation merge. Planning had no configured checks.
+
+[Original review](after-41.md) · [Merged recovery](../sessions/2026-12-22-exploration-recovery.md) · [Local checks](../sessions/2026-12-22-checkpoint-capacity.md)
+
+1. Merged recovery after ordinary lookup failures. Confirmed denial stays fatal.
+2. Merged session-specific pause diagnostics for source, name and storage failures.
+3. Verified field admission for new, restarted and recovered sessions.
+4. Verified per-session byte counts across all four layouts. Evaluated
+   explicit selected-session saves. Keep all-session pause until numbering,
+   retention and confirmation are decided. Never silently drop a slot.
+
+[Implementation #44](https://github.com/saharshpoddarorg/personal-digital-platform/pull/44)
+and [planning #34](https://github.com/saharshpoddarorg/personal-digital-platform-planning/pull/34)
+opened from `fix/checkpoint-capacity` against their respective main branches.
+The visit commit passed 322 tests independently. Both full runs passed
+327 tests. Verify the live heads and CI before seeking merge approval.
 
 ## Next proposals awaiting approval
 
-The next case is a visit that fits the count limit but exceeds an encoded
-field limit. Reject it before changing the current view or history.
-
-3. Refuse unencodable history entries before mutating navigation.
-4. Explain aggregate payload usage and evaluate explicit selected-session saves.
 5. Refresh deprecated hosted actions independently of library upgrades.
-6. Guard the CLI against direct storage dependencies after item 2.
+6. Guard the CLI against direct storage dependencies.
 
 ## Merged recovery and dependency maintenance · 2026-12-21
 
@@ -76,7 +76,7 @@ covers all five items in #40 and #30.
 
 - Revisit a managed artifact proxy for recurring rate limits or restricted
   networks. Keep generated artifacts and libraries out of Git.
-- The visit count guard shipped in #41. Byte limits remain in items 3–4.
+- The count guard shipped in #41. Steps 3–4 address byte limits in #44.
   Explicit history management remains deferred. No implicit pruning.
 - [Module alternatives](module-review.md) need another consumer. Consider
   a narrower access callback when adding another publisher. Profile repeated
